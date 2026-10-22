@@ -344,6 +344,9 @@ describe("shared HTTP and MCP service", () => {
         })
       ).status,
     ).toBe(200);
+    expect((await request("/api/health")).headers.get("referrer-policy")).toBe(
+      "strict-origin-when-cross-origin",
+    );
     expect(
       (
         await request(

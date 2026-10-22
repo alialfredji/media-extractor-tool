@@ -31,6 +31,114 @@ async function extract(
     page.getByRole("region", { name: "Extraction result" }),
   ).toBeVisible();
 }
+test("uses a monochrome theme, respects the system and remembers the selected mode", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await setup(page, fixture());
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(
+    page.getByRole("heading", { name: "Media Extractor", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Switch to light mode" }).click();
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  const paper = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d")!;
+    context.fillStyle = getComputedStyle(document.body).backgroundColor;
+    context.fillRect(0, 0, 1, 1);
+    return Array.from(context.getImageData(0, 0, 1, 1).data);
+  });
+  expect(paper).toEqual([255, 255, 255, 255]);
+  await page.getByRole("button", { name: "Switch to dark mode" }).click();
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+test("places the source above a long title and offers the exact thumbnail next to MP4", async ({
+  page,
+}) => {
+  const result = fixture();
+  result.title = "A long source title ".repeat(12);
+  await setup(page, result);
+  await extract(page);
+  const source = page.getByRole("link", { name: "Open on YouTube" });
+  await expect(source).toHaveAttribute("href", result.canonicalUrl);
+  const sourceBox = await source.boundingBox();
+  const headingBox = await page
+    .getByRole("heading", { name: result.title.trim(), exact: true })
+    .boundingBox();
+  expect(sourceBox!.y + sourceBox!.height).toBeLessThanOrEqual(headingBox!.y);
+  const thumbnail = page.getByRole("button", {
+    name: "Download thumbnail",
+    exact: true,
+  });
+  const thumbnailBox = await thumbnail.boundingBox();
+  const mp4Box = await page
+    .getByRole("button", { name: "Download MP4", exact: true })
+    .boundingBox();
+  expect(Math.abs(thumbnailBox!.y - mp4Box!.y)).toBeLessThan(5);
+  let requested: Record<string, unknown> = {};
+  const job = downloadSchema.parse({
+    id: "thumbnail-job",
+    extractionId: result.id,
+    assetId: result.assets[0].id,
+    quality: "best",
+    state: "running",
+    progress: null,
+    error: null,
+    fileAssetId: null,
+    mime: null,
+    size: null,
+    width: null,
+    height: null,
+    codecs: null,
+    createdAt: new Date().toISOString(),
+  });
+  await page.route("**/api/downloads", (route) => {
+    requested = route.request().postDataJSON();
+    return route.fulfill({ json: job });
+  });
+  await page.route("**/api/downloads/thumbnail-job", (route) =>
+    route.fulfill({ json: job }),
+  );
+  await thumbnail.click();
+  expect(requested).toEqual({
+    extractionId: result.id,
+    assetId: result.assets[0].id,
+  });
+  await expect(
+    page.getByRole("button", { name: "Download MP4", exact: true }),
+  ).toBeEnabled();
+});
+test("sends only the app origin as the embedded player referrer", async ({
+  page,
+}) => {
+  await setup(page, fixture());
+  await page.goto("/?private=never-send-this-path");
+  let referer: string | undefined;
+  await page.route(
+    "https://www.youtube-nocookie.com/embed/**",
+    async (route) => {
+      referer = (await route.request().allHeaders()).referer;
+      return route.fulfill({
+        contentType: "text/html",
+        body: "<!doctype html><title>Player fixture</title>",
+      });
+    },
+  );
+  await extract(page);
+  await page.getByRole("button", { name: "Play video", exact: true }).click();
+  await expect.poll(() => referer).toBe("http://127.0.0.1:5173/");
+  const frame = page.getByTitle("YouTube video preview");
+  await expect(frame).toHaveAttribute(
+    "referrerpolicy",
+    "strict-origin-when-cross-origin",
+  );
+  expect(
+    new URL((await frame.getAttribute("src"))!).searchParams.get("origin"),
+  ).toBe("http://127.0.0.1:5173");
+});
 test("copies full text, expands timestamps, inspects every field and exports JSON", async ({
   page,
 }) => {
@@ -57,6 +165,13 @@ test("copies full text, expands timestamps, inspects every field and exports JSO
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     result.description,
   );
+  await expect(
+    page.getByRole("button", { name: "Transcript", exact: true }),
+  ).toHaveAttribute("aria-expanded", "false");
+  await expect(
+    page.getByRole("button", { name: "Copy complete transcript" }),
+  ).not.toBeVisible();
+  await page.getByRole("button", { name: "Transcript", exact: true }).click();
   await page.getByRole("button", { name: "Copy complete transcript" }).click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     result.transcript.text,
@@ -189,6 +304,7 @@ test("preserves text after download failure and displays partial-caption reasons
     }),
   );
   await extract(page);
+  await page.getByRole("button", { name: "Transcript", exact: true }).click();
   await expect(
     page.getByText("Caption provider unavailable.", { exact: true }),
   ).toBeVisible();

@@ -1,5 +1,15 @@
 # Verification
 
+## 2026-10-23 follow-up: monochrome themes and result controls
+
+The working baseline was committed as `6d268ee` before the follow-up. The result layout and extraction/download service remain unchanged. The app is now named Media Extractor, with YouTube as its current adapter. The transcript starts collapsed, its existing full-text/timestamp views remain available, the source link sits above the title at the right of the card, and a thumbnail download sits beside the MP4 action. Light/dark mode uses the system preference initially and persists an explicit choice. Both themes use neutral colors.
+
+`npm run check` passes 53 unit/integration tests and 15 browser tests, TypeScript, lint, formatting, production build and pinned secret scanning. New browser coverage checks collapsed transcript behavior, theme persistence and rendered colors, source-link placement with long titles, independent thumbnail-download requests, and origin-only iframe Referer headers even when the page URL contains a query. Existing responsive cases cover 320, 375, 414, 768 and 1440 pixels.
+
+The app's `no-referrer` policy suppressed the identity YouTube requires for embedded players, producing Error 153. Both the production response and iframe now use `strict-origin-when-cross-origin`; the embed also includes its origin. The real-browser check receives `http://127.0.0.1:4310/` as the embed Referer, without a path or query, and no longer shows Error 153. See [YouTube's player identity requirements](https://developers.google.com/youtube/terms/required-minimum-functionality#embedded-player-api-client-identity). The sign-in gateway retains its separate no-referrer policy for token-bearing login responses.
+
+The optional `npx tsx scripts/verify-player.ts` verifies the production app against `bls8ZJ_INMQ`, saves a real 640 × 480 JPEG thumbnail, captures both themes, and records provider playback state honestly in ignored `data/verification/player/` artifacts. The final app check recorded `readyState=4`, `paused=false`, advancing playback time and no media error. An independent Chromium embed check using the production origin and the same iframe policy played this video for 9.43 seconds, with captions visible. YouTube's overlay can render before its interaction handler is ready; the live script retries that initial click once.
+
 ## 2026-10-23 revision: minimal UI, captions and downloads
 
 The user-reported examples now pass real browser extraction, automatic file saving, ffprobe validation, and local playback at both 720p and 1080p. Receipts and generated public-video files are ignored under `data/verification/revision-browser/`.

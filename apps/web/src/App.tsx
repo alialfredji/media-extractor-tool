@@ -11,6 +11,8 @@ import {
   ArrowUpRight,
   Check,
   Copy,
+  Moon,
+  Sun,
   Play,
   X,
 } from "lucide-react";
@@ -27,7 +29,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -247,11 +248,13 @@ function DownloadControl({
   extractionId,
   job,
   onJob,
+  label,
 }: {
   asset: Asset;
   extractionId: string;
   job?: Download;
   onJob: (job: Download) => void;
+  label?: string;
 }) {
   const [quality, setQuality] = useState<Quality>("720p");
   const [busy, setBusy] = useState(false);
@@ -334,12 +337,14 @@ function DownloadControl({
           {running
             ? "Cancel"
             : ready
-              ? "Save again"
+              ? label
+                ? "Save thumbnail again"
+                : "Save again"
               : job?.state === "failed" || job?.state === "cancelled"
                 ? "Retry download"
                 : video
                   ? "Download MP4"
-                  : "Download"}
+                  : label || "Download"}
         </Button>
         {(busy || running) && (
           <span className="job-state" role="status">
@@ -507,6 +512,24 @@ function ContentResult({
     <section aria-label="Extraction result">
       <Card className="content-result">
         <CardHeader>
+          <div className="result-source-row">
+            <Button
+              variant="link"
+              size="sm"
+              nativeButton={false}
+              role="link"
+              render={
+                <a
+                  href={result.canonicalUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                />
+              }
+            >
+              Open on YouTube
+              <ArrowUpRight data-icon="inline-end" />
+            </Button>
+          </div>
           <CardTitle>
             <h2>{result.title || "Untitled YouTube content"}</h2>
           </CardTitle>
@@ -549,9 +572,12 @@ function ContentResult({
                   className="video-player"
                   src={
                     "https://www.youtube-nocookie.com/embed/" +
-                    encodeURIComponent(result.objectId)
+                    encodeURIComponent(result.objectId) +
+                    "?origin=" +
+                    encodeURIComponent(window.location.origin)
                   }
                   title="YouTube video preview"
+                  referrerPolicy="strict-origin-when-cross-origin"
                   allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                 />
@@ -569,14 +595,25 @@ function ContentResult({
                   </span>
                 </button>
               )}
-              {video && (
-                <DownloadControl
-                  asset={video}
-                  extractionId={result.id}
-                  job={jobs[video.id]}
-                  onJob={onJob}
-                />
-              )}
+              <div className="media-downloads">
+                {video && (
+                  <DownloadControl
+                    asset={video}
+                    extractionId={result.id}
+                    job={jobs[video.id]}
+                    onJob={onJob}
+                  />
+                )}
+                {thumbnail?.actions.includes("download") && (
+                  <DownloadControl
+                    label="Download thumbnail"
+                    asset={thumbnail}
+                    extractionId={result.id}
+                    job={jobs[thumbnail.id]}
+                    onJob={onJob}
+                  />
+                )}
+              </div>
             </div>
           ) : (
             <ImageGallery
@@ -611,68 +648,81 @@ function ContentResult({
             </AccordionItem>
           </Accordion>
           {result.transcript.state !== "not_applicable" && (
-            <section className="transcript-section" aria-label="Transcript">
-              <div className="transcript-heading">
-                <h3>Transcript</h3>
-                {result.transcript.text && (
-                  <CopyButton
-                    text={result.transcript.text}
-                    label="transcript"
-                  />
-                )}
-              </div>
-              {result.transcript.state === "available" &&
-              result.transcript.text ? (
-                <>
-                  <div className="transcript-toolbar">
-                    <ToggleGroup
-                      value={[view]}
-                      onValueChange={(values) => {
-                        if (values.length) setView(values[0]);
-                      }}
-                      aria-label="Transcript view"
-                    >
-                      <ToggleGroupItem value="full">Full text</ToggleGroupItem>
-                      <ToggleGroupItem value="timestamps">
-                        Timestamps
-                      </ToggleGroupItem>
-                    </ToggleGroup>
-                    <span className="subtle">
-                      {result.transcript.language?.toUpperCase()}
-                      {result.transcript.autogenerated
-                        ? " · Auto-generated"
-                        : ""}
-                    </span>
-                  </div>
-                  {view === "full" ? (
-                    <div className="transcript-text">
-                      {transcriptParagraphs(result.transcript.text).map(
-                        (paragraph, index) => (
-                          <p key={index}>{paragraph}</p>
-                        ),
+            <Accordion multiple className="transcript-disclosure">
+              <AccordionItem value="transcript">
+                <AccordionTrigger>Transcript</AccordionTrigger>
+                <AccordionContent>
+                  <section
+                    className="transcript-section"
+                    aria-label="Transcript"
+                  >
+                    <div className="transcript-heading">
+                      {result.transcript.text && (
+                        <CopyButton
+                          text={result.transcript.text}
+                          label="transcript"
+                        />
                       )}
                     </div>
-                  ) : result.transcript.segments.length ? (
-                    <ol className="timed-list">
-                      {result.transcript.segments.map((segment, index) => (
-                        <li key={index}>
-                          <span className="timecode">
-                            {timestamp(segment.start)}
+                    {result.transcript.state === "available" &&
+                    result.transcript.text ? (
+                      <>
+                        <div className="transcript-toolbar">
+                          <ToggleGroup
+                            value={[view]}
+                            onValueChange={(values) => {
+                              if (values.length) setView(values[0]);
+                            }}
+                            aria-label="Transcript view"
+                          >
+                            <ToggleGroupItem value="full">
+                              Full text
+                            </ToggleGroupItem>
+                            <ToggleGroupItem value="timestamps">
+                              Timestamps
+                            </ToggleGroupItem>
+                          </ToggleGroup>
+                          <span className="subtle">
+                            {result.transcript.language?.toUpperCase()}
+                            {result.transcript.autogenerated
+                              ? " · Auto-generated"
+                              : ""}
                           </span>
-                          <span>{segment.text}</span>
-                        </li>
-                      ))}
-                    </ol>
-                  ) : (
-                    <p className="subtle">No timestamps available.</p>
-                  )}
-                </>
-              ) : (
-                <p className="subtle">
-                  {result.transcript.reason || "No transcript available."}
-                </p>
-              )}
-            </section>
+                        </div>
+                        {view === "full" ? (
+                          <div className="transcript-text">
+                            {transcriptParagraphs(result.transcript.text).map(
+                              (paragraph, index) => (
+                                <p key={index}>{paragraph}</p>
+                              ),
+                            )}
+                          </div>
+                        ) : result.transcript.segments.length ? (
+                          <ol className="timed-list">
+                            {result.transcript.segments.map(
+                              (segment, index) => (
+                                <li key={index}>
+                                  <span className="timecode">
+                                    {timestamp(segment.start)}
+                                  </span>
+                                  <span>{segment.text}</span>
+                                </li>
+                              ),
+                            )}
+                          </ol>
+                        ) : (
+                          <p className="subtle">No timestamps available.</p>
+                        )}
+                      </>
+                    ) : (
+                      <p className="subtle">
+                        {result.transcript.reason || "No transcript available."}
+                      </p>
+                    )}
+                  </section>
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
           )}
           <Accordion multiple className="technical-details">
             <AccordionItem value="details">
@@ -802,24 +852,30 @@ function ContentResult({
             </AccordionItem>
           </Accordion>
         </CardContent>
-        <CardFooter>
-          <Button
-            variant="link"
-            size="sm"
-            nativeButton={false}
-            render={
-              <a href={result.canonicalUrl} target="_blank" rel="noreferrer" />
-            }
-          >
-            Open on YouTube
-            <ArrowUpRight data-icon="inline-end" />
-          </Button>
-        </CardFooter>
       </Card>
     </section>
   );
 }
 export function App() {
+  const [theme, setTheme] = useState<"light" | "dark">(() =>
+    document.documentElement.dataset.theme === "dark" ? "dark" : "light",
+  );
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.theme = theme;
+    root.classList.toggle("dark", theme === "dark");
+    try {
+      localStorage.setItem("media-extractor-theme", theme);
+    } catch {
+      /* The toggle still works without persistent storage. */
+    }
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute(
+        "content",
+        getComputedStyle(root).getPropertyValue("--color-paper").trim(),
+      );
+  }, [theme]);
   const [url, setUrl] = useState("");
   const [debug, setDebug] = useState(false);
   const [pending, setPending] = useState(false);
@@ -919,7 +975,22 @@ export function App() {
   return (
     <div className="app-shell minimal-workspace">
       <main>
-        <h1>YouTube Extractor</h1>
+        <header className="workspace-header">
+          <h1>Media Extractor</h1>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={
+              theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+            }
+            title={
+              theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+            }
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+          >
+            {theme === "dark" ? <Sun /> : <Moon />}
+          </Button>
+        </header>
         <form onSubmit={submit} noValidate>
           <FieldGroup>
             <Field

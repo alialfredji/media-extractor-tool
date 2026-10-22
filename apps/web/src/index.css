@@ -1,4 +1,4 @@
-/* Hallmark · macrostructure: Workbench · tone: utilitarian · theme: Coral · anchor hue: rust
+/* Hallmark · macrostructure: Workbench · tone: utilitarian · theme: monochrome
  * genre: modern-minimal · header: title only · footer: none · enrichment: none
  * Hallmark · pre-emit critique: P5 H5 E4 S5 R5 V4 · browser/mobile/contrast: verified
  */
@@ -52,6 +52,43 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Focused additions: the existing result flow and component styles are preserved. */
+.workspace-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+.minimal-workspace .workspace-header h1 {
+  margin: 0;
+}
+.result-source-row {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+.media-downloads {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+.media-downloads > .download-control {
+  min-width: 0;
+}
+.transcript-disclosure .transcript-section {
+  margin: 0;
+  padding-top: 0;
+  border: 0;
+}
+.transcript-disclosure .transcript-heading {
+  justify-content: flex-end;
+}
+.minimal-workspace .content-result {
+  border: var(--rule-width) solid var(--color-rule);
 }
 
 /* Shared Hallmark tokens map onto shadcn's semantic system. */

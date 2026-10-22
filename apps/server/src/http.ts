@@ -34,7 +34,7 @@ export function createHttpApp(
   app.set("trust proxy", false);
   app.use((req, res, next) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
-    res.setHeader("Referrer-Policy", "no-referrer");
+    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
     res.setHeader("Cross-Origin-Resource-Policy", "same-site");
     res.setHeader("Cache-Control", "no-store");
     if (!hostAllowed(req)) {
