@@ -1,0 +1,38 @@
+/* Hallmark · macrostructure: Workbench · tone: utilitarian · theme: Coral · anchor hue: rust
+ * genre: modern-minimal · header: title only · footer: none · enrichment: none
+ * audience: Ali and agents · use: extract, inspect, copy and download · motion: cut
+ */
+:root {
+  --color-paper: oklch(98% 0.005 65);
+  --color-surface: oklch(99.5% 0.002 65);
+  --color-muted-surface: oklch(95% 0.006 65);
+  --color-ink: oklch(24% 0.015 50);
+  --color-muted: oklch(47% 0.015 50);
+  --color-rule: oklch(86% 0.012 65);
+  --color-accent: oklch(44% 0.15 35);
+  --color-accent-ink: oklch(99% 0.002 65);
+  --color-error: oklch(46% 0.17 25);
+  --color-focus: oklch(42% 0.13 255);
+  --font-display: "Geist Variable", sans-serif;
+  --font-body: "Geist Variable", sans-serif;
+  --font-mono: "Geist Mono Variable", monospace;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-display: clamp(2rem, 4vw, 3.25rem);
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --rule-width: 1px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 120ms;
+  --dur-normal: 150ms;
+}

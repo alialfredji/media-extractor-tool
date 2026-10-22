@@ -1,0 +1,36 @@
+[
+  {
+    "date": "2026-10-23",
+    "macrostructure": "Workbench",
+    "theme": "Coral",
+    "scope": "single-page revision",
+    "enrichment": "none",
+    "brief": "User requested minimal link input and one result card; preserve existing colors and fonts",
+    "variation": {
+      "visibleCards": 1,
+      "intro": "title only",
+      "details": "collapsed",
+      "navigation": "no extra destinations",
+      "footer": "removed"
+    },
+    "critique": {
+      "philosophy": 5,
+      "hierarchy": 5,
+      "execution": 4,
+      "specificity": 5,
+      "restraint": 5,
+      "variety": 4
+    },
+    "status": "53 automated tests and 12 browser cases pass; both supplied URLs save and play at 720p and 1080p"
+  },
+  {
+    "date": "2026-10-22",
+    "macrostructure": "Workbench",
+    "theme": "Coral",
+    "nav": "N9",
+    "footer": "Ft2",
+    "enrichment": "none",
+    "brief": "Local YouTube extraction workspace; utilitarian tool",
+    "status": "verified locally; live browser and four mobile widths checked"
+  }
+]

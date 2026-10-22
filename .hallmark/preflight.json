@@ -1,0 +1,15 @@
+{
+  "date": "2026-10-22",
+  "initialProject": "PLAN.md only; no existing design system",
+  "framework": "React 19 / Vite 8 / Tailwind 4",
+  "font": "Geist Variable + Geist Mono Variable, self-hosted",
+  "motion": "cut; no motion library",
+  "spacing": "4-point scale",
+  "context": {
+    "audience": "Ali and agents inspecting YouTube content",
+    "use": "paste, inspect, copy, download",
+    "tone": "utilitarian",
+    "confirmedByUser": true
+  },
+  "preserve": ["shadcn semantic tokens and built-in variants"]
+}

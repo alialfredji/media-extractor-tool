@@ -1,0 +1,357 @@
+import { test, expect, type Page } from "@playwright/test";
+import { fixture } from "../../packages/contracts/src/fixtures";
+import {
+  downloadSchema,
+  type Extraction,
+} from "../../packages/contracts/src/index";
+
+const png = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a/l8AAAAASUVORK5CYII=",
+  "base64",
+);
+async function setup(page: Page, result: Extraction) {
+  await page.route("**/api/health", (route) =>
+    route.fulfill({ json: { status: "ok", dependencies: {} } }),
+  );
+  await page.route("**/api/assets/**", (route) =>
+    route.fulfill({ body: png, contentType: "image/png" }),
+  );
+  await page.route("**/api/extractions", (route) =>
+    route.fulfill({ json: result }),
+  );
+  await page.goto("/");
+}
+async function extract(
+  page: Page,
+  url = "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+) {
+  await page.getByLabel("YouTube URL", { exact: true }).fill(url);
+  await page.getByRole("button", { name: "Extract", exact: true }).click();
+  await expect(
+    page.getByRole("region", { name: "Extraction result" }),
+  ).toBeVisible();
+}
+test("copies full text, expands timestamps, inspects every field and exports JSON", async ({
+  page,
+}) => {
+  const result = fixture();
+  result.description =
+    "Beginning of the full description.\n" +
+    "Long description content. ".repeat(150) +
+    "\nFinal line retained.";
+  result.providerData = {
+    fixture: true,
+    message: "<script>untrusted text</script>",
+  };
+  await setup(page, result);
+  await page.getByRole("button", { name: "Options", exact: true }).click();
+  await page
+    .getByRole("checkbox", { name: "Include sanitized provider JSON" })
+    .check();
+  await extract(page);
+  await expect(
+    page.getByRole("button", { name: "Copy complete description" }),
+  ).not.toBeVisible();
+  await page.getByRole("button", { name: "Description", exact: true }).click();
+  await page.getByRole("button", { name: "Copy complete description" }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    result.description,
+  );
+  await page.getByRole("button", { name: "Copy complete transcript" }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    result.transcript.text,
+  );
+  await page.getByRole("button", { name: "Timestamps", exact: true }).click();
+  await expect(page.getByText("0:10", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Details", exact: true }).click();
+  await page.getByRole("button", { name: "All extracted fields" }).click();
+  await expect(
+    page.getByRole("cell", { name: "counts.views", exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Provider JSON", exact: true })
+    .click();
+  await expect(page.locator("pre")).toContainText(
+    "<script>untrusted text</script>",
+  );
+  await page.getByRole("button", { name: "Copy complete JSON" }).click();
+  expect(
+    JSON.parse(await page.evaluate(() => navigator.clipboard.readText())),
+  ).toEqual(result);
+  const download = page.waitForEvent("download");
+  await page
+    .getByRole("button", { name: "Download JSON", exact: true })
+    .click();
+  expect((await download).suggestedFilename()).toMatch(/\.json$/);
+});
+test("rejects unsupported URLs before a network extraction", async ({
+  page,
+}) => {
+  let requests = 0;
+  await setup(page, fixture());
+  await page.route("**/api/extractions", (route) => {
+    requests++;
+    return route.abort();
+  });
+  await page
+    .getByLabel("YouTube URL", { exact: true })
+    .fill("https://127.0.0.1/private");
+  await page.getByRole("button", { name: "Extract", exact: true }).click();
+  await expect(page.getByLabel("YouTube URL", { exact: true })).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  expect(requests).toBe(0);
+});
+test("keeps successful metadata when the next extraction fails", async ({
+  page,
+}) => {
+  await setup(page, fixture());
+  await extract(page);
+  await page.route("**/api/extractions", (route) =>
+    route.fulfill({
+      status: 502,
+      json: { error: "Provider unavailable. Try another public link." },
+    }),
+  );
+  await page.getByRole("button", { name: "Extract", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText("Provider unavailable");
+  await expect(
+    page.getByRole("heading", { name: "Fixture: extraction workspace" }),
+  ).toBeVisible();
+});
+test("previews a carousel image and cancels only the selected image download", async ({
+  page,
+}) => {
+  const result = fixture("post", 3);
+  let selected = "";
+  const job = downloadSchema.parse({
+    id: "job-test",
+    extractionId: result.id,
+    assetId: result.assets[1].id,
+    state: "running",
+    progress: null,
+    error: null,
+    fileAssetId: null,
+    mime: null,
+    size: null,
+    width: null,
+    height: null,
+    codecs: null,
+    createdAt: new Date().toISOString(),
+  });
+  await setup(page, result);
+  await page.route("**/api/downloads", (route) => {
+    selected = route.request().postDataJSON().assetId;
+    return route.fulfill({ json: job });
+  });
+  await page.route("**/api/downloads/job-test", (route) =>
+    route.fulfill({ json: job }),
+  );
+  await page.route("**/api/downloads/job-test/cancel", (route) =>
+    route.fulfill({ json: { ...job, state: "cancelled" } }),
+  );
+  await extract(page, result.canonicalUrl);
+  await page
+    .getByRole("button", { name: "Preview image 2", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog");
+  await expect(
+    dialog.getByRole("heading", { name: "Image preview" }),
+  ).toBeVisible();
+  await dialog.getByRole("button", { name: "Download", exact: true }).click();
+  expect(selected).toBe(result.assets[1].id);
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(dialog.getByText("Cancelled", { exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Fixture: extraction workspace" }),
+  ).toBeVisible();
+});
+test("preserves text after download failure and displays partial-caption reasons", async ({
+  page,
+}) => {
+  const result = fixture();
+  result.transcript = {
+    ...result.transcript,
+    state: "failed",
+    text: null,
+    segments: [],
+    reason: "Caption provider unavailable.",
+  };
+  result.diagnostics.partialFailures = ["Captions could not be read."];
+  await setup(page, result);
+  await page.route("**/api/downloads", (route) =>
+    route.fulfill({
+      status: 503,
+      json: { error: "Video dependency unavailable." },
+    }),
+  );
+  await extract(page);
+  await expect(
+    page.getByText("Caption provider unavailable.", { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Download MP4", exact: true }).click();
+  await expect(
+    page
+      .getByRole("alert")
+      .filter({ hasText: "Video dependency unavailable." }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Description", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Copy complete description" }),
+  ).toBeVisible();
+});
+for (const width of [320, 375, 414, 768, 1440]) {
+  test(`fits ${width}px with long data and keyboard-accessible image preview`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const result = fixture("post", 3);
+    result.title =
+      "A very long extracted title " + "UnbrokenLongWord".repeat(15);
+    await setup(page, result);
+    await extract(page, result.canonicalUrl);
+    await page.getByRole("button", { name: "Details", exact: true }).click();
+    await page.getByRole("button", { name: "All extracted fields" }).click();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true);
+    const preview = page.getByRole("button", {
+      name: "Preview image 1",
+      exact: true,
+    });
+    await preview.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("dialog")).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(preview).toBeFocused();
+  });
+}
+
+test("selects video quality and initiates the completed download automatically once", async ({
+  page,
+}) => {
+  const result = fixture();
+  let requestedQuality = "";
+  let downloads = 0;
+  page.on("download", () => {
+    downloads++;
+  });
+  const job = downloadSchema.parse({
+    id: "job-quality",
+    extractionId: result.id,
+    assetId: "fixture-video",
+    quality: "720p",
+    state: "running",
+    progress: null,
+    error: null,
+    fileAssetId: null,
+    mime: null,
+    size: null,
+    width: null,
+    height: null,
+    codecs: null,
+    createdAt: new Date().toISOString(),
+  });
+  await setup(page, result);
+  await page.route("**/api/downloads", (route) => {
+    requestedQuality = route.request().postDataJSON().quality;
+    return route.fulfill({ json: job });
+  });
+  await page.route("**/api/downloads/job-quality", (route) =>
+    route.fulfill({
+      json: {
+        ...job,
+        state: "completed",
+        fileAssetId: "file-quality",
+        mime: "video/mp4",
+        size: 1000,
+        width: 1280,
+        height: 720,
+        codecs: "h264,aac",
+      },
+    }),
+  );
+  await extract(page);
+  await expect(
+    page.getByRole("button", { name: "Details", exact: true }),
+  ).toHaveAttribute("aria-expanded", "false");
+  await page.getByRole("combobox", { name: "Video quality" }).click();
+  await page.getByRole("option", { name: "720p", exact: true }).click();
+  const saved = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download MP4", exact: true }).click();
+  expect(requestedQuality).toBe("720p");
+  expect((await saved).url()).toContain(
+    "/api/assets/file-quality?mode=download",
+  );
+  await expect(
+    page.getByRole("button", { name: "Save again", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("720p · 1 KB", { exact: true })).toBeVisible();
+  expect(downloads).toBe(1);
+  await page.getByRole("button", { name: "Description", exact: true }).click();
+  expect(downloads).toBe(1);
+});
+
+test("stops expired download polling and unlocks quality after an ordinary retry", async ({
+  page,
+}) => {
+  const result = fixture();
+  let polls = 0;
+  const job = downloadSchema.parse({
+    id: "job-expired",
+    extractionId: result.id,
+    assetId: "fixture-video",
+    quality: "720p",
+    state: "running",
+    progress: null,
+    error: null,
+    fileAssetId: null,
+    mime: null,
+    size: null,
+    width: null,
+    height: null,
+    codecs: null,
+    createdAt: new Date().toISOString(),
+  });
+  await setup(page, result);
+  await page.route("**/api/downloads", (route) => route.fulfill({ json: job }));
+  await page.route("**/api/downloads/job-expired", (route) => {
+    polls++;
+    return route.fulfill({
+      status: polls === 1 ? 503 : 404,
+      json: {
+        error: polls === 1 ? "Temporarily unavailable." : "Download not found.",
+      },
+    });
+  });
+  await extract(page);
+  await expect(
+    page.getByRole("combobox", { name: "Video quality" }),
+  ).toContainText("720p");
+  await page.getByRole("button", { name: "Download MP4", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Cancel", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Download expired. Extract the link again.", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("combobox", { name: "Video quality" }),
+  ).toBeEnabled();
+  await expect(
+    page.getByRole("button", { name: "Retry download", exact: true }),
+  ).toBeVisible();
+  expect(polls).toBe(2);
+});
