@@ -56,7 +56,7 @@ if (staging) {
   files.push(...staged.split("\0").filter(Boolean));
   console.log("Staged paths to inspect:\n" + files.join("\n"));
 } else walk(root);
-const temporary = mkdtempSync(join(tmpdir(), "youtube-extractor-secrets-"));
+const temporary = mkdtempSync(join(tmpdir(), "media-extractor-tool-secrets-"));
 try {
   for (const file of files) {
     const destination = resolve(temporary, file);

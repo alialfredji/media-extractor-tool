@@ -9,6 +9,7 @@ import { fixture } from "../../../packages/contracts/src/fixtures";
 import type { Download, Extraction } from "@extractor/contracts";
 import { createHttpApp } from "./http";
 import { ExtractionService, publicError, type ServiceOptions } from "./service";
+import { youtubeAdapter } from "./platforms";
 
 const instances: Array<{
   service: ExtractionService;
@@ -112,6 +113,49 @@ afterEach(async () => {
 });
 
 describe("shared HTTP and MCP service", () => {
+  it("dispatches a second adapter and routes asset reads to its provider", async () => {
+    const image = vi.fn(async () => ({
+      bytes: imageBytes,
+      mime: "image/png",
+      width: 8,
+      height: 4,
+    }));
+    const { request } = await setup({
+      adapters: [
+        youtubeAdapter,
+        {
+          ...youtubeAdapter,
+          id: "example",
+          identify: (url) => {
+            if (url !== "https://example.test/post/1")
+              throw new Error("Unsupported");
+            return { canonicalUrl: url };
+          },
+          extract: async () => ({ ...fixture(), platform: "example" }),
+          image,
+        },
+      ],
+    });
+    const response = await request("/api/extractions", {
+      url: "https://example.test/post/1",
+    });
+    expect(response.status).toBe(200);
+    const value = (await response.json()) as Extraction;
+    expect(value.platform).toBe("example");
+    const asset = value.assets.find((item) => item.kind !== "video")!;
+    expect(await (await request(`/api/assets/${asset.id}`)).text()).toBe(
+      imageBytes.toString(),
+    );
+    expect(image).toHaveBeenCalledOnce();
+    expect(
+      (
+        await request("/api/extractions", {
+          url: "https://unsupported.test/post",
+        })
+      ).status,
+    ).toBe(400);
+  });
+
   it("retains selected video quality through HTTP, MCP and acquisition", async () => {
     const qualities: string[] = [];
     const { service, request, mcp } = await setup({
@@ -171,7 +215,7 @@ describe("shared HTTP and MCP service", () => {
       "download_timeout",
     );
   });
-  it("uses a real SDK client for six tools, extraction/sections and exact image-byte parity", async () => {
+  it("uses a real SDK client for seven tools, extraction/sections and exact image-byte parity", async () => {
     const { request, mcp } = await setup();
     const http = (await (
       await request("/api/extractions", { url: source })
@@ -181,6 +225,7 @@ describe("shared HTTP and MCP service", () => {
     expect(tools.tools.map((tool) => tool.name).sort()).toEqual([
       "cancel_download",
       "download_asset",
+      "extract_media",
       "extract_youtube",
       "get_download",
       "get_extraction",
@@ -192,7 +237,7 @@ describe("shared HTTP and MCP service", () => {
     });
     expect(same.structuredContent).toEqual(http);
     const extracted = await client.callTool({
-      name: "extract_youtube",
+      name: "extract_media",
       arguments: { url: source },
     });
     const value = extracted.structuredContent as Extraction;

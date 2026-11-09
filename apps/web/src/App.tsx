@@ -976,7 +976,7 @@ export function App() {
     <div className="app-shell minimal-workspace">
       <main>
         <header className="workspace-header">
-          <h1>Media Extractor</h1>
+          <h1>Media Extractor Tool</h1>
           <Button
             variant="ghost"
             size="icon"
@@ -998,14 +998,14 @@ export function App() {
               data-disabled={pending || undefined}
             >
               <FieldLabel className="sr-only" htmlFor="youtube-url">
-                YouTube URL
+                Media URL
               </FieldLabel>
               <div className="url-row">
                 <Input
                   id="youtube-url"
                   type="url"
                   autoComplete="url"
-                  placeholder="Paste a YouTube link"
+                  placeholder="Paste a media link (YouTube supported)"
                   value={url}
                   onChange={(event) => {
                     setUrl(event.target.value);

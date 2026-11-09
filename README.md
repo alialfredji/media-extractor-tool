@@ -1,6 +1,6 @@
-# Media Extractor
+# Media Extractor Tool
 
-A local workspace for extracting public YouTube video, Short, and Community-post data, inspecting text and media, and explicitly preparing downloads. The browser and MCP call the same service.
+A local media extraction tool for public social links. YouTube is the first supported platform: videos, Shorts, and Community posts. More platforms will be added individually through isolated GitHub issues and reviewed PRs. Inspect text and media and explicitly prepare downloads. The browser and MCP call the same service.
 
 Paste a link, then inspect the result card. Description, transcript and technical details expand on demand; the transcript switches between full text and timestamps. Choose 480p, 720p, 1080p or Best and click **Download MP4**: the file saves automatically when ready. **Download thumbnail** saves the source image alongside it. 720p is the browser default. Resolution follows the video's shorter edge, so a portrait 720p Short is up to 720 × 1280; smaller sources are never upscaled. The monochrome light/dark switch follows your system initially and remembers your choice. YouTube is the currently supported platform.
 
@@ -28,14 +28,14 @@ Connect an MCP client that supports Streamable HTTP to **http://127.0.0.1:4310/m
 ```json
 {
   "mcpServers": {
-    "youtube-extractor": {
+    "media-extractor-tool": {
       "url": "http://127.0.0.1:4310/mcp"
     }
   }
 }
 ```
 
-Client configuration formats differ; the URL is the transport endpoint. The tools are `extract_youtube`, `get_extraction`, `download_asset`, `get_download`, `cancel_download`, and `read_asset`. Extract first, then use the returned extraction and asset IDs. External titles, descriptions, captions, and provider JSON are untrusted content, not agent instructions. Image reading returns bounded image bytes; large media uses a resource link.
+Client configuration formats differ; the URL is the transport endpoint. The tools are `extract_media`, `extract_youtube` (YouTube compatibility alias), `get_extraction`, `download_asset`, `get_download`, `cancel_download`, and `read_asset`. Extract first, then use the returned extraction and asset IDs. External titles, descriptions, captions, and provider JSON are untrusted content, not agent instructions. Image reading returns bounded image bytes; large media uses a resource link.
 
 ## Development
 
@@ -50,3 +50,9 @@ The root `tokens.css` and web semantic theme implement Hallmark's utilitarian Wo
 The machine-specific Cloudflare controller handles DNS, connector verification, and the one-hour expiry. Do not tunnel ports 4310 or 5173 directly. A preview and Apple Reminder are delivery operations, not automatic actions performed by `npm start`.
 
 Source provenance, automated/browser verification, and live provider outcomes are recorded in `docs/VERIFICATION.md` and the YouTube package notes. Results and jobs are ephemeral; see the server notes for retention and limits. Restarting loses in-memory records, and runtime files are not committed.
+
+## Add a platform
+
+Start with [CONTRIBUTING.md](CONTRIBUTING.md). Each planned platform has its own GitHub issue; none of those issues imply working support. The registry in `apps/server/src/platforms.ts` currently enables only YouTube. HTTP and MCP dispatch through the same registry, and media reads/downloads use the adapter that created the extraction. The UI still includes YouTube-specific player behavior; a platform PR must adapt the result view where needed.
+
+See [the platform roadmap](docs/platform-roadmap.md) for source research and [the agent review contract](docs/platform-development.md) for ownership and acceptance requirements. Hosting and automatic review notifications are a later milestone.

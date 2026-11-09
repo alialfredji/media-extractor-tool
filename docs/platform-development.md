@@ -1,0 +1,23 @@
+# Platform integration contract
+
+YouTube is the only enabled platform. Add Instagram, TikTok, LinkedIn, Threads, X, Reddit and Substack one at a time. Each integration has an issue and its own branch/worktree and PR. Begin with the platform section of [platform-roadmap.md](platform-roadmap.md); the older source locations are research references, not runtime dependencies.
+
+## Adapter boundary
+
+Implement a package under `packages/<platform>/` and export a `PlatformAdapter` implementation (type in `apps/server/src/platforms.ts`). `identify` must reject unsupported hosts, credentials, protocols and object paths without fetching; return a canonical URL. `extract` returns the normalized `Extraction`; its platform must match the adapter ID. `image`, `video` and `check` own acquisition and dependency checks. The service routes later media operations using the stored platform, retains jobs and limits centrally, and exposes identical behavior to HTTP and MCP. No raw caller paths cross the API.
+
+Register the completed adapter once in `platformAdapters`. Do not add placeholder enabled adapters. Provider-specific network rules belong in that package; never reuse YouTube host permissions for another platform. Dependencies may be shared only when the behavior and security rules really match.
+
+The current extraction shape carries YouTube-era fields (`channelId`, chapters, video relations and video/short/post kinds), and acquisition method signatures follow the first adapter. Nullable fields remain null when unavailable. Propose bounded shared changes when a platform needs audio, carousels, new object kinds or author identifiers. Do not invent values to satisfy the schema. Coordinate those changes before implementation; don't rewrite every adapter in parallel. Add platform-aware UI rendering instead of passing non-YouTube URLs to the YouTube player.
+
+## Issue and PR acceptance
+
+- Record owner, starting commit, owned files, supported URL/content types and explicit exclusions in the issue.
+- Inspect available source code and provider behavior first; do not blindly copy the old application.
+- Cover URL rejection, normalized metadata, missing captions, images/carousels, videos, inaccessible content, partial failures and cancellation where relevant.
+- Prove HTTP/MCP parity, image bytes and actual playable downloads. Fixture checks and current public-provider outcomes must be reported separately.
+- Run `npm run check` and preserve YouTube regression coverage after every integration.
+- PR body: closes issue, exact scope, checks, 3–5 public sample URLs, manual steps, known limits by feature, preview URL and deployed commit SHA matching PR head.
+- A PR without a working preview is not ready for product review. Deployment is a separate prerequisite, not activated by this repository. Keep preview process, storage and ports isolated. Keep the same PR and preview for revisions, rerun checks, and wait for Ali's approval before merge.
+
+No platform workers or notification controller are started by creating these issues.

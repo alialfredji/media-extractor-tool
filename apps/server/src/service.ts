@@ -23,12 +23,11 @@ import {
   type GetInput,
 } from "@extractor/contracts";
 import {
-  extractYoutube,
-  identifyYouTubeUrl,
-  safeImageFetch,
-  downloadVideo,
-  checkDependencies,
-} from "@extractor/youtube";
+  platformAdapters,
+  resolvePlatform,
+  youtubeAdapter,
+  type PlatformAdapter,
+} from "./platforms";
 
 export class ServiceError extends Error {
   constructor(
@@ -55,19 +54,19 @@ export function publicError(error: unknown): ServiceError {
       /HTTP (?:Error )?403|YouTube denied/i,
       502,
       "media_rejected",
-      "YouTube rejected this download (403). Try again shortly.",
+      "The provider rejected this download (403). Try again shortly.",
     ],
     [
       /HTTP (?:Error )?429|rate limited/i,
       429,
       "rate_limited",
-      "YouTube is limiting requests. Wait a few minutes, then retry.",
+      "The provider is limiting requests. Wait a few minutes, then retry.",
     ],
     [
       /requires authentication|sign in|confirm you.re not a bot/i,
       502,
       "authentication_required",
-      "YouTube requires sign-in for this download.",
+      "The provider requires sign-in for this download.",
     ],
     [
       /requested format|compatible MP4 format|quality.*not available|resolution cap/i,
@@ -105,19 +104,14 @@ export function publicError(error: unknown): ServiceError {
   return new ServiceError(
     502,
     "provider_failed",
-    "YouTube could not complete this request. Try again or check whether the source is public.",
+    "The provider could not complete this request. Try again or check whether the source is public.",
   );
 }
 
-export interface ServiceDependencies {
-  extract: typeof extractYoutube;
-  identify: typeof identifyYouTubeUrl;
-  image: typeof safeImageFetch;
-  video: typeof downloadVideo;
-  check: typeof checkDependencies;
-}
+export type ServiceDependencies = Omit<PlatformAdapter, "id">;
 export interface ServiceOptions {
   dataDir: string;
+  adapters?: readonly PlatformAdapter[];
   retentionMs?: number;
   maxResults?: number;
   maxJobs?: number;
@@ -151,6 +145,17 @@ export class ExtractionService {
   readonly ready: Promise<void>;
   readonly retentionMs: number;
   private readonly dependencies: ServiceDependencies;
+  private readonly adapters: readonly PlatformAdapter[];
+  private adapterFor(platform: string) {
+    const adapter = this.adapters.find((item) => item.id === platform);
+    if (!adapter)
+      throw new ServiceError(
+        400,
+        "unsupported_platform",
+        "This platform is not enabled.",
+      );
+    return adapter;
+  }
   private readonly results = new Map<
     string,
     { value: Extraction; touched: number }
@@ -168,14 +173,12 @@ export class ExtractionService {
 
   constructor(private readonly options: ServiceOptions) {
     this.retentionMs = options.retentionMs ?? 60 * 60 * 1000;
-    this.dependencies = {
-      extract: extractYoutube,
-      identify: identifyYouTubeUrl,
-      image: safeImageFetch,
-      video: downloadVideo,
-      check: checkDependencies,
-      ...options.dependencies,
-    };
+    this.dependencies = { ...youtubeAdapter, ...options.dependencies };
+    this.adapters = options.adapters ?? [
+      { id: "youtube", ...this.dependencies },
+    ];
+    if (!options.dependencies && !options.adapters)
+      this.adapters = platformAdapters;
     this.ready = this.initialize();
     this.timer = setInterval(
       () => {
@@ -205,6 +208,7 @@ export class ExtractionService {
     await this.ready;
     return {
       status: "ok",
+      platforms: this.adapters.map(({ id }) => id),
       dependencies: await this.dependencies.check(),
       retentionMs: this.retentionMs,
       persistence: "ephemeral",
@@ -224,14 +228,15 @@ export class ExtractionService {
         "The server is shutting down.",
       );
     const parsed = extractInputSchema.parse(input);
-    let identity: ReturnType<typeof identifyYouTubeUrl>;
+    let identity: { canonicalUrl: string };
+    let adapter: PlatformAdapter;
     try {
-      identity = this.dependencies.identify(parsed.url);
+      ({ identity, adapter } = resolvePlatform(parsed.url, this.adapters));
     } catch {
       throw new ServiceError(
         400,
         "unsupported_url",
-        "Enter a supported HTTPS YouTube video, Short, or Community post URL.",
+        "Enter a supported public HTTPS media URL. Currently supported: YouTube.",
       );
     }
     if (this.extractionControllers.size >= 4)
@@ -251,11 +256,13 @@ export class ExtractionService {
     );
     try {
       const extracted = extractionSchema.parse(
-        await this.dependencies.extract(
+        await adapter.extract(
           { ...parsed, url: identity.canonicalUrl },
           { signal: controller.signal },
         ),
       );
+      if (extracted.platform !== adapter.id)
+        throw new Error("Adapter platform mismatch");
       if (controller.signal.aborted)
         throw new ServiceError(
           408,
@@ -361,7 +368,9 @@ export class ExtractionService {
     this.mediaControllers.add(controller);
     const timeout = setTimeout(() => controller.abort(), 20_000);
     try {
-      const image = await this.dependencies.image(stored.asset.url, {
+      const image = await this.adapterFor(
+        this.results.get(stored.extractionId)!.value.platform,
+      ).image(stored.asset.url, {
         signal: controller.signal,
         maxBytes: this.options.maxImageBytes ?? 16 * 1024 * 1024,
       });
@@ -512,7 +521,8 @@ export class ExtractionService {
       let file: FileInfo;
       if (stored.asset.kind === "video") {
         const result = this.results.get(stored.extractionId)!.value;
-        const dependencies = await this.dependencies.check();
+        const adapter = this.adapterFor(result.platform);
+        const dependencies = await adapter.check();
         if (
           Object.values(dependencies).some(
             (dependency) => !dependency.available,
@@ -523,7 +533,7 @@ export class ExtractionService {
             "missing_dependency",
             "Video downloads require yt-dlp and FFmpeg. Install both and restart the server.",
           );
-        file = await this.dependencies.video({
+        file = await adapter.video({
           url: result.canonicalUrl,
           outputDir: job.directory,
           signal: job.controller.signal,
@@ -544,7 +554,9 @@ export class ExtractionService {
             "invalid_asset",
             "This asset has no downloadable source.",
           );
-        const image = await this.dependencies.image(stored.asset.url, {
+        const image = await this.adapterFor(
+          this.results.get(stored.extractionId)!.value.platform,
+        ).image(stored.asset.url, {
           signal: job.controller.signal,
           maxBytes: budget,
         });

@@ -21,7 +21,7 @@ const app = createHttpApp(service, {
   allowDevOrigins: process.env.NODE_ENV !== "production",
 });
 const server = app.listen(4310, "127.0.0.1", () => {
-  console.log("YouTube extraction server: http://127.0.0.1:4310 · MCP: /mcp");
+  console.log("Media Extractor Tool server: http://127.0.0.1:4310 · MCP: /mcp");
 });
 server.on("error", () => {
   console.error(

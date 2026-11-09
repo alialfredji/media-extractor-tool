@@ -86,7 +86,7 @@ export function previewGateway(options: {
       );
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       res.end(
-        '<!doctype html><html lang="en"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Private YouTube Extractor preview</title><main style="font:18px/1.6 system-ui;max-width:36rem;margin:12vh auto;padding:24px"><h1>Private preview</h1><p>Open the private sign-in link in your reminder to try YouTube Extractor.</p><p>This preview expires automatically.</p></main></html>',
+        '<!doctype html><html lang="en"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Private Media Extractor Tool preview</title><main style="font:18px/1.6 system-ui;max-width:36rem;margin:12vh auto;padding:24px"><h1>Private preview</h1><p>Open the private sign-in link in your reminder to try Media Extractor Tool.</p><p>This preview expires automatically.</p></main></html>',
       );
       return;
     }
@@ -166,7 +166,7 @@ if (
 ) {
   const root = resolve(import.meta.dirname, "..");
   const token = randomBytes(32).toString("hex");
-  const hostname = "tunnel-4311.alfredji.com";
+  const hostname = process.env.PREVIEW_HOSTNAME ?? "tunnel-4311.alfredji.com";
   const expiresAt = Date.now() + 75 * 60 * 1000;
   await mkdir(resolve(root, "data"), { recursive: true });
   await writeFile(

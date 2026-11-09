@@ -21,7 +21,7 @@ export const extractionSchema = z.object({
   extractedAt: z.string(),
   submittedUrl: z.string(),
   canonicalUrl: z.string(),
-  platform: z.literal("youtube"),
+  platform: z.string().regex(/^[a-z][a-z0-9-]*$/),
   objectId: z.string(),
   kind: z.enum(["video", "short", "post"]),
   title: z.string().nullable(),

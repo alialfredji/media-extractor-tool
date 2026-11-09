@@ -85,3 +85,13 @@ Read-only reference: `/Users/alialfredji/dev/projects/save-for-later`.
 - `mobile/lib/capture/pipeline.mjs`: source adapter boundary; persistence/transcription coupling is intentionally excluded.
 
 The new packages import local shared contracts, not files from the reference checkout. No reference files are modified.
+
+## 9 November 2026: generic platform foundation
+
+Moved the original Git repository (including history and existing local preview/canvas work) to `~/dev/projects/media-extractor-tool`. Added the adapter registry and platform-directed extraction/image/download routing, the generic `extract_media` MCP tool, and preserved `extract_youtube` compatibility. Only YouTube is registered. The fixture suite includes a second synthetic adapter to verify dispatch and asset routing; this is not a supported provider.
+
+Live `scripts/live-verify.ts` passed metadata extraction for one video, one Short and three Community posts. Video and Short captions were available. Image reads returned actual JPEG/PNG bytes for the four sources with images. This run did not request video downloads or prove current playback. Earlier provider/download evidence above remains historical.
+
+Use the declared Node runtime: the shell default Node 20 fails loading the installed Undici version. Validation used Node 26.13.0 with the Homebrew bin directory first in PATH. Hosting, preview automation and Hermes are not provisioned by this change.
+
+Foundation validation passed: `npm run check` completed with 54 fixture/integration tests, 15 Playwright browser tests, TypeScript, ESLint, formatting, production build and secret scanning. Git history and exact staged content also passed gitleaks before publication.

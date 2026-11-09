@@ -28,7 +28,7 @@ try {
     const startedAt = Date.now();
     try {
       await page.goto("http://127.0.0.1:5173");
-      await page.getByLabel("YouTube URL", { exact: true }).fill(url);
+      await page.getByLabel("Media URL", { exact: true }).fill(url);
       await page.getByRole("button", { name: "Extract", exact: true }).click();
       await page
         .getByRole("region", { name: "Extraction result" })

@@ -25,7 +25,7 @@ async function extract(
   page: Page,
   url = "https://www.youtube.com/watch?v=jNQXAC9IVRw",
 ) {
-  await page.getByLabel("YouTube URL", { exact: true }).fill(url);
+  await page.getByLabel("Media URL", { exact: true }).fill(url);
   await page.getByRole("button", { name: "Extract", exact: true }).click();
   await expect(
     page.getByRole("region", { name: "Extraction result" }),
@@ -38,7 +38,7 @@ test("uses a monochrome theme, respects the system and remembers the selected mo
   await setup(page, fixture());
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(
-    page.getByRole("heading", { name: "Media Extractor", exact: true }),
+    page.getByRole("heading", { name: "Media Extractor Tool", exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Switch to light mode" }).click();
   await page.reload();
@@ -209,10 +209,10 @@ test("rejects unsupported URLs before a network extraction", async ({
     return route.abort();
   });
   await page
-    .getByLabel("YouTube URL", { exact: true })
+    .getByLabel("Media URL", { exact: true })
     .fill("https://127.0.0.1/private");
   await page.getByRole("button", { name: "Extract", exact: true }).click();
-  await expect(page.getByLabel("YouTube URL", { exact: true })).toHaveAttribute(
+  await expect(page.getByLabel("Media URL", { exact: true })).toHaveAttribute(
     "aria-invalid",
     "true",
   );

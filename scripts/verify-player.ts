@@ -16,7 +16,7 @@ page.on("request", (request) => {
 try {
   await page.goto(base);
   await page
-    .getByLabel("YouTube URL", { exact: true })
+    .getByLabel("Media URL", { exact: true })
     .fill("https://www.youtube.com/watch?v=bls8ZJ_INMQ");
   await page.getByRole("button", { name: "Extract", exact: true }).click();
   await page

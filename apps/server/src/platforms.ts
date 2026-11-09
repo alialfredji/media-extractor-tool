@@ -1,0 +1,41 @@
+import type { Extraction } from "@extractor/contracts";
+import {
+  extractYoutube,
+  identifyYouTubeUrl,
+  safeImageFetch,
+  downloadVideo,
+  checkDependencies,
+} from "@extractor/youtube";
+
+/** Platform implementations own URL validation and all provider network access. */
+export interface PlatformAdapter {
+  id: string;
+  identify: (url: string) => { canonicalUrl: string };
+  extract: (
+    input: Parameters<typeof extractYoutube>[0],
+    options: Parameters<typeof extractYoutube>[1],
+  ) => Promise<Extraction>;
+  image: typeof safeImageFetch;
+  video: typeof downloadVideo;
+  check: typeof checkDependencies;
+}
+export const youtubeAdapter: PlatformAdapter = {
+  id: "youtube",
+  identify: identifyYouTubeUrl,
+  extract: extractYoutube,
+  image: safeImageFetch,
+  video: downloadVideo,
+  check: checkDependencies,
+};
+// Add a platform here only when its bounded integration is implemented and tested.
+export const platformAdapters: readonly PlatformAdapter[] = [youtubeAdapter];
+export function resolvePlatform(url: string, adapters = platformAdapters) {
+  for (const adapter of adapters) {
+    try {
+      return { adapter, identity: adapter.identify(url) };
+    } catch {
+      /* Try next supported platform. */
+    }
+  }
+  throw new Error("Unsupported platform URL");
+}
