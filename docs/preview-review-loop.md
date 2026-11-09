@@ -40,7 +40,9 @@ checks all DNS answers for public addresses, and pins the connect address. Node
 HTTP and the existing bounded yt-dlp loopback guard use this relay. Raw app and
 subprocess connections have no internet route. Existing validation, cancellation,
 resource limits, artifact containment and FFmpeg file-only restrictions remain.
-Services have CPU/memory/PID limits, read-only roots, no added capabilities and
+Services have CPU/memory/PID limits and read-only roots. App/relay drop all
+capabilities; the official Caddy executable requires NET_BIND_SERVICE in its
+bounding set even at port 8080. All services have
 bounded logs (two 5 MiB files each). Unrelated routes/runtime state are preserved.
 
 ## Controller and feedback
@@ -64,6 +66,13 @@ and the controller's nonblocking lock. Closed/expired previews stop and their
 exact route moves to a recoverable backup. App expiry also denies access between
 polls. Source worktrees/images/tokens remain for manual rollback; reclaim only
 these recorded resources after review. Never prune unrelated images/volumes.
+
+After a successful manual pass, install the dedicated scheduler with
+`python3 deploy/install_schedule.py --config <private-config.json>`. Initial
+`notifications_enabled: false` holds notifications until actual client delivery
+is verified. The controller also tests live extraction and image bytes before a
+ready event. The public probe sends an explicit User-Agent because this zone's
+Cloudflare browser-integrity check rejects Python's default User-Agent.
 
 Ali comments `/extractor revise <change>` or submits a changes-requested review
 with a body. Other authors and ordinary discussion do not become instructions.

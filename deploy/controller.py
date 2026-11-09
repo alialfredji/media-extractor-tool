@@ -87,13 +87,13 @@ def feedback(pr, comments, reviews, since):
 
 def probe(url, token, expected):
     try:
-        urllib.request.urlopen(url + "/api/deployment", timeout=20)
+        urllib.request.urlopen(urllib.request.Request(url + "/api/deployment", headers={"User-Agent": "Mozilla/5.0 (compatible; MediaExtractorPreview/1.0)"}), timeout=20)
     except urllib.error.HTTPError as error:
         if error.code != 401:
             raise RuntimeError("Public authentication challenge failed") from None
     else:
         raise RuntimeError("Unauthenticated preview was exposed")
-    req = urllib.request.Request(url + "/api/deployment", headers={"Authorization": "Bearer " + token})
+    req = urllib.request.Request(url + "/api/deployment", headers={"Authorization": "Bearer " + token, "User-Agent": "Mozilla/5.0 (compatible; MediaExtractorPreview/1.0)"})
     with urllib.request.urlopen(req, timeout=30) as response:
         deployed = json.load(response)
     if deployed["sha"] != expected:
@@ -101,7 +101,7 @@ def probe(url, token, expected):
 
 
 def media_probe(url, token):
-    headers = {"Authorization": "Bearer " + token, "Content-Type": "application/json"}
+    headers = {"Authorization": "Bearer " + token, "Content-Type": "application/json", "User-Agent": "Mozilla/5.0 (compatible; MediaExtractorPreview/1.0)"}
     req = urllib.request.Request(url + "/api/extractions", data=json.dumps({"url": "https://www.youtube.com/watch?v=jNQXAC9IVRw"}).encode(), headers=headers)
     with urllib.request.urlopen(req, timeout=75) as response:
         extraction = json.load(response)
@@ -192,6 +192,7 @@ class Controller:
         env_file.chmod(0o600)
         record = {"sha": sha, "host": host, "envFile": str(env_file), "expiry": expiry,
                   "project": project, "status": "deploying", "lastNotified": prior.get("lastNotified") if prior else None}
+        record["lastFailureNotified"] = (prior or {}).get("lastFailureNotified")
         # Record attempts before mutation, preserving a rollback environment.
         rollback = ({k: prior[k] for k in ["envFile", "sha", "status", "host", "project", "expiry"]}
                     if prior and prior.get("status") == "deployed" else (prior or {}).get("rollback"))
@@ -270,7 +271,7 @@ class Controller:
                 print(f"PR #{number}: deployed {sha[:8]}")
             except Exception as error:
                 record = self.state["previews"].get(str(number), {})
-                if record.get("lastFailureNotified") != sha:
+                if self.config.get("notifications_enabled", False) and record.get("lastFailureNotified") != sha:
                     self.notify(f"YouTube preview deployment failed for PR #{number}, revision {sha}. The latest revision is not ready. Any older preview is not this revision. Check the controller logs.")
                     record["lastFailureNotified"] = sha
                     self.save()

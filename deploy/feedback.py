@@ -10,7 +10,7 @@ import fcntl
 import json
 from pathlib import Path
 import re
-from controller import atomic
+from controller import atomic, api, checked
 
 
 def main():
@@ -44,6 +44,9 @@ def main():
                 parser.error("Only the claiming worker can complete this task")
             if not args.sha or not re.fullmatch(r"[a-f0-9]{40}", args.sha) or args.sha == event["observedHead"]:
                 parser.error("Supply the new checked revision SHA")
+            pr = api(f"pulls/{event['pr']}")
+            if pr["head"]["sha"] != args.sha or pr["head"]["ref"] != event["branch"] or not checked(args.sha):
+                parser.error("The same PR branch must have successful checks at the supplied current SHA")
             event.update(status="completed", revisedSha=args.sha)
         event["updatedAt"] = dt.datetime.now(dt.timezone.utc).isoformat()
         atomic(path, event)
