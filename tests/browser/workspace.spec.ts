@@ -44,6 +44,9 @@ test("shows the served revision at phone and desktop widths", async ({
     }),
   );
   await page.reload();
+  await expect(
+    page.getByRole("group", { name: "Preview revision" }),
+  ).toBeVisible();
   for (const width of [320, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(page.getByLabel("Preview revision")).toContainText(

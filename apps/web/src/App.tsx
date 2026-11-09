@@ -1016,6 +1016,7 @@ export function App() {
         {deployment && (
           <div
             className="flex flex-wrap items-center gap-2 pb-4"
+            role="group"
             aria-label="Preview revision"
           >
             <Badge variant="secondary">{deployment.platform} preview</Badge>
