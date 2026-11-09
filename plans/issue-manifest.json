@@ -1,0 +1,72 @@
+[
+  {
+    "slug": "youtube",
+    "title": "Verify YouTube baseline and integrate shared missing-caption speech",
+    "file": "plans/youtube.md",
+    "number": 8,
+    "url": "https://github.com/alialfredji/media-extractor-tool/issues/8"
+  },
+  {
+    "slug": "instagram",
+    "title": "Integrate Instagram extraction adapter",
+    "file": "plans/instagram.md",
+    "number": 1,
+    "url": "https://github.com/alialfredji/media-extractor-tool/issues/1"
+  },
+  {
+    "slug": "tiktok",
+    "title": "Integrate TikTok extraction adapter",
+    "file": "plans/tiktok.md",
+    "number": 2,
+    "url": "https://github.com/alialfredji/media-extractor-tool/issues/2"
+  },
+  {
+    "slug": "linkedin",
+    "title": "Integrate LinkedIn extraction adapter",
+    "file": "plans/linkedin.md",
+    "number": 3,
+    "url": "https://github.com/alialfredji/media-extractor-tool/issues/3"
+  },
+  {
+    "slug": "threads",
+    "title": "Integrate Threads extraction adapter",
+    "file": "plans/threads.md",
+    "number": 4,
+    "url": "https://github.com/alialfredji/media-extractor-tool/issues/4"
+  },
+  {
+    "slug": "x",
+    "title": "Integrate X / Twitter extraction adapter",
+    "file": "plans/x.md",
+    "number": 5,
+    "url": "https://github.com/alialfredji/media-extractor-tool/issues/5"
+  },
+  {
+    "slug": "reddit",
+    "title": "Integrate Reddit extraction adapter",
+    "file": "plans/reddit.md",
+    "number": 6,
+    "url": "https://github.com/alialfredji/media-extractor-tool/issues/6"
+  },
+  {
+    "slug": "substack",
+    "title": "Integrate Substack extraction adapter",
+    "file": "plans/substack.md",
+    "number": 7,
+    "url": "https://github.com/alialfredji/media-extractor-tool/issues/7"
+  },
+  {
+    "slug": "shared-speech",
+    "title": "Implement shared backend transcription and local speech feasibility",
+    "file": "plans/shared-speech.md",
+    "number": 9,
+    "url": "https://github.com/alialfredji/media-extractor-tool/issues/9"
+  },
+  {
+    "slug": "preview-and-review-loop",
+    "title": "Prove protected mac13 previews and Hermes PR feedback loop",
+    "file": "plans/preview-and-review-loop.md",
+    "number": 10,
+    "url": "https://github.com/alialfredji/media-extractor-tool/issues/10"
+  }
+]

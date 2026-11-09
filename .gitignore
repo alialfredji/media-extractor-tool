@@ -11,6 +11,3 @@ playwright-report/
 cookies*
 credentials*
 .DS_Store
-
-# Local execution plans; GitHub issues hold the assignable copies.
-/plans/
