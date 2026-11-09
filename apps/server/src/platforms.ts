@@ -5,6 +5,7 @@ import {
   safeImageFetch,
   downloadVideo,
   checkDependencies,
+  acquireAudio,
 } from "@extractor/youtube";
 
 /** Platform implementations own URL validation and all provider network access. */
@@ -18,6 +19,7 @@ export interface PlatformAdapter {
   image: typeof safeImageFetch;
   video: typeof downloadVideo;
   check: typeof checkDependencies;
+  audio?: typeof acquireAudio;
 }
 export const youtubeAdapter: PlatformAdapter = {
   id: "youtube",
@@ -26,6 +28,7 @@ export const youtubeAdapter: PlatformAdapter = {
   image: safeImageFetch,
   video: downloadVideo,
   check: checkDependencies,
+  audio: acquireAudio,
 };
 // Add a platform here only when its bounded integration is implemented and tested.
 export const platformAdapters: readonly PlatformAdapter[] = [youtubeAdapter];

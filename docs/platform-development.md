@@ -8,6 +8,8 @@ Implement a package under `packages/<platform>/` and export a `PlatformAdapter` 
 
 Register the completed adapter once in `platformAdapters`. Do not add placeholder enabled adapters. Provider-specific network rules belong in that package; never reuse YouTube host permissions for another platform. Dependencies may be shared only when the behavior and security rules really match.
 
+The optional `audio` operation resolves the exact source asset ID from a stored extraction and its canonical URL, returning a bounded contained media file, duration and probed audio presence. A multi-video adapter must resolve the selected asset rather than reuse another video's root URL. Keep acquisition in the platform package and speech in the shared backend; see [the speech contract](TRANSCRIPTION.md). Missing audio resolution is explicit and never falls back to another platform's host permissions.
+
 The current extraction shape carries YouTube-era fields (`channelId`, chapters, video relations and video/short/post kinds), and acquisition method signatures follow the first adapter. Nullable fields remain null when unavailable. Propose bounded shared changes when a platform needs audio, carousels, new object kinds or author identifiers. Do not invent values to satisfy the schema. Coordinate those changes before implementation; don't rewrite every adapter in parallel. Add platform-aware UI rendering instead of passing non-YouTube URLs to the YouTube player.
 
 ## Issue and PR acceptance
