@@ -39,7 +39,9 @@ services:
       interval: 15s
       timeout: 5s
       retries: 4
-    networks: [isolated]
+    networks:
+      isolated:
+        aliases: ["${PREVIEW_PROJECT}-app"]
     logging: &logging
       driver: json-file
       options: { max-size: 5m, max-file: "2" }
@@ -60,7 +62,18 @@ services:
     logging: *logging
   gateway:
     image: caddy:2.10-alpine
-    command: [caddy, reverse-proxy, --from, ":8080", --to, "app:4310"]
+    command:
+      [
+        caddy,
+        reverse-proxy,
+        --from,
+        ":8080",
+        --to,
+        "${PREVIEW_PROJECT}-app:4310",
+      ]
+    depends_on:
+      app:
+        condition: service_healthy
     restart: unless-stopped
     read_only: true
     cap_drop: [ALL]
@@ -72,6 +85,15 @@ services:
     cpus: 0.25
     pids_limit: 64
     tmpfs: [/config, /data]
+    healthcheck:
+      test:
+        [
+          CMD-SHELL,
+          "wget -S -O /dev/null --header 'Host: ${PREVIEW_HOST}' http://127.0.0.1:8080/api/deployment 2>&1 | grep -q '401 Unauthorized'",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     networks:
       isolated:
       edge:

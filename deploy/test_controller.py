@@ -1,6 +1,9 @@
 import importlib.util
 from pathlib import Path
 import unittest
+import datetime as dt
+import json
+import tempfile
 from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location("controller", Path(__file__).with_name("controller.py"))
@@ -9,6 +12,41 @@ spec.loader.exec_module(c)
 
 
 class ControllerTests(unittest.TestCase):
+    def test_successful_poll_notifies_and_queues_feedback_once(self):
+        sha = "a" * 40
+        pr = {"number": 13, "state": "open", "html_url": "https://github.com/" + c.REPO + "/pull/13",
+              "user": {"login": c.OWNER}, "labels": [{"name": c.LABEL}],
+              "head": {"sha": sha, "ref": "shared/preview-review-loop", "repo": {"full_name": c.REPO}}}
+        comment = {"id": 123, "user": {"login": c.OWNER}, "body": "/extractor revise Improve label",
+                   "created_at": "2026-11-09T12:00:00Z", "html_url": "https://example.test/comment"}
+        with tempfile.TemporaryDirectory() as temporary, patch.object(c, "PLATFORM", Path(temporary).resolve()):
+            root = Path(temporary).resolve() / "apps/media-extractor"
+            root.mkdir(parents=True)
+            control = c.Controller({"root": str(root), "allowed_prs": [13], "hermes_target": "slack:test",
+                                    "feedback_since": "2026-11-09T00:00:00Z", "notifications_enabled": True})
+            control.secret_dir.mkdir(parents=True)
+            (control.secret_dir / "pr-13.token").write_text("a" * 43)
+            control.state["previews"]["13"] = {"sha": sha, "host": "extractor-youtube-pr-13.alfredji.com",
+                "expiry": (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=1)).isoformat(), "status": "deployed"}
+            def commands(args, **kwargs):
+                return json.dumps([[comment]] if "/comments?" in args[-1] else [[]])
+            with patch.object(c, "api", return_value=pr), patch.object(c, "checked", return_value=True), \
+                 patch.object(c, "run", side_effect=commands), patch.object(c, "probe"), patch.object(c, "media_probe"), \
+                 patch.object(control, "notify") as notify, patch.object(control, "deploy") as deploy:
+                control.poll()
+                control.poll()
+                self.assertEqual(notify.call_count, 1)
+                deploy.assert_not_called()
+                self.assertEqual(control.state["processed"], ["comment-123"])
+                queued = json.loads((root / "state/feedback/comment-123.json").read_text())
+                self.assertEqual(queued["observedHead"], sha)
+                # A new unverified revision must not inherit the old ready event.
+                pr["head"]["sha"] = "b" * 40
+                with patch.object(c, "checked", return_value=False):
+                    control.poll()
+                self.assertEqual(notify.call_count, 1)
+                deploy.assert_not_called()
+
     def test_only_explicit_owner_feedback_becomes_a_revision_task(self):
         pr = {"number": 12, "head": {"sha": "a" * 40, "ref": "shared/preview-review-loop"}}
         def comment(id, author, body):

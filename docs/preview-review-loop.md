@@ -37,7 +37,11 @@ Cloudflare → existing Caddy → per-preview gateway → app. The app joins onl
 internal network, with no published host ports. A separate CONNECT relay joins
 internal and edge networks, accepts only HTTPS/443 to YouTube/media domains,
 checks all DNS answers for public addresses, and pins the connect address. Node
-HTTP and the existing bounded yt-dlp loopback guard use this relay. Raw app and
+HTTP and the existing bounded yt-dlp loopback guard use this relay. In deployed
+mode the relay performs public DNS validation and address pinning; the internal
+app cannot resolve public DNS. Local mode retains its original pinned resolver.
+Gateway upstream names are unique to each preview so shared edge-network service
+aliases cannot resolve to another application. Raw app and
 subprocess connections have no internet route. Existing validation, cancellation,
 resource limits, artifact containment and FFmpeg file-only restrictions remain.
 Services have CPU/memory/PID limits and read-only roots. App/relay drop all

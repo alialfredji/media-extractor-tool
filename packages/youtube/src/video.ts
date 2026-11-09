@@ -157,10 +157,12 @@ export async function startDownloadProxy(
         if (!/^[A-Za-z0-9.-]+:443$/.test(authority))
           throw new Error("HTTPS tunnels only.");
         const url = validateHost(`https://${authority}`, "download");
-        const addresses = await resolvePublic(url.hostname, signal);
+        const proxy = egressProxy();
+        const addresses = proxy
+          ? []
+          : await resolvePublic(url.hostname, signal);
         signal.throwIfAborted();
         if (client.destroyed) return;
-        const proxy = egressProxy();
         const upstream = proxy
           ? await proxyTunnel(proxy, authority, signal)
           : connect({

@@ -12,6 +12,18 @@ SLOTS = threading.BoundedSemaphore(32)
 PAGE = {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com",
         "youtu.be", "youtube-nocookie.com", "www.youtube-nocookie.com"}
 SUFFIXES = ("ytimg.com", "ggpht.com", "googleusercontent.com", "googlevideo.com")
+DENIED = tuple(ipaddress.ip_network(value) for value in (
+    "0.0.0.0/8", "10.0.0.0/8", "100.64.0.0/10", "127.0.0.0/8", "169.254.0.0/16",
+    "172.16.0.0/12", "192.0.0.0/24", "192.0.2.0/24", "192.168.0.0/16",
+    "198.18.0.0/15", "198.51.100.0/24", "203.0.113.0/24", "224.0.0.0/4", "240.0.0.0/4",
+    "2001::/32", "2001:db8::/32", "2001:10::/28", "2001:20::/28", "2002::/16"))
+
+
+def public_address(value):
+    address = ipaddress.ip_address(value)
+    if not address.is_global or any(address.version == net.version and address in net for net in DENIED):
+        return False
+    return address.version == 4 or address in ipaddress.ip_network("2000::/3")
 
 
 def allowed(host):
@@ -21,7 +33,7 @@ def allowed(host):
 
 def destinations(host):
     addresses = socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
-    if not addresses or any(not ipaddress.ip_address(row[4][0]).is_global
+    if not addresses or any(not public_address(row[4][0])
                             for row in addresses):
         raise ValueError("Non-public destination")
     return sorted(addresses, key=lambda row: row[0] != socket.AF_INET)

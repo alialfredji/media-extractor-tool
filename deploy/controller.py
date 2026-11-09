@@ -31,6 +31,11 @@ def run(args, cwd=None, env=None, timeout=900):
     result = subprocess.run([str(x) for x in args], cwd=cwd, env=env,
                             capture_output=True, text=True, timeout=timeout)
     if result.returncode:
+        log = PLATFORM / "apps/media-extractor/state/last-command-error.log"
+        if log.parent.is_dir():
+            fd = os.open(log, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(fd, "w") as stream:
+                stream.write((result.stdout + result.stderr)[-50_000:])
         # Do not repeat tool output: it can contain credentials or provider URLs.
         raise RuntimeError(f"{Path(str(args[0])).name} {args[1]} failed (exit {result.returncode})")
     return result.stdout
@@ -214,6 +219,14 @@ class Controller:
             return record
         except Exception:
             record["status"] = "failed"
+            try:
+                logs = self.compose(record, "logs", "--no-color", "--tail", "40")
+                log = self.root / f"state/failed-{number}-{sha}.log"
+                fd = os.open(log, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+                with os.fdopen(fd, "w") as stream:
+                    stream.write(logs[-50_000:])
+            except Exception:
+                pass
             if rollback:
                 try:
                     self.compose(rollback, "up", "-d", "--no-build", "--wait", "--wait-timeout", "120")

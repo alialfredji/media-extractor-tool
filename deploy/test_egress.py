@@ -9,6 +9,11 @@ spec.loader.exec_module(egress)
 
 
 class EgressTests(unittest.TestCase):
+    def test_matches_the_local_guard_for_transition_and_special_addresses(self):
+        for value in ["192.0.0.9", "2002:7f00:1::", "2001::1", "2001:20::1", "::ffff:127.0.0.1"]:
+            self.assertFalse(egress.public_address(value))
+        for value in ["8.8.8.8", "2606:4700:4700::1111"]:
+            self.assertTrue(egress.public_address(value))
     def test_exact_domains_only(self):
         for host in ["www.youtube.com", "i.ytimg.com", "rr1.googlevideo.com"]:
             self.assertTrue(egress.allowed(host))

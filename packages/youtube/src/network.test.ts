@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { lookup } from "node:dns/promises";
-import { Agent, fetch } from "undici";
+import { Agent, ProxyAgent, fetch } from "undici";
 import { safeFetch, resolvePublic } from "./network";
 vi.mock("node:dns/promises", () => ({ lookup: vi.fn() }));
 vi.mock("undici", () => ({
@@ -9,13 +9,30 @@ vi.mock("undici", () => ({
       destroy = vi.fn(async () => {});
     },
   ),
+  ProxyAgent: vi.fn(
+    class {
+      destroy = vi.fn(async () => {});
+    },
+  ),
   fetch: vi.fn(),
 }));
 beforeEach(() => {
+  vi.unstubAllEnvs();
   vi.clearAllMocks();
   vi.mocked(lookup).mockResolvedValue([
     { address: "8.8.8.8", family: 4 },
   ] as any);
+});
+it("uses the isolated public-DNS relay without requiring app-container DNS, retaining host validation", async () => {
+  vi.stubEnv("EXTRACTOR_EGRESS_PROXY", "http://egress:3128");
+  vi.mocked(fetch).mockResolvedValue(new Response("ok") as any);
+  await safeFetch("https://www.youtube.com/watch?v=jNQXAC9IVRw");
+  expect(lookup).not.toHaveBeenCalled();
+  expect(ProxyAgent).toHaveBeenCalledWith("http://egress:3128/");
+  expect(Agent).not.toHaveBeenCalled();
+  await expect(safeFetch("https://127.0.0.1/private")).rejects.toThrow(/host/);
+  expect(fetch).toHaveBeenCalledTimes(1);
+  vi.unstubAllEnvs();
 });
 it("rejects a DNS answer containing any private address before connecting", async () => {
   vi.mocked(lookup).mockResolvedValue([

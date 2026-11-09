@@ -151,7 +151,10 @@ export async function safeFetch(
   for (let redirect = 0; redirect <= 4; redirect++) {
     signal.throwIfAborted();
     const url = validateHost(current, options.kind ?? "page");
-    const addresses = await resolvePublic(url.hostname, signal);
+    const proxy = egressProxy();
+    // Internal-only containers cannot resolve public DNS. The only egress
+    // relay resolves, rejects non-public/mixed answers and pins its socket.
+    const addresses = proxy ? [] : await resolvePublic(url.hostname, signal);
     signal.throwIfAborted();
     const pinned = ((_host: string, opts: any, callback: any) =>
       opts.all
@@ -161,7 +164,6 @@ export async function safeFetch(
             addresses[0].address,
             addresses[0].family,
           )) as LookupFunction;
-    const proxy = egressProxy();
     const dispatcher = proxy
       ? new ProxyAgent(proxy.href)
       : new Agent({
