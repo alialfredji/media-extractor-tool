@@ -1,0 +1,118 @@
+# Private mac13 PR previews
+
+Issue #10 starts with existing YouTube and Codex CLI, as requested by Ali.
+Other platforms and speech remain separate work. A running preview does not prove
+a completed feedback cycle or authorize merge/stable promotion.
+
+## Runtime and authentication
+
+Local startup retains `127.0.0.1:4310` and `data/artifacts`. Configure listener,
+port and absolute storage with `EXTRACTOR_HOST`, `EXTRACTOR_PORT`, and
+`EXTRACTOR_DATA_DIR`. Remote startup additionally requires an HTTPS origin
+(`EXTRACTOR_PUBLIC_ORIGIN`), `EXTRACTOR_TOKEN_FILE` (43–128 URL-safe characters),
+`EXTRACTOR_EXPIRES_AT` (within seven days), and `EXTRACTOR_EGRESS_PROXY`.
+Setting a proxy variable alone does not establish a process network boundary;
+use the isolated Compose deployment below.
+
+Browser sign-in uses native HTTP authentication: username `preview`, password
+from the private token file. MCP and file clients use `Authorization: Bearer ...`.
+All UI/API/MCP/artifact routes share authentication. Resource URLs alone do not
+grant access; download with the same header. Tokens never appear in URLs,
+notifications or logs. Host/Origin are exact; forwarded headers are not trusted.
+`EXTRACTOR_REVISION`/`EXTRACTOR_PR` label the served SHA in UI and `/api/deployment`.
+
+## Verified server layout
+
+- Root: `/Users/admin/dev/personal-server/apps/media-extractor`.
+- Repository: `repo/`; detached source worktrees: `worktrees/pr-<N>-<SHA>/`.
+- Trusted installation: `controller/`. Never execute deployment/controller code
+  from a moving PR branch. Build uses its trusted Dockerfile/Compose.
+- Private config/token files: `/Users/admin/dev/personal-server/secrets/apps/media-extractor/`.
+  Directory 0700, files 0600; runtime UID/GID match the host service account.
+- State/lock/feedback: app `state/`. Each preview gets its own 1536 MiB tmpfs;
+  restart discards in-memory jobs and files. No database or durable media history.
+- Compose project `extractor-pr-<N>`, hostname `extractor-youtube-pr-<N>.alfredji.com`.
+
+Cloudflare → existing Caddy → per-preview gateway → app. The app joins only an
+internal network, with no published host ports. A separate CONNECT relay joins
+internal and edge networks, accepts only HTTPS/443 to YouTube/media domains,
+checks all DNS answers for public addresses, and pins the connect address. Node
+HTTP and the existing bounded yt-dlp loopback guard use this relay. Raw app and
+subprocess connections have no internet route. Existing validation, cancellation,
+resource limits, artifact containment and FFmpeg file-only restrictions remain.
+Services have CPU/memory/PID limits, read-only roots, no added capabilities and
+bounded logs (two 5 MiB files each). Unrelated routes/runtime state are preserved.
+
+## Controller and feedback
+
+Run trusted `deploy/controller.py --config <private-config.json>` manually first.
+Config: `root`, `allowed_prs` (one initially, at most two), verified `hermes_target`
+and UTC `feedback_since`. Selected PRs require label `extractor-preview`, Ali's
+ownership and a same-repository head. The latest `check` run must pass for the
+exact head SHA. The controller checks that head again after build/deployment,
+verifies unauthenticated denial and authenticated public SHA, then notifies.
+Failures are reported honestly and attempt to restore a known-good environment.
+An old rollback preview never becomes a ready event for a failed new revision.
+
+Hermes delivery uses installed `hermes send --to ... --file ... --quiet`, without
+an LLM call or changing planning routines. Persisted `lastNotified` deduplicates
+successful polls per PR/SHA. A crash between delivery and saving state leaves a
+small duplicate window: the CLI does not offer a transactional outbox key.
+
+Run a dedicated LaunchAgent every 300 seconds with absolute paths, private logs
+and the controller's nonblocking lock. Closed/expired previews stop and their
+exact route moves to a recoverable backup. App expiry also denies access between
+polls. Source worktrees/images/tokens remain for manual rollback; reclaim only
+these recorded resources after review. Never prune unrelated images/volumes.
+
+Ali comments `/extractor revise <change>` or submits a changes-requested review
+with a body. Other authors and ordinary discussion do not become instructions.
+Each GitHub ID is queued once with exact text, URL, branch and observed SHA.
+The owning worker explicitly consumes the private durable handoff:
+
+```sh
+python3 deploy/feedback.py list --root /Users/admin/dev/personal-server/apps/media-extractor
+python3 deploy/feedback.py claim --root /Users/admin/dev/personal-server/apps/media-extractor --id comment-123 --owner codex-preview-worker
+```
+
+The worker checks applicability to the current head, revises the same PR branch,
+runs `npm run check`, pushes, and acknowledges with `feedback.py complete --id ...
+--owner ... --sha <new-SHA>`. Polling updates the same hostname and announces the
+new checked SHA. The handoff queue does not start an unattended coding agent.
+Actual Ali feedback and a successful revision are required before claiming the
+whole loop proven. Merge and stable promotion still require Ali's approval.
+
+## Operations and rollback
+
+Private `state/controller.json` records exact environment/image/SHA/expiry.
+Use `mac13ctl status --json`, then scoped Compose `ps`/`logs --tail 80 app`.
+Stop the dedicated LaunchAgent before manual rollback. Restore the recorded
+known-good environment with:
+
+```sh
+docker compose -f <trusted>/deploy/compose.yaml --env-file <known-good-env> up -d --no-build --wait --wait-timeout 120
+```
+
+Verify the authenticated public SHA. Retirement uses this project's Compose
+`down --remove-orphans`, backs up its route and calls the platform reload script.
+No automatic merge/stable promotion, volume pruning, or unrelated route edits.
+
+## Fresh baseline — 9 November 2026
+
+Base `c01d79ce8e21dd5352e39e159be367c0bc1e57db`: `npm run check` passed
+(54 unit/integration tests, 15 browser tests, pinned secret scan).
+Live development-Mac outcomes, separate from fixtures:
+
+- `https://www.youtube.com/watch?v=jNQXAC9IVRw`: captions, JPEG and playable
+  H.264/AAC MP4 succeeded (745,940 bytes, 320×240).
+- `https://www.youtube.com/shorts/GolBkTYpHJo`: metadata/JPEG/portrait MP4
+  succeeded (21,328,233 bytes, 1080×1920); caption retrieval failed.
+- `https://www.youtube.com/post/Ugkxa-p54YTQ_wRftrCOOUSYSMwGjwElnXi1`:
+  seven image references; first image fetch failed.
+- `https://www.youtube.com/post/Ugkxx4vJhYTliHKiz3XG2JAqfixLxOnqVIa6`:
+  text and original JPEG succeeded (1,283,820 bytes, 4268×4268).
+- `https://www.youtube.com/post/UgkxTP-STltACBYAWt6jwFUIvENJGfN93yha`:
+  Community page data unreadable.
+
+These observations do not guarantee universal provider availability. Missing
+caption speech remains issue #9; general comment-body collection is unsupported.

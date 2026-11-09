@@ -1,6 +1,56 @@
 import { lookup } from "node:dns/promises";
 import { BlockList, isIP, type LookupFunction } from "node:net";
-import { Agent, fetch } from "undici";
+import { Agent, ProxyAgent, fetch } from "undici";
+import { request } from "node:http";
+import type { Socket } from "node:net";
+
+// In a remote deployment, the container has no direct egress. The separate
+// CONNECT guard independently checks domains and DNS before opening a socket.
+export function egressProxy(): URL | undefined {
+  const value = process.env.EXTRACTOR_EGRESS_PROXY;
+  if (!value) return undefined;
+  const url = new URL(value);
+  if (
+    url.protocol !== "http:" ||
+    url.username ||
+    url.password ||
+    url.pathname !== "/" ||
+    url.search ||
+    url.hash
+  )
+    throw new Error("Invalid isolated egress proxy configuration.");
+  return url;
+}
+
+export function proxyTunnel(
+  proxy: URL,
+  authority: string,
+  signal: AbortSignal,
+): Promise<Socket> {
+  signal.throwIfAborted();
+  return new Promise((accept, reject) => {
+    const req = request(proxy, {
+      method: "CONNECT",
+      path: authority,
+      signal,
+      timeout: 10_000,
+    });
+    req.on("timeout", () => req.destroy(new Error("Egress proxy timed out.")));
+    req.on("error", () =>
+      reject(new Error("Isolated egress proxy unavailable.")),
+    );
+    req.on("connect", (res, socket, head) => {
+      if (res.statusCode !== 200) {
+        socket.destroy();
+        reject(new Error("Isolated egress proxy rejected the destination."));
+      } else {
+        if (head.length) socket.unshift(head);
+        accept(socket as Socket);
+      }
+    });
+    req.end();
+  });
+}
 
 const denied = new BlockList();
 for (const [address, prefix] of [
@@ -111,9 +161,12 @@ export async function safeFetch(
             addresses[0].address,
             addresses[0].family,
           )) as LookupFunction;
-    const dispatcher = new Agent({
-      connect: { lookup: pinned, timeout: 10_000 },
-    });
+    const proxy = egressProxy();
+    const dispatcher = proxy
+      ? new ProxyAgent(proxy.href)
+      : new Agent({
+          connect: { lookup: pinned, timeout: 10_000 },
+        });
     try {
       const response = await fetch(url, {
         dispatcher,

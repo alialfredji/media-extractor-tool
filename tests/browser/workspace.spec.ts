@@ -10,6 +10,9 @@ const png = Buffer.from(
   "base64",
 );
 async function setup(page: Page, result: Extraction) {
+  await page.route("**/api/deployment", (route) =>
+    route.fulfill({ json: null }),
+  );
   await page.route("**/api/health", (route) =>
     route.fulfill({ json: { status: "ok", dependencies: {} } }),
   );
@@ -31,6 +34,33 @@ async function extract(
     page.getByRole("region", { name: "Extraction result" }),
   ).toBeVisible();
 }
+test("shows the served revision at phone and desktop widths", async ({
+  page,
+}) => {
+  await setup(page, fixture());
+  await page.route("**/api/deployment", (route) =>
+    route.fulfill({
+      json: { platform: "YouTube", pr: 12, sha: "a".repeat(40) },
+    }),
+  );
+  await page.reload();
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(page.getByLabel("Preview revision")).toContainText(
+      "YouTube preview",
+    );
+    await expect(page.getByLabel("Preview revision")).toContainText("aaaaaaaa");
+    await expect(page.getByRole("link", { name: "PR #12" })).toHaveAttribute(
+      "href",
+      "https://github.com/alialfredji/media-extractor-tool/pull/12",
+    );
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
+});
 test("uses a monochrome theme, respects the system and remembers the selected mode", async ({
   page,
 }) => {

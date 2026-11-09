@@ -11,3 +11,4 @@ playwright-report/
 cookies*
 credentials*
 .DS_Store
+__pycache__/

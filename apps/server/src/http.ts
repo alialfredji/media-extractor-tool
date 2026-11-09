@@ -9,10 +9,12 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { getInputSchema } from "@extractor/contracts";
 import { createMcpServer } from "./mcp";
 import { ExtractionService, ServiceError, publicError } from "./service";
+import { previewAccess } from "./access";
 
-function hostAllowed(req: Request) {
+function hostAllowed(req: Request, publicOrigin?: string) {
   try {
     const host = req.headers.host;
+    if (publicOrigin) return host === new URL(publicOrigin).host;
     if (!host || !/^(127\.0\.0\.1|localhost):\d+$/.test(host)) return false;
     const parsed = new URL(`http://${host}`);
     return Number(parsed.port || 80) === req.socket.localPort;
@@ -27,7 +29,18 @@ const devOrigins = new Set(["http://127.0.0.1:5173", "http://localhost:5173"]);
 
 export function createHttpApp(
   service: ExtractionService,
-  options: { webDir?: string; allowDevOrigins?: boolean } = {},
+  options: {
+    webDir?: string;
+    allowDevOrigins?: boolean;
+    publicOrigin?: string;
+    access?: { token: string; expiresAt?: number };
+    deployment?: {
+      platform: string;
+      pr: number;
+      sha: string;
+      expiresAt?: string;
+    };
+  } = {},
 ) {
   const app = express();
   app.disable("x-powered-by");
@@ -37,24 +50,29 @@ export function createHttpApp(
     res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
     res.setHeader("Cross-Origin-Resource-Policy", "same-site");
     res.setHeader("Cache-Control", "no-store");
-    if (!hostAllowed(req)) {
+    if (!hostAllowed(req, options.publicOrigin)) {
       res.status(403).json({
         error: {
           code: "forbidden_host",
-          message: "Use the local server address.",
+          message: "Use the configured server address.",
         },
       });
       return;
     }
     const origin = req.headers.origin;
     const sameOrigin =
-      origin === requestOrigin(req) ||
-      origin ===
-        `http://${req.headers.host?.startsWith("localhost:") ? "127.0.0.1" : "localhost"}:${req.socket.localPort}`;
+      origin === (options.publicOrigin ?? requestOrigin(req)) ||
+      (!options.publicOrigin &&
+        origin ===
+          `http://${req.headers.host?.startsWith("localhost:") ? "127.0.0.1" : "localhost"}:${req.socket.localPort}`);
     if (
       origin &&
       !sameOrigin &&
-      !(options.allowDevOrigins !== false && devOrigins.has(origin))
+      !(
+        !options.publicOrigin &&
+        options.allowDevOrigins !== false &&
+        devOrigins.has(origin)
+      )
     ) {
       res.status(403).json({
         error: {
@@ -73,7 +91,7 @@ export function createHttpApp(
       );
       res.setHeader(
         "Access-Control-Allow-Headers",
-        "Content-Type, Accept, MCP-Protocol-Version, MCP-Session-Id, Last-Event-ID",
+        "Content-Type, Accept, Authorization, MCP-Protocol-Version, MCP-Session-Id, Last-Event-ID",
       );
       res.setHeader("Access-Control-Expose-Headers", "MCP-Session-Id");
     }
@@ -83,6 +101,7 @@ export function createHttpApp(
     }
     next();
   });
+  if (options.access) app.use(previewAccess(options.access));
   app.use(
     express.json({
       limit: "8kb",
@@ -92,6 +111,9 @@ export function createHttpApp(
   );
   app.get("/api/health", async (_req, res) => {
     res.json(await service.health());
+  });
+  app.get("/api/deployment", (_req, res) => {
+    res.json(options.deployment ?? null);
   });
   app.post("/api/extractions", async (req, res) => {
     const controller = new AbortController();
@@ -199,7 +221,10 @@ export function createHttpApp(
     stream.pipe(res);
   });
   app.post("/mcp", async (req, res) => {
-    const server = createMcpServer(service, requestOrigin(req));
+    const server = createMcpServer(
+      service,
+      options.publicOrigin ?? requestOrigin(req),
+    );
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
       enableJsonResponse: true,

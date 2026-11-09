@@ -22,7 +22,8 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:browser": "playwright test",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run build && npm run test:browser && npm run secrets",
+    "test:deployment": "python3 -m unittest discover -s deploy -p 'test_*.py'",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run test:deployment && npm run build && npm run test:browser && npm run secrets",
     "secrets": "node scripts/secrets.mjs"
   },
   "dependencies": {

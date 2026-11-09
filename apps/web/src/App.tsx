@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import {
   Field,
   FieldError,
@@ -857,6 +858,27 @@ function ContentResult({
   );
 }
 export function App() {
+  const [deployment, setDeployment] = useState<{
+    platform: string;
+    pr: number;
+    sha: string;
+  } | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch("/api/deployment", { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((value) => {
+        if (
+          value &&
+          value.platform === "YouTube" &&
+          Number.isSafeInteger(value.pr) &&
+          /^[a-f0-9]{40}$/.test(value.sha)
+        )
+          setDeployment(value);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
   const [theme, setTheme] = useState<"light" | "dark">(() =>
     document.documentElement.dataset.theme === "dark" ? "dark" : "light",
   );
@@ -991,6 +1013,25 @@ export function App() {
             {theme === "dark" ? <Sun /> : <Moon />}
           </Button>
         </header>
+        {deployment && (
+          <div
+            className="flex flex-wrap items-center gap-2 pb-4"
+            aria-label="Preview revision"
+          >
+            <Badge variant="secondary">{deployment.platform} preview</Badge>
+            <a
+              className="text-sm underline underline-offset-4"
+              href={`https://github.com/alialfredji/media-extractor-tool/pull/${deployment.pr}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              PR #{deployment.pr}
+            </a>
+            <code className="text-sm text-muted-foreground">
+              {deployment.sha.slice(0, 8)}
+            </code>
+          </div>
+        )}
         <form onSubmit={submit} noValidate>
           <FieldGroup>
             <Field
