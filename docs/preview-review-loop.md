@@ -88,12 +88,19 @@ python3 deploy/feedback.py list --root /Users/admin/dev/personal-server/apps/med
 python3 deploy/feedback.py claim --root /Users/admin/dev/personal-server/apps/media-extractor --id comment-123 --owner codex-preview-worker
 ```
 
+When `feedback_worker` is configured as `{"board":"media-extractor","assignee":"default"}`,
+the controller creates an idempotent task on the existing Hermes dispatcher in
+the isolated `media-extractor` board. A persistent per-PR worker worktree and
+parent-task chain serialize feedback for that PR. Task runtime is capped at
+45 minutes with one attempt. Other boards and planning routines are untouched.
 The worker checks applicability to the current head, revises the same PR branch,
 runs `npm run check`, pushes, and acknowledges with `feedback.py complete --id ...
 --owner ... --sha <new-SHA>`. Polling updates the same hostname and announces the
-new checked SHA. The handoff queue does not start an unattended coding agent.
-Actual Ali feedback and a successful revision are required before claiming the
-whole loop proven. Merge and stable promotion still require Ali's approval.
+new checked SHA. Without `feedback_worker`, the durable queue supports manual
+handoff only. With it enabled, only Ali's explicit revision feedback starts the
+worker. Actual Ali feedback, worker execution and a successful revision are still
+required before claiming the whole loop proven. Merge and stable promotion
+require Ali's approval.
 
 ## Operations and rollback
 
