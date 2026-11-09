@@ -1,8 +1,8 @@
 # Project architecture
 
-The Media Extractor Tool turns public media links into usable text, captions/transcripts, images and downloadable video for people and external AI tools. Summarizing, planning, writing, repurposing and image generation happen in consuming tools. This project provides the source content and actual media access.
+Extract public-link text/media for people and external AI tools; downstream AI workflows stay outside this project.
 
-Only YouTube is implemented: videos, Shorts and Community posts. Other platforms, generated speech transcripts and durable hosting remain planned work unless separately implemented and verified. There is no database or persistent extraction history; records/jobs are in memory and downloads use local runtime storage.
+Only YouTube videos, Shorts and Community posts are implemented. Other platforms, generated speech transcripts and durable hosting remain planned. No database/history: records/jobs are in memory; downloads use local files.
 
 ## Request path
 
@@ -12,9 +12,9 @@ React browser → HTTP routes ─┐
 AI client → MCP tools ──────┘                                     └→ download tools
 ```
 
-Both transports share validation and service behavior. The service selects an enabled adapter using the submitted URL and keeps the platform identity for later asset operations. Provider-specific code validates, fetches and normalizes content. Shared contracts define the data passed between layers. The browser renders the result; MCP exposes bounded text, image content and resource links.
+Both transports share validation/service behavior. The URL selects an enabled adapter; later asset operations retain that platform. Adapters validate, fetch and normalize provider content to shared contracts. The browser renders results; MCP returns bounded text, images and resource links.
 
-An extraction result is not proof that every asset downloaded successfully. Metadata, transcript availability and download jobs have their own outcomes. A file prepared on the server is not yet a file saved on the AI client's computer: verify actual retrieval when testing client workflows.
+Metadata, transcript and download outcomes are independent. A server-prepared file is not yet saved on the AI client's computer: verify actual retrieval, not just returned URLs.
 
 ## Repository map
 
@@ -48,25 +48,15 @@ plans/                       Future execution plans; reference/ holds older conc
 data/                        Ignored runtime files; not a source of durable records
 ```
 
-Unit/integration tests also live beside source as `*.test.ts`. Root `package.json` coordinates npm workspaces (`apps/*`, `packages/*`) and checks. Root TypeScript/ESLint/Prettier settings define code conventions; `tokens.css` and `DESIGN.md` define the UI baseline.
+Tests also live beside source as `*.test.ts`. Root `package.json` coordinates npm workspaces (`apps/*`, `packages/*`) and checks. TypeScript/ESLint/Prettier define code conventions; `tokens.css`/`DESIGN.md` define UI conventions.
 
-## Where to make a change
-
-| Change                             | Primary location          | Related boundary                                 |
-| ---------------------------------- | ------------------------- | ------------------------------------------------ |
-| Presentation or interaction        | `apps/web`                | `DESIGN.md`, shared response types               |
-| HTTP/MCP behavior or job lifecycle | `apps/server`             | Both transports must agree                       |
-| YouTube parsing or acquisition     | `packages/youtube`        | Provider policy, limits, actual media            |
-| Shared request/result shape        | `packages/contracts`      | All consuming layers and fixtures                |
-| New platform                       | New `packages/<platform>` | Registry, contracts, HTTP/MCP, UI and live proof |
-
-Prefer changes in the layer that owns the behavior. A new platform is an end-to-end slice under [platform-development.md](platform-development.md), not just a parser or a registry entry. Shared abstractions should follow proven common behavior rather than anticipating all planned platforms.
+Change the owning layer above. Shared schemas affect all consumers/fixtures. New `packages/<platform>` work is an end-to-end slice under [the platform contract](platform-development.md): registry, contracts, HTTP/MCP, UI and live proof. Share abstractions only for demonstrated common behavior.
 
 ## Build and runtime
 
-- `npm run dev` runs the TypeScript server through `tsx watch` and the Vite browser dev server together. Vite proxies `/api` and `/mcp` to the backend.
+- `npm run dev`: TypeScript server through `tsx watch` plus Vite, which proxies `/api` and `/mcp` to the backend.
 - `npm run build` produces the browser bundle in `apps/web/dist`.
-- `npm start` runs the TypeScript server through `tsx` in production mode and serves the built browser files. There is no separately compiled server bundle in this workflow.
-- Runtime artifacts live under `data/artifacts`; restarting loses in-memory extraction/job records. Do not promise persistence because a file exists on disk.
+- `npm start`: production-mode server through `tsx`, serving the browser build; no separate server bundle.
+- `data/artifacts` holds runtime files; restarting loses in-memory records/jobs. Files on disk do not imply durable records.
 
-See [environment.md](environment.md) for setup and safe previews, [CONTRIBUTING.md](../CONTRIBUTING.md) for delivery, and the root/nested `AGENTS.md` files for editing rules. Plans and dated [verification records](VERIFICATION.md) provide context, not proof of present provider reliability.
+Setup/previews: [environment](environment.md). Delivery: [CONTRIBUTING](../CONTRIBUTING.md). Editing rules: root/nested `AGENTS.md`. Plans and dated [verification records](VERIFICATION.md) are not current provider proof.

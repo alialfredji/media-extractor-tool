@@ -1,11 +1,11 @@
 # Browser application
 
-Read the root [agent guide](../../AGENTS.md) and [DESIGN.md](../../DESIGN.md) before UI work.
+Read [DESIGN.md](../../DESIGN.md). Root workflow and delivery rules apply.
 
-- `src/main.tsx` mounts the app; `src/App.tsx` owns the current screen and interactions. `src/components/ui/` contains installed shadcn Base UI components; `src/lib/` holds small UI utilities.
-- Reuse component variants, Lucide icons and semantic tokens from `../../tokens.css` and `src/index.css`. Match the existing monochrome light/dark design. Add elements only when the requested flow needs them.
-- Keep the paste → inspect → copy/download flow direct. Preserve keyboard access, essential progress/error feedback, source aspect ratios and explicit download actions.
-- Call the HTTP API; do not fetch providers directly or implement extraction rules in the browser. Use shared contract types. Keep platform-specific rendering explicit: a non-YouTube URL must not reach the YouTube player.
-- Follow nearby React/TypeScript conventions. Extract focused components or helpers when useful to the change; do not turn a small UI fix into a rewrite of `App.tsx`.
-- Verify the affected flow rendered on phone and desktop, including relevant themes, loading/error states and keyboard operation. Provide a screenshot for a small change or a working protected preview for larger review; identify the revision and whether content is fixture or live.
-- Browser coverage lives in `../../tests/browser/`. Its fixtures do not establish live extraction reliability. Follow root checks and delivery requirements.
+- Entry: `src/main.tsx`; screen/state: `src/App.tsx`; controls: `src/components/ui/`; helpers: `src/lib/`.
+- Reuse shadcn Base UI variants, Lucide icons and semantic tokens (`../../tokens.css`, `src/index.css`). Keep the monochrome light/dark design; add only elements the flow needs.
+- Preserve direct paste → inspect → copy/download, keyboard access, progress/errors, aspect ratios and explicit download actions.
+- Use HTTP and shared contract types; provider fetching/extraction belongs on the server. Render by platform; never send non-YouTube URLs to its player.
+- Match nearby React/TypeScript. Extract focused components/helpers when useful; avoid rewriting `App.tsx` for a small fix.
+- Inspect phone/desktop, relevant themes, loading/errors and keyboard behavior. Provide the screenshot or protected preview required by CONTRIBUTING.
+- Browser tests: `../../tests/browser/`; fixtures do not prove live extraction.

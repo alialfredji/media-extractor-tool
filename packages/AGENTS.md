@@ -1,11 +1,11 @@
 # Shared and platform packages
 
-Read the root [agent guide](../AGENTS.md). `contracts/` defines shared data; other packages implement individual providers. Contract edits also follow [contracts/AGENTS.md](contracts/AGENTS.md).
+Root workflow applies. `contracts/` defines shared data and has [nested guidance](contracts/AGENTS.md); other packages implement providers.
 
-- For platform work, read [the development contract](../docs/platform-development.md), the relevant roadmap section and the package README. Keep one platform per issue/PR and own its implementation and tests.
-- Keep provider URL identification, network policy, parsing and acquisition in `packages/<platform>/`. Packages must not depend on browser components or transport handlers. The current adapter interface lives in `apps/server/src/platforms.ts`; coordinate bounded changes rather than redesigning it speculatively.
-- Identify supported URLs without fetching. Reject unsupported hosts, protocols, credentials and object paths; validate redirects/DNS and bound response size/time. Never borrow another provider's allowlist without establishing that it applies.
-- Return normalized contract data with honest unavailable/partial states. Do not invent metadata. Preserve media ordering and identity; later acquisition must refer to the correct asset.
-- Keep subprocess arguments controlled, network inputs constrained, output files validated, cancellation effective and temporary files cleaned. Read the YouTube README before changing its acquisition/network behavior.
-- Add helpers to shared packages only for demonstrated shared behavior; similar-looking provider rules can differ. Keep platform fixes local where possible.
-- Keep focused tests beside source (`*.test.ts`). Cover affected success, rejection and failure cases; run root checks and record current public-provider results separately. Actual downloadable/playable files are stronger evidence than metadata or a returned URL.
+- Platform work: read [the platform contract](../docs/platform-development.md), relevant roadmap section and package README. Own package/tests; one platform per issue/PR.
+- Keep URL identification, network policy, parsing and acquisition in `packages/<platform>/`, independent of UI/transports. Coordinate bounded changes to `PlatformAdapter` in `apps/server/src/platforms.ts`.
+- Identify URLs without fetching; reject unsupported hosts, protocols, credentials and paths. Validate DNS/redirects, bound response time/bytes, and establish provider-specific allowlists.
+- Normalize to shared contracts with honest unavailable/partial states; never invent metadata. Preserve asset identity/order through acquisition.
+- Control subprocess arguments/network inputs; validate output files; preserve cancellation/cleanup. Read the YouTube README before acquisition/network edits.
+- Share helpers only for demonstrated common behavior; keep provider fixes local where possible.
+- Colocate `*.test.ts` covering affected success/rejection/failure cases. Root checks and separate live proof apply; verify downloadable/playable bytes, not just metadata/URLs.

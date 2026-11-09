@@ -1,45 +1,41 @@
 # Operating environment
 
-The repository can be developed on Ali's computer, mac13 or a cloud workspace. Check the actual environment first; do not assume a personal path, SSH connection, deployment tool, provider credential or preview controller exists. Ali's task determines the target machine; follow explicit instructions when given.
+Develop locally, on mac13 or in a cloud workspace as the task directs. Verify available paths, tools, credentials and connections; do not assume Ali's machine setup exists elsewhere.
 
-## Start a session
+## Session setup
 
-1. Confirm the checkout path, branch/base revision and working-tree changes. Preserve other work. For larger changes use the isolated workflow in [CONTRIBUTING.md](../CONTRIBUTING.md).
-2. Check Node/npm versions and tools on PATH. Use Node 24 or 26, npm 11, and the root lockfile with `npm ci`. `.nvmrc` selects Node 24; use an equivalent supported runtime where NVM is unavailable.
-3. Install Playwright Chromium with `npx playwright install chromium` for browser checks. Video acquisition requires current yt-dlp with matching EJS dependencies, FFmpeg and ffprobe. Secret scanning requires gitleaks 8.30.1. See [README.md](../README.md) and the [YouTube notes](../packages/youtube/README.md).
-4. Check for existing processes/port use before starting anything. Do not stop unrelated services. Production output and `data/` belong to the checkout running them; never share writable runtime storage between previews.
+1. Confirm checkout, branch/base revision and working-tree changes. Preserve others' work; use [CONTRIBUTING](../CONTRIBUTING.md) for isolation rules.
+2. Check PATH: Node 24/26, npm 11. `.nvmrc` selects 24; use an equivalent runtime without NVM. Install from the root lockfile with `npm ci`.
+3. Browser checks need `npx playwright install chromium`. Video needs current yt-dlp/matching EJS, FFmpeg and ffprobe; secret scanning needs gitleaks 8.30.1. See [README](../README.md) and [YouTube notes](../packages/youtube/README.md).
+4. Check processes/ports before starting; do not stop unrelated services. Isolate each preview's processes, ports, build output and writable `data/`.
 
-Run workspace commands from the repository root. Use the available shell/tooling; machine-specific conveniences are not required repository dependencies. Do not commit environment files, cookies, credentials, runtime artifacts or preview sign-in links.
+Run commands from the repository root. Machine-specific conveniences are optional. Never commit environment files, cookies, credentials, runtime artifacts or preview sign-in links; never copy private sessions/credentials into cloud workspaces.
 
 ## Commands
 
-| Command                                                       | Purpose                                                   |
-| ------------------------------------------------------------- | --------------------------------------------------------- |
-| `npm ci`                                                      | Install locked workspace dependencies                     |
-| `npm run dev`                                                 | Start API/MCP and browser development servers             |
-| `npm run build` then `npm start`                              | Build browser files and serve from the backend            |
-| `npm run typecheck` / `npm run lint` / `npm run format:check` | Static checks                                             |
-| `npm test`                                                    | Vitest fixture/unit/integration tests                     |
-| `npm run test:browser`                                        | Playwright browser tests                                  |
-| `npm run secrets`                                             | Secret scanning                                           |
-| `npm run check`                                               | Full required code-change checks, including browser tests |
+- `npm run dev`: API/MCP and Vite.
+- `npm run build` then `npm start`: built UI served by the backend.
+- `npm run check`: types, lint, formatting, Vitest, build, Playwright and secrets.
+- Individual checks: `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test`, `npm run test:browser`, `npm run secrets`.
 
-Avoid root `npm run format` on a dirty tree: it formats the repository. Format only owned files when other work is present. Report missing tools, blocked network access and unexecuted checks explicitly; do not weaken validation to make the environment pass.
+Format owned files only on a dirty tree; root `npm run format` formats the repository. Report missing tools, network blocks and unexecuted checks; never weaken validation to pass.
 
-## Local ports and preview boundaries
+## Ports and previews
 
-| Port | Role                                    | Exposure                                           |
-| ---- | --------------------------------------- | -------------------------------------------------- |
-| 5173 | Vite development UI                     | Loopback; proxies API/MCP to 4310                  |
-| 4310 | Express API, local MCP `/mcp`, built UI | Loopback; unauthenticated app                      |
-| 4311 | Optional protected preview gateway      | Loopback; remote preview goes through this gateway |
+All defaults bind loopback:
 
-These are current defaults, not dynamically allocated per-worktree ports. The preview gateway defaults to backend port 4310. Concurrent previews require deliberate process, port and storage isolation; a second checkout does not supply this automatically. Do not tunnel 4310 or 5173 directly, or bind them publicly to work around remote access.
+| Port | Role                                                    |
+| ---- | ------------------------------------------------------- |
+| 5173 | Vite UI; proxies `/api` and `/mcp` to 4310              |
+| 4310 | Unauthenticated Express API, local MCP `/mcp`, built UI |
+| 4311 | Optional protected preview gateway to backend 4310      |
 
-`scripts/preview.ts` supports a temporary authenticated gateway; it does not provision a tunnel, durable hosting, PR deployment or notifications. Machine-specific controllers must be available and independently verified. See [README.md](../README.md#temporary-private-preview) and the assigned preview task before deploying. Keep MCP local and keep access secrets out of logs, PRs and screenshots.
+Ports are fixed, not allocated per checkout. Concurrent previews need deliberate isolation. Never tunnel 4310/5173 directly or bind them publicly.
 
-For mac13, use the configured server workflow when instructed; do not assume the development checkout is the deployed checkout. For cloud work, establish the environment's supported browser/preview path and preserve the same access boundaries. If that cannot be done, report the missing capability rather than publishing an unauthenticated endpoint. Do not copy Ali's private sessions or credentials into a cloud workspace.
+`scripts/preview.ts` provides a temporary authenticated gateway, not tunnels, durable hosting, PR deployment or notifications. Verify machine-specific controllers independently; read [preview setup](../README.md#temporary-private-preview) and the assigned task before deployment. Keep MCP local and access secrets out of logs, PRs and screenshots.
 
-## Verification and handoff
+On mac13, use its configured server workflow when instructed; distinguish development and deployed checkouts. In cloud environments, establish a supported browser/protected-preview path; report unavailable access instead of exposing an unauthenticated endpoint.
 
-Record the revision and where checks ran. Fixture/browser checks and current live-provider results answer different questions. For UI work, show a screenshot or working protected preview as specified in [CONTRIBUTING.md](../CONTRIBUTING.md). Identify local versus remote preview, fixture versus live content, known limits and expiry if applicable. Do not describe a localhost URL as remotely accessible.
+## Handoff
+
+Follow CONTRIBUTING's evidence rules. Record revision, check environment, fixture/live content, local/remote preview, limitations and expiry where applicable. A localhost URL alone is not remotely accessible.
