@@ -3,7 +3,7 @@ import { mkdir, rm, realpath, lstat } from "node:fs/promises";
 import { resolve, sep } from "node:path";
 import type { Extraction, Transcription } from "@extractor/contracts";
 import type { PlatformAdapter } from "../platforms";
-import { prepareAudio, type AudioChunk } from "./audio";
+import { maxSpeechWindows, prepareAudio } from "./audio";
 import { SpeechBudget } from "./budget";
 import { SpeechError, type SpeechProvider } from "./provider";
 
@@ -300,17 +300,23 @@ export class SpeechJobs {
       job.value.audioState = "available";
       job.value.phase = "preparing";
       this.hooks.changed(job.value);
-      const chunks: AudioChunk[] = await (this.options.prepare ?? prepareAudio)(
+      const chunks = await (this.options.prepare ?? prepareAudio)(
         source,
         audio.duration,
         directory,
         signal,
       );
-      if (!chunks.length || chunks.length > 48)
+      if (chunks.length > maxSpeechWindows)
         throw new SpeechError(
           "invalid_audio",
           "Audio preparation returned an invalid number of chunks.",
         );
+      if (!chunks.length) {
+        job.value.state = "no_speech";
+        job.value.reason = "No speech was detected in the audio.";
+        job.value.capturedAt = new Date(this.now()).toISOString();
+        return;
+      }
       job.value.totalChunks = chunks.length;
       job.value.phase = "transcribing";
       job.value.method = "speech";
@@ -320,37 +326,35 @@ export class SpeechJobs {
         signal.throwIfAborted();
         this.hooks.changed(job.value);
         try {
-          if (!chunk.silent) {
-            // Reserve before submission, serially across all concurrent jobs. An
-            // ambiguous network failure is not automatically retried or refunded.
-            if (this.options.provider.id === "groq")
-              await this.budget.reserve(chunk.duration);
-            signal.throwIfAborted();
-            const result = await this.options.provider.transcribe({
-              path: chunk.path,
-              duration: chunk.duration,
-              language: job.language,
-              signal,
-            });
-            signal.throwIfAborted();
-            const text = result.text.trim();
-            if (
-              [...texts, text].join(" ").length > 1_000_000 ||
-              job.value.segments.length + result.segments.length > 20_000
-            )
-              throw new SpeechError(
-                "transcript_limit",
-                "The transcript exceeds its text limit.",
-              );
-            if (text) texts.push(text);
-            job.value.segments.push(
-              ...result.segments.map((s) => ({
-                ...s,
-                start: s.start + chunk.offset,
-              })),
+          // Reserve before submission, serially across all concurrent jobs. An
+          // ambiguous network failure is not automatically retried or refunded.
+          if (this.options.provider.id === "groq")
+            await this.budget.reserve(chunk.duration);
+          signal.throwIfAborted();
+          const result = await this.options.provider.transcribe({
+            path: chunk.path,
+            duration: chunk.duration,
+            language: job.language,
+            signal,
+          });
+          signal.throwIfAborted();
+          const text = result.text.trim();
+          if (
+            [...texts, text].join(" ").length > 1_000_000 ||
+            job.value.segments.length + result.segments.length > 20_000
+          )
+            throw new SpeechError(
+              "transcript_limit",
+              "The transcript exceeds its text limit.",
             );
-            job.value.language ??= result.language;
-          }
+          if (text) texts.push(text);
+          job.value.segments.push(
+            ...result.segments.map((s) => ({
+              ...s,
+              start: s.start + chunk.offset,
+            })),
+          );
+          job.value.language ??= result.language;
           job.value.completedChunks++;
         } catch (error) {
           signal.throwIfAborted();

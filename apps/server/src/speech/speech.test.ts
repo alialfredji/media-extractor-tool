@@ -61,7 +61,7 @@ async function setup(
     async (_path, duration, directory) => {
       const path = resolve(directory, "chunk.wav");
       await writeFile(path, "audio chunk");
-      return [{ path, duration, offset: 0, silent: false }];
+      return [{ path, duration, offset: 0 }];
     },
   );
   const service = new ExtractionService({
@@ -188,14 +188,7 @@ describe("automatic speech through shared service", () => {
     expect(one.speechProvider.transcribe).not.toHaveBeenCalled();
     const two = await setup({
       speech: {
-        prepare: async (_p, duration, directory) => [
-          {
-            path: resolve(directory, "silent.wav"),
-            duration,
-            offset: 0,
-            silent: true,
-          },
-        ],
+        prepare: async () => [],
       },
     });
     expect(
@@ -292,7 +285,6 @@ describe("automatic speech through shared service", () => {
             path: resolve(directory, `chunk-${offset}`),
             duration: 300,
             offset,
-            silent: false,
           })),
       },
     });

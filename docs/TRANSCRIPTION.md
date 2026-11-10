@@ -8,9 +8,9 @@ Owned changes: `apps/server/src/speech/`, service/HTTP/MCP integration, bounded 
 
 Source captions take precedence. Each source video gets a `mediaTranscripts` entry with its extraction and asset IDs. Missing or failed captions automatically queue speech while metadata returns promptly. Linked videos in Community posts do not become root speech. A legacy `not_applicable` value on a video does not establish that it has no audio.
 
-Audio acquisition prefers audio-only native HTTPS formats through the existing validated YouTube proxy; a bounded media fallback permits checking whether the file actually has an audio stream. Local-only FFprobe/FFmpeg inspect the source and prepare 16 kHz mono PCM WAV chunks of up to five minutes and 20 MiB. Unknown/invalid or excessive duration is rejected. No arbitrary caller download URL or path is accepted. Audio/chunks are removed after success, failure, cancellation or shutdown; abandoned work directories are removed on startup.
+Audio acquisition prefers audio-only native HTTPS formats through the existing validated YouTube proxy; a bounded media fallback permits checking whether the file actually has an audio stream. Local FFprobe/FFmpeg inspect the source and decode 16 kHz mono PCM audio in chunks of up to five minutes and 20 MiB. Bundled Silero v5 checks each chunk locally before Groq sees it. Only detected speech windows with short padding are uploaded, at most 480 windows per item. Each window keeps its original source offset. The model runs through Sherpa ONNX, installed with `npm ci`. Unknown/invalid or excessive duration is rejected. No arbitrary caller download URL or path is accepted. Audio/chunks are removed after success, failure, cancellation or shutdown; abandoned work directories are removed on startup.
 
-`no_audio` means a probed file has no audio stream. `no_speech` means all chunks were digitally silent, or the configured recognizer returned no speech text. A non-silent music/noise track may be misrecognized by a speech model; this is not proof of perfect speech detection. Source metadata survives these outcomes and independent provider failures.
+`no_audio` means a probed file has no audio stream. `no_speech` means the detector found no speech windows, or recognition returned no text. When the detector finds no speech, the app makes no Groq request and offers no transcript export. The detector can miss faint voices under louder music. Detector failures are reported separately as processing errors. Source metadata survives these outcomes and independent provider failures.
 
 Chunk segments retain genuine provider times plus their source offset. No word or segment times are synthesized. Missing chunks remain missing; partial text is labelled partial. Plain text is always preferred; SRT/VTT is offered only when actual segments exist. Text-only recognition does not gain invented timing. Captions remain available when explicitly requesting fresh speech.
 
@@ -43,6 +43,12 @@ HTTP and MCP call the same ExtractionService:
 ## Verification and remaining gates
 
 Focused fixtures exercise caption preference, absent captions, no audio, digital silence, legacy states, multiple media owners, provider errors, genuine chunk offsets, partial failure, cancellation, concurrency changes, storage limits, persistent spending reservations, text-only exports and real HTTP/MCP SDK parity. Browser fixtures cover automatic updates, no-audio usability and concurrency controls at phone/desktop sizes.
+
+Speech detection verification:
+
+- A regression fixture overlays speech at a known offset on a generated instrumental track and checks that the same track alone yields no speech windows.
+- The full [YouTube focus mix](https://www.youtube.com/watch?v=LVbUNRwpXzw) went through live acquisition and local detection. The service returned `no_speech` with zero provider calls and no text, SRT, or VTT export.
+- A local speech-over-music mix produced one window. With a stub transcription provider, a cue 0.5 seconds into that window exported at 6.090 seconds on the original timeline in both SRT and VTT. This check used no Groq requests.
 
 These fixture outcomes do not establish current Groq entitlement or live YouTube acquisition. Live evidence requires a configured key and public captioned/captionless examples. Local-provider selection is intentionally pending the actual mac13 service-account proof. Compare whisper.cpp and Apple SpeechAnalyzer on mac13 hardware/macOS before installing or claiming either adapter.
 

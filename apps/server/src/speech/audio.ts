@@ -1,13 +1,15 @@
-import { lstat, realpath, readFile } from "node:fs/promises";
+import { lstat, realpath, unlink } from "node:fs/promises";
 import { join, sep } from "node:path";
 import { runMediaCommand } from "@extractor/youtube";
 import { SpeechError } from "./provider";
+import { createSpeechDetector, maxChunkSeconds, speechSampleRate } from "./vad";
+
+export const maxSpeechWindows = 480;
 
 export interface AudioChunk {
   path: string;
   offset: number;
   duration: number;
-  silent: boolean;
 }
 export async function prepareAudio(
   path: string,
@@ -22,10 +24,11 @@ export async function prepareAudio(
       "Audio containment validation failed.",
     );
   const chunks: AudioChunk[] = [];
-  for (let offset = 0; offset < duration; offset += 300) {
+  const detector = await createSpeechDetector();
+  for (let offset = 0; offset < duration; offset += maxChunkSeconds) {
     signal.throwIfAborted();
-    const length = Math.min(300, duration - offset);
-    const output = join(root, `chunk-${chunks.length}.wav`);
+    const length = Math.min(maxChunkSeconds, duration - offset);
+    const output = join(root, "decoded.wav");
     await runMediaCommand(
       "ffmpeg",
       [
@@ -44,7 +47,7 @@ export async function prepareAudio(
         "0:a:0",
         "-vn",
         "-ar",
-        "16000",
+        String(speechSampleRate),
         "-ac",
         "1",
         "-c:a",
@@ -93,30 +96,39 @@ export async function prepareAudio(
         "invalid_audio",
         "Audio preparation produced an incomplete chunk.",
       );
-    // Digital silence needs no cloud upload. Non-silent audio is left to the speech
-    // model; a music/noise track is not automatically labelled speech or silence.
-    const wav = await readFile(output);
-    let cursor = 12;
-    let silent = false;
-    while (cursor + 8 <= wav.length) {
-      const size = wav.readUInt32LE(cursor + 4);
-      if (wav.toString("ascii", cursor, cursor + 4) === "data") {
-        silent = size > 0;
-        for (
-          let i = cursor + 8;
-          i + 1 < Math.min(cursor + 8 + size, wav.length);
-          i += 2
-        ) {
-          if (wav.readInt16LE(i) !== 0) {
-            silent = false;
-            break;
-          }
-        }
-        break;
-      }
-      cursor += 8 + size + (size % 2);
+    const { samples, sampleRate } = detector.readWave(output);
+    if (sampleRate !== speechSampleRate || !samples.length)
+      throw new SpeechError(
+        "invalid_audio",
+        "The prepared audio could not be read.",
+      );
+    const windows = await detector.detect(samples, signal);
+    // Replace the decoded chunk with disjoint windows so scratch usage stays bounded.
+    await unlink(output);
+    if (chunks.length + windows.length > maxSpeechWindows)
+      throw new SpeechError(
+        "speech_window_limit",
+        "This audio has too many separate speech windows to transcribe.",
+      );
+    for (const { start, end } of windows) {
+      signal.throwIfAborted();
+      const path = join(root, `speech-${chunks.length}.wav`);
+      if (
+        !detector.writeWave(path, {
+          samples: samples.subarray(start, end),
+          sampleRate,
+        })
+      )
+        throw new SpeechError(
+          "invalid_audio",
+          "A speech window could not be written.",
+        );
+      chunks.push({
+        path,
+        offset: offset + start / sampleRate,
+        duration: (end - start) / sampleRate,
+      });
     }
-    chunks.push({ path: output, offset, duration: actual, silent });
   }
   return chunks;
 }
