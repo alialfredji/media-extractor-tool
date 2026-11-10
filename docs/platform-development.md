@@ -17,7 +17,8 @@ The current extraction shape carries YouTube-era fields (`channelId`, chapters, 
 - Cover URL rejection, normalized metadata, missing captions, images/carousels, videos, inaccessible content, partial failures and cancellation where relevant.
 - Prove HTTP/MCP parity, image bytes and actual playable downloads. Fixture checks and current public-provider outcomes must be reported separately.
 - Run `npm run check` and preserve YouTube regression coverage after every integration.
-- PR body: closes issue, exact scope, checks, 3–5 public sample URLs, manual steps, known limits by feature, preview URL and deployed commit SHA matching PR head.
-- A PR without a working preview is not ready for product review. Deployment is a separate prerequisite, not activated by this repository. Keep preview process, storage and ports isolated. Keep the same PR and preview for revisions, rerun checks, and wait for Ali's approval before merge.
+- PR body: link the issue, explain the scope, and include 3–5 public sample URLs, manual steps, known feature limits and the preview URL. Follow the [PR writing guidance](review.md#pr-descriptions); omit hashes and routine test-run details.
+- Record check results and the deployed commit matching PR head in CI, deployment metadata, verification records or the handoff. Keep fixture and live-provider evidence separate.
+- A PR without a working preview is not ready for product review. Deployment is a separate prerequisite, not activated by this repository. Keep preview process, storage and ports isolated. Keep the same PR and preview for revisions, rerun checks, and wait for maintainer approval before merge.
 
 No platform workers or notification controller are started by creating these issues.
