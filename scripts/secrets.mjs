@@ -40,6 +40,9 @@ const files = [];
 function walk(dir) {
   for (const name of readdirSync(dir)) {
     if (excluded.has(name)) continue;
+    // index.ts explicitly loads this ignored, server-only runtime file. Scan
+    // source/example files normally; --staged still scans it if force-added.
+    if (dir === root && name === ".env.local") continue;
     const path = join(dir, name);
     const stat = lstatSync(path);
     if (stat.isSymbolicLink()) continue;

@@ -477,24 +477,141 @@ function ImageGallery({
     </>
   );
 }
+function SpeechSettings() {
+  const [concurrency, setConcurrency] = useState("5");
+  const [status, setStatus] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    void api("/api/speech/settings")
+      .then((value) => {
+        const data = value as { concurrency: number };
+        if (alive) setConcurrency(String(data.concurrency));
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
+  async function apply() {
+    setBusy(true);
+    setStatus("");
+    try {
+      await api("/api/speech/settings", { concurrency: Number(concurrency) });
+      setStatus("Saved for this server session.");
+    } catch (error) {
+      setStatus(message(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Field>
+      <FieldLabel htmlFor="speech-concurrency">
+        Speech jobs in parallel
+      </FieldLabel>
+      <div className="action-row">
+        <Input
+          id="speech-concurrency"
+          type="number"
+          min={1}
+          max={20}
+          step={1}
+          value={concurrency}
+          onChange={(e) => setConcurrency(e.target.value)}
+          className="w-24"
+        />
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={
+            busy ||
+            !Number.isInteger(Number(concurrency)) ||
+            Number(concurrency) < 1 ||
+            Number(concurrency) > 20
+          }
+          onClick={() => void apply()}
+        >
+          Apply
+        </Button>
+      </div>
+      <p className="subtle">
+        Missing captions start speech automatically. Groq mode uploads audio;
+        the default estimated budget is $1/day.
+      </p>
+      {status && (
+        <p className="subtle" role="status">
+          {status}
+        </p>
+      )}
+    </Field>
+  );
+}
 function ContentResult({
   result,
   jobs,
   onJob,
   pending,
   extract,
+  onResult,
 }: {
   result: Extraction;
   jobs: Record<string, Download>;
   onJob: (job: Download) => void;
   pending: boolean;
   extract: (url: string) => Promise<void>;
+  onResult: (value: Extraction) => void;
 }) {
   const [embed, setEmbed] = useState(false);
   const [view, setView] = useState("full");
   const video = result.assets.find(
     (asset) => asset.kind === "video" && asset.actions.includes("download"),
   );
+  const speech = result.mediaTranscripts?.find((t) => t.assetId === video?.id);
+  const speechRunning = speech && ["queued", "running"].includes(speech.state);
+  const [speechError, setSpeechError] = useState<string | null>(null);
+  const [speechBusy, setSpeechBusy] = useState(false);
+  const transcript = speech?.text
+    ? {
+        ...result.transcript,
+        state: "available",
+        text: speech.text,
+        segments: speech.segments,
+        language: speech.language,
+        label:
+          speech.method === "speech"
+            ? `${speech.provider} · ${speech.model}`
+            : result.transcript.label,
+      }
+    : result.transcript;
+  async function speechAction(cancel: boolean) {
+    if (!video) return;
+    setSpeechBusy(true);
+    setSpeechError(null);
+    try {
+      if (cancel && speech)
+        await api(
+          `/api/transcriptions/${encodeURIComponent(speech.id)}/cancel`,
+          {},
+        );
+      else
+        await api("/api/transcriptions", {
+          extractionId: result.id,
+          assetId: video.id,
+          fresh: true,
+        });
+      onResult(
+        extractionSchema.parse(
+          await api(`/api/extractions/${encodeURIComponent(result.id)}`),
+        ),
+      );
+    } catch (error) {
+      setSpeechError(message(error));
+    } finally {
+      setSpeechBusy(false);
+    }
+  }
   const images = result.assets.filter((asset) => asset.kind !== "video");
   const thumbnail = images.find((asset) => asset.actions.includes("preview"));
   const date = publication(result);
@@ -647,7 +764,57 @@ function ContentResult({
               </AccordionContent>
             </AccordionItem>
           </Accordion>
-          {result.transcript.state !== "not_applicable" && (
+          {video && speech && (
+            <div className="speech-status">
+              <div className="action-row">
+                <span className="subtle" role="status">
+                  {speechRunning
+                    ? speech.state === "queued"
+                      ? "Speech queued…"
+                      : speech.phase === "acquiring"
+                        ? "Acquiring audio…"
+                        : speech.phase === "preparing"
+                          ? "Preparing audio…"
+                          : `Transcribing audio${speech.totalChunks ? ` · ${speech.completedChunks}/${speech.totalChunks} chunks` : ""}…`
+                    : speech.method === "captions"
+                      ? "Source captions"
+                      : speech.state === "complete"
+                        ? `Speech · ${speech.provider}`
+                        : speech.reason || speech.state}
+                </span>
+                {(speechRunning ||
+                  ["failed", "partial", "cancelled", "unavailable"].includes(
+                    speech.state,
+                  )) && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    disabled={speechBusy}
+                    onClick={() => void speechAction(Boolean(speechRunning))}
+                  >
+                    {speechRunning
+                      ? "Cancel speech"
+                      : speech.state === "failed" ||
+                          speech.state === "partial" ||
+                          speech.state === "cancelled" ||
+                          speech.state === "unavailable"
+                        ? "Retry speech"
+                        : speech.method === "captions"
+                          ? "Transcribe audio"
+                          : "Transcribe audio again"}
+                  </Button>
+                )}
+              </div>
+              {speechError && (
+                <p role="alert" className="copy-error">
+                  {speechError}
+                </p>
+              )}
+            </div>
+          )}
+          {(transcript.text ||
+            (!speech && transcript.state !== "not_applicable")) && (
             <Accordion multiple className="transcript-disclosure">
               <AccordionItem value="transcript">
                 <AccordionTrigger>Transcript</AccordionTrigger>
@@ -656,16 +823,46 @@ function ContentResult({
                     className="transcript-section"
                     aria-label="Transcript"
                   >
-                    <div className="transcript-heading">
-                      {result.transcript.text && (
-                        <CopyButton
-                          text={result.transcript.text}
-                          label="transcript"
-                        />
+                    <div className="transcript-heading action-row">
+                      {speech?.state === "complete" && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          disabled={speechBusy}
+                          onClick={() => void speechAction(false)}
+                        >
+                          {speech.method === "captions"
+                            ? "Transcribe audio"
+                            : "Transcribe audio again"}
+                        </Button>
+                      )}
+                      {speech?.text &&
+                        [
+                          "text",
+                          ...(speech.segments.length ? ["srt", "vtt"] : []),
+                        ].map((format) => (
+                          <Button
+                            key={format}
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              const a = document.createElement("a");
+                              a.href = `/api/transcriptions/${encodeURIComponent(speech.id)}/export?format=${format}`;
+                              a.download = "";
+                              a.click();
+                            }}
+                          >
+                            Download{" "}
+                            {format === "text" ? "text" : format.toUpperCase()}
+                          </Button>
+                        ))}
+                      {transcript.text && (
+                        <CopyButton text={transcript.text} label="transcript" />
                       )}
                     </div>
-                    {result.transcript.state === "available" &&
-                    result.transcript.text ? (
+                    {transcript.state === "available" && transcript.text ? (
                       <>
                         <div className="transcript-toolbar">
                           <ToggleGroup
@@ -683,32 +880,30 @@ function ContentResult({
                             </ToggleGroupItem>
                           </ToggleGroup>
                           <span className="subtle">
-                            {result.transcript.language?.toUpperCase()}
-                            {result.transcript.autogenerated
+                            {transcript.language?.toUpperCase()}
+                            {transcript.autogenerated
                               ? " · Auto-generated"
                               : ""}
                           </span>
                         </div>
                         {view === "full" ? (
                           <div className="transcript-text">
-                            {transcriptParagraphs(result.transcript.text).map(
+                            {transcriptParagraphs(transcript.text).map(
                               (paragraph, index) => (
                                 <p key={index}>{paragraph}</p>
                               ),
                             )}
                           </div>
-                        ) : result.transcript.segments.length ? (
+                        ) : transcript.segments.length ? (
                           <ol className="timed-list">
-                            {result.transcript.segments.map(
-                              (segment, index) => (
-                                <li key={index}>
-                                  <span className="timecode">
-                                    {timestamp(segment.start)}
-                                  </span>
-                                  <span>{segment.text}</span>
-                                </li>
-                              ),
-                            )}
+                            {transcript.segments.map((segment, index) => (
+                              <li key={index}>
+                                <span className="timecode">
+                                  {timestamp(segment.start)}
+                                </span>
+                                <span>{segment.text}</span>
+                              </li>
+                            ))}
                           </ol>
                         ) : (
                           <p className="subtle">No timestamps available.</p>
@@ -716,7 +911,11 @@ function ContentResult({
                       </>
                     ) : (
                       <p className="subtle">
-                        {result.transcript.reason || "No transcript available."}
+                        {speechRunning
+                          ? "The transcript will appear when ready."
+                          : speech?.reason ||
+                            transcript.reason ||
+                            "No transcript available."}
                       </p>
                     )}
                   </section>
@@ -884,6 +1083,40 @@ export function App() {
   const [result, setResult] = useState<Extraction | null>(null);
   const [jobs, setJobs] = useState<Record<string, Download>>({});
   const [pollError, setPollError] = useState<string | null>(null);
+  const speechKey =
+    result?.mediaTranscripts
+      ?.filter((t) => ["queued", "running"].includes(t.state))
+      .map((t) => t.id)
+      .join(",") ?? "";
+  const [speechPollError, setSpeechPollError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!speechKey || !result) return;
+    let alive = true;
+    let polling = false;
+    const id = result.id;
+    const timer = setInterval(() => {
+      if (polling) return;
+      polling = true;
+      void api(`/api/extractions/${encodeURIComponent(id)}`)
+        .then((value) => {
+          const next = extractionSchema.parse(value);
+          if (alive) {
+            setResult((current) => (current?.id === id ? next : current));
+            setSpeechPollError(null);
+          }
+        })
+        .catch((error) => {
+          if (alive) setSpeechPollError(message(error));
+        })
+        .finally(() => {
+          polling = false;
+        });
+    }, 1000);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
+  }, [speechKey, result?.id]);
   const savedJobs = useRef(new Set<string>());
   const activeKey = Object.values(jobs)
     .filter((job) => ["queued", "running"].includes(job.state))
@@ -950,6 +1183,7 @@ export function App() {
   async function extract(target = url) {
     setInvalid(false);
     setError(null);
+    setSpeechPollError(null);
     if (!validUrl(target.trim())) {
       setInvalid(true);
       return;
@@ -1032,6 +1266,7 @@ export function App() {
             <AccordionItem value="options">
               <AccordionTrigger headingLevel={2}>Options</AccordionTrigger>
               <AccordionContent>
+                <SpeechSettings />
                 <Field
                   orientation="horizontal"
                   data-disabled={pending || undefined}
@@ -1055,6 +1290,11 @@ export function App() {
             <AlertTitle>Extraction failed</AlertTitle>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
+        )}
+        {speechPollError && (
+          <p role="alert" className="copy-error">
+            Speech status unavailable: {speechPollError}
+          </p>
         )}
         {pollError && (
           <Alert variant="destructive">
@@ -1083,6 +1323,11 @@ export function App() {
             onJob={onJob}
             pending={pending}
             extract={extract}
+            onResult={(value) =>
+              setResult((current) =>
+                current?.id === value.id ? value : current,
+              )
+            }
           />
         )}
       </main>

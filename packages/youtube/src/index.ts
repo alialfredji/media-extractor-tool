@@ -14,7 +14,12 @@ import {
   walk,
   type Json,
 } from "./parsers";
-export { downloadVideo, checkDependencies } from "./video";
+export {
+  downloadVideo,
+  checkDependencies,
+  acquireAudio,
+  run as runMediaCommand,
+} from "./video";
 
 export function identifyYouTubeUrl(value: string): {
   objectId: string;

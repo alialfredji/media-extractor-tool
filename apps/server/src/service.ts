@@ -15,6 +15,9 @@ import {
   extractInputSchema,
   extractionSchema,
   getInputSchema,
+  transcribeInputSchema,
+  speechSettingsSchema,
+  type Transcription,
   type Asset,
   type Download,
   type Extraction,
@@ -29,6 +32,10 @@ import {
   type PlatformAdapter,
 } from "./platforms";
 
+import { SpeechJobs, type SpeechOptions } from "./speech/jobs";
+import { groqProvider, SpeechError } from "./speech/provider";
+import { exportTranscript } from "./speech/export";
+
 export class ServiceError extends Error {
   constructor(
     public status: number,
@@ -41,6 +48,12 @@ export class ServiceError extends Error {
 
 export function publicError(error: unknown): ServiceError {
   if (error instanceof ServiceError) return error;
+  if (error instanceof SpeechError)
+    return new ServiceError(
+      error.code === "transcription_not_found" ? 404 : 409,
+      error.code,
+      error.message,
+    );
   if (error instanceof z.ZodError)
     return new ServiceError(
       400,
@@ -111,6 +124,7 @@ export function publicError(error: unknown): ServiceError {
 export type ServiceDependencies = Omit<PlatformAdapter, "id">;
 export interface ServiceOptions {
   dataDir: string;
+  speech?: SpeechOptions;
   adapters?: readonly PlatformAdapter[];
   retentionMs?: number;
   maxResults?: number;
@@ -144,6 +158,7 @@ export type AssetData =
 export class ExtractionService {
   readonly ready: Promise<void>;
   readonly retentionMs: number;
+  private readonly speech: SpeechJobs;
   private readonly dependencies: ServiceDependencies;
   private readonly adapters: readonly PlatformAdapter[];
   private adapterFor(platform: string) {
@@ -179,6 +194,38 @@ export class ExtractionService {
     ];
     if (!options.dependencies && !options.adapters)
       this.adapters = platformAdapters;
+    this.speech = new SpeechJobs(
+      options.speech ?? { provider: groqProvider(process.env.GROQ_API_KEY) },
+      {
+        dataDir: options.dataDir,
+        changed: (value) => {
+          const stored = this.results.get(value.extractionId);
+          if (!stored) return;
+          stored.value.mediaTranscripts ??= [];
+          const index = stored.value.mediaTranscripts.findIndex(
+            (t) => t.assetId === value.assetId,
+          );
+          const snapshot = structuredClone(value);
+          if (index >= 0) stored.value.mediaTranscripts[index] = snapshot;
+          else stored.value.mediaTranscripts.push(snapshot);
+          stored.touched = this.now();
+        },
+        reserve: (bytes) => {
+          if (
+            this.artifactBytes + this.reservedBytes + bytes >
+            (options.maxArtifactBytes ?? 2 * 1024 * 1024 * 1024)
+          )
+            throw new SpeechError(
+              "storage_full",
+              "Local processing storage is full. Retry after jobs complete.",
+            );
+          this.reservedBytes += bytes;
+        },
+        release: (bytes) => {
+          this.reservedBytes -= bytes;
+        },
+      },
+    );
     this.ready = this.initialize();
     this.timer = setInterval(
       () => {
@@ -212,6 +259,7 @@ export class ExtractionService {
       dependencies: await this.dependencies.check(),
       retentionMs: this.retentionMs,
       persistence: "ephemeral",
+      speech: this.speech.health(),
       runningDownloads: this.running,
       queuedDownloads: this.queue.length,
     };
@@ -284,7 +332,18 @@ export class ExtractionService {
       this.results.set(value.id, { value, touched: this.now() });
       for (const asset of value.assets)
         this.assets.set(asset.id, { asset, extractionId: value.id });
-      return structuredClone(value);
+      // Captions complete synchronously; missing captions queue speech without
+      // holding the extraction request or linking job life to the open browser.
+      for (const asset of value.assets.filter((a) => a.kind === "video")) {
+        try {
+          this.speech.start(value, asset.id, adapter);
+        } catch {
+          value.diagnostics.warnings.push(
+            "Automatic speech could not be queued. Retry transcription later.",
+          );
+        }
+      }
+      return this.extractionView(value);
     } catch (error) {
       if (controller.signal.aborted)
         throw new ServiceError(
@@ -308,7 +367,7 @@ export class ExtractionService {
         "not_found",
         "This extraction expired or does not exist. Extract the source again.",
       );
-    const result = stored.value;
+    const result = this.extractionView(stored.value);
     if (section === "all") return structuredClone(result);
     if (section === "text")
       return {
@@ -330,6 +389,79 @@ export class ExtractionService {
         ),
       };
     return { id, providerData: structuredClone(result.providerData ?? null) };
+  }
+  private extractionView(value: Extraction): Extraction {
+    const result = structuredClone(value);
+    if (
+      result.assets.filter((a) => a.kind === "video").length === 1 &&
+      result.transcript.state !== "available"
+    ) {
+      const speech = result.mediaTranscripts?.find(
+        (t) => t.assetId === result.assets.find((a) => a.kind === "video")?.id,
+      );
+      if (speech?.text)
+        result.transcript = {
+          state: "available",
+          reason: speech.state === "partial" ? speech.reason : null,
+          text: speech.text,
+          segments: speech.segments,
+          language: speech.language,
+          autogenerated: true,
+          label: `${speech.provider} · ${speech.model}`,
+        };
+    }
+    return result;
+  }
+  speechSettings(input?: unknown) {
+    return input === undefined
+      ? this.speech.health()
+      : this.speech.settings(speechSettingsSchema.parse(input).concurrency);
+  }
+  async transcribe(input: unknown) {
+    await this.ready;
+    if (this.closed)
+      throw new ServiceError(
+        503,
+        "shutting_down",
+        "The server is shutting down.",
+      );
+    const { extractionId, assetId, fresh, language } =
+      transcribeInputSchema.parse(input);
+    this.get({ id: extractionId });
+    const asset = this.asset(assetId);
+    if (
+      asset.extractionId !== extractionId ||
+      asset.asset.kind !== "video" ||
+      asset.file
+    )
+      throw new ServiceError(
+        400,
+        "invalid_asset",
+        "Select a source media asset from this extraction.",
+      );
+    const extraction = this.results.get(extractionId)!.value;
+    return this.speech.start(
+      extraction,
+      assetId,
+      this.adapterFor(extraction.platform),
+      fresh,
+      language,
+    );
+  }
+  getTranscription(id: string): Transcription {
+    const value = this.speech.get(id);
+    this.get({ id: value.extractionId });
+    return value;
+  }
+  cancelTranscription(id: string) {
+    this.getTranscription(id);
+    return this.speech.cancel(id);
+  }
+  exportTranscription(id: string, format: unknown) {
+    return exportTranscript(
+      this.getTranscription(id),
+      z.enum(["text", "srt", "vtt"]).parse(format),
+    );
   }
   private asset(id: string): StoredAsset {
     const stored = this.assets.get(id);
@@ -507,7 +639,7 @@ export class ExtractionService {
         );
       if (
         this.artifactBytes + this.reservedBytes + budget >
-        (this.options.maxArtifactBytes ?? 1024 * 1024 * 1024)
+        (this.options.maxArtifactBytes ?? 2 * 1024 * 1024 * 1024)
       )
         throw new ServiceError(
           507,
@@ -640,6 +772,7 @@ export class ExtractionService {
       await rm(job.directory, { recursive: true, force: true });
   }
   private async removeResult(id: string) {
+    await this.speech.removeExtraction(id);
     for (const [jobId, job] of this.jobs)
       if (job.value.extractionId === id) await this.removeJob(jobId);
     for (const [assetId, asset] of this.assets)
@@ -661,6 +794,7 @@ export class ExtractionService {
     for (const controller of this.mediaControllers) controller.abort();
     for (const job of this.jobs.values()) job.controller.abort();
     await this.ready;
+    await this.speech.close();
     // Acquisition functions honor cancellation and remove partial files before settling.
     while (this.running)
       await new Promise((resolve) => setTimeout(resolve, 10));
