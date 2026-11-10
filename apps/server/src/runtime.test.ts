@@ -72,6 +72,19 @@ describe("preview configuration and authentication", () => {
         "/app",
       ).deployment,
     ).toMatchObject({ platform: "YouTube", pr: 12 });
+    expect(
+      runtimeConfig(
+        {
+          EXTRACTOR_REVISION: "a".repeat(40),
+          EXTRACTOR_PR: "17",
+          EXTRACTOR_PREVIEW_PLATFORM: "LinkedIn",
+        },
+        "/app",
+      ).deployment,
+    ).toMatchObject({ platform: "LinkedIn", pr: 17 });
+    expect(() =>
+      runtimeConfig({ EXTRACTOR_PREVIEW_PLATFORM: "invalid\nlabel" }, "/app"),
+    ).toThrow(/platform/);
   });
 
   it("protects UI, API, MCP and bytes with Basic or Bearer; rejects URL tokens and expiry", async () => {

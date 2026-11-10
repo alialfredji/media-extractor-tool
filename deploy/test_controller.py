@@ -50,7 +50,7 @@ class ControllerTests(unittest.TestCase):
                 return json.dumps([[comment]] if "/comments?" in args[-1] else [[]])
             with patch.object(c, "api", return_value=pr), patch.object(c, "checked", return_value=True), \
                  patch.object(c, "run", side_effect=commands), patch.object(c, "probe"), patch.object(c, "media_probe"), \
-                 patch.object(control, "notify") as notify, patch.object(control, "deploy") as deploy:
+                 patch.object(control, "publish_ready"), patch.object(control, "notify") as notify, patch.object(control, "deploy") as deploy:
                 control.poll()
                 control.poll()
                 self.assertEqual(notify.call_count, 1)
@@ -58,12 +58,74 @@ class ControllerTests(unittest.TestCase):
                 self.assertEqual(control.state["processed"], ["comment-123"])
                 queued = json.loads((root / "state/feedback/comment-123.json").read_text())
                 self.assertEqual(queued["observedHead"], sha)
+                # Feedback recorded before bridge activation must still reach a worker.
+                control.config["feedback_worker"] = {"board": "media-extractor", "assignee": "default"}
+                with patch.object(control, "dispatch_feedback") as dispatch:
+                    control.poll()
+                    dispatch.assert_called_once()
+                    queued["status"] = "completed"
+                    c.atomic(root / "state/feedback/comment-123.json", queued)
+                    control.poll()
+                    dispatch.assert_called_once()
                 # A new unverified revision must not inherit the old ready event.
                 pr["head"]["sha"] = "b" * 40
                 with patch.object(c, "checked", return_value=False):
                     control.poll()
                 self.assertEqual(notify.call_count, 1)
                 deploy.assert_not_called()
+
+    def test_platform_settings_require_a_real_sample_and_preserve_youtube_defaults(self):
+        self.assertEqual(c.preview_settings({}, 13)["platform"], "youtube")
+        with self.assertRaises(ValueError):
+            c.preview_settings({"previews": {"17": {"platform": "linkedin"}}}, 17)
+        settings = c.preview_settings({"previews": {"17": {"platform": "linkedin", "label": "LinkedIn",
+                    "smoke_url": "https://www.linkedin.com/posts/example"}}}, 17)
+        self.assertEqual(settings["label"], "LinkedIn")
+        self.assertEqual(settings["image_kind"], "image")
+
+    def test_ready_comment_updates_existing_marker_and_deduplicates_revision(self):
+        with tempfile.TemporaryDirectory() as temporary, patch.object(c, "PLATFORM", Path(temporary).resolve()):
+            root = Path(temporary).resolve() / "apps/media-extractor"
+            (root / "state").mkdir(parents=True)
+            control = c.Controller({"root": str(root)})
+            record = {"sha": "b" * 40, "host": "extractor-linkedin-pr-17.alfredji.com", "expiry": "2026-11-12T12:00:00Z"}
+            settings = {"label": "LinkedIn"}
+            existing = {"id": 432, "user": {"login": c.OWNER}, "body": "<!-- media-extractor-preview --> old SHA"}
+            written = []
+            def commands(args, **kwargs):
+                if "--input" in args:
+                    written.append((args, json.loads(Path(args[-1]).read_text())))
+                    return "{}"
+                return json.dumps([[existing]])
+            with patch.object(c, "run", side_effect=commands):
+                control.publish_ready({"number": 17}, record, settings)
+                control.publish_ready({"number": 17}, record, settings)
+            self.assertEqual(len(written), 1)
+            self.assertIn("PATCH", written[0][0])
+            self.assertIn("LinkedIn", written[0][1]["body"])
+            self.assertIn("b" * 40, written[0][1]["body"])
+            self.assertIn("/extractor revise", written[0][1]["body"])
+
+    def test_media_smoke_checks_platform_and_fetches_actual_image(self):
+        settings = {"platform": "linkedin", "smoke_url": "https://www.linkedin.com/posts/example", "image_kind": "image"}
+        class Reply:
+            def __init__(self, data):
+                self.data = data
+                self.headers = type("Headers", (), {"get_content_type": lambda _: "image/jpeg"})()
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                pass
+            def read(self, *args):
+                return self.data
+        extraction = {"platform": "linkedin", "assets": [{"id": "asset-1", "kind": "image"}]}
+        with patch.object(c.urllib.request, "urlopen", side_effect=[Reply(json.dumps(extraction).encode()), Reply(b"jpeg-bytes")]) as fetch:
+            c.media_probe("https://preview.example", "private", settings)
+            self.assertEqual(json.loads(fetch.call_args_list[0].args[0].data)["url"], settings["smoke_url"])
+            self.assertTrue(fetch.call_args_list[1].args[0].full_url.endswith("/api/assets/asset-1"))
+        with patch.object(c.urllib.request, "urlopen", return_value=Reply(json.dumps({**extraction, "platform": "youtube"}).encode())):
+            with self.assertRaisesRegex(RuntimeError, "wrong platform"):
+                c.media_probe("https://preview.example", "private", settings)
 
     def test_only_explicit_owner_feedback_becomes_a_revision_task(self):
         pr = {"number": 12, "head": {"sha": "a" * 40, "ref": "shared/preview-review-loop"}}

@@ -27,6 +27,7 @@ services:
       EXTRACTOR_EXPIRES_AT: ${PREVIEW_EXPIRES_AT:?required}
       EXTRACTOR_REVISION: ${PREVIEW_SHA:?required}
       EXTRACTOR_PR: ${PREVIEW_PR:?required}
+      EXTRACTOR_PREVIEW_PLATFORM: ${PREVIEW_PLATFORM:-YouTube}
       EXTRACTOR_EGRESS_PROXY: http://egress:3128
     healthcheck:
       test:

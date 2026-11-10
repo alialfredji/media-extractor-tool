@@ -31,7 +31,8 @@ notifications or logs. Host/Origin are exact; forwarded headers are not trusted.
   Directory 0700, files 0600; runtime UID/GID match the host service account.
 - State/lock/feedback: app `state/`. Each preview gets its own 1536 MiB tmpfs;
   restart discards in-memory jobs and files. No database or durable media history.
-- Compose project `extractor-pr-<N>`, hostname `extractor-youtube-pr-<N>.alfredji.com`.
+- Compose project `extractor-pr-<N>`, hostname `extractor-<platform>-pr-<N>.alfredji.com`.
+  Existing previews retain their hostname across updates.
 
 Cloudflare → existing Caddy → per-preview gateway → app. The app joins only an
 internal network, with no published host ports. A separate CONNECT relay joins
@@ -50,6 +51,58 @@ bounding set even at port 8080. All services have
 bounded logs (two 5 MiB files each). Unrelated routes/runtime state are preserved.
 
 ## Controller and feedback
+
+The repository skill `.agents/skills/media-extractor-review/SKILL.md` makes the
+agent responsible for the following operations. Ali plans, tests and leaves feedback.
+CI continues to run checks; mac13's existing poll handles deployment after pushes.
+
+### Agent enrollment and platform metadata
+
+Use the **trusted installed** `deploy/enroll.py --config <private-config.json>
+--pr <N>` to enroll YouTube. It validates Ali's open same-repository PR, adds
+`extractor-preview`, and updates private config under the controller lock. It
+preserves other settings. Discover the existing config path from the dedicated
+LaunchAgent's ProgramArguments; do not create a second scheduler/config.
+
+For a new platform, additionally pass `--platform linkedin --label LinkedIn
+--smoke-url <verified-public-image-post> --image-kind image`. This stores per-PR
+settings under `previews` (key is the PR number as a string): `platform`, `label`,
+`smoke_url`, `image_kind`. Omitted YouTube settings retain legacy defaults. The
+controller uses these for hostname, UI metadata, platform extraction/image smoke
+checks and notifications. Only YouTube's network rules are currently shipped;
+each new integration must add narrowly reviewed domains/CDNs to the trusted relay
+and its package validation. Enrollment does not enable a new adapter or widen egress.
+
+Each deployment receives 72 hours. Agent-operated `--renew` reopens an expired
+review window on the same hostname/token and forces a fresh checked deployment.
+At most two PRs may be selected; remove completed PR numbers from `allowed_prs`
+under the controller lock before enrolling another. Closed/expired runtimes retire
+on the next poll. Rebuilds clear temporary jobs/files.
+
+### Installation and proof
+
+After reviewing a controller change, stop only the dedicated preview LaunchAgent,
+retain a timestamped backup of its trusted installation and private config/state,
+and install the **exact reviewed Git SHA** into the existing controller location.
+Include `deploy/enroll.py` along with controller/feedback/Compose/relay files. Never
+automatically pull or execute controller code from an arbitrary platform PR.
+Keep existing routes, tokens and rollback environments. Run deployment tests from
+that checkout and one manual controller pass before reloading the same scheduler.
+If access or tests fail, retain/restore the previous trusted installation.
+
+Configure `feedback_worker` as documented below. Verify the actual Hermes target,
+send one clearly identified setup notification and confirm delivery before setting
+`notifications_enabled: true`. This workflow is authorized only for extractor
+review messages and Ali's explicit revision requests, not unrelated communication.
+Do not invent a PR request to claim a real feedback cycle. The final proof is a
+real Ali PR comment, worker change, fresh checks, public head-SHA match and receipt
+of the new ready notification. Record those IDs/SHAs without credentials. If these
+gates are pending, say so explicitly.
+
+After protected revision and live image checks, the controller creates or updates
+one marked PR preview comment before notifying. It reuses the comment across
+revisions and recovers its identity after a create-before-save crash. The PR body
+and its sample-specific testing guide remain the implementing agent's responsibility.
 
 Run trusted `deploy/controller.py --config <private-config.json>` manually first.
 Config: `root`, `allowed_prs` (one initially, at most two), verified `hermes_target`
@@ -81,6 +134,10 @@ Cloudflare browser-integrity check rejects Python's default User-Agent.
 Ali comments `/extractor revise <change>` or submits a changes-requested review
 with a body. Other authors and ordinary discussion do not become instructions.
 Each GitHub ID is queued once with exact text, URL, branch and observed SHA.
+Native `@codex` invokes OpenAI's separate cloud integration; this controller does
+not also consume it. Use `/extractor revise` for the mac13 worker to avoid duplicate
+handlers. The poll re-dispatches pending durable tasks idempotently, including
+feedback queued before the worker bridge was enabled; completed tasks stay completed.
 The owning worker explicitly consumes the private durable handoff:
 
 ```sh

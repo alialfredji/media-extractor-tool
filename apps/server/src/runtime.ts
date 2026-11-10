@@ -51,6 +51,9 @@ export function runtimeConfig(env: NodeJS.ProcessEnv, root: string) {
       );
   }
   const sha = env.EXTRACTOR_REVISION;
+  const platform = env.EXTRACTOR_PREVIEW_PLATFORM ?? "YouTube";
+  if (!/^[A-Za-z][A-Za-z0-9 &-]{0,39}$/.test(platform))
+    throw new Error("Preview platform must be a short display label.");
   const pr = Number(env.EXTRACTOR_PR);
   if (
     sha &&
@@ -66,7 +69,7 @@ export function runtimeConfig(env: NodeJS.ProcessEnv, root: string) {
     publicOrigin,
     access: token ? { token, expiresAt } : undefined,
     deployment: sha
-      ? { platform: "YouTube", pr, sha, expiresAt: env.EXTRACTOR_EXPIRES_AT }
+      ? { platform, pr, sha, expiresAt: env.EXTRACTOR_EXPIRES_AT }
       : undefined,
   };
 }
