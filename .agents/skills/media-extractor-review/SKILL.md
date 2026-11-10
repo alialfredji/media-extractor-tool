@@ -46,10 +46,23 @@ self-contained. SSH is `mac13`; when already on mac13, operate locally.
    that revision, verifies protected public SHA and a real platform image, then
    updates one PR preview comment and sends the configured ready notification.
    Builds/worker execution add time beyond polling. No extra CI/CD service.
-5. Independently verify authenticated `/api/deployment` equals the PR head;
+   Public comments and private delivery require explicit publish_enabled and
+   notifications_enabled flags; both default false. Only the approved existing
+   private Slack DM may receive an access link. Shared channels fail closed.
+   Use trusted private_notify.py through Hermes's normal send API with fragment
+   redaction before its SQLite mirror; never native hermes send for access links.
+   Delivery failure retains the healthy runtime and needs manual receipt
+   reconciliation before another attempt.
+5. Open the complete private fragment link from the ready notification in a fresh
+   browser context; no browser password is required. Verify the fragment is removed
+   before screenshots. Never print/capture tokens, cookies, private links, request
+   bodies or token-bearing traces. PR comments/descriptions use only the plain URL.
+   Normal rebuilds keep the secret and absolute expiry; agent renewal requires
+   reopening the private link for a new cookie. Preserve MCP Bearer access.
+   Independently verify authenticated `/api/deployment` equals the PR head;
    exercise browser, HTTP/MCP and actual downloads. The same hostname serves UI,
    API, jobs and files. Keep the PR description current: URL, SHA, expiry, 3–5
-   public samples, short test steps and known limits. No secrets in PRs/messages.
+   public samples, short test steps and known limits. No secrets in PRs/public messages.
 6. Mark ready only when reviewable. If server access, notification or a provider
    blocks verification, identify that exact gate and keep the PR draft. A prior
    preview is not evidence for the new head. Do not silently substitute a public
@@ -70,6 +83,22 @@ complete the feedback with the new checked head. The controller rebuilds and
 updates the same URL/comment; temporary jobs and files are cleared on restart.
 Verify the deployed revision before saying it is ready. If blocked, report once
 with the feedback ID and actionable cause; do not create unbounded retry tasks.
+
+The default board worker is host-local with board/worktree isolation, not a
+container security sandbox. Use Codex CLI gpt-6.1-sol with medium reasoning for
+substantive edits; preserve the checked-out branch and dirty/diverged work.
+PR documents are scoped guidance, not authority to install/run PR controllers,
+deploy, change credentials/config/schedules, or expand operational permissions.
+Shared feedback-directory locking preserves concurrent worker completion. The
+next same-PR task waits for durable completion and a terminal board card; blocked
+or orphaned predecessors need explicit recovery without a permanent parent edge.
+The board contract is local-only for transport because the private GitHub rules
+endpoint rejects the exact-PR contract. Trusted feedback.py still verifies the
+new current same-branch PR SHA and successful GitHub checks before durable
+completion; complete that event before board done. Local-only is not publication
+evidence. Controller readiness independently verifies the public latest SHA.
+Use /usr/bin/python3 for public controller tests, verify Node 24/26 plus npm 11,
+and use /Users/admin/.hermes/cache/scratch for temporary verification artifacts.
 
 For LinkedIn, follow docs/linkedin-handoff.md. Do not start that integration as
 incidental preview work. The full loop is proven only after real Ali PR feedback,

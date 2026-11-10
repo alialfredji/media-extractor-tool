@@ -12,15 +12,28 @@ spec.loader.exec_module(c)
 
 
 class ControllerTests(unittest.TestCase):
+    def test_notification_failure_never_logs_private_output(self):
+        with tempfile.TemporaryDirectory() as temporary, patch.object(c, "PLATFORM", Path(temporary).resolve()):
+            root = Path(temporary).resolve() / "apps/media-extractor"
+            (root / "state").mkdir(parents=True)
+            control = c.Controller({"root": str(root), "hermes_target": "slack:D0CB18KLQJ2"})
+            message = "sensitive-fixture-marker"
+            result = c.subprocess.CompletedProcess([], 1, stdout=message, stderr=message)
+            with patch.object(c.subprocess, "run", return_value=result):
+                with self.assertRaises(RuntimeError):
+                    control.notify(message)
+            self.assertFalse((root / "state/last-command-error.log").exists())
+            self.assertEqual(list((root / "state").glob("*.message")), [])
+
     def test_worker_handoff_has_durable_idempotency_and_does_not_recreate_tasks(self):
         with tempfile.TemporaryDirectory() as temporary, patch.object(c, "PLATFORM", Path(temporary).resolve()):
             root = Path(temporary).resolve() / "apps/media-extractor"
             (root / "workers/pr-13").mkdir(parents=True)
             control = c.Controller({"root": str(root), "feedback_worker": {"board": "media-extractor", "assignee": "default"}})
             event = {"id": "comment-123", "pr": 13, "branch": "shared/preview-review-loop",
-                     "observedHead": "a" * 40, "body": "/extractor revise clearer label", "url": "https://example.test/comment"}
+                     "observedHead": "a" * 40, "body": "/extractor revise clearer label", "url": "https://example.test/comment", "status": "queued"}
             def commands(args, **kwargs):
-                return json.dumps({"id": "task-123"}) if "create" in args else ""
+                return json.dumps({"id": "task-123"}) if "create" in args else json.dumps({"task": {"id": "task-123", "status": "ready"}})
             with patch.object(c, "run", side_effect=commands) as run:
                 control.dispatch_feedback(event)
                 control.dispatch_feedback(event)
@@ -40,8 +53,8 @@ class ControllerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary, patch.object(c, "PLATFORM", Path(temporary).resolve()):
             root = Path(temporary).resolve() / "apps/media-extractor"
             root.mkdir(parents=True)
-            control = c.Controller({"root": str(root), "allowed_prs": [13], "hermes_target": "slack:test",
-                                    "feedback_since": "2026-11-09T00:00:00Z", "notifications_enabled": True})
+            control = c.Controller({"root": str(root), "allowed_prs": [13], "hermes_target": "slack:D0CB18KLQJ2",
+                                    "feedback_since": "2026-11-09T00:00:00Z", "notifications_enabled": True, "publish_enabled": True})
             control.secret_dir.mkdir(parents=True)
             (control.secret_dir / "pr-13.token").write_text("a" * 43)
             control.state["previews"]["13"] = {"sha": sha, "host": "extractor-youtube-pr-13.alfredji.com",
@@ -50,10 +63,14 @@ class ControllerTests(unittest.TestCase):
                 return json.dumps([[comment]] if "/comments?" in args[-1] else [[]])
             with patch.object(c, "api", return_value=pr), patch.object(c, "checked", return_value=True), \
                  patch.object(c, "run", side_effect=commands), patch.object(c, "probe"), patch.object(c, "media_probe"), \
-                 patch.object(control, "publish_ready"), patch.object(control, "notify") as notify, patch.object(control, "deploy") as deploy:
+                 patch.object(control, "publish_ready"), patch.object(control, "notify", return_value={"success": True, "target": "slack:D0CB18KLQJ2"}) as notify, patch.object(control, "deploy") as deploy:
                 control.poll()
                 control.poll()
                 self.assertEqual(notify.call_count, 1)
+                message = notify.call_args.args[0]
+                # Boolean assertions keep credential-bearing strings out of failure output.
+                self.assertTrue(("https://" + control.state["previews"]["13"]["host"] + "/#access=" + "a" * 43) in message)
+                self.assertFalse("password" in message)
                 deploy.assert_not_called()
                 self.assertEqual(control.state["processed"], ["comment-123"])
                 queued = json.loads((root / "state/feedback/comment-123.json").read_text())
@@ -74,6 +91,30 @@ class ControllerTests(unittest.TestCase):
                 self.assertEqual(notify.call_count, 1)
                 deploy.assert_not_called()
 
+    def test_rebuild_preserves_absolute_expiry_and_secret(self):
+        with tempfile.TemporaryDirectory() as temporary, patch.object(c, "PLATFORM", Path(temporary).resolve()):
+            root = Path(temporary).resolve() / "apps/media-extractor"
+            root.mkdir(parents=True)
+            control = c.Controller({"root": str(root)})
+            control.secret_dir.mkdir(parents=True)
+            secret = control.secret_dir / "pr-13.token"
+            secret.write_text("a" * 43)
+            expiry = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=1)).isoformat()
+            prior = {"host": "preview.example", "expiry": expiry, "status": "renewing", "sha": "a" * 40}
+            pr = {"number": 13, "head": {"sha": "b" * 40}}
+            with patch.object(c, "run"), patch.object(c, "probe"), patch.object(c, "media_probe"), patch.object(c, "api", return_value=pr), patch.object(control, "compose"):
+                record = control.deploy(pr, prior)
+            self.assertEqual(record["expiry"], expiry)
+            self.assertTrue(secret.read_text() == "a" * 43)
+            self.assertIn("PREVIEW_EXPIRES_AT=" + expiry, Path(record["envFile"]).read_text())
+            # A normal later head preserves credentials and the rollback expiry.
+            pr["head"]["sha"] = "c" * 40
+            with patch.object(c, "run"), patch.object(c, "probe"), patch.object(c, "media_probe"), patch.object(c, "api", return_value=pr), patch.object(control, "compose"):
+                rebuilt = control.deploy(pr, record)
+            self.assertEqual(rebuilt["expiry"], expiry)
+            self.assertEqual(rebuilt["rollback"]["expiry"], expiry)
+            self.assertTrue(secret.read_text() == "a" * 43)
+
     def test_platform_settings_require_a_real_sample_and_preserve_youtube_defaults(self):
         self.assertEqual(c.preview_settings({}, 13)["platform"], "youtube")
         with self.assertRaises(ValueError):
@@ -87,7 +128,7 @@ class ControllerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary, patch.object(c, "PLATFORM", Path(temporary).resolve()):
             root = Path(temporary).resolve() / "apps/media-extractor"
             (root / "state").mkdir(parents=True)
-            control = c.Controller({"root": str(root)})
+            control = c.Controller({"root": str(root), "publish_enabled": True, "notifications_enabled": True})
             record = {"sha": "b" * 40, "host": "extractor-linkedin-pr-17.alfredji.com", "expiry": "2026-11-12T12:00:00Z"}
             settings = {"label": "LinkedIn"}
             existing = {"id": 432, "user": {"login": c.OWNER}, "body": "<!-- media-extractor-preview --> old SHA"}
@@ -105,6 +146,8 @@ class ControllerTests(unittest.TestCase):
             self.assertIn("LinkedIn", written[0][1]["body"])
             self.assertIn("b" * 40, written[0][1]["body"])
             self.assertIn("/extractor revise", written[0][1]["body"])
+            self.assertFalse("#access=" in written[0][1]["body"])
+            self.assertFalse("password" in written[0][1]["body"])
 
     def test_media_smoke_checks_platform_and_fetches_actual_image(self):
         settings = {"platform": "linkedin", "smoke_url": "https://www.linkedin.com/posts/example", "image_kind": "image"}

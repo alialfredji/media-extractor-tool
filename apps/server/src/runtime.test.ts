@@ -3,10 +3,9 @@ import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runtimeConfig } from "./runtime";
-import { previewAccess } from "./access";
 import express from "express";
 import { createHttpApp } from "./http";
-import { get } from "node:http";
+import { request } from "node:http";
 import type { ExtractionService } from "./service";
 
 const cleanup: (() => Promise<unknown>)[] = [];
@@ -14,12 +13,21 @@ afterEach(async () => {
   await Promise.all(cleanup.splice(0).map((fn) => fn()));
 });
 const token = "a".repeat(43);
-function rawStatus(url: string, headers: Record<string, string>) {
+function rawStatus(
+  url: string,
+  headers: Record<string, string>,
+  body?: string,
+) {
   return new Promise<number | undefined>((resolve, reject) => {
-    get(url, { headers }, (response) => {
-      response.resume();
-      resolve(response.statusCode);
-    }).on("error", reject);
+    const req = request(
+      url,
+      { headers, method: body === undefined ? "GET" : "POST" },
+      (response) => {
+        response.resume();
+        resolve(response.statusCode);
+      },
+    ).on("error", reject);
+    req.end(body);
   });
 }
 async function endpoint(app: express.Express) {
@@ -87,42 +95,6 @@ describe("preview configuration and authentication", () => {
     ).toThrow(/platform/);
   });
 
-  it("protects UI, API, MCP and bytes with Basic or Bearer; rejects URL tokens and expiry", async () => {
-    const app = express();
-    app.use(previewAccess({ token }));
-    app.use((_req, res) => res.send("protected bytes"));
-    const url = await endpoint(app);
-    for (const path of [
-      "/",
-      "/api/health",
-      "/mcp",
-      "/api/assets/file?token=" + token,
-    ]) {
-      const response = await fetch(url + path);
-      expect(response.status).toBe(401);
-      expect(response.headers.get("www-authenticate")).toContain("Basic");
-    }
-    for (const authorization of [
-      "Bearer " + token,
-      "Basic " + Buffer.from("preview:" + token).toString("base64"),
-    ])
-      expect(
-        await (await fetch(url, { headers: { authorization } })).text(),
-      ).toBe("protected bytes");
-    expect(
-      (await fetch(url, { headers: { authorization: "Bearer wrong" } })).status,
-    ).toBe(401);
-    const expired = express();
-    expired.use(previewAccess({ token, expiresAt: Date.now() - 1 }));
-    expect(
-      (
-        await fetch(await endpoint(expired), {
-          headers: { authorization: "Bearer " + token },
-        })
-      ).status,
-    ).toBe(410);
-  });
-
   it("uses an explicit HTTPS origin without trusting forwarded headers or localhost", async () => {
     const service = {
       health: async () => ({ ok: true }),
@@ -131,7 +103,7 @@ describe("preview configuration and authentication", () => {
     const url = await endpoint(
       createHttpApp(service, {
         publicOrigin: origin,
-        access: { token },
+        access: { token, expiresAt: Date.now() + 60000 },
         allowDevOrigins: false,
         deployment: { platform: "YouTube", pr: 12, sha: "a".repeat(40) },
       }),
@@ -141,6 +113,26 @@ describe("preview configuration and authentication", () => {
       Authorization: "Bearer " + token,
       Origin: origin,
     };
+    const payload = JSON.stringify({ token });
+    const exchangeHeaders = { ...headers, "Content-Type": "application/json" };
+    expect(
+      await rawStatus(url + "/api/preview/access", exchangeHeaders, payload),
+    ).toBe(204);
+    for (const changed of [
+      { Origin: "" },
+      { Origin: origin + ".evil" },
+      { Origin: "null" },
+      { Host: "extractor.example:443" },
+      { Host: "evil.example" },
+    ]) {
+      expect(
+        await rawStatus(
+          url + "/api/preview/access",
+          { ...exchangeHeaders, ...changed },
+          payload,
+        ),
+      ).toBe(403);
+    }
     expect(await rawStatus(url + "/api/deployment", headers)).toBe(200);
     expect(
       await rawStatus(url + "/api/health", {

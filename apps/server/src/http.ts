@@ -3,13 +3,13 @@ import express, {
   type Request,
   type Response,
 } from "express";
-import { createReadStream, existsSync } from "node:fs";
+import { createReadStream, existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { getInputSchema } from "@extractor/contracts";
 import { createMcpServer } from "./mcp";
 import { ExtractionService, ServiceError, publicError } from "./service";
-import { previewAccess } from "./access";
+import { accessScript, previewAccess } from "./access";
 
 function hostAllowed(req: Request, publicOrigin?: string) {
   try {
@@ -101,7 +101,8 @@ export function createHttpApp(
     }
     next();
   });
-  if (options.access) app.use(previewAccess(options.access));
+  if (options.access)
+    app.use(previewAccess({ ...options.access, origin: options.publicOrigin }));
   app.use(
     express.json({
       limit: "8kb",
@@ -260,11 +261,40 @@ export function createHttpApp(
     next(new ServiceError(404, "not_found", "This API route does not exist."));
   });
   if (options.webDir && existsSync(resolve(options.webDir, "index.html"))) {
-    app.use(
-      express.static(options.webDir, { dotfiles: "deny", fallthrough: true }),
-    );
+    const staticWeb = express.static(options.webDir, {
+      dotfiles: "deny",
+      fallthrough: true,
+      index: false,
+    });
+    app.use((req, res, next) => {
+      if (options.access) {
+        try {
+          // Match static's decoded path too: index:false alone still serves
+          // direct (including encoded) HTML files without our bootstrap.
+          if (/\.html?(?:\/|$)/i.test(decodeURIComponent(req.path))) {
+            next();
+            return;
+          }
+        } catch {
+          // Let static retain its existing malformed-URL handling.
+        }
+      }
+      staticWeb(req, res, next);
+    });
     app.get("/{*path}", (_req, res) => {
-      res.sendFile(resolve(options.webDir!, "index.html"));
+      if (options.access) {
+        // Existing cookies can bypass the landing; clear/exchange a reopened link
+        // before the application's modules execute as well.
+        const html = readFileSync(
+          resolve(options.webDir!, "index.html"),
+          "utf8",
+        );
+        res
+          .type("html")
+          .send(
+            html.replace("<head>", `<head><script>${accessScript}</script>`),
+          );
+      } else res.sendFile(resolve(options.webDir!, "index.html"));
     });
   }
   const errors: ErrorRequestHandler = (error, _req, res, _next) => {

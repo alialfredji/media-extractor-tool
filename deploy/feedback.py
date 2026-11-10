@@ -10,7 +10,7 @@ import fcntl
 import json
 from pathlib import Path
 import re
-from controller import atomic, api, checked
+from controller import atomic, api, checked, feedback_lock, OWNER, REPO
 
 
 def main():
@@ -30,12 +30,14 @@ def main():
     if not args.id or not re.fullmatch(r"(?:comment|review)-\d+", args.id):
         parser.error("Use an exact queued feedback ID")
     path = directory / f"{args.id}.json"
-    with (directory / ".lock").open("w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    with feedback_lock(directory):
         event = json.loads(path.read_text())
         if not args.owner or len(args.owner) > 120:
             parser.error("Name the owning worker")
         if args.action == "claim":
+            if event["status"] == "claimed" and event.get("owner") == args.owner:
+                print(f"{args.id}: claimed")
+                return
             if event["status"] != "queued":
                 parser.error("Task already claimed or completed")
             event.update(status="claimed", owner=args.owner)
@@ -45,7 +47,9 @@ def main():
             if not args.sha or not re.fullmatch(r"[a-f0-9]{40}", args.sha) or args.sha == event["observedHead"]:
                 parser.error("Supply the new checked revision SHA")
             pr = api(f"pulls/{event['pr']}")
-            if pr["head"]["sha"] != args.sha or pr["head"]["ref"] != event["branch"] or not checked(args.sha):
+            if (pr.get("state") != "open" or pr.get("user", {}).get("login") != OWNER
+                    or pr["head"].get("repo", {}).get("full_name") != REPO
+                    or pr["head"]["sha"] != args.sha or pr["head"]["ref"] != event["branch"] or not checked(args.sha)):
                 parser.error("The same PR branch must have successful checks at the supplied current SHA")
             event.update(status="completed", revisedSha=args.sha)
         event["updatedAt"] = dt.datetime.now(dt.timezone.utc).isoformat()
