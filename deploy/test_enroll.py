@@ -1,6 +1,7 @@
 import importlib.util
 import sys
 from pathlib import Path
+import datetime as dt
 import json
 import tempfile
 import unittest
@@ -15,6 +16,55 @@ spec.loader.exec_module(e)
 
 
 class EnrollmentTests(unittest.TestCase):
+    def test_only_explicit_renew_resets_notification_attempts_for_same_sha(self):
+        sha = "a" * 40
+        attempt_keys = (
+            "lastNotified", "commentedSha", "lastFailureNotified",
+            "notificationAttemptSha", "notificationState", "notificationReceipt",
+            "failureNotificationAttemptSha", "failureNotificationState", "failureNotificationReceipt",
+        )
+        for delivery_state in ("sent", "sending"):
+            with self.subTest(delivery_state=delivery_state), tempfile.TemporaryDirectory() as temporary, \
+                    patch.object(e, "PLATFORM", Path(temporary).resolve()):
+                root = Path(temporary).resolve() / "apps/media-extractor"
+                (root / "state").mkdir(parents=True)
+                config = Path(temporary) / "private.json"
+                config.write_text(json.dumps({"root": str(root), "allowed_prs": [17]}))
+                token_file = Path(temporary) / "secrets/apps/media-extractor/pr-17.token"
+                token_file.parent.mkdir(parents=True)
+                token_file.write_bytes(b"fixture-token")
+                old_expiry = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=1)).isoformat()
+                record = {
+                    "sha": sha, "host": "existing.alfredji.com", "status": "deployed",
+                    "expiry": old_expiry, "rollback": {"sha": "b" * 40},
+                    "lastNotified": sha, "commentedSha": sha, "lastFailureNotified": sha,
+                    "notificationAttemptSha": sha, "notificationState": delivery_state,
+                    "notificationReceipt": {"message_id": "fixture-receipt"},
+                    "failureNotificationAttemptSha": sha, "failureNotificationState": "sending",
+                    "failureNotificationReceipt": {"message_id": "fixture-failure-receipt"},
+                }
+                state = {"previews": {"17": record}, "processed": ["comment-1"],
+                         "workers": {"17": "fixture-task"}}
+                state_path = root / "state/controller.json"
+                c.atomic(state_path, state)
+                pr = {"state": "open", "user": {"login": c.OWNER},
+                      "head": {"repo": {"full_name": c.REPO}}}
+                with patch.object(e, "api", return_value=pr), patch.object(e, "run"):
+                    e.enroll(config, 17, {"platform": "youtube"})
+                    self.assertEqual(json.loads(state_path.read_text()), state)
+                    e.enroll(config, 17, {"platform": "youtube"}, renew=True)
+                renewed = json.loads(state_path.read_text())
+                current = renewed["previews"]["17"]
+                self.assertTrue(all(key not in current for key in attempt_keys))
+                self.assertEqual(current["status"], "renewing")
+                self.assertGreater(dt.datetime.fromisoformat(current["expiry"]),
+                                   dt.datetime.fromisoformat(old_expiry))
+                for key in ("sha", "host", "rollback"):
+                    self.assertEqual(current[key], record[key])
+                self.assertEqual(renewed["processed"], state["processed"])
+                self.assertEqual(renewed["workers"], state["workers"])
+                self.assertEqual(token_file.read_bytes(), b"fixture-token")
+
     def test_enrollment_preserves_config_and_renewal_keeps_hostname(self):
         with tempfile.TemporaryDirectory() as temporary, patch.object(e, "PLATFORM", Path(temporary).resolve()):
             root = Path(temporary).resolve() / "apps/media-extractor"

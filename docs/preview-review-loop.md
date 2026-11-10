@@ -87,8 +87,11 @@ each new integration must add narrowly reviewed domains/CDNs to the trusted rela
 and its package validation. Enrollment does not enable a new adapter or widen egress.
 
 Initial enrollment receives 72 hours. Normal rebuilds preserve the secret and
-existing absolute expiry, so browser cookies and private links keep working. Agent-operated `--renew` reopens an expired
-review window on the same hostname/token and forces a fresh checked deployment.
+existing absolute expiry, so browser cookies and private links keep working.
+Agent-operated `--renew` reopens an expired review window on the same
+hostname/token and forces a fresh checked deployment. It clears the prior
+window's notification attempts, allowing one new ready attempt even at the same
+SHA; normal rebuilds retain those attempts.
 Renewal changes the cookie derivation: open the private ready link again to get a
 new cookie. The agent operates renewal; Ali does not need a password.
 At most two PRs may be selected; remove completed PR numbers from `allowed_prs`

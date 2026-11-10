@@ -37,10 +37,14 @@ def enroll(config_path, number, settings, renew=False):
         config["allowed_prs"] = allowed
         atomic(config_path, config)
         if record and renew:
-            # Preserve hostname, token and rollback information; force a checked rebuild.
+            # Preserve hostname, token and rollback; start one new notification window.
             record.update(status="renewing", expiry=(dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=72)).isoformat())
             record.pop("lastNotified", None)
             record.pop("commentedSha", None)
+            record.pop("lastFailureNotified", None)
+            for prefix in ("notification", "failureNotification"):
+                for suffix in ("AttemptSha", "State", "Receipt"):
+                    record.pop(prefix + suffix, None)
             atomic(state_path, state)
         host = record["host"] if record else f"extractor-{normalized['platform']}-pr-{number}.alfredji.com"
         print(f"Enrolled PR #{number}: https://{host}/ (not ready until controller verification)")
