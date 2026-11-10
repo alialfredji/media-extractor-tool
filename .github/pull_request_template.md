@@ -1,19 +1,15 @@
+<!-- Keep this short. Use these headings in this order; omit Risks and limits when unnecessary. Add detail within sections when complexity, risk or a decision needs explanation. Use plain words, short sentences and bullets. See docs/review.md. -->
+
 ## Change
 
-<!-- Link the issue/spec where applicable. Explain the problem and resulting behavior in 1–3 sentences. Note important scope limits. Explicitly identify incidental cleanup, autonomous decisions and departures from the original plan, with reasons and impact. -->
+<!-- Explain the problem and result. Link the issue if useful. Mention meaningful scope changes, cleanup or decisions with reasons and impact. Add specific supporting evidence here or under Review when it helps judgment. -->
 
-## Evidence
+## Risks and limits
 
-<!-- Checks and results, with links where useful. Add before/after proof when it helps. State anything not verified. Distinguish automated/fixture evidence from live checks. -->
-
-<!-- This project: record npm run check and its revision. For platform changes, include 3–5 public sample URLs, supported types/exclusions, live-provider results, HTTP/MCP and actual-media evidence, and known limits by feature. See docs/platform-development.md. -->
-
-## Risk
-
-<!-- What could break? Include compatibility, data/security impact and rollback where relevant. Keep low-risk changes to one line. -->
+<!-- Relevant risks, exclusions or blockers. Omit this section when there are none worth calling out. -->
 
 ## Review
 
-<!-- Where should review start, and what needs a human decision? For product changes, provide a preview/revision and short manual steps when required by the project. Remove irrelevant prompts; never include access secrets. -->
+<!-- Where to start, what to try and any decision needed. For platform changes, include supported types, 3–5 public sample URLs and feature limits. UI changes need visual evidence; larger product/platform reviews need a protected preview of the current changes. Clearly state if a preview is outdated or verification is incomplete. Keep credentials out. -->
 
-<!-- Every UI change needs visual evidence: a screenshot can suffice for a small fix; identify revision and fixture/live context. Larger product/platform reviews require a working protected preview matching the PR head SHA. Documentation-only PRs do not require a preview or fresh provider checks. Follow docs/review.md; Ali approves before merge. -->
+<!-- Omit commit hashes and routine test-run details. Record required check/revision evidence in CI, verification records or the handoff. Documentation-only changes need no product preview or fresh provider calls. Maintainer approval is required before merge. -->

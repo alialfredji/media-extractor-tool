@@ -1,12 +1,17 @@
 # Prepare a reviewable PR
 
-Use the repository's existing template first. Otherwise adapt [the bundled template](../assets/pull_request_template.md). Keep one short account of the problem and resulting behavior; avoid a chronological implementation diary.
+Keep descriptions short and simple. Explain the problem and result first. Use plain words, short sentences, line breaks and bullets where helpful. Keep technical terms when needed.
 
-- Link the issue/spec and describe meaningful exclusions or tradeoffs.
-- Provide evidence appropriate to the change: exact checks/results, useful before/after behavior, screenshots for visual changes, or benchmark inputs/results for performance claims. Use `not run` with the reason when needed. Never turn a fixture result into a live-provider claim.
-- Explain the important failure risk, compatibility/data/security consequences, and recovery or rollback where relevant. Keep low-risk changes short; omit irrelevant prompts.
-- Give reviewers a starting point and the specific decision they need to make. Include a revision-matched preview and short manual steps when project policy/product changes require them. Keep access secrets out of the PR body.
+Add detail in proportion to the change's complexity and only when it helps the reviewer understand the work or make a judgment. Include relevant risks, limits, blockers, tradeoffs and review steps. Report meaningful cleanup or departures from the plan with their reason and impact.
 
-State the revision for manual/runtime evidence; use the commit SHA supplied by CI for CI evidence. Refresh after substantive revisions. A link to CI is better than pasted logs. Diagrams help when interactions need explanation; they are not mandatory for simple changes.
+Use the repository's template, or adapt [the bundled template](../assets/pull_request_template.md). Keep its heading names and order consistent. For the bundled structure: **Change**, optional **Risks and limits**, then **Review**. Put blockers with risks/limits, and previews/manual steps under Review. Use subheadings only when useful. Vary the amount of detail, not the top-level structure.
 
-Do not add broad attestations such as "fully tested" or checkboxes that imply checks were executed. A review recommendation is separate from checks, maintainer approval and merge authorization. If asked only to draft, return the text without creating/updating a PR.
+- Link the issue/spec when useful.
+- Provide a starting point, useful examples and any specific decision needed.
+- Include screenshots or a protected preview when required. Keep access secrets out of the description.
+- Keep readiness gaps visible, including missing live checks or an outdated preview. Do not present fixtures as proof of live-provider behavior.
+- Omit commit hashes, test counts, run histories, routine check lists, repeated rules and implementation diaries.
+
+Required checks still run. Keep exact revisions and detailed results in CI, verification records or the handoff, separate from the description. Keep those records current after revisions. Include specific supporting evidence under Change or Review when it helps judgment, such as a screenshot or measured performance improvement.
+
+Do not claim "fully tested" or imply approval. If asked only to draft, return the text without creating or updating a PR.

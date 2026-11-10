@@ -1,15 +1,15 @@
+<!-- Keep this short. Use these headings in this order; omit Risks and limits when unnecessary. Use plain words, short sentences and bullets. Add detail within sections when complexity, risk or a decision needs explanation. -->
+
 ## Change
 
-<!-- Link the issue/spec. Explain the problem and resulting behavior in 1–3 sentences. Note important scope limits. -->
+<!-- Explain the problem and result. Link the issue/spec when useful. Add specific supporting evidence here or under Review when it helps judgment. -->
 
-## Evidence
+## Risks and limits
 
-<!-- Checks and results, with links where useful. Add before/after proof when it helps. State anything not verified. Distinguish automated/fixture evidence from live checks. -->
-
-## Risk
-
-<!-- What could break? Include compatibility, data/security impact and rollback where relevant. Keep low-risk changes to one line. -->
+<!-- Relevant risks, exclusions, tradeoffs or blockers. Omit when unnecessary. -->
 
 ## Review
 
-<!-- Where should review start, and what needs a human decision? For product changes, provide a preview/revision and short manual steps when required by the project. Remove irrelevant prompts; never include access secrets. -->
+<!-- Where to start, what to try and any decision needed. Include visual evidence or a preview when required. Keep readiness gaps visible and credentials out. -->
+
+<!-- Keep commit hashes and routine test-run details out of the description. Required verification belongs in CI, verification records or the handoff. -->
