@@ -2,6 +2,8 @@
 
 A local media extraction tool for public social links. YouTube is the first supported platform: videos, Shorts, and Community posts. More platforms will be added individually through isolated GitHub issues and reviewed PRs. Inspect text and media and explicitly prepare downloads. The browser and MCP call the same service.
 
+The purpose is to give people and external AI tools usable source text, captions/transcripts, images and video. Consuming AI tools can summarize, create action plans, study writing style, repurpose content or use images as references. This tool handles extraction; those AI workflows happen outside it.
+
 Paste a link, then inspect the result card. Description, transcript and technical details expand on demand; the transcript switches between full text and timestamps. Choose 480p, 720p, 1080p or Best and click **Download MP4**: the file saves automatically when ready. **Download thumbnail** saves the source image alongside it. 720p is the browser default. Resolution follows the video's shorter edge, so a portrait 720p Short is up to 720 × 1280; smaller sources are never upscaled. The monochrome light/dark switch follows your system initially and remembers your choice. YouTube is the currently supported platform.
 
 ## Run
@@ -39,7 +41,9 @@ Client configuration formats differ; the URL is the transport endpoint. The tool
 
 ## Development
 
-`npm run check` runs strict TypeScript, ESLint, formatting, fixture/integration tests, the production build, and pinned secret scanning. `npm run format` formats source. `npm run secrets -- --staged` prints and scans the exact staged files. To enable the local hook in a Git checkout, run `git config core.hooksPath .githooks`. The CI workflow repeats checks; it does not prove current live YouTube reliability.
+Start with [AGENTS.md](AGENTS.md) for agent instructions, [the architecture map](docs/architecture.md) for the file hierarchy and request flow, [environment guidance](docs/environment.md) for local/mac13/cloud operation, and [CONTRIBUTING.md](CONTRIBUTING.md) for task and review workflow. Area-specific instructions live in nested `AGENTS.md` files.
+
+`npm run check` runs strict TypeScript, ESLint, formatting, fixture/integration tests, the production build, browser tests, and pinned secret scanning. `npm run format` formats source. `npm run secrets -- --staged` prints and scans the exact staged files. To enable the local hook in a Git checkout, run `git config core.hooksPath .githooks`. The CI workflow repeats checks; it does not prove current live YouTube reliability.
 
 The root `tokens.css` and web semantic theme implement Hallmark's utilitarian Workbench direction using official shadcn Base UI components. Fonts are served locally. The application has no accounts, database, AI generation, publishing, or Save for Later storage integration.
 

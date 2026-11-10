@@ -1,6 +1,6 @@
 ## Change
 
-<!-- Link the issue/spec. Explain the problem and resulting behavior in 1–3 sentences. Note important scope limits. -->
+<!-- Link the issue/spec where applicable. Explain the problem and resulting behavior in 1–3 sentences. Note important scope limits. Explicitly identify incidental cleanup, autonomous decisions and departures from the original plan, with reasons and impact. -->
 
 ## Evidence
 
@@ -16,4 +16,4 @@
 
 <!-- Where should review start, and what needs a human decision? For product changes, provide a preview/revision and short manual steps when required by the project. Remove irrelevant prompts; never include access secrets. -->
 
-<!-- Product review requires a working protected preview matching the PR head SHA. Documentation-only PRs do not require a preview or fresh provider checks. Follow docs/review.md; Ali approves before merge. -->
+<!-- Every UI change needs visual evidence: a screenshot can suffice for a small fix; identify revision and fixture/live context. Larger product/platform reviews require a working protected preview matching the PR head SHA. Documentation-only PRs do not require a preview or fresh provider checks. Follow docs/review.md; Ali approves before merge. -->
