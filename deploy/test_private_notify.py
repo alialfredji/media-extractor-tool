@@ -30,6 +30,18 @@ class PrivateNotifyTests(unittest.TestCase):
         self.assertTrue(receipt["success"])
         self.assertEqual(calls, ["native_environment", "send"])
 
+    def test_other_valid_dm_refused_before_runtime_resolution_or_send(self):
+        adapter = self.adapter()
+        calls = []
+        tool = SimpleNamespace(_mirror_sent_message=lambda *args: True,
+                               send_message_tool=lambda args: calls.append("send") or json.dumps({"success": True}))
+        loader = SimpleNamespace(_load_hermes_env=lambda: calls.append("native_environment"))
+        with patch.dict(sys.modules, {"tools": SimpleNamespace(send_message_tool=tool),
+                                      "hermes_cli": SimpleNamespace(), "hermes_cli.send_cmd": loader}):
+            receipt = adapter.send_private("slack:D0CB18KLQJ3", "synthetic")
+        self.assertFalse(receipt["success"])
+        self.assertEqual(calls, [])
+
     def test_outbound_link_complete_but_original_mirror_only_receives_redacted_text(self):
         adapter = self.adapter()
         token = "synthetic_private_marker"

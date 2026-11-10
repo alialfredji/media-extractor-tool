@@ -33,6 +33,10 @@ class LauncherTests(unittest.TestCase):
                     c.private_notify_command(["--help"], env)
 
     def test_actual_runtime_bridge_help_without_message(self):
+        # This is a live installed-runtime probe, not a portable fixture. CI has
+        # no mac13 Hermes installation; the mocked builder tests still run there.
+        if not Path(c.HERMES).is_file() or not c.HERMES_ROOT.is_dir():
+            self.skipTest("mac13 installed-Hermes runtime probe")
         env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
         command = c.private_notify_command(["--help"], env)
         result = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True,

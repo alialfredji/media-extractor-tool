@@ -1,13 +1,11 @@
 # Private browser access verification — issue #10 / PR #13
 
-Current bounded review, 10 November 2026. Work remains uncommitted on
-shared/preview-review-loop. This correction changes apps/server/src/http.ts,
-tests/browser/access.spec.ts and this report, and removes the obsolete
-untracked docs/review-skill-hardening.patch. Parent's applied repository skill
-was read and preserved. Controller changes from earlier work remain for the
-parent's independent review; no controller code was changed in this correction.
-No commit, push, install, deployment, notification, server configuration or
-schedule writes were performed. No LinkedIn implementation was added.
+Current bounded follow-up, 10 November 2026, from committed base
+6171074b4bd596050eedf681a4d02d83f097b27e on shared/preview-review-loop.
+This uncommitted correction changes only the trusted controller/notifier,
+their two test files and this report. No commit, push, install, deployment,
+notification, server configuration or schedule writes were performed.
+No LinkedIn implementation was added.
 
 ## Access behavior and final correction
 
@@ -53,14 +51,29 @@ index pathname: successful exchange intentionally redirects to the canonical
 root. The wait now accepts that legitimate redirect while retaining every module
 observation and the fragment-clear assertions. The focused browser rerun passed.
 
-Final full npm run check passed on the combined working tree: 58 unit/integration
-tests, 39 deployment tests, 17 browser tests, typecheck, lint, formatting,
+Current full npm run check passed on the combined working tree: 58 unit/integration
+tests, 41 deployment tests, 17 browser tests, typecheck, lint, formatting,
 production build and pinned Gitleaks (no leaks). Deployment count includes the
-parent's concurrent controller corrections. The first full attempt encountered
-two newly added controller tests before their helper implementation existed;
-parent supplied that implementation, and the complete rerun passed without any
-controller edits in this auth correction. Fixture success is not activation
-approval, and no launcher-readiness resolution is claimed by this auth work.
+two approved-DM regressions below. Fixture success is not activation approval.
+The current follow-up did not send a live message.
+
+The installed-runtime help probe is host-aware: when mac13's Hermes installation
+is absent (as on the Linux GitHub runner), only that live probe is skipped.
+Mocked command-builder and security regressions still run everywhere. Parent
+verified both the absent-runtime skip without launcher invocation and the real
+mac13 probe passing with no skip. The first pushed CI run exposed this environment
+mismatch before deployment; it was not treated as an application/provider failure.
+
+## Approved private DM follow-up — 10 November 2026
+
+The controller and trusted adapter each pin the one approved Slack DM. A
+different syntactically valid DM now fails before runtime resolution or send;
+existing malformed, shared-channel and approved-target cases remain covered.
+Both new tests first failed on the committed base for accepting the other DM,
+then passed after the exact-target checks. Focused Python suites passed with
+15 controller hardening tests and 4 notifier tests. The full check passed with
+41 deployment tests, and the existing skill validator returned "Skill is valid!".
+No live send or notification was made in this follow-up.
 
 ## Toolchain and exact verification commands
 

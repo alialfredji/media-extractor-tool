@@ -13,9 +13,11 @@ import logging
 import re
 import sys
 
+APPROVED_PRIVATE_DM = "slack:D0CB18KLQJ2"
+
 
 def private_target(target):
-    return isinstance(target, str) and re.fullmatch(r"slack:D[A-Z0-9]{8,20}", target) is not None
+    return isinstance(target, str) and target == APPROVED_PRIVATE_DM
 
 
 def send_private(target, message, tool=None):

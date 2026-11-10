@@ -31,6 +31,16 @@ class HardeningTests(unittest.TestCase):
                     control.notify("synthetic confidential body")
                 temporary.assert_not_called()
 
+    def test_other_valid_dm_refused_before_runtime_resolution_or_send(self):
+        control = self.control()
+        control.config["hermes_target"] = "slack:D0CB18KLQJ3"
+        with patch.object(c, "private_notify_command", return_value=["synthetic"]) as runtime, \
+             patch.object(c, "run", return_value=json.dumps({"success": True, "target": "slack:D0CB18KLQJ3"})) as send:
+            with self.assertRaises(ValueError):
+                control.notify("synthetic confidential body")
+        runtime.assert_not_called()
+        send.assert_not_called()
+
     def test_command_failure_never_persists_raw_output(self):
         result = c.subprocess.CompletedProcess([], 7, stdout="sensitive-marker", stderr="sensitive-marker")
         with patch.object(c.subprocess, "run", return_value=result), patch.object(c.os, "open", return_value=42), patch.object(c.os, "fdopen", return_value=io.StringIO()) as output, patch.object(Path, "is_dir", return_value=True):

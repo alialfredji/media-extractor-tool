@@ -26,6 +26,7 @@ DOCKER = "/Users/admin/.orbstack/bin/docker"
 GH = "/usr/local/bin/gh"
 HERMES = "/Users/admin/.local/bin/hermes"
 HERMES_ROOT = Path("/Users/admin/.hermes/hermes-agent")
+APPROVED_PRIVATE_DM = "slack:D0CB18KLQJ2"
 PLATFORM = Path("/Users/admin/dev/personal-server")
 TRUSTED = Path(__file__).resolve().parent
 
@@ -198,7 +199,7 @@ class Controller:
 
     def notify(self, message):
         target = self.config["hermes_target"]
-        if not re.fullmatch(r"slack:D[A-Z0-9]{8,20}", target):
+        if target != APPROVED_PRIVATE_DM:
             raise ValueError("Use the approved existing private Slack DM destination")
         env = {**self.env, "PYTHONDONTWRITEBYTECODE": "1"}
         result = json.loads(run(private_notify_command(["--target", target], env),
