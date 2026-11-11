@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { mkdtemp, readdir, rm, writeFile, mkdir } from "node:fs/promises";
+import {
+  mkdtemp,
+  readdir,
+  rm,
+  writeFile,
+  mkdir,
+  truncate,
+} from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { request as rawRequest, type Server } from "node:http";
@@ -10,6 +18,18 @@ import type { Download, Extraction } from "@extractor/contracts";
 import { createHttpApp } from "./http";
 import { ExtractionService, publicError, type ServiceOptions } from "./service";
 import { youtubeAdapter } from "./platforms";
+import { runtimeConfig } from "./runtime";
+import { speechConfig } from "./speech/config";
+
+function previewLimits() {
+  const compose = readFileSync(resolve("deploy/compose.yaml"), "utf8");
+  const env = Object.fromEntries(
+    [...compose.matchAll(/^      (EXTRACTOR_MAX_\w+): "(\d+)"$/gm)].map(
+      ([, key, value]) => [key, value],
+    ),
+  );
+  return runtimeConfig(env, "/app");
+}
 
 const instances: Array<{
   service: ExtractionService;
@@ -113,6 +133,339 @@ afterEach(async () => {
 });
 
 describe("shared HTTP and MCP service", () => {
+  it.each([1, 128 * 1024 ** 2])(
+    "allows sequential preview downloads with %i retained bytes",
+    async (size) => {
+      const video = vi.fn(
+        async ({ outputDir }: Parameters<typeof youtubeAdapter.video>[0]) => {
+          const path = resolve(outputDir, "fixture.mp4");
+          await writeFile(path, "");
+          await truncate(path, size);
+          return {
+            path,
+            size,
+            mime: "video/mp4",
+            width: 8,
+            height: 4,
+            codecs: "h264",
+          };
+        },
+      );
+      const { service } = await setup({
+        ...previewLimits(),
+        dependencies: { video },
+      });
+      const value = await service.extract({ url: source });
+      const assetId = value.assets.find((a) => a.kind === "video")!.id;
+      for (let i = 0; i < 2; i++) {
+        const job = await service.download({ extractionId: value.id, assetId });
+        expect(await finished(service, job.id)).toMatchObject({
+          state: "completed",
+          size,
+        });
+      }
+      expect(video).toHaveBeenCalledTimes(2);
+      expect(video.mock.calls[0][0]).toMatchObject({
+        maxBytes: 128 * 1024 ** 2,
+      });
+    },
+  );
+  it.each([
+    [3600, 2, true],
+    [14400, 1, true],
+    [3600, 3, false],
+  ] as const)(
+    "bounds preview video with retained bytes and active %i-second speech reservations (%i jobs)",
+    async (duration, count, allowed) => {
+      const limits = previewLimits();
+      const defaults = speechConfig({}); // Real runtime defaults, no credential source.
+      expect(defaults.maxDuration).toBe(3600);
+      let release!: () => void;
+      const gate = new Promise<void>((done) => {
+        release = done;
+      });
+      const audio = vi.fn(
+        async ({
+          outputDir,
+          maxDuration,
+          maxBytes,
+        }: Parameters<NonNullable<typeof youtubeAdapter.audio>>[0]) => {
+          expect(maxDuration).toBe(duration);
+          expect(maxBytes).toBe(128 * 1024 ** 2);
+          await gate;
+          const path = resolve(outputDir, "source");
+          await writeFile(path, "audio fixture");
+          return { path, duration: 20, hasAudio: true };
+        },
+      );
+      const content = fixture();
+      const size = 128 * 1024 ** 2;
+      const video = vi.fn(
+        async ({ outputDir }: Parameters<typeof youtubeAdapter.video>[0]) => {
+          const path = resolve(outputDir, "fixture.mp4");
+          await writeFile(path, "");
+          await truncate(path, size);
+          return {
+            path,
+            size,
+            mime: "video/mp4",
+            width: 8,
+            height: 4,
+            codecs: "h264",
+          };
+        },
+      );
+      const { service } = await setup({
+        ...limits,
+        speech: {
+          ...defaults,
+          maxDuration: duration,
+          provider: {
+            id: "fixture",
+            model: "fixture",
+            availability: () => ({ available: true, reason: null }),
+            transcribe: vi.fn(),
+          },
+          prepare: async () => [],
+        },
+        dependencies: {
+          audio,
+          video,
+          extract: async () => structuredClone(content),
+        },
+      });
+      try {
+        const retained = await service.extract({ url: source });
+        const first = await service.download({
+          extractionId: retained.id,
+          assetId: retained.assets.find((a) => a.kind === "video")!.id,
+        });
+        const completedFirst = await finished(service, first.id);
+        expect(completedFirst.state).toBe("completed");
+        content.transcript = {
+          ...content.transcript,
+          state: "unavailable",
+          text: null,
+          segments: [],
+        };
+        const values: Extraction[] = [];
+        for (let i = 0; i < count; i++)
+          values.push(await service.extract({ url: source }));
+        await vi.waitFor(() => expect(audio).toHaveBeenCalledTimes(count));
+        expect(service.speechSettings().running).toBe(count);
+        const next = values[0];
+        const job = await service.download({
+          extractionId: next.id,
+          assetId: next.assets.find((a) => a.kind === "video")!.id,
+        });
+        const result = await finished(service, job.id);
+        if (allowed) expect(result).toMatchObject({ state: "completed", size });
+        else {
+          expect(result).toMatchObject({
+            state: "failed",
+            error: expect.stringContaining("storage is full"),
+          });
+          expect(video).toHaveBeenCalledTimes(1);
+        }
+        expect(service.speechSettings().running).toBe(count);
+        expect(
+          (await service.readAsset({ id: completedFirst.fileAssetId! })).size,
+        ).toBe(size);
+      } finally {
+        release();
+      }
+    },
+  );
+  it.each([
+    { owner: "root", autogenerated: false },
+    { owner: "root", autogenerated: true },
+    { owner: "related", autogenerated: false },
+    { owner: "related", autogenerated: true },
+  ] as const)(
+    "preserves $owner source caption ownership and provenance (autogenerated=$autogenerated) in extraction projections",
+    async ({ owner, autogenerated }) => {
+      const content = fixture();
+      const captions = {
+        ...content.transcript,
+        state: "available" as const,
+        text: "Quoted speaker only",
+        language: "sv",
+        label: "Swedish (original)",
+        autogenerated,
+        segments: [{ start: 7.5, duration: 2.25, text: "Quoted speaker only" }],
+      };
+      content.transcript = {
+        ...content.transcript,
+        state: "unavailable",
+        text: null,
+        segments: [],
+      };
+      content.assets = content.assets
+        .filter((a) => a.kind === "video")
+        .map((a) => ({
+          ...a,
+          source: { id: "quoted-video", owner },
+          captions,
+        }));
+      const { service, request, mcp } = await setup({
+        dependencies: { extract: async () => structuredClone(content) },
+      });
+      const value = await service.extract({ url: source });
+      const expected = owner === "root" ? captions : content.transcript;
+      expect(value.transcript).toEqual(expected);
+      expect(value.mediaTranscripts?.[0]).toMatchObject({
+        method: "captions",
+        text: captions.text,
+        language: "sv",
+        segments: captions.segments,
+      });
+      expect(service.get({ id: value.id, section: "transcript" })).toEqual({
+        id: value.id,
+        ...expected,
+      });
+      expect(service.get({ id: value.id, section: "segments" })).toMatchObject({
+        segments: expected.segments,
+      });
+      expect(
+        await (await request(`/api/extractions/${value.id}`)).json(),
+      ).toMatchObject({ transcript: expected });
+      const client = await mcp();
+      const result = await client.callTool({
+        name: "get_extraction",
+        arguments: { id: value.id },
+      });
+      expect((result.structuredContent as Extraction).transcript).toEqual(
+        expected,
+      );
+      if (owner === "related") {
+        const fresh = await service.transcribe({
+          extractionId: value.id,
+          assetId: value.assets[0].id,
+          fresh: true,
+        });
+        expect(fresh).toMatchObject({
+          state: "unavailable",
+          errorCode: "related_media",
+        });
+        expect(
+          (service.get({ id: value.id }) as Extraction).transcript,
+        ).toEqual(expected);
+      }
+    },
+  );
+  it("reserves video conversion peak scratch before starting acquisition", async () => {
+    const video = vi.fn();
+    const { service } = await setup({
+      maxDownloadBytes: 10,
+      maxArtifactBytes: 19,
+      dependencies: { video },
+    });
+    const value = await service.extract({ url: source });
+    const job = await service.download({
+      extractionId: value.id,
+      assetId: value.assets[1].id,
+    });
+    expect((await finished(service, job.id)).error).toContain(
+      "storage is full",
+    );
+    expect(video).not.toHaveBeenCalled();
+  });
+  it("keeps two selected source videos and owned captions distinct through HTTP and actual MCP", async () => {
+    const post = "https://www.youtube.com/post/fixture-post-18";
+    const selections: unknown[] = [];
+    const roots: string[] = [];
+    const { service, request, mcp } = await setup({
+      dependencies: {
+        extract: async () => {
+          const value = fixture();
+          const video = value.assets.find((a) => a.kind === "video")!;
+          value.kind = "post";
+          value.canonicalUrl = post;
+          value.objectId = "fixture-post-18";
+          value.assets = ["first", "second"].map((id, index) => ({
+            ...video,
+            id,
+            source: {
+              id,
+              owner: index ? ("related" as const) : ("root" as const),
+            },
+            captions: {
+              ...value.transcript,
+              state: "available" as const,
+              text: id,
+              language: index ? "sv" : "en",
+              label: index ? "Swedish" : "English",
+              segments: [{ start: index + 2, duration: 1, text: id }],
+            },
+          }));
+          return value;
+        },
+        video: async (input) => {
+          roots.push(input.url);
+          selections.push(input.asset);
+          const path = resolve(input.outputDir, "selected.mp4");
+          await writeFile(path, input.asset.source!.id);
+          return {
+            path,
+            mime: "video/mp4",
+            size: input.asset.source!.id.length,
+            width: 8,
+            height: 4,
+            codecs: "h264",
+          };
+        },
+      },
+    });
+    const value = await service.extract({ url: post });
+    expect(value.assets.map((a) => a.source)).toEqual([
+      { id: "first", owner: "root" },
+      { id: "second", owner: "related" },
+    ]);
+    expect(
+      value.mediaTranscripts?.map((t) => [
+        t.assetId,
+        t.text,
+        t.language,
+        t.segments[0]?.start,
+      ]),
+    ).toEqual([
+      [value.assets[0].id, "first", "en", 2],
+      [value.assets[1].id, "second", "sv", 3],
+    ]);
+    const a = (await (
+      await request("/api/downloads", {
+        extractionId: value.id,
+        assetId: value.assets[0].id,
+      })
+    ).json()) as Download;
+    const first = await finished(service, a.id);
+    expect(first.state).toBe("completed");
+    expect(
+      await (await request(`/api/assets/${first.fileAssetId}`)).text(),
+    ).toBe("first");
+    const client = await mcp();
+    const b = await client.callTool({
+      name: "download_asset",
+      arguments: { extractionId: value.id, assetId: value.assets[1].id },
+    });
+    const second = await finished(
+      service,
+      (b.structuredContent as Download).id,
+    );
+    expect(second.state).toBe("completed");
+    expect(
+      await (await request(`/api/assets/${second.fileAssetId}`)).text(),
+    ).toBe("second");
+    expect(selections).toEqual(value.assets);
+    expect(roots).toEqual([post, post]);
+    const mcpValue = await client.callTool({
+      name: "get_extraction",
+      arguments: { id: value.id },
+    });
+    expect((mcpValue.structuredContent as Extraction).mediaTranscripts).toEqual(
+      value.mediaTranscripts,
+    );
+  });
   it("dispatches a second adapter and routes asset reads to its provider", async () => {
     const image = vi.fn(async () => ({
       bytes: imageBytes,
@@ -526,7 +879,7 @@ describe("shared HTTP and MCP service", () => {
   it("enforces disk budgets and reports missing video dependencies without attempting a download", async () => {
     const video = vi.fn();
     const { service } = await setup({
-      maxArtifactBytes: 16,
+      maxArtifactBytes: 20,
       maxDownloadBytes: 10,
       maxImageBytes: 10,
       dependencies: {

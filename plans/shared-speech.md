@@ -1,5 +1,7 @@
 # Implement shared backend transcription and prove optional local speech feasibility
 
+Issue #18 status (11 November 2026): shared speech PR #16 and preview PR #13 are merged. The seven platform issues remain unordered; metadata/parser work may proceed independently. Selected asset/source identity, owned per-asset captions, proxy-bound Groq and durable preview budget integration are documented in [the integration evidence](../docs/issue-18-verification.md). Only dependent speech acceptance is gated on that integration and live proof. Audio-only assets are explicitly deferred until a platform selects that bounded slice; local engines are separate issue #20. No platform is enabled or capacity raised here.
+
 Prepared 9 November 2026. This is a shared dependency for the eight platform plans, not a platform adapter or proof of live availability. Start from current main in branch `shared/backend-speech` and an isolated worktree; record owner/base SHA/files before work. You are not alone: do not revert others. Coordinate shared schema, service, UI, registry and lockfile changes.
 
 Read README, AGENTS, CONTRIBUTING, docs/platform-development.md and docs/platform-roadmap.md. Own backend speech/provider code and focused tests; propose exact paths within the existing `apps/server/` workspace. Reuse ExtractionService, jobs, artifact storage, HTTP/MCP validation and safety limits. Keep legacy extract_youtube and generic extract_media working.

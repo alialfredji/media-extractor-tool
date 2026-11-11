@@ -284,6 +284,34 @@ class Controller:
         # Historical env files may name the previous trusted checkout. Never
         # execute that path: all code comes from the installed trusted release.
         env["PREVIEW_DOCKERFILE"] = str(TRUSTED / "Dockerfile")
+        # Process-only trusted settings: never accept speech paths/values from
+        # immutable candidate environments or inherited scheduler variables.
+        from installation import speech_settings
+        for key, value in speech_settings(self.config).items():
+            env["PREVIEW_SPEECH_" + key.upper()] = str(value)
+        key_file = self.secret_dir / "groq.key"
+        if key_file.exists() or key_file.is_symlink():
+            if self.config.get("schema_version") != 1:
+                raise ValueError("Speech credentials require a versioned installation upgrade")
+            info = key_file.stat()
+            # Metadata only; controller never reads key bytes.
+            if (key_file.is_symlink() or key_file.resolve() != key_file
+                    or not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid()
+                    or info.st_mode & 0o077):
+                raise ValueError("Speech credential must be private and operator-owned")
+            env["PREVIEW_SPEECH_KEY_FILE"] = str(key_file)
+        else:
+            env["PREVIEW_SPEECH_KEY_FILE"] = os.devnull
+        budget_dir = self.root / "state/speech" / f"pr-{project[1]}"
+        # Check each ancestor before creating descendants through it.
+        for directory in (self.root, self.root / "state", budget_dir.parent, budget_dir):
+            if directory.is_symlink() or directory.resolve() != directory:
+                raise ValueError("Unsafe speech state directory")
+            directory.mkdir(parents=directory == self.root, exist_ok=True, mode=0o700)
+            info = directory.stat()
+            if info.st_uid != os.getuid() or info.st_mode & (0o077 if directory in (budget_dir.parent, budget_dir) else 0o022):
+                raise ValueError("Unsafe speech state directory")
+        env["PREVIEW_SPEECH_STATE_DIR"] = str(budget_dir)
         if args and args[0] == "build":
             if args != ("build", "app"):
                 raise ValueError("Only the trusted app build target is supported")

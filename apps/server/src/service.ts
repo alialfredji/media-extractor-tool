@@ -195,7 +195,13 @@ export class ExtractionService {
     if (!options.dependencies && !options.adapters)
       this.adapters = platformAdapters;
     this.speech = new SpeechJobs(
-      options.speech ?? { provider: groqProvider(process.env.GROQ_API_KEY) },
+      options.speech ?? {
+        provider: groqProvider(
+          process.env.GROQ_API_KEY,
+          undefined,
+          process.env.EXTRACTOR_EGRESS_PROXY,
+        ),
+      },
       {
         dataDir: options.dataDir,
         changed: (value) => {
@@ -323,6 +329,7 @@ export class ExtractionService {
         submittedUrl: parsed.url,
         assets: extracted.assets.map((asset) => ({
           ...asset,
+          source: asset.source ?? { id: asset.id, owner: "root" as const },
           id: randomUUID(),
         })),
       };
@@ -392,14 +399,21 @@ export class ExtractionService {
   }
   private extractionView(value: Extraction): Extraction {
     const result = structuredClone(value);
+    const videos = result.assets.filter((a) => a.kind === "video");
+    const video = videos.length === 1 ? videos[0] : undefined;
     if (
-      result.assets.filter((a) => a.kind === "video").length === 1 &&
+      video?.source?.owner === "root" &&
       result.transcript.state !== "available"
     ) {
       const speech = result.mediaTranscripts?.find(
-        (t) => t.assetId === result.assets.find((a) => a.kind === "video")?.id,
+        (t) => t.assetId === video.id,
       );
-      if (speech?.text)
+      if (
+        speech?.method === "captions" &&
+        video.captions?.state === "available"
+      )
+        result.transcript = structuredClone(video.captions);
+      else if (speech?.method === "speech" && speech.text)
         result.transcript = {
           state: "available",
           reason: speech.state === "partial" ? speech.reason : null,
@@ -624,6 +638,9 @@ export class ExtractionService {
       stored?.asset.kind === "video"
         ? (this.options.maxDownloadBytes ?? 512 * 1024 * 1024)
         : (this.options.maxImageBytes ?? 16 * 1024 * 1024);
+    // The video provider permits source plus conversion output concurrently.
+    const workspaceBudget =
+      stored?.asset.kind === "video" ? budget * 2 : budget;
     let reserved = false;
     let retained = false;
     const timeout = setTimeout(
@@ -638,7 +655,7 @@ export class ExtractionService {
           "The source asset expired. Extract the source again.",
         );
       if (
-        this.artifactBytes + this.reservedBytes + budget >
+        this.artifactBytes + this.reservedBytes + workspaceBudget >
         (this.options.maxArtifactBytes ?? 2 * 1024 * 1024 * 1024)
       )
         throw new ServiceError(
@@ -646,7 +663,7 @@ export class ExtractionService {
           "storage_full",
           "Local artifact storage is full. Wait for downloads to expire.",
         );
-      this.reservedBytes += budget;
+      this.reservedBytes += workspaceBudget;
       reserved = true;
       job.directory = resolve(this.options.dataDir, `work-${job.value.id}`);
       await mkdir(job.directory, { recursive: true, mode: 0o700 });
@@ -667,6 +684,7 @@ export class ExtractionService {
           );
         file = await adapter.video({
           url: result.canonicalUrl,
+          asset: structuredClone(stored.asset),
           outputDir: job.directory,
           signal: job.controller.signal,
           maxBytes: budget,
@@ -748,7 +766,7 @@ export class ExtractionService {
       job.value.progress = null;
     } finally {
       clearTimeout(timeout);
-      if (reserved) this.reservedBytes -= budget;
+      if (reserved) this.reservedBytes -= workspaceBudget;
       job.touched = this.now();
       if (!retained && job.directory)
         await rm(job.directory, { recursive: true, force: true }).catch(

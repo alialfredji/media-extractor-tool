@@ -1,5 +1,7 @@
 # Integrate TikTok extraction adapter
 
+Issue #18 status (11 November 2026): shared speech PR #16 and preview PR #13 are merged. The seven platform issues remain unordered; metadata/parser work may proceed independently. Selected asset/source identity, owned per-asset captions, proxy-bound Groq and durable preview budget integration are documented in [the integration evidence](../docs/issue-18-verification.md). Only dependent speech acceptance is gated on that integration and live proof. Audio-only assets are explicitly deferred until a platform selects that bounded slice; local engines are separate issue #20. No platform is enabled or capacity raised here.
+
 Prepared 9 November 2026 for `alialfredji/media-extractor-tool`. Repository plan: `plans/tiktok.md`. The corresponding GitHub issue carries the same execution plan for assignment.
 
 ## Platform ownership
@@ -26,7 +28,7 @@ Read `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, `docs/platform-development.md`
 
 Before starting, record owner, exact base SHA, worktree/branch, owned files, URL/content types, explicit exclusions and required shared changes in the issue. Use one platform per PR. Workers are not alone: preserve others' edits. Own the platform package/tests; coordinate `packages/contracts/`, `apps/server/src/platforms.ts`, ExtractionService, UI, dependency and lockfile edits. Do not implement a duplicate schema, downloader, speech engine or MCP service per platform.
 
-Shared contract changes and one protected mac13 preview must be stable before platform fan-out. Shared speech is a separate prerequisite for missing-caption acceptance: metadata/caption/media work may proceed, but do not call ASR complete until that dependency is accepted and tested. Reddit/Substack additionally require actual accessible media-source resolution before any audio/video or speech claim. Do not start all platforms together; prove one complete review cycle first, then at most two workers initially.
+Shared integration and protected-preview proof gate the acceptance cases that depend on them. Metadata/parser work may proceed independently; do not call hosted ASR complete until integration and live proof pass. Reddit/Substack additionally require actual accessible media-source resolution before any audio/video or speech claim. Do not start all platforms together; prove one complete review cycle first, then at most two workers initially.
 
 ## Implementation steps
 

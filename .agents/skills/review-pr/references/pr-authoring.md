@@ -8,6 +8,7 @@ Use the repository's template, or adapt [the bundled template](../assets/pull_re
 
 - Link the issue/spec when useful.
 - Provide a starting point, useful examples and any specific decision needed.
+- Every PR needs runnable review steps: setup, concrete input/action and observable expected result, relevant negative cases, and blocked tests/feedback instructions. Include manual feature checks where applicable; docs-only PRs can use formatting and link checks. Keep a compact checklist in the body even when linking a detailed guide. Concision must not remove actual test steps; never invent a preview or include private URLs/credentials.
 - Include screenshots or a protected preview when required. Keep access secrets out of the description.
 - Keep readiness gaps visible, including missing live checks or an outdated preview. Do not present fixtures as proof of live-provider behavior.
 - Omit commit hashes, test counts, run histories, routine check lists, repeated rules and implementation diaries.

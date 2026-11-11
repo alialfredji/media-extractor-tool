@@ -11,6 +11,7 @@ export interface SpeechOptions {
   provider: SpeechProvider;
   concurrency?: number;
   dailyBudgetUsd?: number;
+  budgetDir?: string;
   maxDuration?: number;
   maxAudioBytes?: number;
   timeoutMs?: number;
@@ -63,7 +64,10 @@ export class SpeechJobs {
     )
       throw new Error("Invalid speech limits");
     this.budget = new SpeechBudget(
-      resolve(hooks.dataDir, "../speech-budget.json"),
+      resolve(
+        options.budgetDir ?? resolve(hooks.dataDir, ".."),
+        "speech-budget.json",
+      ),
       options.dailyBudgetUsd ?? 1,
       options.now,
     );
@@ -115,12 +119,20 @@ export class SpeechJobs {
         "speech_queue_full",
         "Speech job storage is full. Wait for older extractions to expire.",
       );
-    const single =
-      extraction.assets.filter((a) => a.kind === "video").length === 1;
+    const asset = extraction.assets.find((a) => a.id === assetId);
+    if (!asset || asset.kind !== "video")
+      throw new SpeechError(
+        "invalid_asset",
+        "Select a source video from this extraction.",
+      );
+    const captions =
+      asset.captions ??
+      (asset.source?.owner !== "related" &&
+      extraction.assets.filter((a) => a.kind === "video").length === 1
+        ? extraction.transcript
+        : undefined);
     const caption =
-      single &&
-      extraction.transcript.state === "available" &&
-      Boolean(extraction.transcript.text?.trim());
+      captions?.state === "available" && Boolean(captions.text?.trim());
     const value: Transcription = {
       id: randomUUID(),
       extractionId: extraction.id,
@@ -129,7 +141,7 @@ export class SpeechJobs {
       phase: "queued",
       captionState: caption
         ? "available"
-        : extraction.transcript.state === "failed"
+        : captions?.state === "failed"
           ? "failed"
           : "unavailable",
       audioState: "unknown",
@@ -151,14 +163,15 @@ export class SpeechJobs {
         state: "complete",
         phase: "done",
         method: "captions",
-        language: extraction.transcript.language,
-        text: extraction.transcript.text,
-        segments: structuredClone(extraction.transcript.segments),
+        language: captions!.language,
+        text: captions!.text,
+        segments: structuredClone(captions!.segments),
         capturedAt: extraction.extractedAt,
       });
     else {
       const availability = this.options.provider.availability();
       if (
+        asset.source?.owner === "related" ||
         !adapter.audio ||
         !availability.available ||
         (extraction.duration !== null && extraction.duration > this.maxDuration)
@@ -166,16 +179,22 @@ export class SpeechJobs {
         Object.assign(value, {
           state: "unavailable",
           phase: "done",
-          reason: !adapter.audio
-            ? "This platform cannot resolve audio yet."
-            : !availability.available
-              ? availability.reason
-              : "The media exceeds the speech duration limit.",
-          errorCode: !adapter.audio
-            ? "audio_unsupported"
-            : !availability.available
-              ? "provider_unavailable"
-              : "duration_limit",
+          reason:
+            asset.source?.owner === "related"
+              ? "Related media requires its own extraction for speech."
+              : !adapter.audio
+                ? "This platform cannot resolve audio yet."
+                : !availability.available
+                  ? availability.reason
+                  : "The media exceeds the speech duration limit.",
+          errorCode:
+            asset.source?.owner === "related"
+              ? "related_media"
+              : !adapter.audio
+                ? "audio_unsupported"
+                : !availability.available
+                  ? "provider_unavailable"
+                  : "duration_limit",
         });
       else if (
         [...this.jobs.values()].filter((j) => j.value.state === "queued")
@@ -260,6 +279,9 @@ export class SpeechJobs {
       const audio = await job.adapter.audio!({
         url: job.extraction.canonicalUrl,
         assetId: job.value.assetId,
+        asset: structuredClone(
+          job.extraction.assets.find((a) => a.id === job.value.assetId)!,
+        ),
         outputDir: directory,
         signal,
         maxBytes: this.options.maxAudioBytes ?? 128 * 1024 * 1024,

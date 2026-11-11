@@ -20,10 +20,14 @@ services:
       - /data:size=1536m,uid=${PREVIEW_UID:-1000},gid=${PREVIEW_GID:-1000},mode=0700
     volumes:
       - ${PREVIEW_TOKEN_FILE:?required}:/run/secrets/access:ro
+      - ${PREVIEW_SPEECH_KEY_FILE:-/dev/null}:/run/secrets/groq:ro
+      - ${PREVIEW_SPEECH_STATE_DIR:?required}:/speech-state
     environment:
       EXTRACTOR_HOST: 0.0.0.0
       EXTRACTOR_PORT: "4310"
       EXTRACTOR_DATA_DIR: /data/artifacts
+      EXTRACTOR_MAX_ARTIFACT_BYTES: "1073741824"
+      EXTRACTOR_MAX_DOWNLOAD_BYTES: "134217728"
       EXTRACTOR_TOKEN_FILE: /run/secrets/access
       EXTRACTOR_PUBLIC_ORIGIN: https://${PREVIEW_HOST:?required}
       EXTRACTOR_EXPIRES_AT: ${PREVIEW_EXPIRES_AT:?required}
@@ -33,6 +37,11 @@ services:
       EXTRACTOR_PREVIEW_LABEL: ${PREVIEW_PLATFORM:-Media Extractor}
       EXTRACTOR_PREVIEW_PLATFORM: ${PREVIEW_PLATFORM:-YouTube}
       EXTRACTOR_EGRESS_PROXY: http://egress:3128
+      GROQ_API_KEY_FILE: /run/secrets/groq
+      SPEECH_BUDGET_DIR: /speech-state
+      SPEECH_CONCURRENCY: ${PREVIEW_SPEECH_CONCURRENCY:-5}
+      SPEECH_DAILY_BUDGET_USD: ${PREVIEW_SPEECH_DAILY_BUDGET_USD:-1}
+      SPEECH_MAX_DURATION_SECONDS: ${PREVIEW_SPEECH_MAX_DURATION_SECONDS:-3600}
     healthcheck:
       test:
         [

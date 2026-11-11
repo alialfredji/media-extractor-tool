@@ -1,7 +1,30 @@
 import { describe, it, expect } from "vitest";
-import { extractionSchema, downloadInputSchema } from "./index";
+import { extractionSchema, downloadInputSchema, assetSchema } from "./index";
 import { fixtures } from "./fixtures";
 describe("v1 contracts", () => {
+  it("retains legacy root caption acceptance while bounding new per-media captions", () => {
+    const value = structuredClone(fixtures[0]);
+    value.transcript.text = "a".repeat(1_000_001);
+    expect(extractionSchema.safeParse(value).success).toBe(true);
+    expect(
+      assetSchema.safeParse({ ...value.assets[1], captions: value.transcript })
+        .success,
+    ).toBe(false);
+  });
+  it("bounds per-media caption text and real segment counts", () => {
+    const value = {
+      ...fixtures[0].assets[1],
+      captions: { ...fixtures[0].transcript, text: "a".repeat(1_000_001) },
+    };
+    expect(assetSchema.safeParse(value).success).toBe(false);
+    value.captions.text = "bounded";
+    value.captions.segments = Array.from({ length: 20_001 }, () => ({
+      start: 1,
+      duration: 1,
+      text: "bounded",
+    }));
+    expect(assetSchema.safeParse(value).success).toBe(false);
+  });
   it("validates representative video, Short, single-image and carousel results", () => {
     for (const value of fixtures)
       expect(extractionSchema.parse(value)).toEqual(value);

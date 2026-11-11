@@ -1,4 +1,4 @@
-import type { Extraction } from "@extractor/contracts";
+import type { Asset, Extraction } from "@extractor/contracts";
 import {
   extractYoutube,
   identifyYouTubeUrl,
@@ -17,9 +17,13 @@ export interface PlatformAdapter {
     options: Parameters<typeof extractYoutube>[1],
   ) => Promise<Extraction>;
   image: typeof safeImageFetch;
-  video: typeof downloadVideo;
+  video: (
+    input: Parameters<typeof downloadVideo>[0] & { asset: Asset },
+  ) => ReturnType<typeof downloadVideo>;
   check: typeof checkDependencies;
-  audio?: typeof acquireAudio;
+  audio?: (
+    input: Parameters<typeof acquireAudio>[0] & { asset: Asset },
+  ) => ReturnType<typeof acquireAudio>;
 }
 export const youtubeAdapter: PlatformAdapter = {
   id: "youtube",

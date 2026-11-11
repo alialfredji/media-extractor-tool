@@ -12,6 +12,29 @@ export function runtimeConfig(env: NodeJS.ProcessEnv, root: string) {
   const dataDir = env.EXTRACTOR_DATA_DIR ?? resolve(root, "data/artifacts");
   if (!isAbsolute(dataDir))
     throw new Error("EXTRACTOR_DATA_DIR must be absolute.");
+  const maxArtifactBytes = Number(
+    env.EXTRACTOR_MAX_ARTIFACT_BYTES ?? 2 * 1024 ** 3,
+  );
+  if (
+    !Number.isSafeInteger(maxArtifactBytes) ||
+    maxArtifactBytes < 64 * 1024 ** 2 ||
+    maxArtifactBytes > 2 * 1024 ** 3
+  )
+    throw new Error(
+      "EXTRACTOR_MAX_ARTIFACT_BYTES must be between 64 MiB and 2 GiB.",
+    );
+  const maxDownloadBytes = Number(
+    env.EXTRACTOR_MAX_DOWNLOAD_BYTES ?? 512 * 1024 ** 2,
+  );
+  if (
+    !Number.isSafeInteger(maxDownloadBytes) ||
+    maxDownloadBytes < 1 ||
+    maxDownloadBytes > 512 * 1024 ** 2 ||
+    2 * maxDownloadBytes > maxArtifactBytes
+  )
+    throw new Error(
+      "EXTRACTOR_MAX_DOWNLOAD_BYTES must be between 1 byte and 512 MiB, with twice that space within EXTRACTOR_MAX_ARTIFACT_BYTES.",
+    );
   let publicOrigin: string | undefined;
   if (env.EXTRACTOR_PUBLIC_ORIGIN) {
     const url = new URL(env.EXTRACTOR_PUBLIC_ORIGIN);
@@ -83,6 +106,8 @@ export function runtimeConfig(env: NodeJS.ProcessEnv, root: string) {
     host,
     port,
     dataDir,
+    maxArtifactBytes,
+    maxDownloadBytes,
     publicOrigin,
     access: token ? { token, expiresAt } : undefined,
     deployment: sha

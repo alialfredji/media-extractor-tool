@@ -27,7 +27,8 @@ def public_address(value):
 
 
 def allowed(host):
-    return host in PAGE or host == "img.youtube.com" or any(
+    # Exact speech API only; no Groq suffix or manifest-controlled policy.
+    return host == "api.groq.com" or host in PAGE or host == "img.youtube.com" or any(
         host == base or host.endswith("." + base) for base in SUFFIXES)
 
 

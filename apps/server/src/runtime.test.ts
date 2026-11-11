@@ -46,6 +46,54 @@ async function endpoint(app: express.Express) {
 }
 
 describe("preview configuration and authentication", () => {
+  it("validates server-only download limits and retains the local default", () => {
+    expect(runtimeConfig({}, "/app")).toMatchObject({
+      maxDownloadBytes: 512 * 1024 ** 2,
+    });
+    expect(
+      runtimeConfig({ EXTRACTOR_MAX_DOWNLOAD_BYTES: "134217728" }, "/app"),
+    ).toMatchObject({ maxDownloadBytes: 128 * 1024 ** 2 });
+    for (const value of [
+      "",
+      "0",
+      "-1",
+      "NaN",
+      "Infinity",
+      "1.5",
+      "536870913",
+      "9007199254740992",
+    ])
+      expect(() =>
+        runtimeConfig({ EXTRACTOR_MAX_DOWNLOAD_BYTES: value }, "/app"),
+      ).toThrow(/EXTRACTOR_MAX_DOWNLOAD_BYTES/);
+    expect(() =>
+      runtimeConfig(
+        {
+          EXTRACTOR_MAX_ARTIFACT_BYTES: String(64 * 1024 ** 2),
+          EXTRACTOR_MAX_DOWNLOAD_BYTES: String(32 * 1024 ** 2 + 1),
+        },
+        "/app",
+      ),
+    ).toThrow(/download|DOWNLOAD/);
+    expect(
+      runtimeConfig(
+        {
+          EXTRACTOR_MAX_ARTIFACT_BYTES: String(64 * 1024 ** 2),
+          EXTRACTOR_MAX_DOWNLOAD_BYTES: String(32 * 1024 ** 2),
+        },
+        "/app",
+      ).maxDownloadBytes,
+    ).toBe(32 * 1024 ** 2);
+  });
+  it("bounds scratch reservations below the protected runtime tmpfs capacity", () => {
+    expect(
+      runtimeConfig({ EXTRACTOR_MAX_ARTIFACT_BYTES: "1073741824" }, "/app"),
+    ).toMatchObject({ maxArtifactBytes: 1073741824 });
+    for (const value of ["0", "NaN", "2147483649"])
+      expect(() =>
+        runtimeConfig({ EXTRACTOR_MAX_ARTIFACT_BYTES: value }, "/app"),
+      ).toThrow();
+  });
   it("labels a general preview with its configured repository and rejects unsafe PR links", () => {
     const env = {
       EXTRACTOR_REVISION: "b".repeat(40),

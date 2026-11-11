@@ -133,6 +133,9 @@ class LegacyComposeTests(unittest.TestCase):
         env = {k: v for k, v in os.environ.items() if k in c.COMPOSE_RUNTIME_KEYS}
         env.update(self.values)
         env["PREVIEW_PR_URL"] = "https://github.com/trusted-owner/portable-project/pull/13"
+        # New trusted runtime metadata is process-only; this reproduction tests
+        # the historical project override independently of that upgrade.
+        env["PREVIEW_SPEECH_STATE_DIR"] = str(self.control.root / "state/speech/pr-13")
         result = subprocess.run([docker, "compose", "-f", str(c.TRUSTED / "compose.yaml"),
                                  "--env-file", os.devnull, "config", "--format", "json"],
                                 env=env, capture_output=True, text=True)
