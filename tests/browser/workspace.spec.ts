@@ -30,93 +30,100 @@ async function setup(page: Page, result: Extraction) {
 }
 
 for (const width of [375, 1440]) {
-  test(`automatic speech updates without an extra click at ${width}px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 1000 });
-    await page.emulateMedia({ colorScheme: width === 375 ? "dark" : "light" });
-    const result = fixture();
-    result.transcript = {
-      ...result.transcript,
-      state: "unavailable",
-      text: null,
-      segments: [],
-    };
-    const job = transcriptionSchema.parse({
-      id: "speech-job",
-      extractionId: result.id,
-      assetId: "fixture-video",
-      state: "running",
-      phase: "transcribing",
-      captionState: "unavailable",
-      audioState: "available",
-      method: "speech",
-      provider: "groq",
-      model: "whisper-large-v3-turbo",
-      language: "en",
-      text: null,
-      segments: [],
-      completedChunks: 0,
-      totalChunks: 1,
-      reason: null,
-      errorCode: null,
-      createdAt: new Date().toISOString(),
-      capturedAt: null,
+  for (const provider of ["groq", "whisper.cpp"]) {
+    test(`automatic ${provider} speech updates without an extra click at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 1000 });
+      await page.emulateMedia({
+        colorScheme: width === 375 ? "dark" : "light",
+      });
+      const result = fixture();
+      result.transcript = {
+        ...result.transcript,
+        state: "unavailable",
+        text: null,
+        segments: [],
+      };
+      const job = transcriptionSchema.parse({
+        id: "speech-job",
+        extractionId: result.id,
+        assetId: "fixture-video",
+        state: "running",
+        phase: "transcribing",
+        captionState: "unavailable",
+        audioState: "available",
+        method: "speech",
+        provider,
+        model:
+          provider === "groq" ? "whisper-large-v3-turbo" : "ggml-tiny.en.bin",
+        language: "en",
+        text: null,
+        segments: [],
+        completedChunks: 0,
+        totalChunks: 1,
+        reason: null,
+        errorCode: null,
+        createdAt: new Date().toISOString(),
+        capturedAt: null,
+      });
+      result.mediaTranscripts = [job];
+      await setup(page, result);
+      let ready = false;
+      await page.route(`**/api/extractions/${result.id}`, (route) =>
+        route.fulfill({
+          json: ready
+            ? {
+                ...result,
+                mediaTranscripts: [
+                  {
+                    ...job,
+                    state: "complete",
+                    phase: "done",
+                    text: "Speech arrived automatically.",
+                    segments: [
+                      {
+                        start: 1,
+                        duration: 2,
+                        text: "Speech arrived automatically.",
+                      },
+                    ],
+                    completedChunks: 1,
+                    capturedAt: new Date().toISOString(),
+                  },
+                ],
+              }
+            : result,
+        }),
+      );
+      await extract(page);
+      await expect(
+        page.getByRole("button", { name: "Cancel speech", exact: true }),
+      ).toBeVisible();
+      ready = true;
+      await expect(
+        page.getByRole("button", { name: "Cancel speech", exact: true }),
+      ).toHaveCount(0);
+      await page
+        .getByRole("button", { name: "Transcript", exact: true })
+        .click();
+      await expect(
+        page.getByRole("button", { name: "Download SRT", exact: true }),
+      ).toBeVisible();
+      await expect(
+        page.getByText("Speech arrived automatically.", { exact: true }),
+      ).toBeVisible();
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      await page.screenshot({
+        path: `data/verification/speech-${provider}-${width}.png`,
+        fullPage: true,
+      });
     });
-    result.mediaTranscripts = [job];
-    await setup(page, result);
-    let ready = false;
-    await page.route(`**/api/extractions/${result.id}`, (route) =>
-      route.fulfill({
-        json: ready
-          ? {
-              ...result,
-              mediaTranscripts: [
-                {
-                  ...job,
-                  state: "complete",
-                  phase: "done",
-                  text: "Speech arrived automatically.",
-                  segments: [
-                    {
-                      start: 1,
-                      duration: 2,
-                      text: "Speech arrived automatically.",
-                    },
-                  ],
-                  completedChunks: 1,
-                  capturedAt: new Date().toISOString(),
-                },
-              ],
-            }
-          : result,
-      }),
-    );
-    await extract(page);
-    await expect(
-      page.getByRole("button", { name: "Cancel speech", exact: true }),
-    ).toBeVisible();
-    ready = true;
-    await expect(
-      page.getByRole("button", { name: "Cancel speech", exact: true }),
-    ).toHaveCount(0);
-    await page.getByRole("button", { name: "Transcript", exact: true }).click();
-    await expect(
-      page.getByRole("button", { name: "Download SRT", exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByText("Speech arrived automatically.", { exact: true }),
-    ).toBeVisible();
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-    ).toBe(true);
-    await page.screenshot({
-      path: `data/verification/speech-${width}.png`,
-      fullPage: true,
-    });
-  });
+  }
 }
 
 test("shows no audio without disabling metadata/downloads and lets the user choose concurrency", async ({
@@ -153,13 +160,16 @@ test("shows no audio without disabling metadata/downloads and lets the user choo
     }),
   ];
   await setup(page, result);
-  let selected = 5;
+  let selected = 3;
   await page.route("**/api/speech/settings", (route) => {
     if (route.request().method() === "POST")
       selected = route.request().postDataJSON().concurrency;
     return route.fulfill({ json: { concurrency: selected } });
   });
   await page.getByRole("button", { name: "Options", exact: true }).click();
+  await expect(
+    page.getByLabel("Speech jobs in parallel", { exact: true }),
+  ).toHaveValue("3");
   await page.getByLabel("Speech jobs in parallel", { exact: true }).fill("8");
   await page.getByRole("button", { name: "Apply", exact: true }).click();
   await expect(
@@ -325,7 +335,7 @@ test("sends only the app origin as the embedded player referrer", async ({
   );
   await extract(page);
   await page.getByRole("button", { name: "Play video", exact: true }).click();
-  await expect.poll(() => referer).toBe("http://127.0.0.1:5173/");
+  await expect.poll(() => referer).toBe(`${new URL(page.url()).origin}/`);
   const frame = page.getByTitle("YouTube video preview");
   await expect(frame).toHaveAttribute(
     "referrerpolicy",
@@ -333,7 +343,7 @@ test("sends only the app origin as the embedded player referrer", async ({
   );
   expect(
     new URL((await frame.getAttribute("src"))!).searchParams.get("origin"),
-  ).toBe("http://127.0.0.1:5173");
+  ).toBe(new URL(page.url()).origin);
 });
 test("copies full text, expands timestamps, inspects every field and exports JSON", async ({
   page,

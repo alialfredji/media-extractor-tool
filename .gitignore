@@ -12,3 +12,4 @@ cookies*
 credentials*
 .DS_Store
 __pycache__/
+.task-issue20

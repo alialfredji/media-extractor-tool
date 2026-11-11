@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import type { Server } from "node:http";
@@ -14,6 +14,7 @@ import { SpeechBudget } from "./budget";
 import { groqProvider, SpeechError, type SpeechProvider } from "./provider";
 import { speechConfig } from "./config";
 import type { SpeechOptions } from "./jobs";
+import { whisperCppProvider } from "./local";
 
 const instances: {
   service: ExtractionService;
@@ -81,10 +82,12 @@ async function complete(
   index = 0,
 ) {
   const id = extraction.mediaTranscripts![index].id;
-  await vi.waitFor(() =>
-    expect(["queued", "running"]).not.toContain(
-      service.getTranscription(id).state,
-    ),
+  await vi.waitFor(
+    () =>
+      expect(["queued", "running"]).not.toContain(
+        service.getTranscription(id).state,
+      ),
+    { timeout: 5000 },
   );
   return service.getTranscription(id);
 }
@@ -100,6 +103,108 @@ afterEach(async () => {
 });
 
 describe("automatic speech through shared service", () => {
+  it("uses the local engine through HTTP/MCP with zero cloud budget and preserves terminal outcomes", async () => {
+    const engineRoot = await mkdtemp(resolve(tmpdir(), "local-service-"));
+    try {
+      const binary = resolve(engineRoot, "whisper-cli");
+      const model = resolve(engineRoot, "tiny.en.bin");
+      await writeFile(model, "fixture");
+      await writeFile(
+        binary,
+        `#!${process.execPath}
+const fs = require('fs'), args = process.argv.slice(2);
+fs.writeFileSync(args[args.indexOf('-of') + 1] + '.json', JSON.stringify({result: {language: 'en'}, transcription: [{text: 'Local transport speech.', offsets: {from: 500, to: 1500}}]}));
+`,
+      );
+      await chmod(binary, 0o700);
+      const local = whisperCppProvider({ binary, model });
+      const { service, instance } = await setup({
+        speech: { provider: local, dailyBudgetUsd: 0 },
+      });
+      const server = createHttpApp(service).listen(0, "127.0.0.1");
+      instance.server = server;
+      await new Promise<void>((accept) => server.once("listening", accept));
+      const origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+      const extraction: Extraction = await (
+        await fetch(`${origin}/api/extractions`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url }),
+        })
+      ).json();
+      const job = await complete(service, extraction);
+      expect(job).toMatchObject({
+        state: "complete",
+        provider: "whisper.cpp",
+        text: "Local transport speech.",
+        segments: [
+          { start: 0.5, duration: 1, text: "Local transport speech." },
+        ],
+      });
+      const client = new Client({ name: "local-speech-client", version: "1" });
+      instance.client = client;
+      await client.connect(
+        new StreamableHTTPClientTransport(new URL(`${origin}/mcp`)),
+      );
+      expect(
+        (
+          await client.callTool({
+            name: "get_transcription",
+            arguments: { id: job.id },
+          })
+        ).structuredContent,
+      ).toEqual(
+        await (await fetch(`${origin}/api/transcriptions/${job.id}`)).json(),
+      );
+      expect(
+        (await client.callTool({ name: "get_speech_settings", arguments: {} }))
+          .structuredContent,
+      ).toMatchObject({
+        provider: "whisper.cpp",
+        available: true,
+        cloudFallback: false,
+      });
+      const captioned = await setup({
+        content: fixture(),
+        speech: { provider: local },
+      });
+      expect(
+        (await captioned.service.extract({ url })).mediaTranscripts![0].method,
+      ).toBe("captions");
+      expect(captioned.audio).not.toHaveBeenCalled();
+      const absent = await setup({
+        audio: async () => ({ hasAudio: false, path: null, duration: 0 }),
+        speech: { provider: local },
+      });
+      expect(
+        (await complete(absent.service, await absent.service.extract({ url })))
+          .state,
+      ).toBe("no_audio");
+      const quiet = await setup({
+        speech: { provider: local, prepare: async () => [] },
+      });
+      expect(
+        (await complete(quiet.service, await quiet.service.extract({ url })))
+          .state,
+      ).toBe("no_speech");
+      await writeFile(binary, "#!/bin/sh\nexit 1\n");
+      const failed = await setup({ speech: { provider: local } });
+      expect(
+        await complete(failed.service, await failed.service.extract({ url })),
+      ).toMatchObject({ state: "failed", errorCode: "local_engine_failed" });
+      await rm(model);
+      const unavailable = await setup({ speech: { provider: local } });
+      expect(
+        (await unavailable.service.extract({ url })).mediaTranscripts![0],
+      ).toMatchObject({
+        state: "unavailable",
+        errorCode: "provider_unavailable",
+      });
+      expect(unavailable.audio).not.toHaveBeenCalled();
+    } finally {
+      await rm(engineRoot, { recursive: true, force: true });
+    }
+  });
   it("returns metadata promptly, acquires audio automatically and exposes the same HTTP/MCP job", async () => {
     const { service, instance, dataDir } = await setup();
     const server = createHttpApp(service).listen(0, "127.0.0.1");

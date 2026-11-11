@@ -160,7 +160,7 @@ export function createMcpServer(service: ExtractionService, baseUrl: string) {
     "set_speech_concurrency",
     {
       description:
-        "Choose 1–20 simultaneous speech jobs (default 5). Lowering the limit lets existing jobs finish and limits new starts. Applies to this running server; use SPEECH_CONCURRENCY for restart persistence.",
+        "Choose 1–20 simultaneous speech jobs. Defaults are 5 for Groq and 1 for whisper.cpp unless configured otherwise. Lowering the limit lets existing jobs finish and limits new starts. Applies to this running server; use SPEECH_CONCURRENCY for restart persistence.",
       inputSchema: speechSettingsSchema,
       annotations: {
         readOnlyHint: false,
