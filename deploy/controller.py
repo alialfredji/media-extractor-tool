@@ -284,6 +284,17 @@ class Controller:
         # Historical env files may name the previous trusted checkout. Never
         # execute that path: all code comes from the installed trusted release.
         env["PREVIEW_DOCKERFILE"] = str(TRUSTED / "Dockerfile")
+        if args and args[0] == "build":
+            if args != ("build", "app"):
+                raise ValueError("Only the trusted app build target is supported")
+            # Compose's Bake backend cannot accept filesystem entitlements.
+            # Use only the installed definition and app target, from trusted
+            # cwd (no candidate .env / implicit Bake files). Grant read access
+            # only to the trusted recipe and this validated source directory.
+            return run([DOCKER, "buildx", "bake", "-f", TRUSTED / "compose.yaml",
+                        f"--allow=fs.read={TRUSTED / 'Dockerfile'}",
+                        f"--allow=fs.read={values['PREVIEW_SOURCE']}", "--load", "app"],
+                       cwd=TRUSTED, env=env)
         return run([DOCKER, "compose", "-f", TRUSTED / "compose.yaml",
                     "--project-name", record["project"], "--project-directory", TRUSTED,
                     "--env-file", os.devnull, *args], env=env)
