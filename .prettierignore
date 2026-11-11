@@ -5,3 +5,6 @@ package-lock.json
 PLAN.md
 test-results
 playwright-report
+
+# Preserve historical reference snapshots byte-for-byte.
+docs/historical-source/
