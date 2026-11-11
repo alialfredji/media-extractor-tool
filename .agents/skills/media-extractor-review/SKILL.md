@@ -23,6 +23,8 @@ Use a short PR body: Change, optional Risks and limits, and Review. Link the iss
 
 For authorized machine operations, read docs/preview-review-loop.md and the applicable host skill first. Use only the exact reviewed trusted controller and its validated operator configuration. Never install a moving PR controller, widen relay permissions from a manifest, expose unauthenticated remote access, or publish a private capability. The developer owns enrollment and preview verification; the reviewer only tests and supplies feedback.
 
+Every PR must include concrete runnable review steps: setup, sample input, manual action and observable expected result, plus relevant negative cases and blocked tests/feedback instructions. Docs-only PRs can use formatting and link checks. Keep a compact checklist in the body even when linking a longer tester guide; concision must not remove the steps. Distinguish fixtures from live acceptance and never invent a preview or include private URLs/credentials.
+
 ## Revise
 
 Consume only the durable authorized feedback ID. Reassess it against the latest same-PR head. Preserve the checked-out branch and dirty/diverged work; block with an actionable reason rather than reset or force-push. Use the configured worker profile, same remote branch and fresh checks. Complete durable feedback with the new exact checked SHA before marking the board task done. Worker completion is not deployment proof.
