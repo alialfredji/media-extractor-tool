@@ -15,7 +15,7 @@ record automated results separately from live provider results. UI changes need
 visual evidence; acquisition changes need actual media proof.
 
 When a preview is requested, follow [the runbook](../../../docs/previews.md):
-`npm run preview -- up` starts dev mode for 48 hours. Build mode is explicit.
+`npm run preview -- up` starts dev mode for 3 hours. Build mode is explicit.
 The command verifies protected public access and sends the private link through
 configured Hermes. Inspect serving and delivery outcomes independently. Missing
 transport or unknown delivery is not success. No PR enrollment, controller,

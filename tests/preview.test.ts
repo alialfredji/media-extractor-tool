@@ -23,7 +23,7 @@ async function listen(server: Server) {
   return (server.address() as { port: number }).port;
 }
 it("validates CLI defaults, combinations and TTL", () => {
-  expect(parse(["up"])).toMatchObject({ mode: "dev", ttl: 48 * 3600000 });
+  expect(parse(["up"])).toMatchObject({ mode: "dev", ttl: 3 * 3600000 });
   expect(parse(["up", "--mode", "build", "--ttl", "3s"]).ttl).toBe(3000);
   for (const args of [
     ["stop", "--ttl", "1h"],

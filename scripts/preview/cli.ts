@@ -19,7 +19,7 @@ export function parse(args: string[]) {
     !["up", "refresh", "status", "extend", "stop"].includes(command)
   )
     throw Error(
-      "Usage: npm run preview -- up [--mode dev|build] [--ttl 48h] [--note text] | refresh [--notify-only] [--note text] | status [--json] | extend [--ttl 48h] | stop",
+      "Usage: npm run preview -- up [--mode dev|build] [--ttl 3h] [--note text] | refresh [--notify-only] [--note text] | status [--json] | extend [--ttl 3h] | stop",
     );
   let mode: "dev" | "build" = "dev",
     lifetime = ttl(),

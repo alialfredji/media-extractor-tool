@@ -16,7 +16,7 @@ extend, coordinate with, or depend on their implementations. Ali will discard
 When Ali asks for a preview, any agent invokes a deterministic command in the
 current worktree. It starts local development, creates a protected Cloudflare
 Quick Tunnel, verifies access, and sends the private link through Hermes.
-Default lifetime: 48 hours. Production build mode is explicit. Feedback is an
+Default lifetime: 3 hours. Production build mode is explicit. Feedback is an
 ordinary conversation with the agent; requested revisions refresh the existing
 preview and send its link again. No automatic startup on pushes or PR events.
 
@@ -103,7 +103,7 @@ npm run preview -- stop
 ```
 
 - [ ] Resolve identity from canonical worktree path, not branch name alone.
-      Keep one active preview per worktree. Default TTL 48h; allow shorter TTL for
+      Keep one active preview per worktree. Default TTL 3h; allow shorter TTL for
       tests. Repeated `up` reuses a healthy preview without extending expiry.
 - [ ] Allocate separate API/UI/gateway loopback ports under a short allocation
       lock. Use strict binding and bounded retry on races; never kill a port owner.
@@ -155,7 +155,7 @@ repeat invocation is safe; ending the launching agent session does not kill them
       connections do not keep expired access alive indefinitely.
 - [ ] Quick Tunnel URL continuity is best effort while its process survives.
       After tunnel restart obtain and notify the new URL; do not promise stable
-      DNS or 48-hour availability despite machine sleep/network loss.
+      DNS or continuous availability despite machine sleep/network loss.
 
 Acceptance: authenticated browser refresh, HMR, API/MCP and real downloads work;
 unauthenticated and cross-preview credentials fail; shortened expiry blocks access

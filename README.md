@@ -55,7 +55,7 @@ The root `tokens.css` and web semantic theme implement Hallmark's utilitarian Wo
 
 Run `npm run preview -- up` when a preview is requested. It starts this worktree
 in development mode behind an authenticated Cloudflare Quick Tunnel, with its own
-ports and data and a 48-hour default expiry. Use `--mode build` explicitly for a
+ports and data and a 3-hour default expiry. Use `--mode build` explicitly for a
 production build. The private Hermes notification contains the fragment access
 link; ordinary output and PRs contain only the plain URL. HTTP, MCP, assets and HMR
 share the gateway protection. Never tunnel the API or Vite directly.

@@ -12,8 +12,8 @@ npm run preview -- stop
 ```
 
 Previews start only on request. Development mode is the default, with Vite HMR and
-API watching; build mode runs build/start explicitly. Default lifetime is 48 hours;
-`--ttl 30m` or shorter seconds are useful for tests. Repeat `up` reuses a healthy
+API watching; build mode runs build/start explicitly. Default lifetime is 3 hours;
+`--ttl 24h` requests a longer preview at startup; `extend --ttl 24h` gives an active preview 24 hours from now. You can ask the agent for either in ordinary language. `--ttl 30m` or shorter seconds are useful for tests. Repeat `up` reuses a healthy
 preview without extending it or resending a notification. Stop before switching
 mode. TTL must be positive and at most seven days.
 
@@ -91,7 +91,7 @@ reboot may require explicit `up`. Status tests the responding supervisor and loc
 API health, not public network reachability; public readiness is checked at
 startup/refresh. Quick Tunnel URL continuity lasts only while its process survives.
 App/tunnel death stops the preview. After restarting, use the newly notified URL.
-No 48-hour availability guarantee or stable DNS is implied.
+No continuous availability guarantee or stable DNS is implied.
 
 Legacy controller runtime retirement is gated on real maintainer acceptance in
 [the plan](../plans/simple-worktree-previews.md). Repository removal does not prove

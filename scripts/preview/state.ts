@@ -74,7 +74,7 @@ export async function lock(dir: string, waitMs = 15000) {
   }
   return () => rm(dir, { recursive: true, force: true });
 }
-export function ttl(value = "48h") {
+export function ttl(value = "3h") {
   const match = /^(\d+)(s|m|h)$/.exec(value);
   const ms = match
     ? Number(match[1]) * ({ s: 1000, m: 60000, h: 3600000 }[match[2]!] ?? 0)
