@@ -12,11 +12,11 @@ Use [CONTRIBUTING](../CONTRIBUTING.md) and [the platform contract](platform-deve
 
 ## Evidence
 
-Apply CONTRIBUTING's check and visual-evidence rules: `npm run check` for code; formatting/links/consistency for docs; screenshot for small UI fixes; protected PR-head preview for larger product/platform reviews. Record revisions, results and blocked/unexecuted checks in CI, verification records or the handoff. Docs-only work needs no preview or fresh provider calls.
+Apply CONTRIBUTING's check and visual-evidence rules: `npm run check` for code; formatting/links/consistency for docs; screenshot for small UI fixes; protected current-worktree preview for larger product/platform reviews. Record revisions, results and blocked/unexecuted checks in CI, verification records or the handoff. Docs-only work needs no preview or fresh provider calls.
 
 For platform/acquisition work, separately record current results for 3–5 bounded public URLs, supported types, exclusions and feature-specific limits. Verify HTTP/MCP parity, image bytes and playable downloads where affected. Fixtures/CI do not prove live reliability.
 
-Previews require isolated processes/ports/storage and manual steps. Hosting/notifications need independent proof; PRs/templates do not create them.
+Use [the preview command](previews.md) on request. Previews require isolated processes/ports/storage and manual steps. Record HEAD, dirty status, mode and expiry; dev source remains mutable. Hosting/notifications need independent proof; PRs/templates do not create them.
 
 ## PR descriptions
 
