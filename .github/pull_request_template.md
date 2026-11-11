@@ -17,6 +17,6 @@
 
 <!-- Every PR needs runnable steps, including docs-only PRs (for example, formatting and local link checks with expected results). Keep private URLs and credentials out. -->
 
-<!-- Where to start, what to try and any decision needed. For platform changes, include supported types, 3–5 public sample URLs and feature limits. UI changes need visual evidence; larger product/platform reviews need a protected preview of the current changes. Clearly state if a preview is outdated or verification is incomplete. Link detailed verification and the controller preview comment when available. Keep private access links and credentials out. -->
+<!-- Where to start, what to try and any decision needed. For platform changes, include supported types, 3–5 public sample URLs and feature limits. UI changes need visual evidence; larger product/platform reviews need a protected preview of the current changes. Clearly state if a preview is outdated or verification is incomplete. Link detailed verification and current-worktree preview metadata when available. Keep private access links and credentials out. -->
 
 <!-- Omit commit hashes and routine test-run details. Record required check/revision evidence in CI, verification records or the handoff. Documentation-only changes need no product preview or fresh provider calls. Maintainer approval is required before merge. -->

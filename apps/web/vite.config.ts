@@ -7,9 +7,22 @@ export default defineConfig({
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   server: {
     host: "127.0.0.1",
-    port: 5173,
+    port: Number(process.env.PREVIEW_UI_PORT ?? 5173),
+    allowedHosts: process.env.PREVIEW_PUBLIC_HOST
+      ? [process.env.PREVIEW_PUBLIC_HOST]
+      : [],
+    hmr: process.env.PREVIEW_PUBLIC_HOST
+      ? {
+          host: process.env.PREVIEW_PUBLIC_HOST,
+          protocol: "wss",
+          clientPort: 443,
+        }
+      : undefined,
     strictPort: true,
-    proxy: { "/api": "http://127.0.0.1:4310", "/mcp": "http://127.0.0.1:4310" },
+    proxy: {
+      "/api": `http://127.0.0.1:${process.env.EXTRACTOR_PORT ?? 4310}`,
+      "/mcp": `http://127.0.0.1:${process.env.EXTRACTOR_PORT ?? 4310}`,
+    },
     fs: { allow: ["../.."] },
   },
 });
