@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readdir, rm, writeFile, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import type { Server } from "node:http";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import type { Extraction } from "@extractor/contracts";
+import type { Extraction, Transcription } from "@extractor/contracts";
 import { fixture } from "../../../../packages/contracts/src/fixtures";
 import { ExtractionService, type ServiceOptions } from "../service";
 import { createHttpApp } from "../http";
@@ -22,6 +22,175 @@ const instances: {
   client?: Client;
 }[] = [];
 const url = "https://www.youtube.com/watch?v=jNQXAC9IVRw";
+it("loads server-only file credentials and a durable budget location without exposing the credential", async () => {
+  const { root } = await setup();
+  const path = resolve(root, "fixture.key");
+  await writeFile(path, "fixture-only-file-credential");
+  const config = speechConfig({
+    GROQ_API_KEY_FILE: path,
+    SPEECH_BUDGET_DIR: resolve(root, "state"),
+  });
+  expect(config.provider.availability()).toMatchObject({
+    available: true,
+    verified: false,
+  });
+  expect(config.budgetDir).toBe(resolve(root, "state"));
+  expect(JSON.stringify(config)).not.toContain("fixture-only-file-credential");
+  expect(() =>
+    speechConfig({ GROQ_API_KEY_FILE: "/missing-fixture-key" }),
+  ).toThrow("The server speech credential file could not be loaded.");
+});
+it("routes two captionless videos to their stored source for speech through HTTP and actual MCP", async () => {
+  const post = "https://www.youtube.com/post/fixture-post-18";
+  const content = fixture();
+  content.kind = "post";
+  content.canonicalUrl = post;
+  content.objectId = "fixture-post-18";
+  content.duration = null;
+  const video = content.assets.find((a) => a.kind === "video")!;
+  content.assets = ["alpha", "beta"].map((id) => ({
+    ...video,
+    id,
+    source: { id, owner: "root" },
+  }));
+  const selected: string[] = [];
+  const { service, instance } = await setup({
+    content,
+    audio: async ({ asset, outputDir, url: rootUrl }) => {
+      expect(rootUrl).toBe(post);
+      selected.push(asset.source!.id);
+      const path = resolve(outputDir, "audio");
+      await writeFile(path, asset.source!.id);
+      return { path, duration: 20, hasAudio: true };
+    },
+    speech: {
+      prepare: async (source, duration, directory) => {
+        const path = resolve(directory, "chunk.wav");
+        await writeFile(path, await readFile(source));
+        return [{ path, duration, offset: 7 }];
+      },
+      provider: {
+        ...provider(),
+        transcribe: async ({ path }) => {
+          const text = await readFile(path, "utf8");
+          return {
+            text,
+            language: text === "alpha" ? "en" : "sv",
+            segments: [{ start: 0.5, duration: 1, text }],
+          };
+        },
+      },
+    },
+  });
+  const server = createHttpApp(service).listen(0, "127.0.0.1");
+  instance.server = server;
+  await new Promise<void>((done) => server.once("listening", done));
+  const origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+  const value = (await (
+    await fetch(`${origin}/api/extractions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url: post }),
+    })
+  ).json()) as Extraction;
+  const client = new Client({ name: "selected-speech-test", version: "1" });
+  instance.client = client;
+  await client.connect(
+    new StreamableHTTPClientTransport(new URL(`${origin}/mcp`)),
+  );
+  for (const index of [0, 1]) {
+    const job = await complete(service, value, index);
+    expect(job.state).toBe("complete");
+    const result = await client.callTool({
+      name: "get_transcription",
+      arguments: { id: job.id },
+    });
+    expect(result.structuredContent).toEqual(
+      await (await fetch(`${origin}/api/transcriptions/${job.id}`)).json(),
+    );
+    expect(job.assetId).toBe(value.assets[index].id);
+    expect(job.text).toBe(index ? "beta" : "alpha");
+    for (const format of ["text", "srt", "vtt"]) {
+      const exported = await client.callTool({
+        name: "get_transcription",
+        arguments: { id: job.id, format },
+      });
+      const text = await (
+        await fetch(
+          `${origin}/api/transcriptions/${job.id}/export?format=${format}`,
+        )
+      ).text();
+      expect(exported.structuredContent).toMatchObject({ text });
+      expect(text).toContain(index ? "beta" : "alpha");
+      if (format !== "text")
+        expect(text).toContain(
+          format === "srt"
+            ? "00:00:07,500 --> 00:00:08,500"
+            : "00:00:07.500 --> 00:00:08.500",
+        );
+    }
+  }
+  expect(selected.sort()).toEqual(["alpha", "beta"]);
+  const fresh = { extractionId: value.id, fresh: true };
+  const first = (await (
+    await fetch(`${origin}/api/transcriptions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...fresh, assetId: value.assets[0].id }),
+    })
+  ).json()) as Transcription;
+  const second = await client.callTool({
+    name: "transcribe_media",
+    arguments: { ...fresh, assetId: value.assets[1].id },
+  });
+  value.mediaTranscripts = [first, second.structuredContent as Transcription];
+  expect((await complete(service, value, 0)).text).toBe("alpha");
+  expect((await complete(service, value, 1)).text).toBe("beta");
+  expect(selected.sort()).toEqual(["alpha", "alpha", "beta", "beta"]);
+});
+it("never borrows root captions or speech for a single related source", async () => {
+  const content = fixture();
+  content.assets = content.assets
+    .filter((a) => a.kind === "video")
+    .map((a) => ({ ...a, source: { id: "quoted-video", owner: "related" } }));
+  const { service, audio } = await setup({ content });
+  const value = await service.extract({ url });
+  expect(value.mediaTranscripts?.[0]).toMatchObject({
+    state: "unavailable",
+    method: null,
+    text: null,
+    errorCode: "related_media",
+  });
+  expect(audio).not.toHaveBeenCalled();
+});
+it("retains an explicitly isolated budget across service rebuild and scratch cleanup", async () => {
+  const { root, service } = await setup();
+  await service.close();
+  const state = resolve(root, "durable-runtime-a");
+  const cost = (20 / 3600) * 0.04;
+  const options = {
+    provider: { ...provider(), id: "groq" },
+    dailyBudgetUsd: cost,
+    budgetDir: state,
+  };
+  const first = await setup({ speech: options });
+  expect(
+    (await complete(first.service, await first.service.extract({ url }))).state,
+  ).toBe("complete");
+  await first.service.close();
+  expect(await readdir(first.dataDir)).toEqual([]);
+  const second = await setup({ speech: options });
+  expect(
+    await complete(second.service, await second.service.extract({ url })),
+  ).toMatchObject({ state: "failed", errorCode: "daily_budget_exceeded" });
+  const other = await setup({
+    speech: { ...options, budgetDir: resolve(root, "durable-runtime-b") },
+  });
+  expect(
+    (await complete(other.service, await other.service.extract({ url }))).state,
+  ).toBe("complete");
+  expect(await readdir(state)).toEqual(["speech-budget.json"]);
+});
 const provider = (): SpeechProvider => ({
   id: "fixture",
   model: "fixture-model",
@@ -100,6 +269,58 @@ afterEach(async () => {
 });
 
 describe("automatic speech through shared service", () => {
+  it.each([true, false])(
+    "projects fresh speech only when the root transcript is missing (%s)",
+    async (missing) => {
+      const content = fixture();
+      const video = content.assets.find((a) => a.kind === "video")!;
+      video.captions = {
+        ...content.transcript,
+        label: "Original source captions",
+        autogenerated: false,
+      };
+      if (missing)
+        content.transcript = {
+          ...content.transcript,
+          state: "unavailable",
+          text: null,
+          segments: [],
+        };
+      const { service, speechProvider } = await setup({ content });
+      const value = await service.extract({ url });
+      expect(value.transcript).toEqual(
+        missing ? video.captions : content.transcript,
+      );
+      const job = await service.transcribe({
+        extractionId: value.id,
+        assetId: value.assets.find((a) => a.kind === "video")!.id,
+        fresh: true,
+      });
+      await vi.waitFor(() =>
+        expect(service.getTranscription(job.id).state).toBe("complete"),
+      );
+      const speech = service.getTranscription(job.id);
+      expect(speech.method).toBe("speech");
+      expect(speechProvider.transcribe).toHaveBeenCalledTimes(1);
+      const projected = service.get({ id: value.id }) as Extraction;
+      expect(projected.transcript).toEqual(
+        missing
+          ? {
+              state: "available",
+              reason: null,
+              text: speech.text,
+              segments: speech.segments,
+              language: speech.language,
+              autogenerated: true,
+              label: "fixture · fixture-model",
+            }
+          : content.transcript,
+      );
+      expect(
+        projected.assets.find((a) => a.kind === "video")!.captions,
+      ).toEqual(video.captions);
+    },
+  );
   it("returns metadata promptly, acquires audio automatically and exposes the same HTTP/MCP job", async () => {
     const { service, instance, dataDir } = await setup();
     const server = createHttpApp(service).listen(0, "127.0.0.1");

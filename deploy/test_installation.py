@@ -9,6 +9,13 @@ import controller as c
 
 
 class InstallationTests(unittest.TestCase):
+    def test_speech_configuration_is_checked_before_installation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config = self.fixture(Path(directory))
+            for speech in ({"concurrency": 21}, {"concurrency": True}, {"daily_budget_usd": float("nan")},
+                           {"max_duration_seconds": 14401}, {"key": "fixture-only"}, []):
+                with self.subTest(speech=speech), self.assertRaises(ValueError):
+                    validate({**config, "speech": speech})
     def test_cli_rejects_preservation_mismatches(self):
         import json
         import installation

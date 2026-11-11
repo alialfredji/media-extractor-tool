@@ -153,13 +153,17 @@ test("shows no audio without disabling metadata/downloads and lets the user choo
     }),
   ];
   await setup(page, result);
-  let selected = 5;
+  // A distinct fetched value proves initial settings have committed before edit.
+  let selected = 3;
   await page.route("**/api/speech/settings", (route) => {
     if (route.request().method() === "POST")
       selected = route.request().postDataJSON().concurrency;
     return route.fulfill({ json: { concurrency: selected } });
   });
   await page.getByRole("button", { name: "Options", exact: true }).click();
+  await expect(
+    page.getByLabel("Speech jobs in parallel", { exact: true }),
+  ).toHaveValue("3");
   await page.getByLabel("Speech jobs in parallel", { exact: true }).fill("8");
   await page.getByRole("button", { name: "Apply", exact: true }).click();
   await expect(
@@ -309,7 +313,9 @@ test("places the source above a long title and offers the exact thumbnail next t
 });
 test("sends only the app origin as the embedded player referrer", async ({
   page,
+  baseURL,
 }) => {
+  const origin = new URL(baseURL!).origin;
   await setup(page, fixture());
   await page.goto("/?private=never-send-this-path");
   let referer: string | undefined;
@@ -325,7 +331,7 @@ test("sends only the app origin as the embedded player referrer", async ({
   );
   await extract(page);
   await page.getByRole("button", { name: "Play video", exact: true }).click();
-  await expect.poll(() => referer).toBe("http://127.0.0.1:5173/");
+  await expect.poll(() => referer).toBe(`${origin}/`);
   const frame = page.getByTitle("YouTube video preview");
   await expect(frame).toHaveAttribute(
     "referrerpolicy",
@@ -333,7 +339,7 @@ test("sends only the app origin as the embedded player referrer", async ({
   );
   expect(
     new URL((await frame.getAttribute("src"))!).searchParams.get("origin"),
-  ).toBe("http://127.0.0.1:5173");
+  ).toBe(origin);
 });
 test("copies full text, expands timestamps, inspects every field and exports JSON", async ({
   page,

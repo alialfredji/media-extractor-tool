@@ -49,12 +49,30 @@ def load(path):
     return config
 
 
+def speech_settings(config):
+    """Server-only limits; legacy adoption cannot implicitly enable new policy."""
+    speech = config.get("speech", {})
+    if "speech" in config and config.get("schema_version") != 1:
+        raise ValueError("Speech settings require a versioned installation upgrade")
+    if not isinstance(speech, dict) or speech.keys() - {"concurrency", "daily_budget_usd", "max_duration_seconds"}:
+        raise ValueError("Invalid speech settings")
+    result = {}
+    for key, default, maximum, minimum in (("concurrency", 5, 20, 1), ("daily_budget_usd", 1, 100, 0), ("max_duration_seconds", 3600, 14400, 1)):
+        value = speech.get(key, default)
+        if (type(value) not in (int, float) or not minimum <= value <= maximum
+                or key != "daily_budget_usd" and type(value) is not int):
+            raise ValueError("Invalid speech limit")
+        result[key] = value
+    return result
+
+
 def validate(value, tools=True):
     config = copy.deepcopy(value)
     def require(ok, category):
         if not ok:
             raise ValueError("Invalid installation " + category)
     require(type(config.get("schema_version")) is int and config["schema_version"] == 1, "schema version")
+    speech_settings(config)
     require(bool(re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", config.get("repository", ""))), "repository")
     actors = config.get("feedback_actors", [])
     require(isinstance(actors, list) and bool(actors) and all(isinstance(a, str) and re.fullmatch(r"[A-Za-z0-9-]+", a) for a in actors), "actors")

@@ -5,6 +5,7 @@ export default tseslint.config(
       "**/dist/**",
       "**/node_modules/**",
       "data/**",
+      ".task-evidence/**",
       "test-results/**",
       "playwright-report/**",
     ],

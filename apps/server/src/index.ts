@@ -12,6 +12,8 @@ if (existsSync(envFile)) process.loadEnvFile(envFile);
 const runtime = runtimeConfig(process.env, root);
 const service = new ExtractionService({
   dataDir: runtime.dataDir,
+  maxArtifactBytes: runtime.maxArtifactBytes,
+  maxDownloadBytes: runtime.maxDownloadBytes,
   speech: speechConfig(process.env),
 });
 await service.ready;

@@ -13,9 +13,7 @@ This is the next-platform handoff, not a claim that LinkedIn is implemented.
 > enrollment and verification. Keep revisions on the same PR and preview URL.
 > Do not merge until the maintainer approves.
 
-Start from main **after PR #13 is approved and merged**. If starting earlier,
-explicitly base the branch on the reviewed #13 revision and declare that dependency;
-do not independently recreate its infrastructure. On mac13, create a development
+PR #13 and shared speech PR #16 are merged at main `188e563`. Start from current main and do not recreate their infrastructure. Issue #18 supplies the bounded selected-media/caption/proxy/budget integration; hosted speech and genuine feedback receipt remain live acceptance gates. The seven platform issues are unordered; metadata/parser work may proceed independently. On mac13, create a development
 worktree under the app's `workers/` directory; never edit the controller's detached
 deployment snapshots. Use Node 24/26 and npm 11; inspect installed tool paths.
 
