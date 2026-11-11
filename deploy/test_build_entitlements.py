@@ -1,5 +1,6 @@
 """Trusted Bake boundary; daemon-free regression checks."""
 import json
+import shutil
 import subprocess
 import unittest
 from unittest.mock import patch
@@ -43,6 +44,10 @@ class BuildEntitlementTests(unittest.TestCase):
         self.assertEqual(self.envfile.read_bytes(), before)
 
     def test_real_bake_definition_keeps_exact_candidate_tag_and_revision(self):
+        docker = shutil.which("docker")
+        if not docker:
+            self.skipTest("Docker CLI unavailable; real Bake config required for release")
+        subprocess.run([docker, "buildx", "version"], check=True, capture_output=True)
         self.values["PREVIEW_IMAGE"] = "media-extractor:" + "a" * 40 + "-" + "b" * 32
         self.write_env()
         def print_only(args, **kwargs):
@@ -58,5 +63,5 @@ class BuildEntitlementTests(unittest.TestCase):
             self.assertEqual(app["tags"], [self.values["PREVIEW_IMAGE"]])
             self.assertEqual(app["args"]["REVISION"], self.record["sha"])
             return result.stdout
-        with patch.object(c, "run", side_effect=print_only):
+        with patch.object(c, "DOCKER", docker), patch.object(c, "run", side_effect=print_only):
             self.control.compose(self.record, "build", "app")
