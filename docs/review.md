@@ -1,25 +1,33 @@
 # Review guidance
 
-Use this with [CONTRIBUTING.md](../CONTRIBUTING.md) and the [platform integration contract](platform-development.md). It adds project facts to the reusable `review-pr` and `review-security` skills; human reviewers can use the same guidance directly. The skills are optional local tools, not installed GitHub automation.
+Use [CONTRIBUTING](../CONTRIBUTING.md) and [the platform contract](platform-development.md). Local `review-pr`/`review-security` skills are optional tools, not installed GitHub automation.
 
-## Review priorities
+## Priorities
 
-- Preserve the working YouTube flow and legacy `extract_youtube` tool. Only enabled, verified adapters represent supported platforms. Keep one platform per issue/PR and implementation in its own package; coordinate shared contracts, registry, UI and dependencies.
-- HTTP and MCP use the shared `ExtractionService`. Verify dispatch and later asset operations use the adapter that created the extraction; do not invent unavailable metadata to satisfy a schema.
-- Treat source URLs, redirects, provider metadata, downloaded bytes and filenames as untrusted. Review changes to URL/network allowlists, subprocess arguments, artifact containment, resource limits, cancellation and cleanup closely. A small change at these boundaries deserves focused security inspection.
-- Preserve the loopback-only API and local MCP boundary. Remote product previews use the protected gateway; do not expose unauthenticated application ports. Access tokens/sign-in secrets do not belong in PR bodies, logs or screenshots.
-- For UI changes, follow the applicable design guidance and inspect the rendered paste → inspect → copy/download flow, including essential feedback and keyboard access. Do not imply unsupported provider or hosting capabilities.
+- Preserve YouTube and legacy `extract_youtube`; only completed, verified adapters count as support. One platform per issue/PR/package; coordinate shared changes.
+- Verify HTTP/MCP parity through `ExtractionService`, original-adapter dispatch for later assets, and honest unavailable metadata.
+- Treat URLs, redirects, provider metadata, bytes and filenames as untrusted. Inspect URL/network allowlists, subprocess arguments, artifact containment, resource limits, cancellation and cleanup closely, even in small diffs.
+- Preserve loopback-only API/local MCP; remote previews use the protected gateway. Keep sign-in tokens/secrets out of PRs, logs and screenshots.
+- UI follows design guidance: inspect paste → inspect → copy/download, feedback and keyboard access. Labels must reflect actual provider/hosting capabilities.
 
-## Evidence and readiness
+## Evidence
 
-Run `npm run check`: types, lint, formatting, fixture/integration tests, production build, browser checks and secret scanning. Record the actual result and revision; report blocked/unexecuted checks honestly. CI/fixtures do not prove current live-provider reliability.
+Apply CONTRIBUTING's check and visual-evidence rules: `npm run check` for code; formatting/links/consistency for docs; screenshot for small UI fixes; protected PR-head preview for larger product/platform reviews. Record revisions, results and blocked/unexecuted checks in CI, verification records or the handoff. Docs-only work needs no preview or fresh provider calls.
 
-For platform or acquisition changes, record current public-provider results separately, with the contract's 3–5 sample URLs, supported types, exclusions and feature-specific limitations. Verify HTTP/MCP parity and actual image/playable-download behavior where relevant. Use bounded public examples; do not infer success from normalized fixtures.
+For platform/acquisition work, separately record current results for 3–5 bounded public URLs, supported types, exclusions and feature-specific limits. Verify HTTP/MCP parity, image bytes and playable downloads where affected. Fixtures/CI do not prove live reliability.
 
-Product changes need a working protected preview and deployed commit SHA matching the PR head, plus short manual steps. Keep preview processes, ports and storage isolated. Documentation-only changes do not need a product preview or fresh provider calls. Preview hosting and notifications must be demonstrated independently; a PR or template does not create them.
+Previews require isolated processes/ports/storage and manual steps. Hosting/notifications need independent proof; PRs/templates do not create them.
+
+## PR descriptions
+
+Follow the [authoring guide](../.agents/skills/review-pr/references/pr-authoring.md). Prefer short descriptions; add detail when complexity, risk or a decision needs explanation. Keep relevant limits, blockers and review steps visible. Omit commit hashes and routine test-run reporting. Required verification still happens and is recorded separately.
+
+Use **Change**, optional **Risks and limits**, then **Review**, in that order. Put blockers under Risks and limits, and preview links/manual steps under Review. Keep headings consistent; vary the detail with complexity. The description explains the change; the review report assesses it.
 
 ## Report and approval
 
-Default to standard depth and compact output, escalating for risk. Identify the reviewed base/head, prioritize evidenced defects, and separate verification gaps from optional suggestions. Missing required preview/live evidence is a readiness gap, not an invented implementation defect. Check requirements and repository standards separately, then provide one deduplicated report.
+Identify base/head. Default to compact standard-depth review, escalating for risk. Return one deduplicated report of evidenced defects; distinguish verification/readiness gaps from defects and optional suggestions. Check repository/task requirements too.
 
-Keep revisions on the same PR, update evidence for the current head and verify fixes plus affected interactions. A recommendation of `ready for human review` does not approve or merge. the maintainer reviews and approves before merge, as required by the contribution policy.
+Confirm cleanup, autonomous decisions and plan departures are reported with reasons/impact; material departures must be surfaced before implementation so the maintainer can redirect. Direct fixes report in chat.
+
+Keep revisions on the same PR; refresh evidence for current head and verify fixes/affected interactions. A readiness recommendation does not approve or merge; the maintainer approves before merge.

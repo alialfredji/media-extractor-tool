@@ -22,7 +22,7 @@ import {
   proxyTunnel,
 } from "./network";
 
-async function run(
+export async function run(
   command: string,
   args: string[],
   options: {
@@ -129,6 +129,162 @@ export async function checkDependencies(): Promise<
       }),
     ),
   );
+}
+
+/** Resolve audio from a validated YouTube identity through the existing egress guard. */
+export async function acquireAudio(options: {
+  url: string;
+  assetId: string;
+  outputDir: string;
+  signal: AbortSignal;
+  maxBytes: number;
+  maxDuration: number;
+}): Promise<{ path: string | null; duration: number; hasAudio: boolean }> {
+  const failure = (code: string, message: string) =>
+    Object.assign(new Error(message), { code });
+  const identity = identifyYouTubeUrl(options.url);
+  if (identity.kind === "post")
+    throw new Error("Community posts have no root audio.");
+  options.signal.throwIfAborted();
+  const root = await realpath(options.outputDir);
+  const temporary = await mkdtemp(join(root, ".audio-"));
+  const controller = new AbortController();
+  const signal = AbortSignal.any([
+    options.signal,
+    controller.signal,
+    AbortSignal.timeout(5 * 60_000),
+  ]);
+  const proxy = await startDownloadProxy(options.maxBytes, signal);
+  let monitoring = false;
+  let exceededSize = false;
+  const monitor = setInterval(() => {
+    if (monitoring) return;
+    monitoring = true;
+    void directorySize(temporary)
+      .then((size) => {
+        if (size > options.maxBytes) {
+          exceededSize = true;
+          controller.abort();
+        }
+      })
+      .catch(() => controller.abort())
+      .finally(() => {
+        monitoring = false;
+      });
+  }, 100);
+  try {
+    const args = downloadArgs(
+      `https://www.youtube.com/watch?v=${identity.objectId}`,
+      join(temporary, "audio.%(ext)s"),
+      proxy.url,
+      options.maxBytes,
+    );
+    args[args.indexOf("--format") + 1] =
+      "bestaudio[protocol=https]/best[protocol=https]/bestvideo[protocol=https]";
+    // Probe duration before downloading. The byte/time boundary remains enforced even
+    // when provider duration is absent or inaccurate; FFprobe verifies it afterwards.
+    args.splice(
+      args.indexOf("--"),
+      0,
+      "--match-filters",
+      `duration<=?${options.maxDuration}`,
+      "--break-on-reject",
+      "--no-simulate",
+    );
+    const output = await run("yt-dlp", args, {
+      signal,
+      timeout: 5 * 60_000,
+      env: {
+        ...process.env,
+        HTTP_PROXY: proxy.url,
+        HTTPS_PROXY: proxy.url,
+        ALL_PROXY: proxy.url,
+        http_proxy: proxy.url,
+        https_proxy: proxy.url,
+        all_proxy: proxy.url,
+        NO_PROXY: "",
+        no_proxy: "",
+      },
+    });
+    if (/larger than max-filesize|larger than maximum/i.test(output))
+      throw failure(
+        "audio_too_large",
+        "Audio exceeds the acquisition byte limit.",
+      );
+    signal.throwIfAborted();
+    const candidates = (await readdir(temporary)).filter((name) =>
+      /^audio\.(?:m4a|webm|mp4|mkv|ogg|mp3|opus|wav|flac)$/.test(name),
+    );
+    if (candidates.length !== 1)
+      throw new Error(
+        "Audio source is unavailable or exceeds the duration limit.",
+      );
+    const path = join(temporary, candidates[0]);
+    const info = await lstat(path);
+    if (info.size > options.maxBytes)
+      throw failure(
+        "audio_too_large",
+        "Audio exceeds the acquisition byte limit.",
+      );
+    if (
+      !info.isFile() ||
+      info.isSymbolicLink() ||
+      !info.size ||
+      info.size > options.maxBytes ||
+      !(await realpath(path)).startsWith(`${temporary}${sep}`)
+    )
+      throw new Error("Audio output failed path or size validation.");
+    const probe = JSON.parse(
+      await run(
+        "ffprobe",
+        [
+          "-v",
+          "error",
+          "-protocol_whitelist",
+          "file",
+          "-show_format",
+          "-show_streams",
+          "-of",
+          "json",
+          path,
+        ],
+        { signal },
+      ),
+    );
+    const hasAudio = Boolean(
+      probe.streams?.some(
+        (s: { codec_type?: string }) => s.codec_type === "audio",
+      ),
+    );
+    const duration = Number(probe.format?.duration);
+    if (
+      !Number.isFinite(duration) ||
+      duration <= 0 ||
+      duration > options.maxDuration
+    )
+      throw failure(
+        "duration_limit",
+        "Audio duration is invalid or exceeds the duration limit.",
+      );
+    if (!hasAudio) return { path: null, duration, hasAudio: false };
+    const destination = join(root, "source-media");
+    await rename(path, destination);
+    return { path: destination, duration, hasAudio: true };
+  } catch (error) {
+    if (exceededSize)
+      throw failure(
+        "audio_too_large",
+        "Audio exceeds the acquisition byte limit.",
+      );
+    if (error instanceof Error && /exit 101/.test(error.message))
+      throw failure("duration_limit", "Audio exceeds the duration limit.");
+    throw error;
+  } finally {
+    clearInterval(monitor);
+    controller.abort();
+    await proxy.close();
+    await rm(temporary, { recursive: true, force: true });
+  }
 }
 export async function startDownloadProxy(
   maxBytes: number,

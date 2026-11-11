@@ -10,6 +10,8 @@ class DocumentationTests(unittest.TestCase):
         root = Path(__file__).resolve().parent.parent
         files = subprocess.check_output(["git", "ls-files", "*.md"], cwd=root, text=True).splitlines()
         violations = []
+        # Session decision records preserve historical user attribution.
+        files = [name for name in files if not name.startswith(".grilling/")]
         for name in files + ["deploy/controller.py", "deploy/feedback.py", "deploy/enroll.py"]:
             text = (root / name).read_text()
             text = re.sub(r"```.*?```", "", text, flags=re.S)

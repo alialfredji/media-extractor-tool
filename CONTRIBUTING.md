@@ -1,14 +1,21 @@
 # Development
 
-Follow README.md to install and run. Use `npm run check` before opening a PR.
+Follow root and applicable nested [AGENTS.md](AGENTS.md). Setup: [README](README.md) and [environment](docs/environment.md). Code map: [architecture](docs/architecture.md).
 
-For implementation and review delivery, follow the repository
-[media-extractor-review skill](.agents/skills/media-extractor-review/SKILL.md).
-Agents handle preview enrollment, verification and revisions. The
-[LinkedIn handoff](docs/linkedin-handoff.md) includes a mac13 task prompt and test guide.
+## Task scope
 
-Use the default PR template and [review guidance](docs/review.md) to describe the change, evidence, risk and review focus. Keep automated checks separate from current live-provider results; product reviews need a working revision-matched preview. The reusable `review-pr` and `review-security` skills can assist locally, but do not replace required checks or the maintainer's approval.
+- Quick, bounded copy/docs or localized bug fixes may use the current checkout without an issue, new branch or worktree, preserving other work.
+- Larger work—including platforms, shared contracts, security boundaries and broad refactors—requires an assigned GitHub issue and isolated branch/worktree from current main. Escalate a growing quick fix into that workflow.
+- Platform work follows [the platform contract](docs/platform-development.md): claim the issue, own the package/tests, keep one platform per PR, and coordinate shared contract, registry, UI and dependency/lockfile edits.
+- Improve directly involved code when useful; propose unrelated restructuring separately. Identify cleanup, autonomous decisions and plan departures with reasons and scope/behavior impact. Surface material departures before implementation so the maintainer can redirect.
 
-For a platform integration, claim its GitHub issue and create an isolated branch/worktree from the current main branch. Follow [the platform development guide](docs/platform-development.md). Keep one platform per PR. Do not implement another platform as incidental scope.
+## Completion
 
-You are not alone in the repository. Preserve other work. Own your platform package and its tests; coordinate shared contract, registry, dependency/lockfile and UI edits before making them. Never merge without the maintainer's review.
+- Code: run `npm run check`; record revision/results and blocked or unexecuted checks in CI, verification records or the handoff. Docs-only: check formatting, links and consistency; no preview or fresh provider calls needed.
+- Separate fixture/automated evidence from current live-provider results. Platform/acquisition work also requires the platform contract's live and actual-media proof.
+- Every UI change needs visual evidence: a screenshot suffices for a small fix. Identify revision and fixture/live context. Larger product/platform reviews require a protected preview matching PR head, manual steps and known limits. Retain the same PR/preview for revisions.
+- Report outcome, cleanup/decisions, verification, limitations and visual evidence in the PR or chat handoff before shipping.
+
+For implementation and review delivery, follow the [media-extractor-review skill](.agents/skills/media-extractor-review/SKILL.md). Agents own preview enrollment, verification and same-PR revisions; hosting and notifications require separate authorization and proof.
+
+Use the PR template and [review guide](docs/review.md). Optional local `review-pr`/`review-security` skills do not replace checks or approval. Preserve others' work. Maintainers approve merges; the quick-fix exception does not authorize merging or deployment.

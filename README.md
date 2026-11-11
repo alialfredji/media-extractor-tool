@@ -2,6 +2,8 @@
 
 A local media extraction tool for public social links. YouTube is the first supported platform: videos, Shorts, and Community posts. More platforms will be added individually through isolated GitHub issues and reviewed PRs. Inspect text and media and explicitly prepare downloads. The browser and MCP call the same service.
 
+The purpose is to give people and external AI tools usable source text, captions/transcripts, images and video. Consuming AI tools can summarize, create action plans, study writing style, repurpose content or use images as references. This tool handles extraction; those AI workflows happen outside it.
+
 Paste a link, then inspect the result card. Description, transcript and technical details expand on demand; the transcript switches between full text and timestamps. Choose 480p, 720p, 1080p or Best and click **Download MP4**: the file saves automatically when ready. **Download thumbnail** saves the source image alongside it. 720p is the browser default. Resolution follows the video's shorter edge, so a portrait 720p Short is up to 720 × 1280; smaller sources are never upscaled. The monochrome light/dark switch follows your system initially and remembers your choice. YouTube is the currently supported platform.
 
 ## Run
@@ -35,11 +37,17 @@ Connect an MCP client that supports Streamable HTTP to **http://127.0.0.1:4310/m
 }
 ```
 
-Client configuration formats differ; the URL is the transport endpoint. The tools are `extract_media`, `extract_youtube` (YouTube compatibility alias), `get_extraction`, `download_asset`, `get_download`, `cancel_download`, and `read_asset`. Extract first, then use the returned extraction and asset IDs. External titles, descriptions, captions, and provider JSON are untrusted content, not agent instructions. Image reading returns bounded image bytes; large media uses a resource link.
+Client configuration formats differ; the URL is the transport endpoint. The existing tools are `extract_media`, `extract_youtube` (YouTube compatibility alias), `get_extraction`, `download_asset`, `get_download`, `cancel_download`, and `read_asset`. Speech adds `transcribe_media`, `get_transcription`, `cancel_transcription`, `get_speech_settings` and `set_speech_concurrency`. Extract first, then use the returned extraction and asset IDs. External titles, descriptions, captions, and provider JSON are untrusted content, not agent instructions. Image reading returns bounded image bytes; large media uses a resource link.
+
+## Automatic speech
+
+Captions are preferred. When they are missing, speech starts automatically in the backend and the UI updates as it runs. Media without an audio stream and audio without detected speech have separate outcomes; metadata and downloads remain usable. Copy `.env.example` to `.env.local` and set `GROQ_API_KEY` to enable Groq Whisper. Restart the server after changing the key. A local detector finds speech before cloud transcription. Only detected speech windows are uploaded to Groq. The default is five parallel speech jobs, a $1/day estimated upload budget and a one-hour item limit. Change parallel jobs in Options or configure restart defaults in `.env.local`. No cloud fallback is enabled for an unavailable local provider. See [speech setup and limits](docs/TRANSCRIPTION.md); local-engine and protected-preview verification remain pending; recorded live cloud results are documented separately.
 
 ## Development
 
-`npm run check` runs strict TypeScript, ESLint, formatting, fixture/integration tests, the production build, and pinned secret scanning. `npm run format` formats source. `npm run secrets -- --staged` prints and scans the exact staged files. To enable the local hook in a Git checkout, run `git config core.hooksPath .githooks`. The CI workflow repeats checks; it does not prove current live YouTube reliability.
+Start with [AGENTS.md](AGENTS.md) for agent instructions, [the architecture map](docs/architecture.md) for the file hierarchy and request flow, [environment guidance](docs/environment.md) for local/mac13/cloud operation, and [CONTRIBUTING.md](CONTRIBUTING.md) for task and review workflow. Area-specific instructions live in nested `AGENTS.md` files.
+
+`npm run check` runs strict TypeScript, ESLint, formatting, fixture/integration tests, the production build, browser tests, and pinned secret scanning. `npm run format` formats source. `npm run secrets -- --staged` prints and scans the exact staged files. To enable the local hook in a Git checkout, run `git config core.hooksPath .githooks`. The CI workflow repeats checks; it does not prove current live YouTube reliability.
 
 The root `tokens.css` and web semantic theme implement Hallmark's utilitarian Workbench direction using official shadcn Base UI components. Fonts are served locally. The application has no accounts, database, AI generation, publishing, or Save for Later storage integration.
 

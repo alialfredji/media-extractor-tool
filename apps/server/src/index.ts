@@ -3,11 +3,16 @@ import { resolve } from "node:path";
 import { createHttpApp } from "./http";
 import { ExtractionService } from "./service";
 import { runtimeConfig } from "./runtime";
+import { existsSync } from "node:fs";
+import { speechConfig } from "./speech/config";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
+const envFile = resolve(root, ".env.local");
+if (existsSync(envFile)) process.loadEnvFile(envFile);
 const runtime = runtimeConfig(process.env, root);
 const service = new ExtractionService({
   dataDir: runtime.dataDir,
+  speech: speechConfig(process.env),
 });
 await service.ready;
 const health = await service.health();

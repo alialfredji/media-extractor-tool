@@ -2,6 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { fixture } from "../../packages/contracts/src/fixtures";
 import {
   downloadSchema,
+  transcriptionSchema,
   type Extraction,
 } from "../../packages/contracts/src/index";
 
@@ -12,6 +13,9 @@ const png = Buffer.from(
 async function setup(page: Page, result: Extraction) {
   await page.route("**/api/deployment", (route) =>
     route.fulfill({ json: null }),
+  );
+  await page.route("**/api/speech/settings", (route) =>
+    route.fulfill({ json: { concurrency: 5 } }),
   );
   await page.route("**/api/health", (route) =>
     route.fulfill({ json: { status: "ok", dependencies: {} } }),
@@ -24,6 +28,155 @@ async function setup(page: Page, result: Extraction) {
   );
   await page.goto("/");
 }
+
+for (const width of [375, 1440]) {
+  test(`automatic speech updates without an extra click at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.emulateMedia({ colorScheme: width === 375 ? "dark" : "light" });
+    const result = fixture();
+    result.transcript = {
+      ...result.transcript,
+      state: "unavailable",
+      text: null,
+      segments: [],
+    };
+    const job = transcriptionSchema.parse({
+      id: "speech-job",
+      extractionId: result.id,
+      assetId: "fixture-video",
+      state: "running",
+      phase: "transcribing",
+      captionState: "unavailable",
+      audioState: "available",
+      method: "speech",
+      provider: "groq",
+      model: "whisper-large-v3-turbo",
+      language: "en",
+      text: null,
+      segments: [],
+      completedChunks: 0,
+      totalChunks: 1,
+      reason: null,
+      errorCode: null,
+      createdAt: new Date().toISOString(),
+      capturedAt: null,
+    });
+    result.mediaTranscripts = [job];
+    await setup(page, result);
+    let ready = false;
+    await page.route(`**/api/extractions/${result.id}`, (route) =>
+      route.fulfill({
+        json: ready
+          ? {
+              ...result,
+              mediaTranscripts: [
+                {
+                  ...job,
+                  state: "complete",
+                  phase: "done",
+                  text: "Speech arrived automatically.",
+                  segments: [
+                    {
+                      start: 1,
+                      duration: 2,
+                      text: "Speech arrived automatically.",
+                    },
+                  ],
+                  completedChunks: 1,
+                  capturedAt: new Date().toISOString(),
+                },
+              ],
+            }
+          : result,
+      }),
+    );
+    await extract(page);
+    await expect(
+      page.getByRole("button", { name: "Cancel speech", exact: true }),
+    ).toBeVisible();
+    ready = true;
+    await expect(
+      page.getByRole("button", { name: "Cancel speech", exact: true }),
+    ).toHaveCount(0);
+    await page.getByRole("button", { name: "Transcript", exact: true }).click();
+    await expect(
+      page.getByRole("button", { name: "Download SRT", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Speech arrived automatically.", { exact: true }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.screenshot({
+      path: `data/verification/speech-${width}.png`,
+      fullPage: true,
+    });
+  });
+}
+
+test("shows no audio without disabling metadata/downloads and lets the user choose concurrency", async ({
+  page,
+}) => {
+  const result = fixture();
+  result.transcript = {
+    ...result.transcript,
+    state: "unavailable",
+    text: null,
+    segments: [],
+  };
+  result.mediaTranscripts = [
+    transcriptionSchema.parse({
+      id: "no-audio",
+      extractionId: result.id,
+      assetId: "fixture-video",
+      state: "no_audio",
+      phase: "done",
+      captionState: "unavailable",
+      audioState: "no_audio",
+      method: null,
+      provider: null,
+      model: null,
+      language: null,
+      text: null,
+      segments: [],
+      completedChunks: 0,
+      totalChunks: 0,
+      reason: "This media has no audio stream.",
+      errorCode: null,
+      createdAt: new Date().toISOString(),
+      capturedAt: null,
+    }),
+  ];
+  await setup(page, result);
+  let selected = 5;
+  await page.route("**/api/speech/settings", (route) => {
+    if (route.request().method() === "POST")
+      selected = route.request().postDataJSON().concurrency;
+    return route.fulfill({ json: { concurrency: selected } });
+  });
+  await page.getByRole("button", { name: "Options", exact: true }).click();
+  await page.getByLabel("Speech jobs in parallel", { exact: true }).fill("8");
+  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await expect(
+    page.getByText("Saved for this server session.", { exact: true }),
+  ).toBeVisible();
+  expect(selected).toBe(8);
+  await extract(page);
+  await expect(
+    page.getByText("This media has no audio stream.", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Download MP4", exact: true }),
+  ).toBeEnabled();
+  await expect(
+    page.getByRole("button", { name: "Retry speech", exact: true }),
+  ).toHaveCount(0);
+});
 async function extract(
   page: Page,
   url = "https://www.youtube.com/watch?v=jNQXAC9IVRw",

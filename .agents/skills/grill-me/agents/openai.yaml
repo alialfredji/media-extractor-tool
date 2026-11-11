@@ -1,0 +1,6 @@
+interface:
+  display_name: "Grill Me"
+  short_description: "Challenge ideas and reach well-founded decisions"
+  default_prompt: "Use $grill-me to challenge my thinking through grouped questions, keep our context and decisions updated in .grilling, and help me reach a decision brief."
+policy:
+  allow_implicit_invocation: false

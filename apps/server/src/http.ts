@@ -144,6 +144,33 @@ export function createHttpApp(
   app.post("/api/downloads", async (req, res) => {
     res.status(202).json(await service.download(req.body));
   });
+  app.get("/api/speech/settings", (_req, res) =>
+    res.json(service.speechSettings()),
+  );
+  app.post("/api/speech/settings", (req, res) =>
+    res.json(service.speechSettings(req.body)),
+  );
+  app.post("/api/transcriptions", async (req, res) =>
+    res.status(202).json(await service.transcribe(req.body)),
+  );
+  app.get("/api/transcriptions/:id", (req, res) =>
+    res.json(service.getTranscription(String(req.params.id))),
+  );
+  app.get("/api/transcriptions/:id/export", (req, res) => {
+    const file = service.exportTranscription(
+      String(req.params.id),
+      req.query.format ?? "text",
+    );
+    res
+      .type(file.mime)
+      .attachment(
+        `transcript-${file.id}.${file.format === "text" ? "txt" : file.format}`,
+      )
+      .send(file.text);
+  });
+  app.post("/api/transcriptions/:id/cancel", (req, res) =>
+    res.json(service.cancelTranscription(String(req.params.id))),
+  );
   app.get("/api/downloads/:id", (req, res) => {
     res.json(service.getDownload(String(req.params.id)));
   });

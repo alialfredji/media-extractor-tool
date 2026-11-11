@@ -8,6 +8,8 @@ Implement a package under `packages/<platform>/` and export a `PlatformAdapter` 
 
 Register the completed adapter once in `platformAdapters`. Do not add placeholder enabled adapters. Provider-specific network rules belong in that package; never reuse YouTube host permissions for another platform. Dependencies may be shared only when the behavior and security rules really match.
 
+The optional `audio` operation resolves the exact source asset ID from a stored extraction and its canonical URL, returning a bounded contained media file, duration and probed audio presence. A multi-video adapter must resolve the selected asset rather than reuse another video's root URL. Keep acquisition in the platform package and speech in the shared backend; see [the speech contract](TRANSCRIPTION.md). Missing audio resolution is explicit and never falls back to another platform's host permissions.
+
 The current extraction shape carries YouTube-era fields (`channelId`, chapters, video relations and video/short/post kinds), and acquisition method signatures follow the first adapter. Nullable fields remain null when unavailable. Propose bounded shared changes when a platform needs audio, carousels, new object kinds or author identifiers. Do not invent values to satisfy the schema. Coordinate those changes before implementation; don't rewrite every adapter in parallel. Add platform-aware UI rendering instead of passing non-YouTube URLs to the YouTube player.
 
 ## Issue and PR acceptance
@@ -17,7 +19,8 @@ The current extraction shape carries YouTube-era fields (`channelId`, chapters, 
 - Cover URL rejection, normalized metadata, missing captions, images/carousels, videos, inaccessible content, partial failures and cancellation where relevant.
 - Prove HTTP/MCP parity, image bytes and actual playable downloads. Fixture checks and current public-provider outcomes must be reported separately.
 - Run `npm run check` and preserve YouTube regression coverage after every integration.
-- PR body: `Change`, optional `Risks and limits`, and `Review`. Link the issue and detailed verification record. Keep samples, checks, revision IDs and operational history in that record and the controller comment.
-- A PR without a working preview is not ready for product review. Follow the [repository review skill](../.agents/skills/media-extractor-review/SKILL.md): the agent owns enrollment, deployment verification and delivery, using the installed mac13 controller. A clone alone does not activate hosting. Keep preview process, storage and ports isolated. Keep the same PR and preview for revisions, rerun checks, and wait for the maintainer's approval before merge.
+- PR body: link the issue, explain the scope, and include 3–5 public sample URLs, manual steps, known feature limits and the preview URL. Follow the [PR writing guidance](review.md#pr-descriptions); omit hashes and routine test-run details.
+- Record check results and the deployed commit matching PR head in CI, deployment metadata, verification records or the handoff. Keep fixture and live-provider evidence separate.
+- A PR without a working preview is not ready for product review. Follow the [repository delivery skill](../.agents/skills/media-extractor-review/SKILL.md): the agent owns enrollment, deployment verification and delivery using the reviewed trusted controller. Deployment is a separately authorized prerequisite, not activated by a clone. Keep preview process, storage and ports isolated. Keep the same PR and preview for revisions, rerun checks, and wait for maintainer approval before merge.
 
 No platform workers or notification controller are started by creating these issues.

@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { downloadVideo, safeImageFetch } from "./index";
+import { downloadVideo, safeImageFetch, acquireAudio } from "./index";
 import { safeFetch } from "./network";
 import sharp from "sharp";
 
@@ -23,6 +23,7 @@ let mode:
   | "convert"
   | "truncated"
   | "portrait"
+  | "no-audio"
   | "above-cap" = "success";
 let cancel: (() => void) | undefined;
 beforeEach(() => {
@@ -79,10 +80,16 @@ beforeEach(() => {
                         ? 1920
                         : 240,
                 },
-                {
-                  codec_type: "audio",
-                  codec_name: args.at(-1)?.endsWith("webm") ? "opus" : "aac",
-                },
+                ...(mode === "no-audio"
+                  ? []
+                  : [
+                      {
+                        codec_type: "audio",
+                        codec_name: args.at(-1)?.endsWith("webm")
+                          ? "opus"
+                          : "aac",
+                      },
+                    ]),
               ],
             }),
           );
@@ -144,6 +151,42 @@ it("validates/probes and retains only the completed UUID file", async () => {
     .mocked(spawn)
     .mock.calls.find(([, args]) => args?.includes("--proxy"));
   expect(call?.[1]?.at(-1)).toBe("https://www.youtube.com/watch?v=jNQXAC9IVRw");
+});
+it("prefers bounded audio-only acquisition using the guarded HTTPS downloader", async () => {
+  const outputDir = await directory();
+  const audio = await acquireAudio({
+    url: "https://youtube.com/watch?v=jNQXAC9IVRw",
+    assetId: "source",
+    outputDir,
+    signal: new AbortController().signal,
+    maxBytes: 1000,
+    maxDuration: 3600,
+  });
+  expect(audio).toMatchObject({ hasAudio: true, duration: 10 });
+  const args = vi
+    .mocked(spawn)
+    .mock.calls.find(
+      ([command, args]) => command === "yt-dlp" && args?.includes("--proxy"),
+    )?.[1];
+  expect(args?.[args.indexOf("--format") + 1]).toBe(
+    "bestaudio[protocol=https]/best[protocol=https]/bestvideo[protocol=https]",
+  );
+  expect(await readdir(outputDir)).toEqual(["source-media"]);
+});
+it("reports an absent audio stream and removes its acquisition files", async () => {
+  mode = "no-audio";
+  const outputDir = await directory();
+  expect(
+    await acquireAudio({
+      url: "https://youtube.com/watch?v=jNQXAC9IVRw",
+      assetId: "source",
+      outputDir,
+      signal: new AbortController().signal,
+      maxBytes: 1000,
+      maxDuration: 3600,
+    }),
+  ).toMatchObject({ hasAudio: false, path: null });
+  expect(await readdir(outputDir)).toEqual([]);
 });
 it("kills acquisition and cleans temporary artifacts on cancellation", async () => {
   mode = "cancel";

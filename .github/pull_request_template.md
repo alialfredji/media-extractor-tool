@@ -1,11 +1,15 @@
+<!-- Keep this short. Use these headings in this order; omit Risks and limits when unnecessary. Add detail within sections when complexity, risk or a decision needs explanation. Use plain words, short sentences and bullets. See docs/review.md. -->
+
 ## Change
 
-<!-- Link the issue. Explain the problem and resulting behavior in 1–3 sentences. -->
+<!-- Explain the problem and result. Link the issue if useful. Mention meaningful scope changes, cleanup or decisions with reasons and impact. Add specific supporting evidence here or under Review when it helps judgment. -->
 
 ## Risks and limits
 
-<!-- Optional: material risks, exclusions or unverified gates. Remove this section when unnecessary. -->
+<!-- Relevant risks, exclusions or blockers. Omit this section when there are none worth calling out. -->
 
 ## Review
 
-<!-- State review focus and short test steps. Link detailed verification and the controller preview comment. Keep revision IDs, samples and history in those records. No private access links. Documentation-only changes need no new provider calls. Maintainer approval is required before merge. -->
+<!-- Where to start, what to try and any decision needed. For platform changes, include supported types, 3–5 public sample URLs and feature limits. UI changes need visual evidence; larger product/platform reviews need a protected preview of the current changes. Clearly state if a preview is outdated or verification is incomplete. Link detailed verification and the controller preview comment when available. Keep private access links and credentials out. -->
+
+<!-- Omit commit hashes and routine test-run details. Record required check/revision evidence in CI, verification records or the handoff. Documentation-only changes need no product preview or fresh provider calls. Maintainer approval is required before merge. -->

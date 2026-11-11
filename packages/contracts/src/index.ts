@@ -23,6 +23,50 @@ export const segmentSchema = z.object({
   duration: z.number().nonnegative(),
   text: z.string(),
 });
+export const transcriptionSchema = z.object({
+  id: z.string(),
+  extractionId: z.string(),
+  assetId: z.string(),
+  state: z.enum([
+    "queued",
+    "running",
+    "complete",
+    "partial",
+    "no_audio",
+    "no_speech",
+    "unavailable",
+    "failed",
+    "cancelled",
+  ]),
+  phase: z.enum(["queued", "acquiring", "preparing", "transcribing", "done"]),
+  captionState: z.enum(["available", "unavailable", "failed"]),
+  audioState: z.enum(["unknown", "available", "no_audio", "failed"]),
+  method: z.enum(["captions", "speech"]).nullable(),
+  provider: z.string().nullable(),
+  model: z.string().nullable(),
+  language: z.string().nullable(),
+  text: z.string().nullable(),
+  segments: z.array(segmentSchema),
+  completedChunks: z.number().int().nonnegative(),
+  totalChunks: z.number().int().nonnegative(),
+  reason: z.string().nullable(),
+  errorCode: z.string().nullable(),
+  createdAt: z.string(),
+  capturedAt: z.string().nullable(),
+});
+export type Transcription = z.infer<typeof transcriptionSchema>;
+export const transcribeInputSchema = z.object({
+  extractionId: z.string(),
+  assetId: z.string(),
+  fresh: z.boolean().default(false),
+  language: z
+    .string()
+    .regex(/^[a-z]{2}$/)
+    .optional(),
+});
+export const speechSettingsSchema = z
+  .object({ concurrency: z.number().int().min(1).max(20) })
+  .strict();
 export const assetSchema = z.object({
   id: z.string(),
   kind: z.enum(["thumbnail", "image", "video"]),
@@ -69,6 +113,7 @@ export const extractionSchema = z.object({
     text: z.string().nullable(),
     segments: z.array(segmentSchema),
   }),
+  mediaTranscripts: z.array(transcriptionSchema).optional(),
   chapters: z.array(
     z.object({ title: z.string(), start: z.number().nonnegative() }),
   ),

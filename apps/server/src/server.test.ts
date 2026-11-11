@@ -215,7 +215,7 @@ describe("shared HTTP and MCP service", () => {
       "download_timeout",
     );
   });
-  it("uses a real SDK client for seven tools, extraction/sections and exact image-byte parity", async () => {
+  it("uses a real SDK client for legacy and speech tools, extraction/sections and exact image-byte parity", async () => {
     const { request, mcp } = await setup();
     const http = (await (
       await request("/api/extractions", { url: source })
@@ -224,12 +224,17 @@ describe("shared HTTP and MCP service", () => {
     const tools = await client.listTools();
     expect(tools.tools.map((tool) => tool.name).sort()).toEqual([
       "cancel_download",
+      "cancel_transcription",
       "download_asset",
       "extract_media",
       "extract_youtube",
       "get_download",
       "get_extraction",
+      "get_speech_settings",
+      "get_transcription",
       "read_asset",
+      "set_speech_concurrency",
+      "transcribe_media",
     ]);
     const same = await client.callTool({
       name: "get_extraction",
