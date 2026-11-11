@@ -1,3 +1,5 @@
+> Historical preview workflow: controller/enrollment/deployment instructions and results below are superseded by [on-request worktree previews](previews.md). Product scope and historical evidence are preserved; do not execute the retired operational instructions.
+
 # Independent review: migration correction
 
 Status: environment-control escape corrected locally; 42 focused tests and full npm run check pass. Fresh independent release review remains pending. Do not commit/push, install or deploy yet.

@@ -1,3 +1,5 @@
+> Historical preview workflow: controller/enrollment/deployment instructions and results below are superseded by [on-request worktree previews](previews.md). Product scope and historical evidence are preserved; do not execute the retired operational instructions.
+
 # Issue 18 integration evidence
 
 Owner: Codex; orchestrator: Hermes. Worktree: `media-extractor-tool-issue-18`, branch `feat/issue-18-shared-speech`, exact starting base `188e56373368217db367c5b07241a01c7dd1d9ff`. Live issue body and comments read 11 November 2026; comments were empty. Initial tree was clean. The supplied duplicate-PR sweep found no open duplicates. Local `origin/main` subsequently points to `0216e924d1967c9b81bdeb5928ec7bd82e4309c2`, adding historical-source/planning files without overlap; the branch remains on the requested base, with no rebase. Implementation and correction workers left changes uncommitted for independent review. Hermes owns the reviewed commit and draft-PR publication. Deployment, trusted installation, private notifications, merge and production changes remain outside this implementation phase.

@@ -1,3 +1,5 @@
+> Historical preview workflow: controller/enrollment/deployment instructions and results below are superseded by [on-request worktree previews](previews.md). Product scope and historical evidence are preserved; do not execute the retired operational instructions.
+
 # LinkedIn integration on mac13
 
 Issue: https://github.com/alialfredji/media-extractor-tool/issues/3.

@@ -51,12 +51,21 @@ Extraction returned 200. Real thumbnail download returned 20,969 bytes, JPEG,
 No paid speech was enabled. Local downloaded files remain in ignored
 `data/verification/`; screenshots above are checked in as visual evidence.
 
-One subsequent secondary Quick Tunnel stayed unreachable during public readiness,
-returning `failed_verifying`; it was not reported ready or notified. This blocked
-that particular stale-PID/tunnel-kill combined live test. Saved PIDs are never used
-for signalling; runtime cleanup requires a current owned child plus matching
-start/group identity. There is no claim that every live failure permutation was
-exercised. Quick Tunnel availability remains a network dependency.
+One secondary Quick Tunnel stayed unreachable during public readiness, returning
+`failed_verifying`; it was not reported ready or notified. A later fresh tunnel
+passed. Quick Tunnel availability remains a network dependency.
+
+Follow-up lifecycle checks on code `84b8025` passed: app+gateway refresh retained
+the tunnel URL and original expiry; killing only the verified cloudflared child
+retired the entire test runtime with `failed_child_exit` and zero owned processes.
+A deliberately stale saved PID pointing to a live unrelated test sleep process
+was left untouched by stop. Saved PIDs are never used for signalling.
+
+Final mac13 code `84b8025`: `https://cups-repeat-ties-jim.trycloudflare.com`, expiry
+13 November 2026 at **23:53:31 Europe/Stockholm** (`2026-11-13T22:53:31.181Z`).
+Restart was required for supervisor changes, so the URL changed as documented.
+Updated private Hermes send succeeded, receipt `1794437643.567989`, same approved
+private DM. Final docs-only refresh is recorded in the PR handoff.
 
 ## Remaining acceptance and retirement
 
@@ -70,3 +79,16 @@ Legacy runtime inventory (read-only): scheduler
 `extractor-main-preview` app/gateway/egress active. No legacy services, routes,
 credentials, installations or worktrees retired. Section 8 remains gated on
 maintainer acceptance; no retirement backup exists yet. Shared services unchanged.
+
+## Old-flow reference inventory
+
+- Migrated active instructions: root AGENTS/CONTRIBUTING/README, environment,
+  review and platform-development guides, delivery skill and PR template.
+- Removed implementation: controller, enrollment, feedback, installation and
+  scheduler modules, operator example, exclusive deployment-test wiring/tests.
+- Preserved as explicitly historical: preview-review-loop,
+  feedback-loop-implementation, private-browser-access-verification,
+  feedback-loop-review-blocker, issue-18-verification, pr-13-description,
+  linkedin-handoff and previous preview plans.
+- Retained functional assets: isolated relay plus tests and container build/Compose
+  files, with their continued ownership documented in deploy/README.md.
