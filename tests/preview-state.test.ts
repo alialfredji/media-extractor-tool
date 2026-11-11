@@ -68,3 +68,25 @@ it("keeps delivery unavailable, failed, malformed and successful receipts distin
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+it("reports a timed-out send as uncertain without retrying", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "preview-notify-timeout-"));
+  try {
+    const config = join(dir, "notify.json");
+    await writeFile(
+      config,
+      JSON.stringify([process.execPath, "-e", "setInterval(()=>{},1000)"]),
+    );
+    vi.stubEnv("PREVIEW_NOTIFY_CONFIG", config);
+    vi.useFakeTimers();
+    const result = notify("fixture");
+    // Allow the configuration file read to finish and the subprocess timer to register.
+    await vi.waitFor(() => expect(vi.getTimerCount()).toBeGreaterThan(0));
+    await vi.advanceTimersByTimeAsync(45000);
+    expect(await result).toMatchObject({ success: false, stage: "uncertain" });
+  } finally {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+    await rm(dir, { recursive: true, force: true });
+  }
+});

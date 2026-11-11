@@ -1,7 +1,7 @@
 import express from "express";
 import { createServer, request, ServerResponse } from "node:http";
 import type { Duplex } from "node:stream";
-import { previewAccess } from "../../apps/server/src/access";
+import { accessScript, previewAccess } from "../../apps/server/src/access";
 
 export interface GatewayOptions {
   token: string;
@@ -87,8 +87,32 @@ export function previewGateway(options: GatewayOptions) {
             ].includes(name)
           )
             res.setHeader(name, value);
-        res.writeHead(response.statusCode ?? 502);
-        response.pipe(res);
+        if (response.headers["content-type"]?.includes("text/html")) {
+          // Reopened links must clear fragments before Vite or app modules run,
+          // including direct/encoded index.html requests with an existing cookie.
+          res.removeHeader("content-length");
+          let html = "";
+          response.on("data", (chunk) => {
+            html += chunk.toString();
+            if (Buffer.byteLength(html) > 2 * 1024 * 1024) {
+              response.destroy();
+              res.status(502).end();
+            }
+          });
+          response.on("end", () => {
+            res
+              .status(response.statusCode ?? 502)
+              .end(
+                html.replace(
+                  /<head(?:\s[^>]*)?>/i,
+                  (head) => `${head}<script>${accessScript}</script>`,
+                ),
+              );
+          });
+        } else {
+          res.writeHead(response.statusCode ?? 502);
+          response.pipe(res);
+        }
         res.on("close", () => response.destroy());
       },
     );

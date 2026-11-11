@@ -5,6 +5,7 @@ Owner: Codex implementing agent, issue #24. Maintainer: Ali.
 Base: `e4374fdb9cf1f81bafe146ad4d924372fb895d7f` (current origin/main).
 Branch: `feat/simple-worktree-previews`. Checkout: `/Users/alialfredji/dev/projects/media-extractor-tool-simple-previews`.
 Original planning checkout and other worktrees are preserved.
+Implementation is in draft PR #25. See [dated verification](../docs/verification/simple-worktree-previews.md). Sections 1–6 are implemented; section 7 awaits maintainer feedback/confirmation, and section 8 has not started.
 Prepared 11 November 2026. This plan replaces the preview-controller direction
 for this task. Issues #19 and #21 are reference history only: do not inspect,
 extend, coordinate with, or depend on their implementations. Ali will discard

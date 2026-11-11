@@ -173,3 +173,34 @@ it("rejects anonymous and wrong-origin WebSocket upgrades; authenticated HMR upg
   expect(await upgrade(`Bearer ${token}`, "https://other.example")).toBe(403);
   expect(await upgrade(`Bearer ${token}`)).toBe(101);
 });
+
+it("clears reopened fragments before HTML modules while retaining streamed non-HTML", async () => {
+  const port = await listen(
+    createServer((_req, res) => {
+      res.setHeader("Content-Type", "text/html");
+      res.end(
+        '<html><head><script type="module">window.fixture=true</script></head></html>',
+      );
+    }),
+  );
+  const token = randomBytes(32).toString("base64url");
+  const gateway = previewGateway({
+    token,
+    expiresAt: Date.now() + 10000,
+    origin: "https://preview.example",
+    apiPort: port,
+    uiPort: port,
+  });
+  const gatewayPort = await listen(gateway.server);
+  for (const path of ["/", "/index.html", "/%69ndex%2ehtml"]) {
+    const response = await fetch(`http://127.0.0.1:${gatewayPort}${path}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const html = await response.text();
+    expect(response.status).toBe(200);
+    expect(html.indexOf("history.replaceState")).toBeGreaterThan(0);
+    expect(html.indexOf("history.replaceState")).toBeLessThan(
+      html.indexOf('type="module"'),
+    );
+  }
+});

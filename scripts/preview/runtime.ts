@@ -66,7 +66,7 @@ export async function run(
     apiPort: 0,
     uiPort: 0,
   };
-  const gateway = previewGateway(options);
+  let gateway = previewGateway(options);
   const linkFile = join(dir, "open-preview.txt");
   let delivery: Record<string, unknown> = { success: false, stage: "not_sent" };
   let gatewayPort = 0;
@@ -191,6 +191,11 @@ export async function run(
         res.end(JSON.stringify(await healthyStatus()));
         return;
       }
+      if (input.command === "stop") {
+        res.end(JSON.stringify({ status: "stopping" }));
+        void stop("stopped");
+        return;
+      }
       if (busy)
         throw Error(
           "Preview operation in progress; inspect status before retrying.",
@@ -199,11 +204,6 @@ export async function run(
         throw Error("Preview expired; use up for a fresh grant.");
       busy = true;
       try {
-        if (input.command === "stop") {
-          res.end(JSON.stringify({ status: "stopping" }));
-          void stop("stopped");
-          return;
-        }
         if (input.command === "refresh") {
           if (!input.notifyOnly) {
             stage = "refreshing";
@@ -211,6 +211,18 @@ export async function run(
             gateway.revokeConnections();
             if (app) await terminate(app);
             await startApp();
+            gateway.revokeConnections();
+            await new Promise<void>((resolve) =>
+              gateway.server.close(() => resolve()),
+            );
+            const updated = (await import(
+              `./gateway.ts?refresh=${Date.now()}`
+            )) as typeof import("./gateway");
+            gateway = updated.previewGateway(options);
+            await new Promise<void>((resolve, reject) => {
+              gateway.server.once("error", reject);
+              gateway.server.listen(gatewayPort, "127.0.0.1", resolve);
+            });
           }
           await readiness();
           stage = "ready";

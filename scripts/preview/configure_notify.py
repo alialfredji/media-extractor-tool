@@ -14,7 +14,6 @@ def main():
     parser.add_argument("--hermes", default="hermes")
     parser.add_argument("--output")
     parser.add_argument("--ssh")
-    parser.add_argument("--remote-helper")
     parser.add_argument("--remote-config")
     parser.add_argument("--send", action="store_true")
     args = parser.parse_args()
@@ -39,8 +38,8 @@ def main():
     if not args.output:
         parser.error("--output is required")
     if args.ssh:
-        if not args.remote_helper or not args.remote_config:
-            parser.error("SSH requires --remote-helper and --remote-config")
+        if not args.remote_config:
+            parser.error("SSH requires --remote-config")
         # The remote configuration is an existing argv array; no private message in shell arguments.
         code = "import json,os,sys; a=json.load(open(sys.argv[1])); os.execvp(a[0],a)"
         command = shlex.join(["python3", "-c", code, args.remote_config])

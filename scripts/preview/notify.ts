@@ -50,7 +50,7 @@ export async function notify(message: string) {
     });
     child.on("error", () => finish({ success: false, stage: "unavailable" }));
     child.stdin.on("error", () => {});
-    child.on("exit", () => {
+    child.on("close", () => {
       try {
         const result = JSON.parse(output);
         const success = result.success === true;

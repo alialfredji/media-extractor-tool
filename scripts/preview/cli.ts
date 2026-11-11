@@ -63,11 +63,20 @@ async function main() {
     try {
       console.log(JSON.stringify(await call(socket, input, 10000), null, 2));
     } catch {
+      const saved = await read<Record<string, unknown>>(
+        join(dir, "status.json"),
+      );
+      const last = String(saved?.status ?? "unavailable");
       console.log(
         JSON.stringify(
           {
-            ...(await read<Record<string, unknown>>(join(dir, "status.json"))),
-            status: "unavailable",
+            ...saved,
+            status:
+              ["stopped", "expired"].includes(last) ||
+              last.startsWith("failed_")
+                ? last
+                : "unavailable",
+            supervisorAvailable: false,
             detail:
               "No responding supervisor. Use up to create a fresh preview; no saved PID is trusted.",
           },
@@ -78,19 +87,40 @@ async function main() {
     }
     return;
   }
+  if (input.command === "stop") {
+    try {
+      await call(socket, input);
+    } catch (error) {
+      if (
+        !["ENOENT", "ECONNREFUSED"].includes(
+          (error as NodeJS.ErrnoException).code ?? "",
+        )
+      )
+        throw error;
+      console.log(
+        JSON.stringify({
+          status: "stopped",
+          detail: "No responding supervisor; no saved PID was signalled.",
+        }),
+      );
+      return;
+    }
+    for (let i = 0; i < 100; i++) {
+      const saved = await read<Record<string, unknown>>(
+        join(dir, "status.json"),
+      );
+      if (saved?.status === "stopped") {
+        console.log(JSON.stringify({ status: "stopped" }));
+        return;
+      }
+      await delay(100);
+    }
+    throw Error("Shutdown is still in progress; inspect status.");
+  }
   const release = await lock(join(dir, "command.lock"));
   try {
     if (input.command !== "up") {
       const result = await call(socket, input);
-      if (input.command === "stop") {
-        for (let i = 0; i < 100; i++) {
-          const saved = await read<Record<string, unknown>>(
-            join(dir, "status.json"),
-          );
-          if (saved?.status === "stopped") break;
-          await delay(100);
-        }
-      }
       console.log(JSON.stringify(result, null, 2));
       return;
     }
@@ -127,7 +157,7 @@ async function main() {
       { cwd: tree.path, detached: true, stdio: "ignore", env: process.env },
     );
     child.unref();
-    for (let i = 0; i < 240; i++) {
+    for (let i = 0; i < 480; i++) {
       await delay(1000);
       const saved = await read<Record<string, unknown>>(
         join(dir, "status.json"),
@@ -140,7 +170,10 @@ async function main() {
           return;
         }
       }
-      if (String(saved?.status).startsWith("failed"))
+      if (
+        String(saved?.status).startsWith("failed") ||
+        ["expired", "stopped"].includes(String(saved?.status))
+      )
         throw Error(
           `Preview startup failed at ${saved?.status}. Check prerequisites in docs/previews.md.`,
         );

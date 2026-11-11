@@ -45,8 +45,7 @@ Use `python3 scripts/preview/configure_notify.py --hermes-root /absolute/hermes/
 --output /absolute/private/notify.json` on the Hermes machine. It resolves the
 installed runtime through `hermes --print-runtime-command`; it does not install or
 modify Hermes. On another Mac, explicitly configure the SSH route with
-`--ssh mac13 --remote-helper /absolute/worktree/scripts/preview/notify.py` and
-`--remote-config /absolute/private/notify.json`. Read the script help for details.
+`--ssh mac13 --remote-config /absolute/private/notify.json`. Read the script help for details.
 The message is passed only through stdin; credentials stay in Hermes configuration.
 
 `up` sends after public authenticated readiness and anonymous denial checks.
@@ -65,7 +64,7 @@ private notification content. Open the private link once; its fragment is cleare
 before exchange. MCP clients may use the private grant as Bearer authentication.
 
 Status reports current HEAD and dirty state. Dev previews are mutable. A requested
-revision requires checks plus `refresh`; refresh restarts the app to reload config
+revision requires checks plus `refresh`; refresh restarts the app and gateway to reload config
 and dependencies, briefly interrupting requests and clearing in-memory extraction
 records, while retaining the tunnel URL. HMR works between refreshes. Build output
 belongs to that worktree. Two worktrees never replace one another.
@@ -81,7 +80,7 @@ shell; it does not install login services.
 
 Inspect `status` after failures. Failure stages distinguish tunnel/app/readiness.
 Logs are bounded in supervisor memory and are not persisted because child tools
-can echo sensitive configuration. A failed refresh can require `stop` then `up`.
+can echo sensitive configuration. A failed refresh can require `stop` then `up`. Changes to supervisor/CLI source also require `stop` then `up`; gateway changes reload on refresh.
 Startup retries port races three times and never kills existing port owners.
 Concurrent commands serialize using private lock directories. If a command was
 forcibly killed, first confirm no startup is in progress before removing its
