@@ -1,0 +1,92 @@
+import { readFileSync } from "node:fs";
+import { isAbsolute, resolve } from "node:path";
+import { previewMetadataSchema } from "@extractor/contracts";
+
+export function runtimeConfig(env: NodeJS.ProcessEnv, root: string) {
+  const host = env.EXTRACTOR_HOST ?? "127.0.0.1";
+  if (!["127.0.0.1", "0.0.0.0"].includes(host))
+    throw new Error("EXTRACTOR_HOST must be 127.0.0.1 or 0.0.0.0.");
+  const port = Number(env.EXTRACTOR_PORT ?? 4310);
+  if (!Number.isInteger(port) || port < 1024 || port > 65535)
+    throw new Error("EXTRACTOR_PORT must be between 1024 and 65535.");
+  const dataDir = env.EXTRACTOR_DATA_DIR ?? resolve(root, "data/artifacts");
+  if (!isAbsolute(dataDir))
+    throw new Error("EXTRACTOR_DATA_DIR must be absolute.");
+  let publicOrigin: string | undefined;
+  if (env.EXTRACTOR_PUBLIC_ORIGIN) {
+    const url = new URL(env.EXTRACTOR_PUBLIC_ORIGIN);
+    if (
+      url.protocol !== "https:" ||
+      url.username ||
+      url.password ||
+      url.port ||
+      url.pathname !== "/" ||
+      url.search ||
+      url.hash ||
+      !/^[a-z0-9][a-z0-9.-]+\.[a-z]{2,}$/i.test(url.hostname)
+    )
+      throw new Error("EXTRACTOR_PUBLIC_ORIGIN must be an HTTPS origin.");
+    publicOrigin = url.origin;
+  }
+  const token = env.EXTRACTOR_TOKEN_FILE
+    ? readFileSync(env.EXTRACTOR_TOKEN_FILE, "utf8").trim()
+    : undefined;
+  if (token !== undefined && !/^[a-zA-Z0-9_-]{43,128}$/.test(token))
+    throw new Error(
+      "The access token must contain 43-128 URL-safe characters.",
+    );
+  const expiresAt = env.EXTRACTOR_EXPIRES_AT
+    ? Date.parse(env.EXTRACTOR_EXPIRES_AT)
+    : undefined;
+  if (
+    expiresAt !== undefined &&
+    (!Number.isFinite(expiresAt) ||
+      expiresAt <= Date.now() ||
+      expiresAt > Date.now() + 7 * 86400_000)
+  )
+    throw new Error("Preview expiry must be in the next seven days.");
+  if (publicOrigin || host === "0.0.0.0") {
+    if (!publicOrigin || !token || !expiresAt || !env.EXTRACTOR_EGRESS_PROXY)
+      throw new Error(
+        "Remote operation requires public origin, token file, expiry and isolated egress proxy.",
+      );
+  }
+  const sha = env.EXTRACTOR_REVISION;
+  const platform = env.EXTRACTOR_PREVIEW_PLATFORM ?? "YouTube";
+  if (!/^[A-Za-z][A-Za-z0-9 &-]{0,39}$/.test(platform))
+    throw new Error("Preview platform must be a short display label.");
+  const pr = Number(env.EXTRACTOR_PR);
+  const label =
+    env.EXTRACTOR_PREVIEW_LABEL ??
+    env.EXTRACTOR_PREVIEW_PLATFORM ??
+    "Media Extractor";
+  if (
+    sha &&
+    (!/^[a-f0-9]{40}$/.test(sha) || !Number.isSafeInteger(pr) || pr < 1)
+  )
+    throw new Error(
+      "Preview revision requires a full SHA and positive PR number.",
+    );
+  const metadata =
+    sha && env.EXTRACTOR_PR_URL
+      ? previewMetadataSchema.parse({
+          label,
+          pr,
+          prUrl: env.EXTRACTOR_PR_URL,
+          sha,
+          expiresAt: env.EXTRACTOR_EXPIRES_AT,
+        })
+      : undefined;
+  if (env.EXTRACTOR_PR_URL && !sha)
+    throw new Error("Preview URL requires a revision.");
+  return {
+    host,
+    port,
+    dataDir,
+    publicOrigin,
+    access: token ? { token, expiresAt } : undefined,
+    deployment: sha
+      ? { platform, pr, sha, expiresAt: env.EXTRACTOR_EXPIRES_AT, ...metadata }
+      : undefined,
+  };
+}

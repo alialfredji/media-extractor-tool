@@ -1,10 +1,10 @@
 # Media Extractor Tool — UI/UX
 
-Read this before interface changes. It defines current product direction and acceptance guidance, not permission to add features. Preserve explicit task requirements and repository safety/review rules. This guide is self-contained so agents and contributors do not need Ali's global configuration.
+Read this before interface changes. It defines current product direction and acceptance guidance, not permission to add features. Preserve explicit task requirements and repository safety/review rules. This guide is self-contained so agents and contributors do not need the maintainer's global configuration.
 
 ## Purpose and scope
 
-Ali uses this utility on phone and desktop to paste a public media link, inspect the result, and copy text or download usable assets. The result is the product. Keep the working flow reliable and easy to get started with.
+The maintainer uses this utility on phone and desktop to paste a public media link, inspect the result, and copy text or download usable assets. The result is the product. Keep the working flow reliable and easy to get started with.
 
 External AI tools use the extracted content for summaries, plans, writing, repurposing and image references. Keep those downstream workflows outside this extraction tool; do not add AI authoring actions as incidental UI scope.
 
@@ -45,4 +45,4 @@ There are currently no accounts, database, AI generation, publishing, or Save fo
 - Inspect the affected flow on a narrow phone and desktop, in relevant themes and states. Check long titles/URLs/text, portrait media, keyboard operation, focus, labels, contrast, touch targets, and horizontal overflow.
 - Verify the changed action end to end; use fixture tests for regressions and record live provider behavior separately. Run `npm run check` for code changes, as required by AGENTS.md.
 - Remove unnecessary text, panels, choices, and steps; retain essential feedback and access to full content.
-- Every UI change needs visible evidence for Ali. A screenshot can suffice for a small fix; identify its revision and fixture/live context. Larger product/platform reviews require a working protected preview labelled with platform and deployed revision, plus short test steps and known limits. Follow [CONTRIBUTING.md](CONTRIBUTING.md) for the quick-fix exception and isolated PR workflow; Ali approves before merge.
+- Every UI change needs visible evidence for the maintainer. A screenshot can suffice for a small fix; identify its revision and fixture/live context. Larger product/platform reviews require a working protected preview labelled with platform and deployed revision, plus short test steps and known limits. Follow [CONTRIBUTING.md](CONTRIBUTING.md) for the quick-fix exception and isolated PR workflow; The maintainer approves before merge.

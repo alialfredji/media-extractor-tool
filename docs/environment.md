@@ -1,6 +1,6 @@
 # Operating environment
 
-Develop locally, on mac13 or in a cloud workspace as the task directs. Verify available paths, tools, credentials and connections; do not assume Ali's machine setup exists elsewhere.
+Develop locally, on mac13 or in a cloud workspace as the task directs. Verify available paths, tools, credentials and connections; do not assume the maintainer's machine setup exists elsewhere.
 
 ## Session setup
 

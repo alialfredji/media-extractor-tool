@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   extractionSchema,
   downloadSchema,
+  previewMetadataSchema,
+  type PreviewMetadata,
   type Asset,
   type Download,
   type Extraction,
@@ -17,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import {
   Field,
   FieldError,
@@ -1056,6 +1059,18 @@ function ContentResult({
   );
 }
 export function App() {
+  const [deployment, setDeployment] = useState<PreviewMetadata | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch("/api/deployment", { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((value) => {
+        const parsed = previewMetadataSchema.safeParse(value);
+        if (parsed.success) setDeployment(parsed.data);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
   const [theme, setTheme] = useState<"light" | "dark">(() =>
     document.documentElement.dataset.theme === "dark" ? "dark" : "light",
   );
@@ -1225,6 +1240,26 @@ export function App() {
             {theme === "dark" ? <Sun /> : <Moon />}
           </Button>
         </header>
+        {deployment && (
+          <div
+            className="flex flex-wrap items-center gap-2 pb-4"
+            role="group"
+            aria-label="Preview revision"
+          >
+            <Badge variant="secondary">{deployment.label} preview</Badge>
+            <a
+              className="text-sm underline underline-offset-4"
+              href={deployment.prUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              PR #{deployment.pr}
+            </a>
+            <code className="text-sm text-muted-foreground">
+              {deployment.sha.slice(0, 8)}
+            </code>
+          </div>
+        )}
         <form onSubmit={submit} noValidate>
           <FieldGroup>
             <Field

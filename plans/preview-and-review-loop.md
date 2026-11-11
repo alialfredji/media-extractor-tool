@@ -1,5 +1,7 @@
 # Prove protected mac13 previews and the Hermes PR feedback loop
 
+Historical planning reference. Current delivery and PR-body requirements are in [the operator runbook](../docs/preview-review-loop.md). Production remains a separately approved milestone.
+
 Prepared 9 November 2026. Shared prerequisite for platform product review and parallel workers. The repository foundation already exists at alialfredji/media-extractor-tool; repeat current YouTube verification rather than recreating it. No mac13 checkout, preview, notifier or controller is established by this plan.
 
 Start from current main in an isolated branch/worktree `shared/preview-review-loop`. Record owner, base SHA, exact owned deployment/preview/controller files and shared changes. You are not alone: do not revert others. Read README, AGENTS, CONTRIBUTING and docs/platform-development.md. Use mac13-personal-server at execution time. Verify actual server paths and the real Hermes delivery mechanism; placeholders below are proposals.
@@ -11,8 +13,8 @@ Start from current main in an isolated branch/worktree `shared/preview-review-lo
 - [ ] Prove one unchanged baseline via the existing Tunnel/Caddy route, with independent process/container, worktree, storage, limits, expiry, logs, startup/update/rollback procedure. Avoid unrelated routes and stable runtime state.
 - [ ] Route one platform PR preview to exact checked PR head; show platform/PR/SHA, retain hostname across updates, authenticate actual agent client and test real byte delivery.
 - [ ] Verify Hermes channel and repo access, then implement smallest labelled-PR poll/controller. Persist last notified SHA and processed feedback IDs; send one ready event only after successful current-SHA checks/deployment. Report deployment failure honestly.
-- [ ] Prove one Ali PR comment/review -> owning worker task -> same branch revision -> fresh checks -> same preview updated -> fresh ready notification. Use explicit user feedback as input and deduplicate processing. No unattended merge.
-- [ ] Ali tests and approves before merge. Verify stable promotion and YouTube regressions, retain rollback, clean closed/expired previews and temporary artifacts. Prove first full cycle before at most two concurrent platform workers.
+- [ ] Prove one the maintainer PR comment/review -> owning worker task -> same branch revision -> fresh checks -> same preview updated -> fresh ready notification. Use explicit user feedback as input and deduplicate processing. No unattended merge.
+- [ ] the maintainer tests and approves before merge. Verify stable promotion and YouTube regressions, retain rollback, clean closed/expired previews and temporary artifacts. Prove first full cycle before at most two concurrent platform workers.
 
 ## Full source workflow and acceptance contract
 
@@ -28,7 +30,7 @@ Proposed names, not provisioned URLs:
 - Platform PR: `extractor-instagram-pr-12.alfredji.com`.
 - Another platform PR: `extractor-threads-pr-13.alfredji.com`.
 
-First-level hostnames fit the existing wildcard routing convention. Keep each preview's UI, API, MCP, jobs and files tied to the same revision. Show platform, PR number and short commit ID in the preview so I know what I am testing. Preserve the hostname across PR updates and show the newly deployed commit.
+First-level hostnames fit the existing wildcard routing convention. Keep each preview's UI, API, MCP, jobs and files tied to the same revision. Show platform, PR number and short commit ID in the preview so the reviewer can identify the tested revision. Preserve the hostname across PR updates and show the newly deployed commit.
 
 Each preview needs its own process/container, worktree, runtime storage and resource limits. Branch isolation alone does not isolate jobs, files or ports. Current server startup hardcodes loopback port 4310 and local artifact storage; make these configurable as a small shared infrastructure change before running concurrent previews. For containers, explicitly support the internal listener and validated public origin. Keep access protected and ensure MCP clients can authenticate too; the current local API is unauthenticated.
 
@@ -42,7 +44,7 @@ Use the installed `mac13-personal-server` skill for implementation and server ve
 - [ ] **4. Complete one platform PR through the whole review loop.** Instagram is a candidate, not a selected commitment. Use the roadmap's source audit; implement only that platform's slice. Test text/image, video and carousel when applicable, plus inaccessible content and partial failures. Prove the UI and MCP retrieve equivalent results and actual bytes.
 - [ ] **5. Wire Hermes and PR feedback.** Verify the real Hermes delivery channel and repository access. Initially use one small mac13 controller that checks labelled PRs, deploys successful revisions, and sends a review-ready event through the existing Hermes mechanism. A short scheduled poll is an acceptable first implementation; no dashboard or webhook service is required. Prove one notification and one PR-comment-to-agent revision cycle before calling it automatic.
 - [ ] **6. Reuse the loop for additional platforms.** Start with at most two platform workers to bound server load and shared-file conflicts. Each gets an isolated branch/worktree and PR preview. Rebase onto accepted shared changes; merge reviewed platforms individually and rerun YouTube regression checks after each merge.
-- [ ] **7. Promote and clean up.** After my review, merge a passing PR, update the stable build, verify it, and retire that preview and its temporary files. Closed PRs and abandoned previews need expiry/cleanup too. Keep a known-good stable revision for rollback.
+- [ ] **7. Promote and clean up.** After maintainer approval, merge a passing PR, update the stable build, verify it, and retire that preview and its temporary files. Closed PRs and abandoned previews need expiry/cleanup too. Keep a known-good stable revision for rollback.
 
 The existing roadmap also includes backend speech recognition for missing captions, then optional local speech. Treat transcription as its own shared slice where needed, not an excuse to duplicate a speech engine inside every platform adapter. Live Groq entitlement and local engine feasibility need explicit proof.
 
@@ -50,7 +52,7 @@ The existing roadmap also includes backend speech recognition for missing captio
 
 Each platform task must name its package/files, base commit, acceptance cases and shared changes it needs. Workers are not alone in the repository and must not revert another worker's work. Avoid concurrent lockfile/schema edits; route those through the coordinator. Never share preview artifact directories or reuse the stable service's job state.
 
-A PR ready for my review includes:
+A PR ready for maintainer review includes:
 
 - Platform and exact scope; what is intentionally missing.
 - Preview URL and the deployed commit SHA, matching the PR head.
@@ -64,7 +66,7 @@ Suggested Hermes message:
 
 Send the notification only after the preview works, with one notification per reviewable revision rather than per commit. Deduplicate events and record the last notified SHA. If deployment fails, report the failure rather than presenting an older preview as the latest work.
 
-I leave feedback in PR comments or reviews. The controller hands new feedback to the owning worker, records which comment/review it handled, and updates that same branch and preview. Feedback is tied to the current PR revision; a new push requires fresh checks and invalidates an earlier ready-to-merge state. Start with explicit user feedback as the task input, not arbitrary text from dependencies or extracted posts.
+The maintainer leaves feedback in PR comments or reviews. The controller hands new feedback to the owning worker, records which comment/review it handled, and updates that same branch and preview. Feedback is tied to the current PR revision; a new push requires fresh checks and invalidates an earlier ready-to-merge state. Start with explicit user feedback as the task input, not arbitrary text from dependencies or extracted posts.
 
 ## First milestone to execute
 

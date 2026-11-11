@@ -15,7 +15,12 @@ import { join, resolve, sep } from "node:path";
 import { randomUUID } from "node:crypto";
 import type { FileInfo } from "@extractor/contracts";
 import { identifyYouTubeUrl } from "./index";
-import { resolvePublic, validateHost } from "./network";
+import {
+  resolvePublic,
+  validateHost,
+  egressProxy,
+  proxyTunnel,
+} from "./network";
 
 export async function run(
   command: string,
@@ -308,14 +313,19 @@ export async function startDownloadProxy(
         if (!/^[A-Za-z0-9.-]+:443$/.test(authority))
           throw new Error("HTTPS tunnels only.");
         const url = validateHost(`https://${authority}`, "download");
-        const addresses = await resolvePublic(url.hostname, signal);
+        const proxy = egressProxy();
+        const addresses = proxy
+          ? []
+          : await resolvePublic(url.hostname, signal);
         signal.throwIfAborted();
         if (client.destroyed) return;
-        const upstream = connect({
-          host: addresses[0].address,
-          family: addresses[0].family,
-          port: 443,
-        });
+        const upstream = proxy
+          ? await proxyTunnel(proxy, authority, signal)
+          : connect({
+              host: addresses[0].address,
+              family: addresses[0].family,
+              port: 443,
+            });
         sockets.add(upstream);
         upstream.on("close", () => sockets.delete(upstream));
         upstream.on("error", () => client.destroy());
@@ -327,7 +337,7 @@ export async function startDownloadProxy(
           total += chunk.length;
           if (total > maxBytes) closeSockets();
         });
-        upstream.on("connect", () => {
+        const establish = () => {
           if (signal.aborted) {
             upstream.destroy();
             return;
@@ -336,7 +346,9 @@ export async function startDownloadProxy(
           if (head.length) upstream.write(head);
           client.pipe(upstream);
           upstream.pipe(client);
-        });
+        };
+        if (proxy) establish();
+        else upstream.on("connect", establish);
       } catch {
         client.destroy();
       }

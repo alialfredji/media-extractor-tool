@@ -2,7 +2,7 @@
 
 Owner: Codex. Base: `d2f39f7b1b9a724d65ef71731821cebd1595a8ee`.
 Branch: `shared/backend-speech`; worktree: `/Users/alialfredji/dev/projects/media-extractor-tool-backend-speech`.
-Owned changes: `apps/server/src/speech/`, service/HTTP/MCP integration, bounded YouTube audio acquisition, shared transcript schemas, transcript UI and focused tests. Preserve other branches; merge only after Ali's review.
+Owned changes: `apps/server/src/speech/`, service/HTTP/MCP integration, bounded YouTube audio acquisition, shared transcript schemas, transcript UI and focused tests. Preserve other branches; merge only after the maintainer's review.
 
 ## Behavior
 

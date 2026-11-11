@@ -11,6 +11,9 @@ const png = Buffer.from(
   "base64",
 );
 async function setup(page: Page, result: Extraction) {
+  await page.route("**/api/deployment", (route) =>
+    route.fulfill({ json: null }),
+  );
   await page.route("**/api/speech/settings", (route) =>
     route.fulfill({ json: { concurrency: 5 } }),
   );
@@ -184,6 +187,46 @@ async function extract(
     page.getByRole("region", { name: "Extraction result" }),
   ).toBeVisible();
 }
+test("shows the served revision at phone and desktop widths", async ({
+  page,
+}, testInfo) => {
+  await setup(page, fixture());
+  await page.route("**/api/deployment", (route) =>
+    route.fulfill({
+      json: {
+        label: "Media Extractor",
+        pr: 12,
+        sha: "a".repeat(40),
+        prUrl: "https://github.com/example/project/pull/12",
+        expiresAt: "2026-11-12T12:00:00Z",
+      },
+    }),
+  );
+  await page.reload();
+  await expect(
+    page.getByRole("group", { name: "Preview revision" }),
+  ).toBeVisible();
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(page.getByLabel("Preview revision")).toContainText(
+      "Media Extractor preview",
+    );
+    await expect(page.getByLabel("Preview revision")).toContainText("aaaaaaaa");
+    await expect(page.getByRole("link", { name: "PR #12" })).toHaveAttribute(
+      "href",
+      "https://github.com/example/project/pull/12",
+    );
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.screenshot({
+      path: testInfo.outputPath(`general-preview-${width}.png`),
+      fullPage: true,
+    });
+  }
+});
 test("uses a monochrome theme, respects the system and remembers the selected mode", async ({
   page,
 }) => {

@@ -16,4 +16,6 @@ Follow root and applicable nested [AGENTS.md](AGENTS.md). Setup: [README](README
 - Every UI change needs visual evidence: a screenshot suffices for a small fix. Identify revision and fixture/live context. Larger product/platform reviews require a protected preview matching PR head, manual steps and known limits. Retain the same PR/preview for revisions.
 - Report outcome, cleanup/decisions, verification, limitations and visual evidence in the PR or chat handoff before shipping.
 
+For implementation and review delivery, follow the [media-extractor-review skill](.agents/skills/media-extractor-review/SKILL.md). Agents own preview enrollment, verification and same-PR revisions; hosting and notifications require separate authorization and proof.
+
 Use the PR template and [review guide](docs/review.md). Optional local `review-pr`/`review-security` skills do not replace checks or approval. Preserve others' work. Maintainers approve merges; the quick-fix exception does not authorize merging or deployment.

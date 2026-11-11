@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "repository": "example/media-extractor",
+  "feedback_actors": ["maintainer"],
+  "hostname_suffix": "preview.example.org",
+  "platform_root": "/srv/personal-server",
+  "root": "/srv/personal-server/apps/media-extractor",
+  "secret_dir": "/srv/personal-server/secrets/media-extractor",
+  "trusted_dir": "/srv/controllers/media-extractor/deploy",
+  "hermes_root": "/srv/hermes",
+  "tools": {
+    "git": "/usr/bin/git",
+    "gh": "/usr/local/bin/gh",
+    "docker": "/usr/local/bin/docker",
+    "hermes": "/usr/local/bin/hermes",
+    "python": "/usr/bin/python3",
+    "node": "/usr/local/bin/node",
+    "npm": "/usr/local/bin/npm"
+  },
+  "feedback_worker": { "board": "media-extractor", "assignee": "default" },
+  "approved_private_target": "slack:D000000000",
+  "hermes_target": "slack:D000000000",
+  "allowed_prs": [13],
+  "branches": { "13": "shared/preview-review-loop" },
+  "feedback_since": "2026-11-10T00:00:00Z",
+  "ci": {
+    "name": "check",
+    "app_id": 15368,
+    "workflow": ".github/workflows/check.yml"
+  },
+  "publish_enabled": false,
+  "notifications_enabled": false,
+  "history_limit": 2,
+  "retry_limit": 3,
+  "previews": {
+    "13": {
+      "platform": "project",
+      "label": "Media Extractor",
+      "verification": "general"
+    }
+  }
+}

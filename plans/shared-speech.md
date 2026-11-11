@@ -19,7 +19,7 @@ Read README, AGENTS, CONTRIBUTING, docs/platform-development.md and docs/platfor
 - [ ] Browser/HTTP and actual MCP client obtain the same transcript and job state without an iPhone/open browser.
 - [ ] Provider availability and local-only/cloud fallback are explicit; limits and cleanup verified.
 - [ ] npm run check passes with YouTube regressions; fixture outcomes and live provider/service-account evidence reported separately.
-- [ ] One PR includes samples, manual steps, known limits and protected working preview at PR head SHA. Follow the shared preview/review issue; Ali approves before merge.
+- [ ] One short PR links a verification record with samples, manual steps, known limits and a protected working preview at PR head SHA. Follow the shared preview/review issue; the maintainer approves before merge.
 
 ## Complete speech design from source roadmap
 

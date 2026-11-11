@@ -3,16 +3,18 @@ import express, {
   type Request,
   type Response,
 } from "express";
-import { createReadStream, existsSync } from "node:fs";
+import { createReadStream, existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { getInputSchema } from "@extractor/contracts";
 import { createMcpServer } from "./mcp";
 import { ExtractionService, ServiceError, publicError } from "./service";
+import { accessScript, previewAccess } from "./access";
 
-function hostAllowed(req: Request) {
+function hostAllowed(req: Request, publicOrigin?: string) {
   try {
     const host = req.headers.host;
+    if (publicOrigin) return host === new URL(publicOrigin).host;
     if (!host || !/^(127\.0\.0\.1|localhost):\d+$/.test(host)) return false;
     const parsed = new URL(`http://${host}`);
     return Number(parsed.port || 80) === req.socket.localPort;
@@ -27,7 +29,20 @@ const devOrigins = new Set(["http://127.0.0.1:5173", "http://localhost:5173"]);
 
 export function createHttpApp(
   service: ExtractionService,
-  options: { webDir?: string; allowDevOrigins?: boolean } = {},
+  options: {
+    webDir?: string;
+    allowDevOrigins?: boolean;
+    publicOrigin?: string;
+    access?: { token: string; expiresAt?: number };
+    deployment?: {
+      platform: string;
+      label?: string;
+      prUrl?: string;
+      pr: number;
+      sha: string;
+      expiresAt?: string;
+    };
+  } = {},
 ) {
   const app = express();
   app.disable("x-powered-by");
@@ -37,24 +52,29 @@ export function createHttpApp(
     res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
     res.setHeader("Cross-Origin-Resource-Policy", "same-site");
     res.setHeader("Cache-Control", "no-store");
-    if (!hostAllowed(req)) {
+    if (!hostAllowed(req, options.publicOrigin)) {
       res.status(403).json({
         error: {
           code: "forbidden_host",
-          message: "Use the local server address.",
+          message: "Use the configured server address.",
         },
       });
       return;
     }
     const origin = req.headers.origin;
     const sameOrigin =
-      origin === requestOrigin(req) ||
-      origin ===
-        `http://${req.headers.host?.startsWith("localhost:") ? "127.0.0.1" : "localhost"}:${req.socket.localPort}`;
+      origin === (options.publicOrigin ?? requestOrigin(req)) ||
+      (!options.publicOrigin &&
+        origin ===
+          `http://${req.headers.host?.startsWith("localhost:") ? "127.0.0.1" : "localhost"}:${req.socket.localPort}`);
     if (
       origin &&
       !sameOrigin &&
-      !(options.allowDevOrigins !== false && devOrigins.has(origin))
+      !(
+        !options.publicOrigin &&
+        options.allowDevOrigins !== false &&
+        devOrigins.has(origin)
+      )
     ) {
       res.status(403).json({
         error: {
@@ -73,7 +93,7 @@ export function createHttpApp(
       );
       res.setHeader(
         "Access-Control-Allow-Headers",
-        "Content-Type, Accept, MCP-Protocol-Version, MCP-Session-Id, Last-Event-ID",
+        "Content-Type, Accept, Authorization, MCP-Protocol-Version, MCP-Session-Id, Last-Event-ID",
       );
       res.setHeader("Access-Control-Expose-Headers", "MCP-Session-Id");
     }
@@ -83,6 +103,8 @@ export function createHttpApp(
     }
     next();
   });
+  if (options.access)
+    app.use(previewAccess({ ...options.access, origin: options.publicOrigin }));
   app.use(
     express.json({
       limit: "8kb",
@@ -92,6 +114,9 @@ export function createHttpApp(
   );
   app.get("/api/health", async (_req, res) => {
     res.json(await service.health());
+  });
+  app.get("/api/deployment", (_req, res) => {
+    res.json(options.deployment ?? null);
   });
   app.post("/api/extractions", async (req, res) => {
     const controller = new AbortController();
@@ -226,7 +251,10 @@ export function createHttpApp(
     stream.pipe(res);
   });
   app.post("/mcp", async (req, res) => {
-    const server = createMcpServer(service, requestOrigin(req));
+    const server = createMcpServer(
+      service,
+      options.publicOrigin ?? requestOrigin(req),
+    );
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
       enableJsonResponse: true,
@@ -262,11 +290,40 @@ export function createHttpApp(
     next(new ServiceError(404, "not_found", "This API route does not exist."));
   });
   if (options.webDir && existsSync(resolve(options.webDir, "index.html"))) {
-    app.use(
-      express.static(options.webDir, { dotfiles: "deny", fallthrough: true }),
-    );
+    const staticWeb = express.static(options.webDir, {
+      dotfiles: "deny",
+      fallthrough: true,
+      index: false,
+    });
+    app.use((req, res, next) => {
+      if (options.access) {
+        try {
+          // Match static's decoded path too: index:false alone still serves
+          // direct (including encoded) HTML files without our bootstrap.
+          if (/\.html?(?:\/|$)/i.test(decodeURIComponent(req.path))) {
+            next();
+            return;
+          }
+        } catch {
+          // Let static retain its existing malformed-URL handling.
+        }
+      }
+      staticWeb(req, res, next);
+    });
     app.get("/{*path}", (_req, res) => {
-      res.sendFile(resolve(options.webDir!, "index.html"));
+      if (options.access) {
+        // Existing cookies can bypass the landing; clear/exchange a reopened link
+        // before the application's modules execute as well.
+        const html = readFileSync(
+          resolve(options.webDir!, "index.html"),
+          "utf8",
+        );
+        res
+          .type("html")
+          .send(
+            html.replace("<head>", `<head><script>${accessScript}</script>`),
+          );
+      } else res.sendFile(resolve(options.webDir!, "index.html"));
     });
   }
   const errors: ErrorRequestHandler = (error, _req, res, _next) => {

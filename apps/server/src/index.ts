@@ -2,14 +2,16 @@ import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 import { createHttpApp } from "./http";
 import { ExtractionService } from "./service";
+import { runtimeConfig } from "./runtime";
 import { existsSync } from "node:fs";
 import { speechConfig } from "./speech/config";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const envFile = resolve(root, ".env.local");
 if (existsSync(envFile)) process.loadEnvFile(envFile);
+const runtime = runtimeConfig(process.env, root);
 const service = new ExtractionService({
-  dataDir: resolve(root, "data/artifacts"),
+  dataDir: runtime.dataDir,
   speech: speechConfig(process.env),
 });
 await service.ready;
@@ -24,13 +26,16 @@ if (missing.length)
 const app = createHttpApp(service, {
   webDir: resolve(root, "apps/web/dist"),
   allowDevOrigins: process.env.NODE_ENV !== "production",
+  ...runtime,
 });
-const server = app.listen(4310, "127.0.0.1", () => {
-  console.log("Media Extractor Tool server: http://127.0.0.1:4310 · MCP: /mcp");
+const server = app.listen(runtime.port, runtime.host, () => {
+  console.log(
+    `Media Extractor Tool server: ${runtime.publicOrigin ?? `http://${runtime.host}:${runtime.port}`} · MCP: /mcp`,
+  );
 });
 server.on("error", () => {
   console.error(
-    "Cannot start the local server on port 4310. Check whether another instance is running.",
+    "Cannot start the configured server. Check whether another instance is running.",
   );
   void service.close().then(() => process.exit(1));
 });

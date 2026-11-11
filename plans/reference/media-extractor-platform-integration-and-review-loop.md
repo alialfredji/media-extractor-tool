@@ -1,12 +1,14 @@
 # Media Extractor: platform integrations and PR review loop
 
+Historical planning reference. Current delivery and PR-body requirements are in [the operator runbook](../../docs/preview-review-loop.md). Production remains a separately approved milestone.
+
 Captured 6 November 2026.
 
-## What I want
+## Requested outcome
 
-Extend the working YouTube Extractor into my own media extraction tool, one social platform at a time. Run it on mac13 so agents can do the implementation while I spend my time trying usable previews and giving feedback. Keep YouTube working throughout.
+Extend the working YouTube Extractor into a personal media extraction tool, one social platform at a time. Run it on mac13 so agents can do the implementation while the reviewer tests usable previews and gives feedback. Keep YouTube working throughout.
 
-The feedback loop should be: agent works in an isolated branch/worktree → checks pass → PR with a platform-labelled preview → Hermes tells me it is ready → I test and comment on the PR → agent revises the same PR and preview → I approve → merge. A PR without a working preview is not ready for my product review.
+The feedback loop should be: agent works in an isolated branch/worktree → checks pass → PR with a platform-labelled preview → Hermes tells the reviewer it is ready → the reviewer tests and comments on the PR → agent revises the same PR and preview → the maintainer approves → merge. A PR without a working preview is not ready for product review.
 
 This note records the intended workflow and execution handoff. Deployment, PR automation and Hermes notifications have not been activated by writing it.
 
@@ -63,7 +65,7 @@ Proposed names, not provisioned URLs:
 - Platform PR: `extractor-instagram-pr-12.alfredji.com`.
 - Another platform PR: `extractor-threads-pr-13.alfredji.com`.
 
-First-level hostnames fit the existing wildcard routing convention. Keep each preview's UI, API, MCP, jobs and files tied to the same revision. Show platform, PR number and short commit ID in the preview so I know what I am testing. Preserve the hostname across PR updates and show the newly deployed commit.
+First-level hostnames fit the existing wildcard routing convention. Keep each preview's UI, API, MCP, jobs and files tied to the same revision. Show platform, PR number and short commit ID in the preview so the reviewer can identify the tested revision. Preserve the hostname across PR updates and show the newly deployed commit.
 
 Each preview needs its own process/container, worktree, runtime storage and resource limits. Branch isolation alone does not isolate jobs, files or ports. Current server startup hardcodes loopback port 4310 and local artifact storage; make these configurable as a small shared infrastructure change before running concurrent previews. For containers, explicitly support the internal listener and validated public origin. Keep access protected and ensure MCP clients can authenticate too; the current local API is unauthenticated.
 
@@ -77,7 +79,7 @@ Use the installed `mac13-personal-server` skill for implementation and server ve
 - [ ] **4. Complete one platform PR through the whole review loop.** Instagram is a candidate, not a selected commitment. Use the roadmap's source audit; implement only that platform's slice. Test text/image, video and carousel when applicable, plus inaccessible content and partial failures. Prove the UI and MCP retrieve equivalent results and actual bytes.
 - [ ] **5. Wire Hermes and PR feedback.** Verify the real Hermes delivery channel and repository access. Initially use one small mac13 controller that checks labelled PRs, deploys successful revisions, and sends a review-ready event through the existing Hermes mechanism. A short scheduled poll is an acceptable first implementation; no dashboard or webhook service is required. Prove one notification and one PR-comment-to-agent revision cycle before calling it automatic.
 - [ ] **6. Reuse the loop for additional platforms.** Start with at most two platform workers to bound server load and shared-file conflicts. Each gets an isolated branch/worktree and PR preview. Rebase onto accepted shared changes; merge reviewed platforms individually and rerun YouTube regression checks after each merge.
-- [ ] **7. Promote and clean up.** After my review, merge a passing PR, update the stable build, verify it, and retire that preview and its temporary files. Closed PRs and abandoned previews need expiry/cleanup too. Keep a known-good stable revision for rollback.
+- [ ] **7. Promote and clean up.** After maintainer approval, merge a passing PR, update the stable build, verify it, and retire that preview and its temporary files. Closed PRs and abandoned previews need expiry/cleanup too. Keep a known-good stable revision for rollback.
 
 The existing roadmap also includes backend speech recognition for missing captions, then optional local speech. Treat transcription as its own shared slice where needed, not an excuse to duplicate a speech engine inside every platform adapter. Live Groq entitlement and local engine feasibility need explicit proof.
 
@@ -85,7 +87,7 @@ The existing roadmap also includes backend speech recognition for missing captio
 
 Each platform task must name its package/files, base commit, acceptance cases and shared changes it needs. Workers are not alone in the repository and must not revert another worker's work. Avoid concurrent lockfile/schema edits; route those through the coordinator. Never share preview artifact directories or reuse the stable service's job state.
 
-A PR ready for my review includes:
+A PR ready for maintainer review includes:
 
 - Platform and exact scope; what is intentionally missing.
 - Preview URL and the deployed commit SHA, matching the PR head.
@@ -99,7 +101,7 @@ Suggested Hermes message:
 
 Send the notification only after the preview works, with one notification per reviewable revision rather than per commit. Deduplicate events and record the last notified SHA. If deployment fails, report the failure rather than presenting an older preview as the latest work.
 
-I leave feedback in PR comments or reviews. The controller hands new feedback to the owning worker, records which comment/review it handled, and updates that same branch and preview. Feedback is tied to the current PR revision; a new push requires fresh checks and invalidates an earlier ready-to-merge state. Start with explicit user feedback as the task input, not arbitrary text from dependencies or extracted posts.
+The maintainer leaves feedback in PR comments or reviews. The controller hands new feedback to the owning worker, records which comment/review it handled, and updates that same branch and preview. Feedback is tied to the current PR revision; a new push requires fresh checks and invalidates an earlier ready-to-merge state. Start with explicit user feedback as the task input, not arbitrary text from dependencies or extracted posts.
 
 ## First milestone to execute
 
@@ -111,4 +113,4 @@ Related existing Hermes context: [[hermes-automation-priorities]]. This adds a d
 
 Saved as a Voicenotes text note on 6 November 2026, ID `esJFrx2e`.
 
-I want to continue from the working YouTube Extractor, not restart the older Social Link Extractor. We already have a platform-by-platform roadmap. Move the app to mac13 and create a simple GitHub feedback loop: each platform gets its own branch, worktree, PR and clearly named Cloudflare preview. Agents implement and test; Hermes tells me when a working preview is ready. I open the link, try real posts, and leave comments on the PR. The agent revises that same preview, and I approve before merging. Keep YouTube working throughout. First prove one platform and one complete review cycle, then reuse the setup for the others. The full handoff is in my Obsidian Inbox note “media-extractor-platform-integration-and-review-loop”.
+The maintainer requested to continue from the working YouTube Extractor, not restart the older Social Link Extractor. The project already has a platform-by-platform roadmap. Move the app to mac13 and create a simple GitHub feedback loop: each platform gets its own branch, worktree, PR and clearly named Cloudflare preview. Agents implement and test; Hermes tells the reviewer when a working preview is ready. The reviewer opens the link, tries real posts, and leaves comments on the PR. The agent revises that same preview, and the maintainer approves before merging. Keep YouTube working throughout. First prove one platform and one complete review cycle, then reuse the setup for the others. The full handoff is in the maintainer’s Obsidian Inbox note “media-extractor-platform-integration-and-review-loop”.
