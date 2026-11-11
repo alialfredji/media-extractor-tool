@@ -67,7 +67,7 @@ Restart was required for supervisor changes, so the URL changed as documented.
 Updated private Hermes send succeeded, receipt `1794437643.567989`, same approved
 private DM. Final docs-only refresh is recorded in the PR handoff.
 
-## Remaining acceptance and retirement
+## Acceptance state before the 12 November follow-up
 
 PR #25 is draft and unmerged. Initial private notification and agent-requested
 refresh verification do not substitute for maintainer feedback. The maintainer
@@ -92,3 +92,56 @@ maintainer acceptance; no retirement backup exists yet. Shared services unchange
   linkedin-handoff and previous preview plans.
 - Retained functional assets: isolated relay plus tests and container build/Compose
   files, with their continued ownership documented in deploy/README.md.
+
+## 12 November: accepted revision and legacy retirement
+
+The maintainer confirmed that the preview worked, requested a three-hour default
+with longer durations and extensions available, and explicitly approved legacy
+retirement. The requested change is commit `02838ec` on the same PR/worktree.
+`npm run check` passed again (117 Vitest, 20 browser, four notifier and three relay
+tests, types/lint/format/build/secret scan). CLI probes returned 3 hours by default,
+24 hours for `up --ttl 24h`, and 12 hours for `extend --ttl 12h`. Maximum TTL remains
+seven days. Existing running previews keep their established deadline.
+
+The mac13 preview refreshed successfully on the same URL and expiry; Hermes sent
+the requested-revision link to the approved private DM, receipt
+`1794438831.150979`. Maintainer acceptance authorizes retirement, not merging.
+
+Retired resources, individually inventoried and backed up:
+
+- LaunchAgent `com.alfredji.media-extractor-preview-review`: unloaded and plist archived.
+- Exactly three containers in Compose project `extractor-main-preview`: app,
+  gateway and egress; its empty dedicated network removed. Images and unrelated
+  volumes retained for recovery.
+- `sites/extractor-main-preview.caddy` and dedicated legacy credentials at
+  `secrets/apps/media-main-preview` and `secrets/apps/media-extractor`. No matching
+  active expiry records existed. Caddy validated and reloaded through platform tooling.
+- `controller`, `controller-44ba799`, `controller-bcf26c0`, `controller-fe7991f`,
+  `main-preview-0216e924` and obsolete controller state archived. The two linked
+  worktrees moved using Git, and both remain valid. `repo` and `worktrees` preserved.
+- Old PR23 scratch runtime/source archived with useful evidence. Its two surviving
+  process groups were checked against recorded start time, group, command and cwd,
+  then stopped; its gateway had already exited. Expired access files are outside
+  active locations in the protected archive.
+
+Private recovery directory on mac13:
+`/Users/admin/dev/personal-server/backups/media-extractor-retirement-20261112-001252`.
+Original permissions retained, archive root 0700. Inventory, configuration/state
+snapshots, move manifest and `verification.json` are inside. Do not publish this
+archive: it contains retired credentials. Recovery command (only if rollback is
+wanted): `python3 /Users/admin/dev/personal-server/backups/media-extractor-retirement-20261112-001252/rollback.py --restore`.
+Restores only saved resources without fetching source or renewing expired grants;
+`--scheduler` additionally reloads the saved scheduler after explicit operator review.
+The rollback script was syntax-checked, not executed against the working replacement.
+
+Independent post-retirement checks: no legacy containers, plist or loaded scheduler;
+old route returns 404; Caddy validation passes; replacement public health returns
+200 with authentication and 401 without it. All 13 unrelated containers preserve
+IDs, start times and running state. Internal Caddy requests for mac13, preview and
+Substack Discovery return 200. Public requests to those unrelated domains retained
+their pre-existing 403 policy. Shared Cloudflare/DNS were untouched; Hermes delivery
+worked. Scratch PIDs are absent. No worktree was deleted and no global pruning ran.
+
+PR remains unmerged. Initial preview acceptance and requested revision delivery are
+recorded; a separate explicit acknowledgment of the refreshed notification is not
+invented.

@@ -1,11 +1,11 @@
 # Simple worktree previews — implementation and acceptance plan
 
-Status: implementation in progress; maintainer acceptance and legacy retirement pending.
+Status: implemented; maintainer accepted the preview and authorized retirement on 12 November. Requested three-hour default delivered; legacy retirement verified. PR remains unmerged.
 Owner: Codex implementing agent, issue #24. Maintainer: Ali.
 Base: `e4374fdb9cf1f81bafe146ad4d924372fb895d7f` (current origin/main).
 Branch: `feat/simple-worktree-previews`. Checkout: `/Users/alialfredji/dev/projects/media-extractor-tool-simple-previews`.
 Original planning checkout and other worktrees are preserved.
-Implementation is in draft PR #25. See [dated verification](../docs/verification/simple-worktree-previews.md). Sections 1–6 are implemented; section 7 awaits maintainer feedback/confirmation, and section 8 has not started.
+Implementation is in draft PR #25. See [dated verification](../docs/verification/simple-worktree-previews.md). Sections 1–6 are implemented. Section 7 includes the requested three-hour revision and private delivery. Section 8 is complete; see dated verification and recovery path. Refreshed-notification acknowledgment is not assumed.
 Prepared 11 November 2026. This plan replaces the preview-controller direction
 for this task. Issues #19 and #21 are reference history only: do not inspect,
 extend, coordinate with, or depend on their implementations. Ali will discard
@@ -243,23 +243,23 @@ Capture a private inventory of exact resource names, labels, ownership and paths
 Back up dedicated configuration/state with original permissions. Preserve a short
 rollback procedure; no global pruning, shared service shutdown or worktree deletion.
 
-- [ ] Unload only `com.alfredji.media-extractor-preview-review`; archive its plist
+- [x] Unload only `com.alfredji.media-extractor-preview-review`; archive its plist
       so it cannot restart at login. Confirm launchctl no longer lists it.
-- [ ] Stop/remove only confirmed `extractor-main-preview` containers and any
+- [x] Stop/remove only confirmed `extractor-main-preview` containers and any
       independently verified legacy extractor preview projects. Inspect labels,
       mounts and ownership before removal; retain unrelated containers/volumes.
-- [ ] Back up and retire only their exact Caddy routes/expiry records and preview
+- [x] Back up and retire only their exact Caddy routes/expiry records and preview
       credentials. Validate/reload Caddy through platform tooling and verify
       unrelated route health. Do not change shared Cloudflare ingress or DNS.
-- [ ] Archive old `controller`, `controller-*` installations and obsolete
+- [x] Archive old `controller`, `controller-*` installations and obsolete
       controller state below `/Users/admin/dev/personal-server/apps/media-extractor`.
       Remove active references before removing installations. Keep `repo` and
       `worktrees`; do not infer that all children of this directory are disposable.
-- [ ] Clean only confirmed obsolete scratch preview runtime/processes. Preserve
+- [x] Clean only confirmed obsolete scratch preview runtime/processes. Preserve
       useful non-secret test evidence; revoke expired scratch access files.
-- [ ] Confirm shared Hermes, Cloudflare, Caddy and unrelated applications remain
+- [x] Confirm shared Hermes, Cloudflare, Caddy and unrelated applications remain
       running, the replacement still works, and no old scheduler reappears.
-- [ ] Record exact retired resources and private backup location. Rollback means
+- [x] Record exact retired resources and private backup location. Rollback means
       restoring only those saved resources; never reinstall a moving PR controller.
 
 ## 9. Final handoff to Ali

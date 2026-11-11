@@ -93,7 +93,6 @@ startup/refresh. Quick Tunnel URL continuity lasts only while its process surviv
 App/tunnel death stops the preview. After restarting, use the newly notified URL.
 No continuous availability guarantee or stable DNS is implied.
 
-Legacy controller runtime retirement is gated on real maintainer acceptance in
-[the plan](../plans/simple-worktree-previews.md). Repository removal does not prove
-installed services were retired. Existing container/egress assets are retained
-under `deploy/` for those installations and remote-runtime coverage.
+The dedicated legacy controller runtime was retired after maintainer acceptance
+on 12 November 2026. See [verification and recovery](verification/simple-worktree-previews.md).
+Container/egress assets remain under `deploy/` for remote-runtime coverage.
