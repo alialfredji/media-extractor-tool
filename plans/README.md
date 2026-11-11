@@ -15,7 +15,7 @@ Prepared 9 November 2026. `plans/` is tracked in this repository. GitHub issues 
 | Implement shared backend transcription and local speech feasibility | [#9](https://github.com/alialfredji/media-extractor-tool/issues/9)   | [shared-speech.md](shared-speech.md)                     |
 | Prove protected mac13 previews and Hermes PR feedback loop          | [#10](https://github.com/alialfredji/media-extractor-tool/issues/10) | [preview-and-review-loop.md](preview-and-review-loop.md) |
 
-Execution order: refresh YouTube baseline → prove protected preview/shared contract → implement shared speech as needed → one complete platform PR/review cycle → expand cautiously, initially at most two platform workers. Each worker records owner and current base SHA and preserves others’ work. Ali reviews before merge.
+Execution order: refresh YouTube baseline → prove protected preview/shared contract → implement shared speech as needed → one complete platform PR/review cycle → expand cautiously, initially at most two platform workers. Each worker records owner and current base SHA and preserves others’ work. the maintainer reviews before merge.
 
 The seven original issues (#1–#7) were expanded, not duplicated. YouTube is already implemented; #8 verifies and extends that baseline. #9 and #10 expose the shared prerequisites.
 

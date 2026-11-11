@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
+import { previewMetadataSchema } from "@extractor/contracts";
 
 export function runtimeConfig(env: NodeJS.ProcessEnv, root: string) {
   const host = env.EXTRACTOR_HOST ?? "127.0.0.1";
@@ -55,6 +56,10 @@ export function runtimeConfig(env: NodeJS.ProcessEnv, root: string) {
   if (!/^[A-Za-z][A-Za-z0-9 &-]{0,39}$/.test(platform))
     throw new Error("Preview platform must be a short display label.");
   const pr = Number(env.EXTRACTOR_PR);
+  const label =
+    env.EXTRACTOR_PREVIEW_LABEL ??
+    env.EXTRACTOR_PREVIEW_PLATFORM ??
+    "Media Extractor";
   if (
     sha &&
     (!/^[a-f0-9]{40}$/.test(sha) || !Number.isSafeInteger(pr) || pr < 1)
@@ -62,6 +67,18 @@ export function runtimeConfig(env: NodeJS.ProcessEnv, root: string) {
     throw new Error(
       "Preview revision requires a full SHA and positive PR number.",
     );
+  const metadata =
+    sha && env.EXTRACTOR_PR_URL
+      ? previewMetadataSchema.parse({
+          label,
+          pr,
+          prUrl: env.EXTRACTOR_PR_URL,
+          sha,
+          expiresAt: env.EXTRACTOR_EXPIRES_AT,
+        })
+      : undefined;
+  if (env.EXTRACTOR_PR_URL && !sha)
+    throw new Error("Preview URL requires a revision.");
   return {
     host,
     port,
@@ -69,7 +86,7 @@ export function runtimeConfig(env: NodeJS.ProcessEnv, root: string) {
     publicOrigin,
     access: token ? { token, expiresAt } : undefined,
     deployment: sha
-      ? { platform, pr, sha, expiresAt: env.EXTRACTOR_EXPIRES_AT }
+      ? { platform, pr, sha, expiresAt: env.EXTRACTOR_EXPIRES_AT, ...metadata }
       : undefined,
   };
 }

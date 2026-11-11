@@ -101,15 +101,16 @@ class ControllerTests(unittest.TestCase):
             secret.write_text("a" * 43)
             expiry = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=1)).isoformat()
             prior = {"host": "preview.example", "expiry": expiry, "status": "renewing", "sha": "a" * 40}
-            pr = {"number": 13, "head": {"sha": "b" * 40}}
-            with patch.object(c, "run"), patch.object(c, "probe"), patch.object(c, "media_probe"), patch.object(c, "api", return_value=pr), patch.object(control, "compose"):
+            pr = {"number": 13, "state": "open", "user": {"login": c.OWNER}, "labels": [{"name": c.LABEL}], "head": {"sha": "b" * 40, "repo": {"full_name": c.REPO}}}
+            control.config["allowed_prs"] = [13]
+            with patch.object(c, "run", return_value="sha256:" + "c" * 64), patch.object(c, "probe"), patch.object(c, "media_probe"), patch.object(c, "api", return_value=pr), patch.object(control, "prepare_source", return_value=control.root / "fixture-source"), patch.object(control, "compose"):
                 record = control.deploy(pr, prior)
             self.assertEqual(record["expiry"], expiry)
             self.assertTrue(secret.read_text() == "a" * 43)
             self.assertIn("PREVIEW_EXPIRES_AT=" + expiry, Path(record["envFile"]).read_text())
             # A normal later head preserves credentials and the rollback expiry.
             pr["head"]["sha"] = "c" * 40
-            with patch.object(c, "run"), patch.object(c, "probe"), patch.object(c, "media_probe"), patch.object(c, "api", return_value=pr), patch.object(control, "compose"):
+            with patch.object(c, "run", return_value="sha256:" + "c" * 64), patch.object(c, "probe"), patch.object(c, "media_probe"), patch.object(c, "api", return_value=pr), patch.object(control, "prepare_source", return_value=control.root / "fixture-source"), patch.object(control, "compose"):
                 rebuilt = control.deploy(pr, record)
             self.assertEqual(rebuilt["expiry"], expiry)
             self.assertEqual(rebuilt["rollback"]["expiry"], expiry)

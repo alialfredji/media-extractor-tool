@@ -7,11 +7,11 @@ This is the next-platform handoff, not a claim that LinkedIn is implemented.
 
 > Implement issue #3 on mac13. Read AGENTS.md and follow the repository skill
 > `.agents/skills/media-extractor-review/SKILL.md`. First propose a bounded
-> LinkedIn scope and test plan; wait for my agreement before implementation.
+> LinkedIn scope and test plan; wait for maintainer agreement before implementation.
 > Preserve YouTube and other workers' changes. Deliver one PR with a protected,
 > revision-matched preview, real public examples and short test steps. Own preview
 > enrollment and verification. Keep revisions on the same PR and preview URL.
-> Do not merge until I approve.
+> Do not merge until the maintainer approves.
 
 Start from main **after PR #13 is approved and merged**. If starting earlier,
 explicitly base the branch on the reviewed #13 revision and declare that dependency;
@@ -34,7 +34,7 @@ trusted deployment relay **and** package-specific network validation. Do not ena
 arbitrary domains. Configure preview metadata and a verified public image sample
 using trusted `deploy/enroll.py`. Registration alone does not make LinkedIn work.
 
-## What Ali receives
+## What the maintainer receives
 
 One PR containing the preview URL, deployed head SHA, expiry, 3–5 public sample
 URLs that the agent actually tried, and this short test guide adapted to the scope:

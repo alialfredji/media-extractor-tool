@@ -46,6 +46,26 @@ async function endpoint(app: express.Express) {
 }
 
 describe("preview configuration and authentication", () => {
+  it("labels a general preview with its configured repository and rejects unsafe PR links", () => {
+    const env = {
+      EXTRACTOR_REVISION: "b".repeat(40),
+      EXTRACTOR_PR: "13",
+      EXTRACTOR_PR_URL: "https://github.com/example/project/pull/13",
+      EXTRACTOR_PREVIEW_LABEL: "Media Extractor",
+    };
+    expect(runtimeConfig(env, "/app").deployment).toMatchObject({
+      label: "Media Extractor",
+      prUrl: env.EXTRACTOR_PR_URL,
+    });
+    for (const prUrl of [
+      "javascript:alert(1)",
+      "https://github.com/example/project/pull/12",
+      "https://github.com/example/project/pull/13#access=secret",
+    ])
+      expect(() =>
+        runtimeConfig({ ...env, EXTRACTOR_PR_URL: prUrl }, "/app"),
+      ).toThrow();
+  });
   it("retains local defaults and refuses incomplete public operation", async () => {
     expect(runtimeConfig({}, "/app")).toMatchObject({
       host: "127.0.0.1",

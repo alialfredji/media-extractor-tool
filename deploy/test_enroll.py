@@ -57,7 +57,8 @@ class EnrollmentTests(unittest.TestCase):
                 current = renewed["previews"]["17"]
                 self.assertTrue(all(key not in current for key in attempt_keys))
                 self.assertEqual(current["status"], "renewing")
-                self.assertGreater(dt.datetime.fromisoformat(current["expiry"]),
+                self.assertEqual(current["expiry"], old_expiry)
+                self.assertGreater(dt.datetime.fromisoformat(current["requestedExpiry"]),
                                    dt.datetime.fromisoformat(old_expiry))
                 for key in ("sha", "host", "rollback"):
                     self.assertEqual(current[key], record[key])

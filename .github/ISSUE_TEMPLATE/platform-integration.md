@@ -20,4 +20,4 @@ Owner, base commit, isolated branch/worktree, owned package/tests, coordinated s
 - [ ] npm run check and YouTube regression
 - [ ] Separate live provider evidence, sample URLs and known limits
 - [ ] Working isolated preview with PR head SHA
-- [ ] Ali reviews, revisions stay on the same PR, approval before merge
+- [ ] the maintainer reviews, revisions stay on the same PR, approval before merge

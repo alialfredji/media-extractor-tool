@@ -22,4 +22,4 @@ Product changes need a working protected preview and deployed commit SHA matchin
 
 Default to standard depth and compact output, escalating for risk. Identify the reviewed base/head, prioritize evidenced defects, and separate verification gaps from optional suggestions. Missing required preview/live evidence is a readiness gap, not an invented implementation defect. Check requirements and repository standards separately, then provide one deduplicated report.
 
-Keep revisions on the same PR, update evidence for the current head and verify fixes plus affected interactions. A recommendation of `ready for human review` does not approve or merge. Ali reviews and approves before merge, as required by the contribution policy.
+Keep revisions on the same PR, update evidence for the current head and verify fixes plus affected interactions. A recommendation of `ready for human review` does not approve or merge. the maintainer reviews and approves before merge, as required by the contribution policy.

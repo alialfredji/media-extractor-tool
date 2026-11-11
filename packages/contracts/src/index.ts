@@ -1,5 +1,23 @@
 import { z } from "zod";
 
+export const previewMetadataSchema = z
+  .object({
+    label: z.string().regex(/^[A-Za-z][A-Za-z0-9 &-]{0,39}$/),
+    pr: z.number().int().positive(),
+    prUrl: z
+      .string()
+      .regex(
+        /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/pull\/[1-9][0-9]*$/,
+      ),
+    sha: z.string().regex(/^[a-f0-9]{40}$/),
+    expiresAt: z.iso.datetime({ offset: true }).optional(),
+  })
+  .refine(
+    (value) => value.prUrl.endsWith(`/pull/${value.pr}`),
+    "PR URL must match preview PR",
+  );
+export type PreviewMetadata = z.infer<typeof previewMetadataSchema>;
+
 export const segmentSchema = z.object({
   start: z.number().nonnegative(),
   duration: z.number().nonnegative(),

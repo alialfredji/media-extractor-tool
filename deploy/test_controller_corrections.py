@@ -56,6 +56,10 @@ class PollTests(unittest.TestCase):
         pr = {"number": 13, "state": "open", "html_url": "https://example.test/pr",
               "user": {"login": c.OWNER}, "labels": [{"name": c.LABEL}],
               "head": {"sha": "a" * 40, "repo": {"full_name": c.REPO}}}
+        # Source integrity has separate real-Git regressions; these fixtures model build/delivery.
+        source = patch.object(control, "prepare_source", return_value=root / "fixture-source")
+        source.start()
+        self.addCleanup(source.stop)
         return control, pr
 
     def test_poll_flag_matrix_gates_publication_and_all_notifications(self):
@@ -69,7 +73,7 @@ class PollTests(unittest.TestCase):
                             if not healthy and "build" in args:
                                 raise c.CommandFailure("compose", 1)
                         with patch.object(c, "api", return_value=pr), patch.object(c, "checked", return_value=True), \
-                             patch.object(c, "run", return_value="[[]]") as run, patch.object(c, "probe"), \
+                             patch.object(c, "run", side_effect=lambda args, **kwargs: "sha256:" + "c" * 64 if "inspect" in args else "[[]]") as run, patch.object(c, "probe"), \
                              patch.object(c, "media_probe"), patch.object(control, "compose", side_effect=compose), \
                              patch.object(control, "publish_ready", wraps=control.publish_ready) as publication, \
                              patch.object(control, "notify", return_value={"success": True}) as notify, \
@@ -86,7 +90,7 @@ class PollTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary, patch.object(c, "PLATFORM", Path(temporary).resolve()):
             control, pr = self.setup_control(temporary, publish_enabled=True, notifications_enabled=False)
             (control.root / "state").mkdir()
-            with patch.object(c, "run", return_value="[[]]") as run:
+            with patch.object(c, "run", side_effect=lambda args, **kwargs: "sha256:" + "c" * 64 if "inspect" in args else "[[]]") as run:
                 control.publish_ready(pr, {"sha": "a" * 40, "host": "preview.example", "expiry": "future"}, {"label": "YouTube"})
             run.assert_not_called()
 
@@ -100,7 +104,7 @@ class PollTests(unittest.TestCase):
                     if "build" in args:
                         raise c.CommandFailure("compose", 1)
                 with patch.object(c, "api", return_value=pr), patch.object(c, "checked", return_value=True), \
-                     patch.object(c, "run", return_value="[[]]"), patch.object(c, "probe"), patch.object(c, "media_probe"), \
+                     patch.object(c, "run", side_effect=lambda args, **kwargs: "sha256:" + "c" * 64 if "inspect" in args else "[[]]"), patch.object(c, "probe"), patch.object(c, "media_probe"), \
                      patch.object(control, "compose", side_effect=failed_build), \
                      patch.object(control, "publish_ready"), \
                      patch.object(control, "notify", side_effect=RuntimeError("synthetic") if ambiguous else None,
@@ -113,7 +117,7 @@ class PollTests(unittest.TestCase):
                     record = control.state["previews"]["13"]
                     self.assertEqual(json.loads(control.state_path.read_text())["previews"]["13"]["status"], "failed")
                     self.assertEqual(record["failureNotificationAttemptSha"], "a" * 40)
-                    self.assertEqual(record["failureNotificationState"], "failed" if ambiguous else "sent")
+                    self.assertEqual(record["failureNotificationState"], "uncertain" if ambiguous else "sent")
                     if not ambiguous:
                         self.assertEqual(record["failureNotificationReceipt"], receipt)
                     # A new healthy revision has its own ready event.
@@ -131,7 +135,7 @@ class PollTests(unittest.TestCase):
             prior = {"sha": "a" * 40, "host": "preview.example", "expiry": "2099-01-01T00:00:00+00:00",
                      "status": "failed", "notificationAttemptSha": "a" * 40,
                      "notificationState": "failed", "notificationReceipt": {"success": True}}
-            with patch.object(c, "run"), patch.object(c, "api", return_value=pr), patch.object(c, "probe"), \
+            with patch.object(c, "run", return_value="sha256:" + "c" * 64), patch.object(c, "api", return_value=pr), patch.object(c, "probe"), \
                  patch.object(c, "media_probe"), patch.object(control, "compose"):
                 record = control.deploy(pr, prior)
             for key in ["notificationAttemptSha", "notificationState", "notificationReceipt"]:

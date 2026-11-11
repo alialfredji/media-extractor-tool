@@ -50,8 +50,8 @@ Shared contract changes and one protected mac13 preview must be stable before pl
 - [ ] Run `npm run check`; preserve video, Short, Community image/carousel and legacy YouTube MCP regressions. Report fixture and live outcomes separately.
 - [ ] PR closes the issue and includes exact scope/exclusions, checks, 3–5 public sample URLs, manual test steps and independent limits for metadata/comments/images/downloads/transcripts.
 - [ ] A protected isolated platform-labelled preview works; deployed SHA equals PR head and is visible in UI. Preview hostname persists across revisions; process, worktree, storage, ports and resource limits are isolated. Authentication must also work for target MCP/artifact clients.
-- [ ] Once configured, Hermes sends one ready notification per working revision. Never report an old deployment as a new successful preview. Ali tests and comments; owning worker revises the same PR/preview, reruns checks and handles feedback once.
-- [ ] Wait for Ali's explicit approval before merge. Promote accepted revision, verify stable YouTube behavior, retire closed/expired preview and temporary files, retain rollback revision.
+- [ ] Once configured, Hermes sends one ready notification per working revision. Never report an old deployment as a new successful preview. the maintainer tests and comments; owning worker revises the same PR/preview, reruns checks and handles feedback once.
+- [ ] Wait for the maintainer's explicit approval before merge. Promote accepted revision, verify stable YouTube behavior, retire closed/expired preview and temporary files, retain rollback revision.
 
 Preview deployment, Hermes delivery and PR feedback automation are not activated by this plan. Follow the separate shared preview/review plan; use the installed mac13-personal-server skill at execution time. No agents are assigned or started by creating issues.
 

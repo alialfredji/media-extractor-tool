@@ -1,12 +1,7 @@
 FROM node:24-bookworm-slim AS build
 WORKDIR /app
-COPY package.json package-lock.json ./
-COPY apps/server/package.json apps/server/package.json
-COPY apps/web/package.json apps/web/package.json
-COPY packages/contracts/package.json packages/contracts/package.json
-COPY packages/youtube/package.json packages/youtube/package.json
-RUN npm ci
 COPY . .
+RUN npm ci
 RUN npm run build
 
 FROM node:24-bookworm-slim
@@ -16,6 +11,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg python3 
     && ln -s /opt/ytdlp/bin/yt-dlp /usr/local/bin/yt-dlp \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
+ARG REVISION
+LABEL org.opencontainers.image.revision=$REVISION
 COPY --from=build --chown=node:node /app /app
 USER node
 ENV NODE_ENV=production

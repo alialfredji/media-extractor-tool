@@ -4,11 +4,11 @@
 
 ## Direction
 
-Audience: Ali, using a phone or desktop. Job: paste a link and save the useful text/media. Tone: utilitarian. These come from the brief. The concepts use Hallmark's modern-minimal guidance and a small shadcn/ui component vocabulary, adapted to a working utility rather than a marketing page.
+Audience: the maintainer, using a phone or desktop. Job: paste a link and save the useful text/media. Tone: utilitarian. These come from the brief. The concepts use Hallmark's modern-minimal guidance and a small shadcn/ui component vocabulary, adapted to a working utility rather than a marketing page.
 
 The app starts with the input. The result is the product. No slogan, hero illustration, feature cards, dashboard sidebar, usage chart or decorative animation. The revised direction is a compact dark utility inspired by Linear: near-neutral charcoal, quiet surfaces, soft separators, Inter throughout, small outline icons and a restrained violet primary action. Content stays prominent; navigation recedes. Availability details appear beside affected content instead of repeated banners or a permanent expiry footer.
 
-Ali's Penpot edits moved video/image downloads into the top action row and individual downloads onto the image tiles. This revision preserves both interaction decisions, removes the large bordered text container and replaces repeated Copy labels with icons. It is an original utility layout informed by [Linear's interface design principles](https://linear.app/now/behind-the-latest-design-refresh), not a claim of exact Linear parity. [Lucide](https://lucide.dev/guide/react/) supplies the interface icons; shadcn supplies the components. No additional icon library is necessary. Platform names remain readable without brand logos; supplied platform artwork can be added later.
+the maintainer's Penpot edits moved video/image downloads into the top action row and individual downloads onto the image tiles. This revision preserves both interaction decisions, removes the large bordered text container and replaces repeated Copy labels with icons. It is an original utility layout informed by [Linear's interface design principles](https://linear.app/now/behind-the-latest-design-refresh), not a claim of exact Linear parity. [Lucide](https://lucide.dev/guide/react/) supplies the interface icons; shadcn supplies the components. No additional icon library is necessary. Platform names remain readable without brand logos; supplied platform artwork can be added later.
 
 This is a new tool: existing Expo screen structure does not constrain the web concept. All example authors, media, counts and transcript lines in the mockups are illustrative; they are not scraped records or proof of extraction.
 

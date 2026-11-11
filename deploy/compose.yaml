@@ -5,6 +5,8 @@ services:
     build:
       context: ${PREVIEW_SOURCE:-..}
       dockerfile: ${PREVIEW_DOCKERFILE:?required}
+      args:
+        REVISION: ${PREVIEW_SHA:?required}
     restart: unless-stopped
     user: "${PREVIEW_UID:-1000}:${PREVIEW_GID:-1000}"
     read_only: true
@@ -27,6 +29,8 @@ services:
       EXTRACTOR_EXPIRES_AT: ${PREVIEW_EXPIRES_AT:?required}
       EXTRACTOR_REVISION: ${PREVIEW_SHA:?required}
       EXTRACTOR_PR: ${PREVIEW_PR:?required}
+      EXTRACTOR_PR_URL: ${PREVIEW_PR_URL:?required}
+      EXTRACTOR_PREVIEW_LABEL: ${PREVIEW_PLATFORM:-Media Extractor}
       EXTRACTOR_PREVIEW_PLATFORM: ${PREVIEW_PLATFORM:-YouTube}
       EXTRACTOR_EGRESS_PROXY: http://egress:3128
     healthcheck:

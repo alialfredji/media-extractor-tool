@@ -116,10 +116,10 @@ after fragment removal.
 - Parent verified the actual dynamic Hermes launch with a no-message help probe
   and exercised the adapter with a clearly identified token-free setup message.
   Hermes returned success and a safe Slack message ID. The initial setup message
-  received Ali's confirmation; receipt of the new ready access link still needs
+  received the maintainer's confirmation; receipt of the new ready access link still needs
   real confirmation. No private link has been declared ready from fixtures.
 - Public deployed-revision verification, current live-provider behavior and a
-  real Ali-feedback revision/publication cycle remain unproven in this local
+  real maintainer-feedback revision/publication cycle remain unproven in this local
   report. The controller is not installed from this working tree.
 - The existing default-profile worker is host-local with board/worktree isolation,
   not a container security sandbox. Parent explicitly selected a local-only board

@@ -36,6 +36,8 @@ export function createHttpApp(
     access?: { token: string; expiresAt?: number };
     deployment?: {
       platform: string;
+      label?: string;
+      prUrl?: string;
       pr: number;
       sha: string;
       expiresAt?: string;

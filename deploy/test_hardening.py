@@ -56,7 +56,7 @@ class HardeningTests(unittest.TestCase):
             receipt = control.notify(body)
         command = run.call_args.args[0]
         self.assertEqual(command, builder.return_value)
-        self.assertEqual(builder.call_args.args[0], ["--target", "slack:D0CB18KLQJ2"])
+        self.assertEqual(builder.call_args.args[0], ["--target", "slack:D0CB18KLQJ2", "--approved-target", "slack:D0CB18KLQJ2"])
         self.assertEqual(builder.call_args.args[1]["PYTHONDONTWRITEBYTECODE"], "1")
         self.assertEqual(run.call_args.kwargs["cwd"], c.TRUSTED)
         self.assertTrue(run.call_args.kwargs["input_text"] == body)
@@ -72,9 +72,10 @@ class HardeningTests(unittest.TestCase):
         control = self.control()
         control.secret_dir = Path("/unused-secret")
         prior = {"sha": "a" * 40, "status": "deployed", "host": "preview.example", "expiry": "2026-11-12T12:00:00+00:00", "envFile": "/old.env", "project": "extractor-pr-13"}
-        pr = {"number": 13, "head": {"sha": "b" * 40}}
+        pr = {"number": 13, "state": "open", "user": {"login": c.OWNER}, "labels": [{"name": c.LABEL}], "head": {"sha": "b" * 40, "repo": {"full_name": c.REPO}}}
+        control.config["allowed_prs"] = [13]
         control.compose = Mock()
-        with patch.object(Path, "exists", return_value=True), patch.object(Path, "mkdir"), patch.object(Path, "write_text"), patch.object(Path, "chmod"), patch.object(Path, "read_text", return_value="a" * 43), patch.object(c, "run"), patch.object(c, "api", return_value=pr), patch.object(c, "probe"), patch.object(c, "media_probe", side_effect=RuntimeError("sensitive-marker")):
+        with patch.object(control, "prepare_source", return_value=control.root / "fixture-source"), patch.object(Path, "exists", return_value=True), patch.object(Path, "mkdir"), patch.object(Path, "write_text"), patch.object(Path, "chmod"), patch.object(Path, "read_text", return_value="a" * 43), patch.object(c, "run", return_value="sha256:" + "c" * 64), patch.object(c, "api", return_value=pr), patch.object(c, "probe"), patch.object(c, "media_probe", side_effect=RuntimeError("sensitive-marker")):
             with self.assertRaises(RuntimeError):
                 control.deploy(pr, prior)
         self.assertEqual(control.state["previews"]["13"]["status"], "failed")
@@ -99,7 +100,7 @@ class HardeningTests(unittest.TestCase):
             control.poll()
         self.assertEqual(control.notify.call_count, 1)
         self.assertEqual(record["status"], "deployed")
-        self.assertEqual(record["notificationState"], "failed")
+        self.assertEqual(record["notificationState"], "uncertain")
         self.assertFalse("sensitive-marker" in output.getvalue())
         control.deploy.assert_not_called()
 

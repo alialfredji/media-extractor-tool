@@ -17,7 +17,7 @@ The current extraction shape carries YouTube-era fields (`channelId`, chapters, 
 - Cover URL rejection, normalized metadata, missing captions, images/carousels, videos, inaccessible content, partial failures and cancellation where relevant.
 - Prove HTTP/MCP parity, image bytes and actual playable downloads. Fixture checks and current public-provider outcomes must be reported separately.
 - Run `npm run check` and preserve YouTube regression coverage after every integration.
-- PR body: closes issue, exact scope, checks, 3–5 public sample URLs, manual steps, known limits by feature, preview URL and deployed commit SHA matching PR head.
-- A PR without a working preview is not ready for product review. Follow the [repository review skill](../.agents/skills/media-extractor-review/SKILL.md): the agent owns enrollment, deployment verification and delivery, using the installed mac13 controller. A clone alone does not activate hosting. Keep preview process, storage and ports isolated. Keep the same PR and preview for revisions, rerun checks, and wait for Ali's approval before merge.
+- PR body: `Change`, optional `Risks and limits`, and `Review`. Link the issue and detailed verification record. Keep samples, checks, revision IDs and operational history in that record and the controller comment.
+- A PR without a working preview is not ready for product review. Follow the [repository review skill](../.agents/skills/media-extractor-review/SKILL.md): the agent owns enrollment, deployment verification and delivery, using the installed mac13 controller. A clone alone does not activate hosting. Keep preview process, storage and ports isolated. Keep the same PR and preview for revisions, rerun checks, and wait for the maintainer's approval before merge.
 
 No platform workers or notification controller are started by creating these issues.

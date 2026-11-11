@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   extractionSchema,
   downloadSchema,
+  previewMetadataSchema,
+  type PreviewMetadata,
   type Asset,
   type Download,
   type Extraction,
@@ -858,23 +860,14 @@ function ContentResult({
   );
 }
 export function App() {
-  const [deployment, setDeployment] = useState<{
-    platform: string;
-    pr: number;
-    sha: string;
-  } | null>(null);
+  const [deployment, setDeployment] = useState<PreviewMetadata | null>(null);
   useEffect(() => {
     const controller = new AbortController();
     void fetch("/api/deployment", { signal: controller.signal })
       .then((response) => (response.ok ? response.json() : null))
       .then((value) => {
-        if (
-          value &&
-          value.platform === "YouTube" &&
-          Number.isSafeInteger(value.pr) &&
-          /^[a-f0-9]{40}$/.test(value.sha)
-        )
-          setDeployment(value);
+        const parsed = previewMetadataSchema.safeParse(value);
+        if (parsed.success) setDeployment(parsed.data);
       })
       .catch(() => {});
     return () => controller.abort();
@@ -1019,10 +1012,10 @@ export function App() {
             role="group"
             aria-label="Preview revision"
           >
-            <Badge variant="secondary">{deployment.platform} preview</Badge>
+            <Badge variant="secondary">{deployment.label} preview</Badge>
             <a
               className="text-sm underline underline-offset-4"
-              href={`https://github.com/alialfredji/media-extractor-tool/pull/${deployment.pr}`}
+              href={deployment.prUrl}
               target="_blank"
               rel="noreferrer"
             >

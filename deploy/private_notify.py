@@ -16,13 +16,13 @@ import sys
 APPROVED_PRIVATE_DM = "slack:D0CB18KLQJ2"
 
 
-def private_target(target):
-    return isinstance(target, str) and target == APPROVED_PRIVATE_DM
+def private_target(target, approved=APPROVED_PRIVATE_DM):
+    return isinstance(target, str) and bool(re.fullmatch(r"slack:D[A-Z0-9]{8,}", target)) and target == approved
 
 
-def send_private(target, message, tool=None):
+def send_private(target, message, tool=None, approved=APPROVED_PRIVATE_DM):
     failure = {"success": False, "stage": "private_delivery"}
-    if not private_target(target) or not isinstance(message, str) or not message or len(message.encode("utf-8")) > 16384:
+    if not private_target(target, approved) or not isinstance(message, str) or not message or len(message.encode("utf-8")) > 16384:
         return failure
     # Some platform failures echo the outbound body. Suppress logging/stdout in
     # this dedicated process, including imports; never serialize raw results/errors.
@@ -66,13 +66,14 @@ def send_private(target, message, tool=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", required=True)
+    parser.add_argument("--approved-target", default=APPROVED_PRIVATE_DM)
     args = parser.parse_args()
-    if not private_target(args.target):
+    if not private_target(args.target, args.approved_target):
         print(json.dumps({"success": False, "stage": "private_delivery"}))
         return 1
     try:
         message = sys.stdin.read(16385)
-        receipt = send_private(args.target, message)
+        receipt = send_private(args.target, message, approved=args.approved_target)
     except BaseException:
         receipt = {"success": False, "stage": "private_delivery"}
     print(json.dumps(receipt))
