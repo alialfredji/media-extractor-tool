@@ -22,19 +22,12 @@ Format owned files only on a dirty tree; root `npm run format` formats the repos
 
 ## Ports and previews
 
-All defaults bind loopback:
+Standalone defaults are API 4310 and Vite 5173, both loopback-only. The
+[preview command](previews.md) allocates independent loopback ports and private
+state per canonical worktree. Only its authenticated gateway is tunneled.
 
-| Port | Role                                                    |
-| ---- | ------------------------------------------------------- |
-| 5173 | Vite UI; proxies `/api` and `/mcp` to 4310              |
-| 4310 | Unauthenticated Express API, local MCP `/mcp`, built UI |
-| 4311 | Optional protected preview gateway to backend 4310      |
-
-Ports are fixed, not allocated per checkout. Concurrent previews need deliberate isolation. Never tunnel 4310/5173 directly or bind them publicly.
-
-`scripts/preview.ts` provides a temporary authenticated gateway, not tunnels, durable hosting, PR deployment or notifications. Verify machine-specific controllers independently; read [preview setup](../README.md#temporary-private-preview) and the assigned task before deployment. Keep MCP local and access secrets out of logs, PRs and screenshots.
-
-On mac13, use its configured server workflow when instructed; distinguish development and deployed checkouts. In cloud environments, establish a supported browser/protected-preview path; report unavailable access instead of exposing an unauthenticated endpoint.
+On mac13 use a supported Node/npm PATH and an explicitly configured Hermes
+adapter. Do not change shared Cloudflare ingress, DNS or Caddy for Quick Tunnels.
 
 ## Handoff
 

@@ -1,3 +1,8 @@
+# Historical — superseded
+
+This document records the retired controller workflow. Do not execute its commands.
+Use [on-request worktree previews](previews.md). Historical results are not current proof.
+
 # Protected preview delivery operations
 
 This runbook describes the reviewed repository implementation. It is not evidence that this revision is installed. The existing live review window must remain intact until an operator explicitly installs an independently reviewed controller revision. Product readiness requires real feedback and a received private link; see [the implementation evidence](feedback-loop-implementation.md).
