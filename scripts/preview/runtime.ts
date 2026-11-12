@@ -16,6 +16,37 @@ interface Owned {
   exited: boolean;
   completed: Promise<number | null>;
 }
+export function formatPreviewNotification(
+  branch: string,
+  link: string,
+  expiresAt: number,
+  note: string,
+) {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZoneName: "short",
+    timeZone: "Europe/Stockholm",
+  }).formatToParts(expiresAt);
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((value) => value.type === type)!.value;
+  const expiry = `${part("day")} ${part("month")} ${part("year")} at ${part("hour")}:${part("minute")} ${part("timeZoneName")} (Europe/Stockholm)`;
+  const notes = note
+    .split(/\r?\n/)
+    .map((line) => line.trim().replace(/^[-*•]\s+/, ""))
+    .filter(Boolean)
+    .map((line) => `• ${line}`);
+  return [
+    `Media Extractor — ${branch}`,
+    `• Preview: <${link}|Open preview>`,
+    `• Expires: ${expiry}`,
+    ...notes,
+  ].join("\n");
+}
 export function processIdentity(pid: number) {
   try {
     return execFileSync(
@@ -320,13 +351,13 @@ export async function run(
   const deliver = async (message: string) => {
     const link = options.origin + "/#access=" + options.token;
     await writeFile(linkFile, link + "\n", { mode: 0o600 });
-    const expiry = new Intl.DateTimeFormat("sv-SE", {
-      dateStyle: "full",
-      timeStyle: "long",
-      timeZone: "Europe/Stockholm",
-    }).format(options.expiresAt);
     delivery = await notify(
-      `Media Extractor preview · ${source(cwd).branch}\nWorktree: ${cwd}\n${link}\nExpires: ${expiry} (Europe/Stockholm)\n${message}`,
+      formatPreviewNotification(
+        source(cwd).branch,
+        link,
+        options.expiresAt,
+        message,
+      ),
     );
   };
   const appEnv = () => {

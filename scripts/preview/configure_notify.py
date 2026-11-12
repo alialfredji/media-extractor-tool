@@ -31,7 +31,8 @@ def main():
                       "cmd=runtime_command(root,args=sys.argv[1:],"
                       "code=\"script=sys.argv.pop(1); runpy.run_path(script, run_name='__main__')\"); "
                       "os.execvpe(cmd[0],cmd,os.environ)")
-            os.execv(owner, [owner, "-I", "-B", "-c", bridge, str(root), str(Path(__file__).with_name("notify.py")), "--target", "slack:D0CB18KLQJ2"])
+            # Fixed user-approved preview/review channel; no configurable destination.
+            os.execv(owner, [owner, "-I", "-B", "-c", bridge, str(root), str(Path(__file__).with_name("notify.py")), "--target", "slack:C0CGY0A8DV3"])
         except Exception:
             print(json.dumps({"success": False, "stage": "hermes_runtime"}))
             return 1
