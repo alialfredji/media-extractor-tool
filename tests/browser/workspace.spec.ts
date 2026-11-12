@@ -191,6 +191,147 @@ async function extract(
     page.getByRole("region", { name: "Extraction result" }),
   ).toBeVisible();
 }
+test("X post keeps transcript status and controls with each video", async ({
+  page,
+}) => {
+  const browserErrors: string[] = [];
+  page.on("pageerror", (error) => browserErrors.push(error.message));
+  page.on("console", (entry) => {
+    if (entry.type() === "error") browserErrors.push(entry.text());
+  });
+  const result = fixture();
+  result.platform = "x";
+  result.kind = "post";
+  result.objectId = "123456789012345678";
+  result.canonicalUrl = "https://x.com/i/status/123456789012345678";
+  const ids = [
+    "root:123456789012345678:first:0",
+    "root:123456789012345678:second:1",
+    "related:987654321012345678:quoted:0",
+  ];
+  result.assets = ids.map((id, index) => ({
+    id: `video-${index}`,
+    kind: "video",
+    source: { id, owner: index === 2 ? "related" : "root" },
+    url: null,
+    width: 320,
+    height: 180,
+    alt: null,
+    mime: "video/mp4",
+    actions: ["download"],
+  })) as Extraction["assets"];
+  result.mediaTranscripts = ids.map((_, index) =>
+    transcriptionSchema.parse({
+      id: `speech-${index}`,
+      extractionId: result.id,
+      assetId: `video-${index}`,
+      state: index === 0 ? "running" : "unavailable",
+      phase: index === 0 ? "transcribing" : "done",
+      captionState: "unavailable",
+      audioState: "unknown",
+      method: "speech",
+      provider: "none",
+      model: null,
+      language: null,
+      text: null,
+      segments: [],
+      completedChunks: 0,
+      totalChunks: 0,
+      reason:
+        index === 2
+          ? "Related media belongs to another post."
+          : index === 1
+            ? "Speech provider unavailable."
+            : null,
+      errorCode:
+        index === 2
+          ? "related_media"
+          : index === 1
+            ? "provider_unavailable"
+            : null,
+      createdAt: new Date().toISOString(),
+      capturedAt: null,
+    }),
+  );
+  const calls: unknown[] = [];
+  await setup(page, result);
+  await page.route("**/api/transcriptions", async (route) => {
+    calls.push(route.request().postDataJSON());
+    result.mediaTranscripts![1] = transcriptionSchema.parse({
+      ...result.mediaTranscripts![1],
+      state: "complete",
+      phase: "done",
+      text: "Second video words.",
+      language: "en",
+      segments: [{ start: 1, duration: 2, text: "Second video words." }],
+      capturedAt: new Date().toISOString(),
+    });
+    await route.fulfill({ json: result.mediaTranscripts![1] });
+  });
+  await page.route("**/api/transcriptions/*/cancel", async (route) => {
+    calls.push(route.request().url());
+    await route.fulfill({ json: result.mediaTranscripts![0] });
+  });
+  await page.route(`**/api/extractions/${result.id}`, (route) =>
+    route.fulfill({ json: result }),
+  );
+  await extract(page, result.canonicalUrl);
+  const cards = page.locator(".primary-media");
+  await expect(cards).toHaveCount(3);
+  await expect(
+    cards.nth(0).getByRole("button", { name: "Cancel speech" }),
+  ).toBeVisible();
+  await expect(
+    cards.nth(1).getByRole("button", { name: "Retry speech" }),
+  ).toBeVisible();
+  await expect(
+    cards.nth(2).getByRole("button", { name: "Retry speech" }),
+  ).toHaveCount(0);
+  await cards.nth(1).getByRole("button", { name: "Retry speech" }).click();
+  expect(calls).toContainEqual({
+    extractionId: result.id,
+    assetId: "video-1",
+    fresh: true,
+  });
+  await cards
+    .nth(1)
+    .getByRole("button", { name: "Transcript", exact: true })
+    .click();
+  await expect(
+    cards.nth(1).getByText("Second video words.", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    cards.nth(1).getByRole("button", { name: "Download SRT" }),
+  ).toBeVisible();
+  await expect(
+    cards.nth(0).getByText("Second video words.", { exact: true }),
+  ).toHaveCount(0);
+  await cards.nth(0).getByRole("button", { name: "Cancel speech" }).click();
+  expect(
+    calls.some(
+      (call) => typeof call === "string" && call.includes("speech-0/cancel"),
+    ),
+  ).toBe(true);
+  await page.screenshot({
+    path: "data/verification/x-multi-transcript-desktop.png",
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.getByRole("button", { name: "Switch to dark mode" }).click();
+  await expect(
+    cards.nth(1).getByRole("button", { name: "Transcribe audio again" }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await page.screenshot({
+    path: "data/verification/x-multi-transcript-phone-dark.png",
+    fullPage: true,
+  });
+  expect(browserErrors).toEqual([]);
+});
 test("shows the served revision at phone and desktop widths", async ({
   page,
 }, testInfo) => {

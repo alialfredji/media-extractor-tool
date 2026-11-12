@@ -2,6 +2,33 @@ import { describe, it, expect } from "vitest";
 import { extractionSchema, downloadInputSchema, assetSchema } from "./index";
 import { fixtures } from "./fixtures";
 describe("v1 contracts", () => {
+  it("preserves bounded X post context and animated media identity", () => {
+    const value = structuredClone(fixtures[0]);
+    Object.assign(value, {
+      postContext: [
+        {
+          role: "quote",
+          id: "123456789012345678",
+          url: "https://x.com/i/status/123456789012345678",
+          text: "quoted",
+          author: "Writer",
+          assetSourceIds: ["related:123456789012345678:s0:0"],
+        },
+      ],
+    });
+    Object.assign(value.assets[0], { animated: true });
+    const parsed = extractionSchema.parse(value);
+    expect(parsed.postContext?.[0].role).toBe("quote");
+    expect(parsed.assets[0].animated).toBe(true);
+    expect(
+      extractionSchema.safeParse({
+        ...value,
+        postContext: [
+          { ...value.postContext![0], text: "x".repeat(1_000_001) },
+        ],
+      }).success,
+    ).toBe(false);
+  });
   it("retains legacy root caption acceptance while bounding new per-media captions", () => {
     const value = structuredClone(fixtures[0]);
     value.transcript.text = "a".repeat(1_000_001);

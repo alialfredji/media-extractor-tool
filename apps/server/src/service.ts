@@ -48,6 +48,16 @@ export class ServiceError extends Error {
 
 export function publicError(error: unknown): ServiceError {
   if (error instanceof ServiceError) return error;
+  if (
+    error instanceof Error &&
+    "code" in error &&
+    error.code === "content_unavailable"
+  )
+    return new ServiceError(
+      404,
+      "content_unavailable",
+      "This public post is unavailable or no longer exists.",
+    );
   if (error instanceof SpeechError)
     return new ServiceError(
       error.code === "transcription_not_found" ? 404 : 409,
@@ -290,7 +300,7 @@ export class ExtractionService {
       throw new ServiceError(
         400,
         "unsupported_url",
-        "Enter a supported public HTTPS media URL. Currently supported: YouTube.",
+        "Enter a supported public HTTPS media URL. Currently supported: YouTube and X status posts.",
       );
     }
     if (this.extractionControllers.size >= 4)

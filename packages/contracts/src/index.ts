@@ -83,6 +83,17 @@ export const captionSchema = transcriptSchema.extend({
 export const assetSchema = z.object({
   id: z.string(),
   kind: z.enum(["thumbnail", "image", "video"]),
+  animated: z.boolean().optional(),
+  videoVariants: z
+    .array(
+      z.object({
+        url: z.string().url().max(2048),
+        height: z.number().int().positive().nullable(),
+        bitrate: z.number().nonnegative().nullable(),
+      }),
+    )
+    .max(20)
+    .optional(),
   source: z
     .object({
       id: z.string().min(1).max(512),
@@ -124,6 +135,32 @@ export const extractionSchema = z.object({
     approximate: z.boolean(),
   }),
   assets: z.array(assetSchema),
+  article: z
+    .object({
+      id: z.string().regex(/^[0-9]{5,22}$/),
+      title: z.string().max(500),
+      previewText: z.string().max(5000).nullable(),
+      text: z.string().max(1_000_000).nullable(),
+      source: z.enum([
+        "X syndication",
+        "FxTwitter article enrichment",
+        "FxTwitter fallback",
+      ]),
+    })
+    .optional(),
+  postContext: z
+    .array(
+      z.object({
+        role: z.enum(["root", "quote", "parent"]),
+        id: z.string().regex(/^[0-9]{5,22}$/),
+        url: z.string().url().max(2048),
+        text: z.string().max(1_000_000).nullable(),
+        author: z.string().max(300).nullable(),
+        assetSourceIds: z.array(z.string().max(512)).max(20),
+      }),
+    )
+    .max(3)
+    .optional(),
   transcript: transcriptSchema,
   mediaTranscripts: z.array(transcriptionSchema).optional(),
   chapters: z.array(

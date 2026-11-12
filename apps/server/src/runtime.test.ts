@@ -7,6 +7,8 @@ import express from "express";
 import { createHttpApp } from "./http";
 import { request } from "node:http";
 import type { ExtractionService } from "./service";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
 const cleanup: (() => Promise<unknown>)[] = [];
 afterEach(async () => {
@@ -46,6 +48,148 @@ async function endpoint(app: express.Express) {
 }
 
 describe("preview configuration and authentication", () => {
+  it("derives only a validated HTTPS resource origin from the trusted preview host", () => {
+    expect(runtimeConfig({}, "/app").resourceOrigin).toBeUndefined();
+    expect(
+      runtimeConfig({ PREVIEW_PUBLIC_HOST: "preview.example.com" }, "/app"),
+    ).toMatchObject({
+      host: "127.0.0.1",
+      publicOrigin: undefined,
+      resourceOrigin: "https://preview.example.com",
+      access: undefined,
+    });
+    for (const host of [
+      "",
+      "http://preview.example.com",
+      "https://preview.example.com",
+      "preview.example.com:8443",
+      "user@preview.example.com",
+      "preview.example.com/path",
+      "preview.example.com?x=1",
+      "preview.example.com#fragment",
+      "localhost",
+      "localhost.example",
+      "127.0.0.1",
+      "10.0.0.1",
+      "preview.local",
+      "evil..example.com",
+      "-bad.example.com",
+    ])
+      expect(() =>
+        runtimeConfig({ PREVIEW_PUBLIC_HOST: host }, "/app"),
+      ).toThrow(/PREVIEW_PUBLIC_HOST/);
+  });
+  it("projects MCP resource links from trusted options and ignores spoofed forwarding", async () => {
+    const service = {
+      readAsset: async () => ({
+        kind: "bytes",
+        mime: "video/mp4",
+        bytes: Buffer.from("media"),
+        size: 5,
+      }),
+    } as unknown as ExtractionService;
+    async function link(
+      options: Parameters<typeof createHttpApp>[1],
+      headers: Record<string, string> = {},
+    ) {
+      const local = await endpoint(createHttpApp(service, options));
+      const client = new Client({ name: "origin-fixture", version: "1" });
+      try {
+        await client.connect(
+          new StreamableHTTPClientTransport(new URL(local + "/mcp"), {
+            fetch: (input, init) =>
+              fetch(input, {
+                ...init,
+                headers: {
+                  ...Object.fromEntries(new Headers(init?.headers)),
+                  ...headers,
+                },
+              }),
+          }),
+        );
+        const result = await client.callTool({
+          name: "read_asset",
+          arguments: { id: "fixture", mode: "download" },
+        });
+        const resource = Array.isArray(result.content)
+          ? result.content.find(
+              (item: { type: string }) => item.type === "resource_link",
+            )
+          : undefined;
+        expect(resource?.type).toBe("resource_link");
+        return { uri: resource.uri as string, local };
+      } finally {
+        await client.close();
+      }
+    }
+    const local = await link(
+      {},
+      {
+        "X-Forwarded-Host": "evil.example",
+        "X-Forwarded-Proto": "https",
+        Forwarded: "host=evil.example;proto=https",
+      },
+    );
+    expect(new URL(local.uri).origin).toBe(local.local);
+    const preview = await link(
+      { resourceOrigin: "https://preview.example.com" },
+      { "X-Forwarded-Host": "evil.example" },
+    );
+    expect(new URL(preview.uri).origin).toBe("https://preview.example.com");
+    expect(
+      await rawStatus(preview.local + "/api/deployment", {
+        Host: "evil.example",
+      }),
+    ).toBe(403);
+    expect(
+      await rawStatus(preview.local + "/api/deployment", {
+        Origin: "https://evil.example",
+      }),
+    ).toBe(403);
+    const remote = await endpoint(
+      createHttpApp(service, {
+        publicOrigin: "https://remote.example.com",
+        resourceOrigin: "https://preview.example.com",
+      }),
+    );
+    const body = await new Promise<Record<string, any>>((resolve, reject) => {
+      const req = request(
+        remote + "/mcp",
+        {
+          method: "POST",
+          headers: {
+            Host: "remote.example.com",
+            Origin: "https://remote.example.com",
+            Accept: "application/json, text/event-stream",
+            "Content-Type": "application/json",
+            "MCP-Protocol-Version": "2025-06-18",
+          },
+        },
+        (response) => {
+          const chunks: Buffer[] = [];
+          response.on("data", (chunk: Buffer) => chunks.push(chunk));
+          response.on("end", () =>
+            resolve(JSON.parse(Buffer.concat(chunks).toString())),
+          );
+        },
+      ).on("error", reject);
+      req.end(
+        JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          method: "tools/call",
+          params: {
+            name: "read_asset",
+            arguments: { id: "fixture", mode: "download" },
+          },
+        }),
+      );
+    });
+    const remoteLink = body.result?.content?.find(
+      (item: { type: string }) => item.type === "resource_link",
+    );
+    expect(new URL(remoteLink.uri).origin).toBe("https://remote.example.com");
+  });
   it("validates server-only download limits and retains the local default", () => {
     expect(runtimeConfig({}, "/app")).toMatchObject({
       maxDownloadBytes: 512 * 1024 ** 2,

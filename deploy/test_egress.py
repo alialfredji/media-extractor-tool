@@ -20,6 +20,12 @@ class EgressTests(unittest.TestCase):
         for host in ["youtube.com.evil.example", "evilgooglevideo.com", "127.0.0.1", "example.com"]:
             self.assertFalse(egress.allowed(host))
 
+    def test_x_provider_and_media_hosts_are_exact(self):
+        for host in ["cdn.syndication.twimg.com", "api.fxtwitter.com", "pbs.twimg.com", "video.twimg.com"]:
+            self.assertTrue(egress.allowed(host), host)
+        for host in ["evilcdn.syndication.twimg.com", "pbs.twimg.com.evil.example", "sub.video.twimg.com", "fxtwitter.com", "127.0.0.1"]:
+            self.assertFalse(egress.allowed(host), host)
+
     def test_private_or_mixed_dns_rejected(self):
         for addresses in [["127.0.0.1"], ["10.0.0.1"], ["169.254.169.254"], ["8.8.8.8", "192.168.1.1"], ["100.64.0.1"]]:
             with patch.object(egress.socket, "getaddrinfo", return_value=[(2, 1, 6, "", (ip, 443)) for ip in addresses]):

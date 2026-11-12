@@ -1,0 +1,12 @@
+{
+  "name": "@extractor/x",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@extractor/contracts": "0.1.0",
+    "@extractor/transport": "0.1.0",
+    "sharp": "0.35.5"
+  }
+}
