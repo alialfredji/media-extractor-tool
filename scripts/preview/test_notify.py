@@ -13,7 +13,7 @@ import unittest
 
 class PrivateNotifyTests(unittest.TestCase):
     def adapter(self):
-        spec = importlib.util.spec_from_file_location("private_notify", Path(__file__).with_name("private_notify.py"))
+        spec = importlib.util.spec_from_file_location("private_notify", Path(__file__).with_name("notify.py"))
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         return module

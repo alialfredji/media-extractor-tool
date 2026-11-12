@@ -1,3 +1,5 @@
+> Historical preview workflow: controller/enrollment/deployment instructions and results below are superseded by [on-request worktree previews](previews.md). Product scope and historical evidence are preserved; do not execute the retired operational instructions.
+
 ## Change
 
 Implements the reliable preview feedback loop for [issue #10](https://github.com/alialfredji/media-extractor-tool/issues/10): portable trusted configuration, general-project preview identity, immutable builds and durable recovery/delivery operations. Preserves baseline installs with validated PR URL metadata, explicit source-ownership reconciliation, and renewal state that reports the served expiry separately from the requested window. Fixes the real Compose/Buildx build failure using an explicit trusted app-only Bake definition with exact Dockerfile/source read entitlements.
