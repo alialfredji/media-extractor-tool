@@ -601,6 +601,11 @@ describe("shared HTTP and MCP service", () => {
     const value = extracted.structuredContent as Extraction;
     expect(value.title).toEqual(http.title);
     expect(value.id).not.toEqual(http.id);
+    const legacy = await client.callTool({
+      name: "extract_youtube",
+      arguments: { url: source },
+    });
+    expect((legacy.structuredContent as Extraction).platform).toBe("youtube");
     const section = await client.callTool({
       name: "get_extraction",
       arguments: { id: http.id, section: "segments", start: 1, limit: 1 },

@@ -51,6 +51,29 @@ export function runtimeConfig(env: NodeJS.ProcessEnv, root: string) {
       throw new Error("EXTRACTOR_PUBLIC_ORIGIN must be an HTTPS origin.");
     publicOrigin = url.origin;
   }
+  let resourceOrigin: string | undefined;
+  if (env.PREVIEW_PUBLIC_HOST !== undefined) {
+    const hostname = env.PREVIEW_PUBLIC_HOST.toLowerCase();
+    const labels = hostname.split(".");
+    if (
+      labels.length < 2 ||
+      labels.some(
+        (label) =>
+          label.length < 1 ||
+          label.length > 63 ||
+          !/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(label),
+      ) ||
+      !/^[a-z]{2,}$/.test(labels.at(-1)!) ||
+      labels.some((label) =>
+        ["localhost", "local", "internal"].includes(label),
+      ) ||
+      hostname.length > 253
+    )
+      throw new Error(
+        "PREVIEW_PUBLIC_HOST must be a public DNS hostname for an HTTPS origin.",
+      );
+    resourceOrigin = `https://${hostname}`;
+  }
   const token = env.EXTRACTOR_TOKEN_FILE
     ? readFileSync(env.EXTRACTOR_TOKEN_FILE, "utf8").trim()
     : undefined;
@@ -109,6 +132,7 @@ export function runtimeConfig(env: NodeJS.ProcessEnv, root: string) {
     maxArtifactBytes,
     maxDownloadBytes,
     publicOrigin,
+    resourceOrigin,
     access: token ? { token, expiresAt } : undefined,
     deployment: sha
       ? { platform, pr, sha, expiresAt: env.EXTRACTOR_EXPIRES_AT, ...metadata }

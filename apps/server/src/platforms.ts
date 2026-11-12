@@ -7,6 +7,14 @@ import {
   checkDependencies,
   acquireAudio,
 } from "@extractor/youtube";
+import {
+  identifyTikTokUrl,
+  extractTikTok,
+  safeTikTokImageFetch,
+  downloadTikTokVideo,
+  checkTikTokDependencies,
+  acquireTikTokAudio,
+} from "@extractor/tiktok";
 
 /** Platform implementations own URL validation and all provider network access. */
 export interface PlatformAdapter {
@@ -35,7 +43,19 @@ export const youtubeAdapter: PlatformAdapter = {
   audio: acquireAudio,
 };
 // Add a platform here only when its bounded integration is implemented and tested.
-export const platformAdapters: readonly PlatformAdapter[] = [youtubeAdapter];
+export const tiktokAdapter: PlatformAdapter = {
+  id: "tiktok",
+  identify: identifyTikTokUrl,
+  extract: extractTikTok,
+  image: safeTikTokImageFetch,
+  video: downloadTikTokVideo,
+  check: checkTikTokDependencies,
+  audio: acquireTikTokAudio,
+};
+export const platformAdapters: readonly PlatformAdapter[] = [
+  youtubeAdapter,
+  tiktokAdapter,
+];
 export function resolvePlatform(url: string, adapters = platformAdapters) {
   for (const adapter of adapters) {
     try {

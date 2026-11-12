@@ -178,9 +178,17 @@ function validUrl(value: string) {
       !u.username &&
       !u.password &&
       !u.port &&
-      ["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"].includes(
-        u.hostname,
-      )
+      [
+        "youtube.com",
+        "www.youtube.com",
+        "m.youtube.com",
+        "youtu.be",
+        "tiktok.com",
+        "www.tiktok.com",
+        "m.tiktok.com",
+        "vm.tiktok.com",
+        "vt.tiktok.com",
+      ].includes(u.hostname)
     );
   } catch {
     return false;
@@ -252,14 +260,18 @@ function DownloadControl({
   job,
   onJob,
   label,
+  sourceQualityOnly = false,
 }: {
   asset: Asset;
   extractionId: string;
   job?: Download;
   onJob: (job: Download) => void;
   label?: string;
+  sourceQualityOnly?: boolean;
 }) {
-  const [quality, setQuality] = useState<Quality>("720p");
+  const [quality, setQuality] = useState<Quality>(
+    sourceQualityOnly ? "best" : "720p",
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const running = job?.state === "queued" || job?.state === "running";
@@ -301,7 +313,7 @@ function DownloadControl({
   return (
     <div className="download-control">
       <div className="action-row">
-        {video && (
+        {video && !sourceQualityOnly && (
           <Select
             items={qualities}
             value={quality}
@@ -346,7 +358,9 @@ function DownloadControl({
               : job?.state === "failed" || job?.state === "cancelled"
                 ? "Retry download"
                 : video
-                  ? "Download MP4"
+                  ? sourceQualityOnly
+                    ? "Download video"
+                    : "Download MP4"
                   : label || "Download"}
         </Button>
         {(busy || running) && (
@@ -370,7 +384,7 @@ function DownloadControl({
           <span className="job-state">Cancelled</span>
         )}
       </div>
-      {video && !running && (
+      {video && !sourceQualityOnly && !running && (
         <p className="quality-hint">Up to the selected resolution.</p>
       )}
       {running && job.progress !== null && (
@@ -624,7 +638,7 @@ function ContentResult({
     );
     const anchor = document.createElement("a");
     anchor.href = href;
-    anchor.download = "youtube-" + result.objectId + ".json";
+    anchor.download = result.platform + "-" + result.objectId + ".json";
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(href), 1000);
   }
@@ -646,12 +660,15 @@ function ContentResult({
                 />
               }
             >
-              Open on YouTube
+              Open on {result.platform === "tiktok" ? "TikTok" : "YouTube"}
               <ArrowUpRight data-icon="inline-end" />
             </Button>
           </div>
           <CardTitle>
-            <h2>{result.title || "Untitled YouTube content"}</h2>
+            <h2>
+              {result.title ||
+                `Untitled ${result.platform === "tiktok" ? "TikTok" : "YouTube"} content`}
+            </h2>
           </CardTitle>
           <CardDescription>
             <span className="result-meta">
@@ -687,7 +704,7 @@ function ContentResult({
         <CardContent>
           {result.kind !== "post" ? (
             <div className="primary-media">
-              {embed ? (
+              {embed && result.platform === "youtube" ? (
                 <iframe
                   className="video-player"
                   src={
@@ -699,6 +716,15 @@ function ContentResult({
                   title="YouTube video preview"
                   referrerPolicy="strict-origin-when-cross-origin"
                   allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              ) : embed && result.platform === "tiktok" ? (
+                <iframe
+                  className="video-player"
+                  src={`https://www.tiktok.com/player/v1/${encodeURIComponent(result.objectId)}`}
+                  title="TikTok video preview"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allow="autoplay; encrypted-media; picture-in-picture"
                   allowFullScreen
                 />
               ) : (
@@ -722,6 +748,7 @@ function ContentResult({
                     extractionId={result.id}
                     job={jobs[video.id]}
                     onJob={onJob}
+                    sourceQualityOnly={result.platform === "tiktok"}
                   />
                 )}
                 {thumbnail?.actions.includes("download") && (
@@ -1274,7 +1301,7 @@ export function App() {
                   id="youtube-url"
                   type="url"
                   autoComplete="url"
-                  placeholder="Paste a media link (YouTube supported)"
+                  placeholder="Paste a YouTube or TikTok link"
                   value={url}
                   onChange={(event) => {
                     setUrl(event.target.value);
@@ -1292,7 +1319,7 @@ export function App() {
               </div>
               {invalid && (
                 <FieldError id="url-error">
-                  Enter an HTTPS YouTube link.
+                  Enter an HTTPS YouTube or TikTok link.
                 </FieldError>
               )}
             </Field>

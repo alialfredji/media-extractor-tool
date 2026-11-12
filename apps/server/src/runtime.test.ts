@@ -44,8 +44,53 @@ async function endpoint(app: express.Express) {
   if (!address || typeof address === "string") throw new Error("No listener");
   return `http://127.0.0.1:${address.port}`;
 }
+it("serves verified QuickTime downloads with a .mov attachment name", async () => {
+  const service = {
+    readAsset: async () => ({
+      kind: "bytes",
+      bytes: Buffer.from("mov"),
+      mime: "video/quicktime",
+      size: 3,
+    }),
+  } as unknown as ExtractionService;
+  const url = await endpoint(createHttpApp(service));
+  const response = await fetch(`${url}/api/assets/asset-id?mode=download`);
+  expect(response.status).toBe(200);
+  expect(response.headers.get("content-disposition")).toBe(
+    'attachment; filename="asset-asset-id.mov"',
+  );
+  expect(await response.text()).toBe("mov");
+});
 
 describe("preview configuration and authentication", () => {
+  it("projects only a validated trusted preview hostname into an HTTPS resource origin", () => {
+    expect(runtimeConfig({}, "/app").resourceOrigin).toBeUndefined();
+    expect(
+      runtimeConfig({ PREVIEW_PUBLIC_HOST: "Preview.Example.COM" }, "/app")
+        .resourceOrigin,
+    ).toBe("https://preview.example.com");
+    for (const value of [
+      "",
+      "localhost",
+      "127.0.0.1",
+      "preview.localhost",
+      "preview.local",
+      "preview.internal",
+      "https://preview.example.com",
+      "preview.example.com:443",
+      "preview.example.com/path",
+      "preview.example.com?x=1",
+      "preview.example.com#x",
+      "user@preview.example.com",
+      "-preview.example.com",
+      "preview..example.com",
+      "preview.example.com.",
+      "192.168.1.1",
+    ])
+      expect(() =>
+        runtimeConfig({ PREVIEW_PUBLIC_HOST: value }, "/app"),
+      ).toThrow(/PREVIEW_PUBLIC_HOST/);
+  });
   it("validates server-only download limits and retains the local default", () => {
     expect(runtimeConfig({}, "/app")).toMatchObject({
       maxDownloadBytes: 512 * 1024 ** 2,

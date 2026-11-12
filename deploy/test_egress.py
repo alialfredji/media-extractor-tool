@@ -20,6 +20,15 @@ class EgressTests(unittest.TestCase):
         for host in ["youtube.com.evil.example", "evilgooglevideo.com", "127.0.0.1", "example.com"]:
             self.assertFalse(egress.allowed(host))
 
+    def test_tiktok_destinations_match_package_boundary(self):
+        for host in ["www.tiktok.com", "m.tiktok.com", "vm.tiktok.com", "vt.tiktok.com",
+                     "p16-common-sign.tiktokcdn-eu.com", "v16-webapp-prime.tiktok.com",
+                     "a.tiktokcdn.com", "a.tiktokcdn-us.com", "a.tiktokv.com"]:
+            self.assertTrue(egress.allowed(host), host)
+        for host in ["evil.tiktok.com", "tiktok.com.evil.example", "evil-tiktokcdn.com",
+                     "v16-webapp-prime.tiktok.com.evil.example", "v16-webapp-prime.evil.tiktok.com"]:
+            self.assertFalse(egress.allowed(host), host)
+
     def test_private_or_mixed_dns_rejected(self):
         for addresses in [["127.0.0.1"], ["10.0.0.1"], ["169.254.169.254"], ["8.8.8.8", "192.168.1.1"], ["100.64.0.1"]]:
             with patch.object(egress.socket, "getaddrinfo", return_value=[(2, 1, 6, "", (ip, 443)) for ip in addresses]):

@@ -620,6 +620,36 @@ test("selects video quality and initiates the completed download automatically o
   expect(downloads).toBe(1);
 });
 
+test("labels TikTok native video without promising MP4 while preserving the YouTube control", async ({
+  page,
+}) => {
+  const result = fixture();
+  result.platform = "tiktok";
+  result.canonicalUrl =
+    "https://www.tiktok.com/@maker/video/6718335390845095173";
+  result.objectId = "6718335390845095173";
+  result.assets = result.assets.map((asset) => ({
+    ...asset,
+    source: { id: result.objectId!, owner: "root" as const },
+    ...(asset.kind === "video" ? { mime: "video/webm" } : {}),
+  }));
+  await setup(page, result);
+  await extract(page);
+  await expect(
+    page.getByRole("button", { name: "Download video", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Download MP4", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("combobox", { name: "Video quality" }),
+  ).toHaveCount(0);
+  await page.screenshot({
+    path: ".task-evidence/tiktok-label-correction.png",
+    fullPage: true,
+  });
+});
+
 test("stops expired download polling and unlocks quality after an ordinary retry", async ({
   page,
 }) => {

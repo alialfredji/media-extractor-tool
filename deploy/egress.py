@@ -12,6 +12,8 @@ SLOTS = threading.BoundedSemaphore(32)
 PAGE = {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com",
         "youtu.be", "youtube-nocookie.com", "www.youtube-nocookie.com"}
 SUFFIXES = ("ytimg.com", "ggpht.com", "googleusercontent.com", "googlevideo.com")
+TIKTOK_PAGE = {"tiktok.com", "www.tiktok.com", "m.tiktok.com", "vm.tiktok.com", "vt.tiktok.com"}
+TIKTOK_CDN = ("tiktokcdn.com", "tiktokcdn-us.com", "tiktokv.com", "tiktokcdn-eu.com")
 DENIED = tuple(ipaddress.ip_network(value) for value in (
     "0.0.0.0/8", "10.0.0.0/8", "100.64.0.0/10", "127.0.0.0/8", "169.254.0.0/16",
     "172.16.0.0/12", "192.0.0.0/24", "192.0.2.0/24", "192.168.0.0/16",
@@ -27,9 +29,11 @@ def public_address(value):
 
 
 def allowed(host):
+    # CONNECT exposes only a host; the TikTok adapter checks page/media paths inside HTTPS.
     # Exact speech API only; no Groq suffix or manifest-controlled policy.
-    return host == "api.groq.com" or host in PAGE or host == "img.youtube.com" or any(
-        host == base or host.endswith("." + base) for base in SUFFIXES)
+    return (host == "api.groq.com" or host in PAGE or host == "img.youtube.com" or
+            host in TIKTOK_PAGE or re.fullmatch(r"v[0-9]+-webapp-prime\.tiktok\.com", host) is not None or
+            any(host == base or host.endswith("." + base) for base in SUFFIXES + TIKTOK_CDN))
 
 
 def destinations(host):

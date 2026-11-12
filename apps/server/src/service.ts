@@ -290,7 +290,7 @@ export class ExtractionService {
       throw new ServiceError(
         400,
         "unsupported_url",
-        "Enter a supported public HTTPS media URL. Currently supported: YouTube.",
+        "Enter a supported public YouTube or TikTok HTTPS media URL.",
       );
     }
     if (this.extractionControllers.size >= 4)
@@ -680,7 +680,9 @@ export class ExtractionService {
           throw new ServiceError(
             503,
             "missing_dependency",
-            "Video downloads require yt-dlp and FFmpeg. Install both and restart the server.",
+            result.platform === "tiktok"
+              ? "TikTok downloads require FFmpeg and FFprobe. Install both and restart the server."
+              : "Video downloads require yt-dlp and FFmpeg. Install both and restart the server.",
           );
         file = await adapter.video({
           url: result.canonicalUrl,
