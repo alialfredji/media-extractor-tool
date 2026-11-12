@@ -51,6 +51,18 @@ export function runtimeConfig(env: NodeJS.ProcessEnv, root: string) {
       throw new Error("EXTRACTOR_PUBLIC_ORIGIN must be an HTTPS origin.");
     publicOrigin = url.origin;
   }
+  let resourceOrigin: string | undefined;
+  if (env.PREVIEW_PUBLIC_HOST !== undefined) {
+    const hostname = env.PREVIEW_PUBLIC_HOST;
+    if (
+      !/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(
+        hostname,
+      ) ||
+      /\.(?:local|localhost|internal|lan|home)$/i.test(hostname)
+    )
+      throw new Error("PREVIEW_PUBLIC_HOST must be a public DNS hostname.");
+    resourceOrigin = new URL(`https://${hostname}`).origin;
+  }
   const token = env.EXTRACTOR_TOKEN_FILE
     ? readFileSync(env.EXTRACTOR_TOKEN_FILE, "utf8").trim()
     : undefined;
@@ -109,6 +121,7 @@ export function runtimeConfig(env: NodeJS.ProcessEnv, root: string) {
     maxArtifactBytes,
     maxDownloadBytes,
     publicOrigin,
+    resourceOrigin,
     access: token ? { token, expiresAt } : undefined,
     deployment: sha
       ? { platform, pr, sha, expiresAt: env.EXTRACTOR_EXPIRES_AT, ...metadata }

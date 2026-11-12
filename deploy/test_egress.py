@@ -20,6 +20,12 @@ class EgressTests(unittest.TestCase):
         for host in ["youtube.com.evil.example", "evilgooglevideo.com", "127.0.0.1", "example.com"]:
             self.assertFalse(egress.allowed(host))
 
+    def test_instagram_page_and_media_destinations(self):
+        for host in ["www.instagram.com", "scontent.cdninstagram.com", "scontent-lhr8-1.cdninstagram.com"]:
+            self.assertTrue(egress.allowed(host))
+        for host in ["instagram.com", "www.instagram.com.evil.example", "evil-scontent.cdninstagram.com", "scontent.cdninstagram.com.evil.example", "scontent--.cdninstagram.com"]:
+            self.assertFalse(egress.allowed(host))
+
     def test_private_or_mixed_dns_rejected(self):
         for addresses in [["127.0.0.1"], ["10.0.0.1"], ["169.254.169.254"], ["8.8.8.8", "192.168.1.1"], ["100.64.0.1"]]:
             with patch.object(egress.socket, "getaddrinfo", return_value=[(2, 1, 6, "", (ip, 443)) for ip in addresses]):

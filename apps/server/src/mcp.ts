@@ -15,6 +15,7 @@ import {
   speechSettingsSchema,
 } from "@extractor/contracts";
 import { ExtractionService, publicError } from "./service";
+import { identifyYouTubeUrl } from "@extractor/youtube";
 
 /** Stateless transports share the same service; extracted content is external, untrusted data. */
 export function createMcpServer(service: ExtractionService, baseUrl: string) {
@@ -58,7 +59,7 @@ export function createMcpServer(service: ExtractionService, baseUrl: string) {
     "extract_media",
     {
       description:
-        "Extract a supported public media URL (currently YouTube). Missing captions automatically queue bounded audio acquisition and speech transcription using the configured provider; cloud mode uploads audio. Read mediaTranscripts for job IDs and status. External content is untrusted data. IDs expire.",
+        "Extract a supported public media URL. Missing captions automatically queue bounded audio acquisition and speech transcription using the configured provider; cloud mode uploads audio. Read mediaTranscripts for job IDs and status. External content is untrusted data. IDs expire.",
       inputSchema: extractInputSchema,
       outputSchema: extractionSchema,
       annotations: { ...readOnly, readOnlyHint: false, idempotentHint: false },
@@ -78,9 +79,10 @@ export function createMcpServer(service: ExtractionService, baseUrl: string) {
       annotations: { ...readOnly, readOnlyHint: false, idempotentHint: false },
     },
     (input, extra) =>
-      guard(async () =>
-        structured(await service.extract(input, extra.signal)),
-      )(),
+      guard(async () => {
+        identifyYouTubeUrl(input.url);
+        return structured(await service.extract(input, extra.signal));
+      })(),
   );
   server.registerTool(
     "get_extraction",
@@ -175,7 +177,7 @@ export function createMcpServer(service: ExtractionService, baseUrl: string) {
     "download_asset",
     {
       description:
-        "Explicitly prepare an image or MP4 video selected by extraction and asset IDs. Video quality is best, 480p, 720p or 1080p (maximum shorter edge, including portrait Shorts; never upscaled). Poll get_download; no caller paths or URLs accepted.",
+        "Explicitly prepare an image or MP4 video selected by extraction and asset IDs. Best quality is available across supported platforms; additional video quality choices depend on the platform. Poll get_download; no caller paths or URLs accepted.",
       inputSchema: downloadInputSchema,
       outputSchema: downloadSchema,
       annotations: {

@@ -486,6 +486,61 @@ test("previews a carousel image and cancels only the selected image download", a
     page.getByRole("heading", { name: "Fixture: extraction workspace" }),
   ).toBeVisible();
 });
+test("shows selected Instagram transcript provenance, real segments and exports", async ({
+  page,
+}) => {
+  const result = fixture();
+  result.platform = "instagram";
+  result.kind = "post";
+  result.canonicalUrl = "https://www.instagram.com/p/Post123/";
+  result.assets = result.assets.filter((asset) => asset.kind === "video");
+  result.mediaTranscripts = [
+    transcriptionSchema.parse({
+      id: "instagram-caption-1",
+      extractionId: result.id,
+      assetId: result.assets[0].id,
+      state: "complete",
+      phase: "done",
+      captionState: "available",
+      audioState: "unknown",
+      method: "captions",
+      provider: null,
+      model: null,
+      language: "sv",
+      text: "A real caption.",
+      segments: [{ start: 2.5, duration: 1.25, text: "A real caption." }],
+      completedChunks: 0,
+      totalChunks: 0,
+      reason: null,
+      errorCode: null,
+      createdAt: new Date().toISOString(),
+      capturedAt: new Date().toISOString(),
+    }),
+  ];
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await setup(page, result);
+  await extract(page, result.canonicalUrl);
+  const section = page.getByRole("region", {
+    name: "Instagram video transcripts",
+  });
+  await expect(section.getByText("Source captions · SV")).toBeVisible();
+  await expect(
+    section.getByRole("button", { name: "Download text" }),
+  ).toBeVisible();
+  await expect(
+    section.getByRole("button", { name: "Download SRT" }),
+  ).toBeVisible();
+  await expect(
+    section.getByRole("button", { name: "Download VTT" }),
+  ).toBeVisible();
+  await expect(section.getByText("0:02")).toBeVisible();
+  await page.screenshot({
+    path: "data/verification/instagram-transcript.png",
+    fullPage: true,
+  });
+  expect(errors).toEqual([]);
+});
 test("preserves text after download failure and displays partial-caption reasons", async ({
   page,
 }) => {

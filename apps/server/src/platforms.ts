@@ -1,5 +1,14 @@
 import type { Asset, Extraction } from "@extractor/contracts";
 import {
+  identifyInstagramUrl,
+  extractInstagram,
+  fetchInstagramImage,
+  downloadInstagramVideo,
+  checkInstagramDependencies,
+  acquireInstagramAudio,
+  refreshInstagramImage,
+} from "@extractor/instagram";
+import {
   extractYoutube,
   identifyYouTubeUrl,
   safeImageFetch,
@@ -17,6 +26,11 @@ export interface PlatformAdapter {
     options: Parameters<typeof extractYoutube>[1],
   ) => Promise<Extraction>;
   image: typeof safeImageFetch;
+  refreshImage?: (input: {
+    url: string;
+    asset: Asset;
+    signal?: AbortSignal;
+  }) => Promise<string>;
   video: (
     input: Parameters<typeof downloadVideo>[0] & { asset: Asset },
   ) => ReturnType<typeof downloadVideo>;
@@ -34,8 +48,20 @@ export const youtubeAdapter: PlatformAdapter = {
   check: checkDependencies,
   audio: acquireAudio,
 };
-// Add a platform here only when its bounded integration is implemented and tested.
-export const platformAdapters: readonly PlatformAdapter[] = [youtubeAdapter];
+export const instagramAdapter: PlatformAdapter = {
+  id: "instagram",
+  identify: identifyInstagramUrl,
+  extract: extractInstagram,
+  image: fetchInstagramImage,
+  refreshImage: refreshInstagramImage,
+  video: downloadInstagramVideo,
+  check: checkInstagramDependencies,
+  audio: acquireInstagramAudio,
+};
+export const platformAdapters: readonly PlatformAdapter[] = [
+  youtubeAdapter,
+  instagramAdapter,
+];
 export function resolvePlatform(url: string, adapters = platformAdapters) {
   for (const adapter of adapters) {
     try {

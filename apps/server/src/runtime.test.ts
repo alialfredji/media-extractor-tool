@@ -120,6 +120,7 @@ describe("preview configuration and authentication", () => {
       port: 4310,
       dataDir: "/app/data/artifacts",
       access: undefined,
+      resourceOrigin: undefined,
     });
     for (const env of [
       { EXTRACTOR_HOST: "0.0.0.0" },
@@ -161,6 +162,36 @@ describe("preview configuration and authentication", () => {
     expect(() =>
       runtimeConfig({ EXTRACTOR_PREVIEW_PLATFORM: "invalid\nlabel" }, "/app"),
     ).toThrow(/platform/);
+  });
+
+  it("derives only MCP resource authority from the trusted preview host", () => {
+    const config = runtimeConfig(
+      { PREVIEW_PUBLIC_HOST: "preview.example.com" },
+      "/app",
+    );
+    expect(config.resourceOrigin).toBe("https://preview.example.com");
+    expect(config.publicOrigin).toBeUndefined();
+    expect(config.host).toBe("127.0.0.1");
+    for (const hostname of [
+      "",
+      "localhost",
+      "127.0.0.1",
+      "10.0.0.1",
+      "preview.local",
+      "preview.internal",
+      "https://preview.example.com",
+      "preview.example.com:443",
+      "user@preview.example.com",
+      "preview.example.com/path",
+      "preview.example.com?grant=x",
+      "preview.example.com#grant=x",
+      "-bad.example.com",
+      "bad..example.com",
+      "preview.example.com\n",
+    ])
+      expect(() =>
+        runtimeConfig({ PREVIEW_PUBLIC_HOST: hostname }, "/app"),
+      ).toThrow(/PREVIEW_PUBLIC_HOST/);
   });
 
   it("uses an explicit HTTPS origin without trusting forwarded headers or localhost", async () => {

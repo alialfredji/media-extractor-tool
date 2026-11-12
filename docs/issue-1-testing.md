@@ -1,0 +1,27 @@
+# Issue 1 tester guide (12 November 2026)
+
+This is a local Instagram adapter candidate. It is not a protected preview or a live-provider acceptance claim. Use a fresh checkout of `platform/instagram` with Node 26.12.1, npm 11.20.0, FFmpeg and ffprobe on PATH. Run `npm ci`, then `npm run check` with `CI=1 PLAYWRIGHT_PORT=5201`. Keep `SPEECH_PROVIDER=disabled` unless the maintainer separately authorizes hosted speech.
+
+## Manual steps
+
+1. Verify ports 4401 and 5301 are free. Start the API on loopback with `EXTRACTOR_HOST=127.0.0.1 EXTRACTOR_PORT=4401 SPEECH_PROVIDER=disabled npm run start -w @extractor/server`. Build the web app with `npm run build`; restart the API so it serves the build at `http://127.0.0.1:4401/`. The normal Vite proxy is fixed to 4310 and its 5301 origin is rejected by API origin policy; use the same-origin built UI for this review. Do not change origin policy to work around it.
+2. Paste `https://www.instagram.com/p/BQ0eAlwhDrw/`. Expect three ordered video covers, three distinct Download MP4 buttons, post caption, author and exposed counts. Download videos 1 and 2 separately. Expect different MP4 bytes; the observed 12 November SHA-256 values are in the verification record. Open them in a player or decode with FFmpeg. If per-video captions are exposed, check each video's method, language, actual timestamps and text/SRT/VTT exports; no public timed-caption example has been verified.
+3. Paste `https://www.instagram.com/p/DfVLt90jS3Q/`. Expect two image cards. Open the first preview and download it; the observed response is a valid JPEG. Its accessibility text was not exposed, so no alt text should be invented. Wait for a signed image URL to expire and retry from the stored extraction; expect the same selected image source identity with a refreshed URL, or an explicit unavailable error if that child disappears. The expiration case is covered by fixtures and still needs a live example.
+4. Paste `https://www.instagram.com/reel/DfF3eqGSKKc/`. Expect a Reel card and Download MP4. Its source had an audio stream in the dated local probe. Speech remains unavailable with the default disabled provider; do not enable a cloud provider for this test.
+5. With the API, POST `/api/extractions` with JSON `{"url":"https://www.instagram.com/p/BQ0eAlwhDrw/"}`. POST `/api/downloads` with returned extraction and second asset IDs plus `"quality":"best"`. Poll GET `/api/downloads/{id}`, then GET `/api/assets/{fileAssetId}?mode=download`. Expect MP4 bytes from the second source ID. Use an actual MCP SDK client against `http://127.0.0.1:4401/mcp` with `extract_media`, `download_asset`, `get_download`, `read_asset`; expect the same source identity and retrievable bytes. Call `extract_youtube` with that Instagram URL and expect rejection before provider fetch; call it with a public YouTube URL and expect the legacy extraction path to work.
+6. Try `https://www.instagram.com/p/doesnotexist123/`: expect provider_failed, not fabricated metadata. Try a Story URL, HTTP URL, credentials in URL, or host lookalike: expect unsupported_url. Cancel a queued/running download via the UI or `POST /api/downloads/{id}/cancel`; expect cancelled state and no reusable file. Retry from the stored extraction. A fast small video can finish before cancellation; use a larger sample only if public and safe.
+7. Inspect at 375px and 1440px in light/dark mode. Expect readable cards, ordered covers, source-specific buttons and no YouTube iframe for Instagram. Check console and network errors. Screenshots are in `.task-evidence/screenshots/`.
+
+8. When the parent supplies a revision-matched protected preview, use an actual MCP SDK client through its authenticated gateway. Run `read_asset` on a completed asset and confirm the returned `resource_link.uri` uses the preview's HTTPS origin. Fetch that exact URI with the same grant and compare media bytes; anonymous and wrong-grant fetches must fail. Never place a grant in the URL. For direct local MCP, the returned URI must retain the loopback API origin. `.task-evidence/public-mcp-origin-probe.mjs` provides controlled local gateway proof only; public tunnel acceptance is pending.
+
+## Dated public samples
+
+On 12 November 2026, anonymous public embed responses yielded:
+
+- `https://www.instagram.com/p/BQ0eAlwhDrw/`: three video children. Two selected MP4s downloaded, probed and fully decoded. This is a video-only carousel, not proof of mixed image/video behavior.
+- `https://www.instagram.com/p/aye83DjauH/`: one video MP4 downloaded and probed; no audio stream.
+- `https://www.instagram.com/reel/DfF3eqGSKKc/` and `https://www.instagram.com/reel/DffAEWhve1J/`: public embed supplied a video URL; bounded acquisition and ffprobe found audio streams (about 41.49s and 52.93s). No cloud transcription was run.
+- `https://www.instagram.com/p/DfVLt90jS3Q/`: two image children; HTTP returned a 1,115,152-byte JPEG with a valid signature for the first. No accessibility caption was exposed.
+- `https://www.instagram.com/reel/Chunk8-jurw/`: embed supplied metadata and cover but no video URL; download is unavailable. This is an explicit partial result.
+
+A single-image post and a mixed image/video carousel were not found among the attempted accessible samples. Their parser behavior has sanitized fixtures only. Some other example post IDs returned no structured embed data. Provider behavior can change; report the exact URL, time, HTTP status, selected source ID, expected/actual state and sanitized log. Never paste signed CDN links, tokens or private content.

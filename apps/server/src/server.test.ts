@@ -40,7 +40,10 @@ const instances: Array<{
 const imageBytes = Buffer.from("bounded fixture image");
 const source = "https://www.youtube.com/watch?v=jNQXAC9IVRw";
 
-async function setup(options: Partial<ServiceOptions> = {}) {
+async function setup(
+  options: Partial<ServiceOptions> = {},
+  httpOptions: Parameters<typeof createHttpApp>[1] = {},
+) {
   const directory = await mkdtemp(resolve(tmpdir(), "youtube-server-test-"));
   const service = new ExtractionService({
     ...options,
@@ -76,7 +79,7 @@ async function setup(options: Partial<ServiceOptions> = {}) {
   await service.ready;
   const instance: (typeof instances)[number] = { service, directory };
   instances.push(instance);
-  const server = createHttpApp(service).listen(0, "127.0.0.1");
+  const server = createHttpApp(service, httpOptions).listen(0, "127.0.0.1");
   await new Promise<void>((resolve, reject) => {
     server.once("listening", resolve);
     server.once("error", reject);
@@ -508,6 +511,123 @@ describe("shared HTTP and MCP service", () => {
       ).status,
     ).toBe(400);
   });
+  it("keeps the legacy MCP alias YouTube-only before invoking a provider", async () => {
+    const extract = vi.fn(async () => ({ ...fixture(), platform: "example" }));
+    const { mcp } = await setup({
+      adapters: [
+        youtubeAdapter,
+        {
+          ...youtubeAdapter,
+          id: "example",
+          identify: (url) => {
+            if (url !== "https://example.test/post/1")
+              throw new Error("Unsupported");
+            return { canonicalUrl: url };
+          },
+          extract,
+        },
+      ],
+    });
+    const client = await mcp();
+    const rejected = await client.callTool({
+      name: "extract_youtube",
+      arguments: { url: "https://example.test/post/1" },
+    });
+    expect(rejected.isError).toBe(true);
+    expect(extract).not.toHaveBeenCalled();
+    const accepted = await client.callTool({
+      name: "extract_youtube",
+      arguments: { url: source },
+    });
+    expect(accepted.isError).not.toBe(true);
+  });
+  it("refreshes selected image identity for HTTP reads and MCP downloads", async () => {
+    const image = vi.fn(async (url: string) => ({
+      bytes: Buffer.from(url),
+      mime: "image/png",
+      width: 8,
+      height: 4,
+    }));
+    const refreshImage = vi.fn(
+      async ({ asset }: { asset: { source: { id: string } | null } }) => {
+        if (asset.source?.id === "missing")
+          throw new Error("Selected image source is unavailable.");
+        return `https://media.example/${asset.source?.id}?fresh=1`;
+      },
+    );
+    const { service, request, mcp } = await setup({
+      adapters: [
+        youtubeAdapter,
+        {
+          ...youtubeAdapter,
+          id: "example",
+          identify: (url) => {
+            if (url !== "https://example.test/post/1")
+              throw new Error("Unsupported");
+            return { canonicalUrl: url };
+          },
+          extract: async () => {
+            const value = fixture();
+            value.platform = "example";
+            value.canonicalUrl = "https://example.test/post/1";
+            const original = value.assets.find(
+              (asset) => asset.kind !== "video",
+            )!;
+            value.assets = ["first", "second", "missing"].map((id) => ({
+              ...original,
+              kind: "image" as const,
+              actions: ["preview" as const, "download" as const],
+              id,
+              source: { id, owner: "root" as const },
+              url: `https://media.example/${id}?expired=1`,
+            }));
+            return value;
+          },
+          image,
+          refreshImage: refreshImage as never,
+        },
+      ],
+    });
+    const extraction = await service.extract({
+      url: "https://example.test/post/1",
+    });
+    const first = extraction.assets[0];
+    expect(await (await request(`/api/assets/${first.id}`)).text()).toBe(
+      "https://media.example/first?fresh=1",
+    );
+    const client = await mcp();
+    const second = await client.callTool({
+      name: "download_asset",
+      arguments: {
+        extractionId: extraction.id,
+        assetId: extraction.assets[1].id,
+      },
+    });
+    const completed = await finished(
+      service,
+      (second.structuredContent as Download).id,
+    );
+    expect(completed.state).toBe("completed");
+    expect(
+      await (await request(`/api/assets/${completed.fileAssetId}`)).text(),
+    ).toBe("https://media.example/second?fresh=1");
+    expect(image.mock.calls.map(([url]) => url)).toEqual([
+      "https://media.example/first?fresh=1",
+      "https://media.example/second?fresh=1",
+    ]);
+    const missing = await client.callTool({
+      name: "download_asset",
+      arguments: {
+        extractionId: extraction.id,
+        assetId: extraction.assets[2].id,
+      },
+    });
+    expect(
+      (await finished(service, (missing.structuredContent as Download).id))
+        .state,
+    ).toBe("failed");
+    expect(image).toHaveBeenCalledTimes(2);
+  });
 
   it("retains selected video quality through HTTP, MCP and acquisition", async () => {
     const qualities: string[] = [];
@@ -631,7 +751,7 @@ describe("shared HTTP and MCP service", () => {
     });
   });
   it("prepares downloads once and exposes job state, local video resource links and byte ranges through both adapters", async () => {
-    const { service, request, mcp } = await setup();
+    const { service, request, mcp, url } = await setup();
     const extraction = await service.extract({ url: source });
     const client = await mcp();
     const started = await client.callTool({
@@ -667,6 +787,11 @@ describe("shared HTTP and MCP service", () => {
         (block) => block.type === "resource_link",
       ),
     ).toBe(true);
+    expect(
+      (media.content as Array<{ type: string; uri?: string }>).find(
+        (block) => block.type === "resource_link",
+      )?.uri,
+    ).toBe(`${url}/api/assets/${job.fileAssetId}?mode=preview`);
     const range = await request(`/api/assets/${job.fileAssetId}`, undefined, {
       Range: "bytes=2-5",
     });
@@ -696,6 +821,44 @@ describe("shared HTTP and MCP service", () => {
         })
       ).status,
     ).toBe(416);
+  });
+  it("projects configured MCP resource links without changing loopback host checks", async () => {
+    const resourceOrigin = "https://preview.example.com";
+    const { service, mcp, request } = await setup({}, { resourceOrigin });
+    const extraction = await service.extract({ url: source });
+    const client = await mcp();
+    const started = await client.callTool({
+      name: "download_asset",
+      arguments: {
+        extractionId: extraction.id,
+        assetId: extraction.assets[1].id,
+      },
+    });
+    const job = await finished(
+      service,
+      (started.structuredContent as Download).id,
+    );
+    expect(job.state).toBe("completed");
+    const read = await client.callTool({
+      name: "read_asset",
+      arguments: {
+        id: job.fileAssetId,
+        mode: "download",
+      },
+    });
+    const uri = (read.content as Array<{ type: string; uri?: string }>).find(
+      (block) => block.type === "resource_link",
+    )?.uri;
+    expect(uri).toBe(
+      `${resourceOrigin}/api/assets/${job.fileAssetId}?mode=download`,
+    );
+    const asset = await request(
+      `/api/assets/${job.fileAssetId}?mode=download`,
+      undefined,
+      { "X-Forwarded-Host": "attacker.example", "X-Forwarded-Proto": "http" },
+    );
+    expect(asset.status).toBe(200);
+    expect(await asset.text()).toBe("0123456789");
   });
   it("rejects external origins, rebinding hosts, oversized JSON and arbitrary extraction URLs", async () => {
     const { request, url } = await setup();

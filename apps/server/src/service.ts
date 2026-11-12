@@ -290,7 +290,7 @@ export class ExtractionService {
       throw new ServiceError(
         400,
         "unsupported_url",
-        "Enter a supported public HTTPS media URL. Currently supported: YouTube.",
+        "Enter a supported public HTTPS YouTube or Instagram media URL.",
       );
     }
     if (this.extractionControllers.size >= 4)
@@ -514,9 +514,16 @@ export class ExtractionService {
     this.mediaControllers.add(controller);
     const timeout = setTimeout(() => controller.abort(), 20_000);
     try {
-      const image = await this.adapterFor(
-        this.results.get(stored.extractionId)!.value.platform,
-      ).image(stored.asset.url, {
+      const extraction = this.results.get(stored.extractionId)!.value;
+      const adapter = this.adapterFor(extraction.platform);
+      const imageUrl = adapter.refreshImage
+        ? await adapter.refreshImage({
+            url: extraction.canonicalUrl,
+            asset: stored.asset,
+            signal: controller.signal,
+          })
+        : stored.asset.url;
+      const image = await adapter.image(imageUrl, {
         signal: controller.signal,
         maxBytes: this.options.maxImageBytes ?? 16 * 1024 * 1024,
       });
@@ -680,7 +687,9 @@ export class ExtractionService {
           throw new ServiceError(
             503,
             "missing_dependency",
-            "Video downloads require yt-dlp and FFmpeg. Install both and restart the server.",
+            adapter.id === "youtube"
+              ? "Video downloads require yt-dlp and FFmpeg. Install both and restart the server."
+              : "Video download dependencies are unavailable. Install the required media tools and restart the server.",
           );
         file = await adapter.video({
           url: result.canonicalUrl,
@@ -704,9 +713,16 @@ export class ExtractionService {
             "invalid_asset",
             "This asset has no downloadable source.",
           );
-        const image = await this.adapterFor(
-          this.results.get(stored.extractionId)!.value.platform,
-        ).image(stored.asset.url, {
+        const extraction = this.results.get(stored.extractionId)!.value;
+        const adapter = this.adapterFor(extraction.platform);
+        const imageUrl = adapter.refreshImage
+          ? await adapter.refreshImage({
+              url: extraction.canonicalUrl,
+              asset: stored.asset,
+              signal: job.controller.signal,
+            })
+          : stored.asset.url;
+        const image = await adapter.image(imageUrl, {
           signal: job.controller.signal,
           maxBytes: budget,
         });
