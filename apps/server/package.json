@@ -8,6 +8,7 @@
     "start": "NODE_ENV=production tsx src/index.ts"
   },
   "dependencies": {
+    "@extractor/threads": "0.1.0",
     "sherpa-onnx-node": "2.0.1"
   }
 }

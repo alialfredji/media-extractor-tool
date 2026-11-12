@@ -7,6 +7,14 @@ import {
   checkDependencies,
   acquireAudio,
 } from "@extractor/youtube";
+import {
+  identifyThreadsUrl,
+  extractThreads,
+  safeThreadsImageFetch,
+  checkThreadsDependencies,
+  downloadThreadsVideo,
+  acquireThreadsAudio,
+} from "@extractor/threads";
 
 /** Platform implementations own URL validation and all provider network access. */
 export interface PlatformAdapter {
@@ -17,7 +25,7 @@ export interface PlatformAdapter {
     options: Parameters<typeof extractYoutube>[1],
   ) => Promise<Extraction>;
   image: typeof safeImageFetch;
-  video: (
+  video?: (
     input: Parameters<typeof downloadVideo>[0] & { asset: Asset },
   ) => ReturnType<typeof downloadVideo>;
   check: typeof checkDependencies;
@@ -34,8 +42,19 @@ export const youtubeAdapter: PlatformAdapter = {
   check: checkDependencies,
   audio: acquireAudio,
 };
-// Add a platform here only when its bounded integration is implemented and tested.
-export const platformAdapters: readonly PlatformAdapter[] = [youtubeAdapter];
+export const threadsAdapter: PlatformAdapter = {
+  id: "threads",
+  identify: identifyThreadsUrl,
+  extract: extractThreads,
+  image: safeThreadsImageFetch,
+  video: downloadThreadsVideo,
+  audio: acquireThreadsAudio,
+  check: checkThreadsDependencies,
+};
+export const platformAdapters: readonly PlatformAdapter[] = [
+  youtubeAdapter,
+  threadsAdapter,
+];
 export function resolvePlatform(url: string, adapters = platformAdapters) {
   for (const adapter of adapters) {
     try {

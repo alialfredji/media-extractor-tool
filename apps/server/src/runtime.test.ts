@@ -46,6 +46,73 @@ async function endpoint(app: express.Express) {
 }
 
 describe("preview configuration and authentication", () => {
+  it("derives a separate HTTPS resource origin only from a valid trusted preview host", async () => {
+    expect(
+      runtimeConfig(
+        { PREVIEW_PUBLIC_HOST: "preview.trycloudflare.com" },
+        "/app",
+      ),
+    ).toMatchObject({
+      host: "127.0.0.1",
+      publicOrigin: undefined,
+      resourceOrigin: "https://preview.trycloudflare.com",
+      access: undefined,
+    });
+    for (const value of [
+      "",
+      "localhost",
+      "127.0.0.1",
+      "0.0.0.0",
+      "private.local",
+      "a.localhost",
+      "http://preview.example",
+      "preview.example:443",
+      "preview.example:8443",
+      "user@preview.example",
+      "preview.example/path",
+      "preview.example?x=1",
+      "preview.example#fragment",
+      "preview..example",
+      "-bad.example",
+      "preview.example.",
+    ])
+      expect(() =>
+        runtimeConfig({ PREVIEW_PUBLIC_HOST: value }, "/app"),
+      ).toThrow(/PREVIEW_PUBLIC_HOST/);
+    expect(() =>
+      runtimeConfig(
+        {
+          PREVIEW_PUBLIC_HOST: "preview.example",
+          EXTRACTOR_PUBLIC_ORIGIN: "https://public.example",
+        },
+        "/app",
+      ),
+    ).toThrow(/Remote operation/);
+    const service = {
+      health: async () => ({ ok: true }),
+    } as unknown as ExtractionService;
+    expect(() =>
+      createHttpApp(service, { resourceOrigin: "http://preview.example" }),
+    ).toThrow(/resource origin/i);
+    expect(() =>
+      createHttpApp(service, { resourceOrigin: "https://127.0.0.1" }),
+    ).toThrow(/resource origin/i);
+    const local = await endpoint(
+      createHttpApp(service, { resourceOrigin: "https://preview.example" }),
+    );
+    expect(
+      await rawStatus(local + "/api/health", {
+        Host: "preview.example",
+        "X-Forwarded-Host": "127.0.0.1",
+      }),
+    ).toBe(403);
+    expect(
+      await rawStatus(local + "/api/health", {
+        Host: new URL(local).host,
+        "X-Forwarded-Host": "spoofed.example",
+      }),
+    ).toBe(200);
+  });
   it("validates server-only download limits and retains the local default", () => {
     expect(runtimeConfig({}, "/app")).toMatchObject({
       maxDownloadBytes: 512 * 1024 ** 2,

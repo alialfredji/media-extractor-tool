@@ -290,7 +290,7 @@ export class ExtractionService {
       throw new ServiceError(
         400,
         "unsupported_url",
-        "Enter a supported public HTTPS media URL. Currently supported: YouTube.",
+        "Enter a supported public HTTPS media URL. Currently supported: YouTube and Threads posts.",
       );
     }
     if (this.extractionControllers.size >= 4)
@@ -671,6 +671,12 @@ export class ExtractionService {
       if (stored.asset.kind === "video") {
         const result = this.results.get(stored.extractionId)!.value;
         const adapter = this.adapterFor(result.platform);
+        if (!adapter.video)
+          throw new ServiceError(
+            400,
+            "invalid_asset",
+            "This platform has no resolved video source.",
+          );
         const dependencies = await adapter.check();
         if (
           Object.values(dependencies).some(
@@ -680,7 +686,14 @@ export class ExtractionService {
           throw new ServiceError(
             503,
             "missing_dependency",
-            "Video downloads require yt-dlp and FFmpeg. Install both and restart the server.",
+            result.platform === "youtube"
+              ? "Video downloads require yt-dlp and FFmpeg. Install both and restart the server."
+              : `Video downloads require ${Object.entries(dependencies)
+                  .filter(([, value]) => !value.available)
+                  .map(([name]) => name)
+                  .join(
+                    ", ",
+                  )}. Install the missing tool and restart the server.`,
           );
         file = await adapter.video({
           url: result.canonicalUrl,
