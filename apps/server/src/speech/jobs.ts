@@ -120,14 +120,15 @@ export class SpeechJobs {
         "Speech job storage is full. Wait for older extractions to expire.",
       );
     const asset = extraction.assets.find((a) => a.id === assetId);
-    if (!asset || asset.kind !== "video")
+    if (!asset || (asset.kind !== "video" && asset.kind !== "audio"))
       throw new SpeechError(
         "invalid_asset",
         "Select a source video from this extraction.",
       );
     const captions =
       asset.captions ??
-      (asset.source?.owner !== "related" &&
+      (asset.kind === "video" &&
+      asset.source?.owner !== "related" &&
       extraction.assets.filter((a) => a.kind === "video").length === 1
         ? extraction.transcript
         : undefined);

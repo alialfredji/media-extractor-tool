@@ -290,7 +290,7 @@ export class ExtractionService {
       throw new ServiceError(
         400,
         "unsupported_url",
-        "Enter a supported public HTTPS media URL. Currently supported: YouTube.",
+        "Enter a supported public HTTPS YouTube or Substack URL.",
       );
     }
     if (this.extractionControllers.size >= 4)
@@ -341,7 +341,9 @@ export class ExtractionService {
         this.assets.set(asset.id, { asset, extractionId: value.id });
       // Captions complete synchronously; missing captions queue speech without
       // holding the extraction request or linking job life to the open browser.
-      for (const asset of value.assets.filter((a) => a.kind === "video")) {
+      for (const asset of value.assets.filter(
+        (a) => a.kind === "video" || a.kind === "audio",
+      )) {
         try {
           this.speech.start(value, asset.id, adapter);
         } catch {
@@ -445,7 +447,7 @@ export class ExtractionService {
     const asset = this.asset(assetId);
     if (
       asset.extractionId !== extractionId ||
-      asset.asset.kind !== "video" ||
+      !["video", "audio"].includes(asset.asset.kind) ||
       asset.file
     )
       throw new ServiceError(
@@ -498,7 +500,7 @@ export class ExtractionService {
         mime: stored.file.mime,
         size: stored.file.size,
       };
-    if (stored.asset.kind === "video" || !stored.asset.url)
+    if (["video", "audio"].includes(stored.asset.kind) || !stored.asset.url)
       throw new ServiceError(
         409,
         "download_required",
@@ -635,7 +637,7 @@ export class ExtractionService {
     job.value.state = "running";
     const stored = this.assets.get(job.value.assetId);
     const budget =
-      stored?.asset.kind === "video"
+      stored?.asset.kind === "video" || stored?.asset.kind === "audio"
         ? (this.options.maxDownloadBytes ?? 512 * 1024 * 1024)
         : (this.options.maxImageBytes ?? 16 * 1024 * 1024);
     // The video provider permits source plus conversion output concurrently.
@@ -695,6 +697,25 @@ export class ExtractionService {
                 typeof progress === "number" && Number.isFinite(progress)
                   ? Math.max(0, Math.min(100, progress))
                   : null;
+          },
+        });
+      } else if (stored.asset.kind === "audio") {
+        const result = this.results.get(stored.extractionId)!.value;
+        const adapter = this.adapterFor(result.platform);
+        if (!adapter.downloadAudio)
+          throw new ServiceError(
+            409,
+            "audio_unavailable",
+            "Audio download is unavailable for this platform.",
+          );
+        file = await adapter.downloadAudio({
+          url: result.canonicalUrl,
+          asset: structuredClone(stored.asset),
+          outputDir: job.directory,
+          signal: job.controller.signal,
+          maxBytes: budget,
+          onProgress: (progress) => {
+            job.value.progress = progress;
           },
         });
       } else {

@@ -25,7 +25,12 @@ function hostAllowed(req: Request, publicOrigin?: string) {
 function requestOrigin(req: Request) {
   return `http://${req.headers.host}`;
 }
-const devOrigins = new Set(["http://127.0.0.1:5173", "http://localhost:5173"]);
+const devOrigins = new Set([
+  "http://127.0.0.1:5173",
+  "http://localhost:5173",
+  "http://127.0.0.1:5307",
+  "http://localhost:5307",
+]);
 
 export function createHttpApp(
   service: ExtractionService,
@@ -33,6 +38,7 @@ export function createHttpApp(
     webDir?: string;
     allowDevOrigins?: boolean;
     publicOrigin?: string;
+    resourceOrigin?: string;
     access?: { token: string; expiresAt?: number };
     deployment?: {
       platform: string;
@@ -192,6 +198,8 @@ export function createHttpApp(
           "image/gif": "gif",
           "video/mp4": "mp4",
           "video/webm": "webm",
+          "audio/mpeg": "mp3",
+          "audio/mp4": "m4a",
         } as Record<string, string>
       )[asset.mime] ?? "bin";
     res.setHeader("Content-Type", asset.mime);
@@ -253,7 +261,7 @@ export function createHttpApp(
   app.post("/mcp", async (req, res) => {
     const server = createMcpServer(
       service,
-      options.publicOrigin ?? requestOrigin(req),
+      options.publicOrigin ?? options.resourceOrigin ?? requestOrigin(req),
     );
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: undefined,

@@ -630,6 +630,44 @@ describe("shared HTTP and MCP service", () => {
       delivery: "image",
     });
   });
+  it("keeps the legacy MCP alias YouTube-only before a Substack provider fetch", async () => {
+    const extract = vi.fn(async () => {
+      throw new Error("fixture provider called");
+    });
+    const youtubeExtract = vi.fn(async () => fixture());
+    const { mcp } = await setup({
+      adapters: [
+        { ...youtubeAdapter, extract: youtubeExtract },
+        {
+          ...youtubeAdapter,
+          id: "substack",
+          identify: (url) => {
+            if (url !== "https://example.substack.com/p/post")
+              throw new Error("Unsupported URL");
+            return { canonicalUrl: url };
+          },
+          extract,
+        },
+      ],
+    });
+    const client = await mcp();
+    const url = "https://example.substack.com/p/post";
+    const legacy = await client.callTool({
+      name: "extract_youtube",
+      arguments: { url },
+    });
+    expect(legacy.isError).toBe(true);
+    expect(extract).not.toHaveBeenCalled();
+    await client.callTool({ name: "extract_media", arguments: { url } });
+    expect(extract).toHaveBeenCalledTimes(1);
+    const youtube = await client.callTool({
+      name: "extract_youtube",
+      arguments: { url: source },
+    });
+    expect(youtube.isError).not.toBe(true);
+    expect(youtube.structuredContent).toMatchObject({ platform: "youtube" });
+    expect(youtubeExtract).toHaveBeenCalledTimes(1);
+  });
   it("prepares downloads once and exposes job state, local video resource links and byte ranges through both adapters", async () => {
     const { service, request, mcp } = await setup();
     const extraction = await service.extract({ url: source });

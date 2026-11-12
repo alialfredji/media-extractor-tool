@@ -420,6 +420,245 @@ test("rejects unsupported URLs before a network extraction", async ({
   );
   expect(requests).toBe(0);
 });
+test("accepts only the verified custom Substack publication in the browser", async ({
+  page,
+}) => {
+  const result = fixture("post");
+  await setup(page, result);
+  let requests = 0;
+  await page.route("**/api/extractions", (route) => {
+    requests++;
+    return route.fulfill({ json: result });
+  });
+  await extract(page, "https://www.thebulwark.com/p/join-me-on-notes");
+  expect(requests).toBe(1);
+  await page
+    .getByLabel("Media URL", { exact: true })
+    .fill("https://evil.thebulwark.com/p/join-me-on-notes");
+  await page.getByRole("button", { name: "Extract", exact: true }).click();
+  await expect(page.getByLabel("Media URL", { exact: true })).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  expect(requests).toBe(1);
+});
+
+test("shows separate video and audio speech failures and retries the selected owner", async ({
+  page,
+}) => {
+  const consoleErrors: string[] = [];
+  page.on("console", (entry) => {
+    if (entry.type() === "error") consoleErrors.push(entry.text());
+  });
+  const result = fixture("post");
+  result.platform = "substack";
+  result.assets = [
+    {
+      id: "video-one",
+      kind: "video",
+      source: {
+        id: "video:1:4778846d-d0c9-49a1-9785-dfba2bd44e62",
+        owner: "root",
+      },
+      url: null,
+      width: null,
+      height: null,
+      alt: null,
+      mime: "video/mp4",
+      actions: ["download"],
+    },
+    {
+      id: "audio-one",
+      kind: "audio",
+      source: {
+        id: "audio:1:4778846d-d0c9-49a1-9785-dfba2bd44e62",
+        owner: "root",
+      },
+      url: null,
+      width: null,
+      height: null,
+      alt: null,
+      mime: "audio/mpeg",
+      actions: ["download"],
+    },
+  ];
+  const job = (assetId: string) =>
+    transcriptionSchema.parse({
+      id: `job-${assetId}`,
+      extractionId: result.id,
+      assetId,
+      state: "failed",
+      phase: "done",
+      captionState: "unavailable",
+      audioState: "failed",
+      method: "speech",
+      provider: "groq",
+      model: "whisper-large-v3-turbo",
+      language: null,
+      text: null,
+      segments: [],
+      completedChunks: 0,
+      totalChunks: 0,
+      reason: `${assetId} failed`,
+      errorCode: "provider_failed",
+      createdAt: new Date().toISOString(),
+      capturedAt: null,
+    });
+  result.mediaTranscripts = [job("video-one"), job("audio-one")];
+  await setup(page, result);
+  let retried = "";
+  await page.route("**/api/transcriptions", async (route) => {
+    retried = (route.request().postDataJSON() as { assetId: string }).assetId;
+    await route.fulfill({ json: job(retried) });
+  });
+  await page.route(`**/api/extractions/${result.id}`, (route) =>
+    route.fulfill({ json: result }),
+  );
+  await extract(page, "https://example.substack.com/p/mixed");
+  await expect(page.getByText("video-one failed")).toBeVisible();
+  await expect(page.getByText("audio-one failed")).toBeVisible();
+  await page.getByRole("button", { name: "Retry audio speech" }).click();
+  expect(retried).toBe("audio-one");
+  await page.route("**/api/transcriptions", (route) =>
+    route.fulfill({ status: 503, json: { error: "Provider unavailable." } }),
+  );
+  await page.getByRole("button", { name: "Retry audio speech" }).click();
+  await expect(page.getByRole("alert")).toContainText("Provider unavailable.");
+  for (const [width, theme] of [
+    [375, "dark"],
+    [1440, "light"],
+  ] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ colorScheme: theme });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.screenshot({
+      path: `data/verification/substack-mixed-speech-${width}.png`,
+      fullPage: true,
+    });
+  }
+  expect(consoleErrors).toEqual([
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+  ]);
+});
+for (const audioState of ["queued", "unavailable", "cancelled"] as const) {
+  test(`keeps video text out of selected ${audioState} audio`, async ({
+    page,
+  }) => {
+    const result = fixture("post", 0);
+    result.platform = "substack";
+    result.transcript = {
+      ...fixture().transcript,
+      text: "Video-only source words.",
+      segments: [],
+    };
+    result.assets = [
+      {
+        id: "video-one",
+        kind: "video",
+        source: { id: "video:1:one", owner: "root" },
+        url: null,
+        width: null,
+        height: null,
+        alt: null,
+        mime: "video/mp4",
+        actions: ["download"],
+      },
+      {
+        id: "audio-one",
+        kind: "audio",
+        source: { id: "audio:1:one", owner: "root" },
+        url: null,
+        width: null,
+        height: null,
+        alt: null,
+        mime: null,
+        actions: ["download"],
+      },
+    ];
+    const job = (
+      assetId: string,
+      state: typeof audioState | "complete",
+      text: string | null,
+    ) =>
+      transcriptionSchema.parse({
+        id: `job-${assetId}`,
+        extractionId: result.id,
+        assetId,
+        state,
+        phase: state === "queued" ? "queued" : "done",
+        captionState: "unavailable",
+        audioState: "available",
+        method: "speech",
+        provider: "groq",
+        model: "whisper-large-v3-turbo",
+        language: "en",
+        text,
+        segments: [],
+        completedChunks: 0,
+        totalChunks: 0,
+        reason: null,
+        errorCode: null,
+        createdAt: new Date().toISOString(),
+        capturedAt: null,
+      });
+    result.mediaTranscripts = [
+      job("video-one", "complete", "Video-only source words."),
+      job("audio-one", audioState, null),
+    ];
+    await setup(page, result);
+    await page.route(`**/api/extractions/${result.id}`, (route) =>
+      route.fulfill({ json: result }),
+    );
+    await extract(page, "https://example.substack.com/p/mixed");
+    await page.getByRole("button", { name: "Transcript", exact: true }).click();
+    await page.getByRole("button", { name: "Audio transcript" }).click();
+    await expect(
+      page.getByText("Video-only source words.", { exact: true }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Copy complete transcript" }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Download text" }),
+    ).toHaveCount(0);
+    if (audioState === "unavailable")
+      await page.screenshot({
+        path: "data/verification/substack-audio-provenance-unavailable.png",
+        fullPage: true,
+      });
+    await page.getByRole("button", { name: "Video transcript" }).click();
+    await page.getByRole("button", { name: "Transcript", exact: true }).click();
+    await expect(
+      page.getByText("Video-only source words.", { exact: true }),
+    ).toBeVisible();
+    if (audioState === "queued") return;
+    result.mediaTranscripts[1] = job(
+      "audio-one",
+      "complete",
+      "Audio-own words.",
+    );
+    await page.route("**/api/transcriptions**", (route) =>
+      route.fulfill({ json: result.mediaTranscripts![1] }),
+    );
+    await page.getByRole("button", { name: "Audio transcript" }).click();
+    await page
+      .getByRole("button", {
+        name: "Retry audio speech",
+      })
+      .click();
+    await page.getByRole("button", { name: "Transcript", exact: true }).click();
+    await expect(
+      page.getByText("Audio-own words.", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Video-only source words.", { exact: true }),
+    ).toHaveCount(0);
+  });
+}
 test("keeps successful metadata when the next extraction fails", async ({
   page,
 }) => {

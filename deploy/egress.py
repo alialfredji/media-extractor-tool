@@ -10,7 +10,10 @@ import time
 
 SLOTS = threading.BoundedSemaphore(32)
 PAGE = {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com",
-        "youtu.be", "youtube-nocookie.com", "www.youtube-nocookie.com"}
+        "youtu.be", "youtube-nocookie.com", "www.youtube-nocookie.com",
+        "substack.com", "www.thebulwark.com", "substackcdn.com",
+        "substack-post-media.s3.amazonaws.com",
+        "substack-post-media.s3.us-east-1.amazonaws.com", "stream.mux.com"}
 SUFFIXES = ("ytimg.com", "ggpht.com", "googleusercontent.com", "googlevideo.com")
 DENIED = tuple(ipaddress.ip_network(value) for value in (
     "0.0.0.0/8", "10.0.0.0/8", "100.64.0.0/10", "127.0.0.0/8", "169.254.0.0/16",
@@ -28,7 +31,7 @@ def public_address(value):
 
 def allowed(host):
     # Exact speech API only; no Groq suffix or manifest-controlled policy.
-    return host == "api.groq.com" or host in PAGE or host == "img.youtube.com" or any(
+    return host == "api.groq.com" or host in PAGE or host.endswith(".substack.com") or host == "img.youtube.com" or any(
         host == base or host.endswith("." + base) for base in SUFFIXES)
 
 

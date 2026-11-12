@@ -20,6 +20,12 @@ class EgressTests(unittest.TestCase):
         for host in ["youtube.com.evil.example", "evilgooglevideo.com", "127.0.0.1", "example.com"]:
             self.assertFalse(egress.allowed(host))
 
+    def test_reviewed_substack_page_and_media_destinations(self):
+        for host in ["substack.com", "example.substack.com", "www.thebulwark.com", "api.substack.com", "substackcdn.com", "substack-post-media.s3.amazonaws.com", "substack-post-media.s3.us-east-1.amazonaws.com", "stream.mux.com"]:
+            self.assertTrue(egress.allowed(host), host)
+        for host in ["thebulwark.com", "evil.thebulwark.com", "substack.com.evil.example", "evilsubstack.com", "stream.mux.com.evil.example", "s3.amazonaws.com", "127.0.0.1"]:
+            self.assertFalse(egress.allowed(host), host)
+
     def test_private_or_mixed_dns_rejected(self):
         for addresses in [["127.0.0.1"], ["10.0.0.1"], ["169.254.169.254"], ["8.8.8.8", "192.168.1.1"], ["100.64.0.1"]]:
             with patch.object(egress.socket, "getaddrinfo", return_value=[(2, 1, 6, "", (ip, 443)) for ip in addresses]):

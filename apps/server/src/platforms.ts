@@ -7,6 +7,15 @@ import {
   checkDependencies,
   acquireAudio,
 } from "@extractor/youtube";
+import {
+  identifySubstackUrl,
+  extractSubstack,
+  safeSubstackImageFetch,
+  downloadSubstackAudio,
+  downloadSubstackVideo,
+  acquireSubstackAudio,
+  checkSubstackDependencies,
+} from "@extractor/substack";
 
 /** Platform implementations own URL validation and all provider network access. */
 export interface PlatformAdapter {
@@ -24,6 +33,9 @@ export interface PlatformAdapter {
   audio?: (
     input: Parameters<typeof acquireAudio>[0] & { asset: Asset },
   ) => ReturnType<typeof acquireAudio>;
+  downloadAudio?: (
+    input: Parameters<typeof downloadSubstackAudio>[0],
+  ) => ReturnType<typeof downloadSubstackAudio>;
 }
 export const youtubeAdapter: PlatformAdapter = {
   id: "youtube",
@@ -34,8 +46,21 @@ export const youtubeAdapter: PlatformAdapter = {
   check: checkDependencies,
   audio: acquireAudio,
 };
+export const substackAdapter: PlatformAdapter = {
+  id: "substack",
+  identify: identifySubstackUrl,
+  extract: extractSubstack,
+  image: safeSubstackImageFetch,
+  video: downloadSubstackVideo,
+  check: checkSubstackDependencies,
+  audio: acquireSubstackAudio,
+  downloadAudio: downloadSubstackAudio,
+};
 // Add a platform here only when its bounded integration is implemented and tested.
-export const platformAdapters: readonly PlatformAdapter[] = [youtubeAdapter];
+export const platformAdapters: readonly PlatformAdapter[] = [
+  youtubeAdapter,
+  substackAdapter,
+];
 export function resolvePlatform(url: string, adapters = platformAdapters) {
   for (const adapter of adapters) {
     try {

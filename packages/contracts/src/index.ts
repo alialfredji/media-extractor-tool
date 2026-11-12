@@ -82,7 +82,7 @@ export const captionSchema = transcriptSchema.extend({
 });
 export const assetSchema = z.object({
   id: z.string(),
-  kind: z.enum(["thumbnail", "image", "video"]),
+  kind: z.enum(["thumbnail", "image", "video", "audio"]),
   source: z
     .object({
       id: z.string().min(1).max(512),
@@ -136,6 +136,16 @@ export const extractionSchema = z.object({
       title: z.string().nullable(),
     }),
   ),
+  links: z
+    .array(
+      z.object({
+        url: z.url(),
+        text: z.string().max(500),
+        source: z.enum(["article", "note"]),
+      }),
+    )
+    .max(100)
+    .optional(),
   diagnostics: z.object({
     extractorVersion: z.string(),
     sources: z.array(z.string()),
