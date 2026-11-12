@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import type { Extraction } from "@extractor/contracts";
 import { fixture } from "../../../packages/contracts/src/fixtures";
@@ -42,7 +43,7 @@ const original = (): Extraction => ({
 });
 const services: { service: ExtractionService; dir: string }[] = [];
 async function setup(downloadAudio: typeof substackAdapter.downloadAudio) {
-  const dir = await mkdtemp(resolve(".task-evidence", "substack-service-"));
+  const dir = await mkdtemp(resolve(tmpdir(), "substack-service-"));
   const service = new ExtractionService({
     dataDir: dir,
     adapters: [

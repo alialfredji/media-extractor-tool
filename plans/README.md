@@ -24,3 +24,5 @@ Full source copies are in `reference/`: incremental roadmap, original broader pl
 Browser history, bulk export, generic website fallback and additional platforms in the older broad plan remain later roadmap scope. Do not add them incidentally to a platform PR. Full historical requirements are preserved in reference/plan.md and reference/design.md.
 
 Plan bodies match GitHub issue bodies at handoff. Later edits must be kept in sync explicitly; no automatic synchronization is configured.
+
+- [Simple worktree previews](simple-worktree-previews.md): current on-request preview implementation, issue #24; supersedes controller preview directions.

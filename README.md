@@ -1,10 +1,10 @@
 # Media Extractor Tool
 
-A local media extraction tool for public social links. YouTube is the first supported platform: videos, Shorts, and Community posts. More platforms will be added individually through isolated GitHub issues and reviewed PRs. Inspect text and media and explicitly prepare downloads. The browser and MCP call the same service.
+A local media extraction tool for public social links. YouTube supports videos, Shorts, and Community posts; Substack supports public posts, Notes, and their available media. More platforms will be added individually through isolated GitHub issues and reviewed PRs. Inspect text and media and explicitly prepare downloads. The browser and MCP call the same service.
 
 The purpose is to give people and external AI tools usable source text, captions/transcripts, images and video. Consuming AI tools can summarize, create action plans, study writing style, repurpose content or use images as references. This tool handles extraction; those AI workflows happen outside it.
 
-Paste a link, then inspect the result card. Description, transcript and technical details expand on demand; the transcript switches between full text and timestamps. Choose 480p, 720p, 1080p or Best and click **Download MP4**: the file saves automatically when ready. **Download thumbnail** saves the source image alongside it. 720p is the browser default. Resolution follows the video's shorter edge, so a portrait 720p Short is up to 720 × 1280; smaller sources are never upscaled. The monochrome light/dark switch follows your system initially and remembers your choice. YouTube is the currently supported platform.
+Paste a link, then inspect the result card. Description, transcript and technical details expand on demand; the transcript switches between full text and timestamps. For YouTube videos, choose 480p, 720p, 1080p or Best and click **Download MP4**: the file saves automatically when ready. **Download thumbnail** saves the source image alongside it. 720p is the browser default. Resolution follows the video's shorter edge, so a portrait 720p Short is up to 720 × 1280; smaller sources are never upscaled. The monochrome light/dark switch follows your system initially and remembers your choice.
 
 ## Run
 
@@ -53,26 +53,21 @@ The root `tokens.css` and web semantic theme implement Hallmark's utilitarian Wo
 
 ## Temporary private preview
 
-`scripts/preview.ts` supplies an optional loopback gateway on port 4311 for the requested Cloudflare preview. It serves the production app from port 4310 behind an expiring, cryptographically random sign-in link and an HttpOnly/Secure/SameSite cookie. Unauthenticated API calls are rejected; the MCP endpoint remains local. The private link is stored only in ignored `data/preview-access.json`, never in source or normal console output. The gateway expires after 75 minutes, allowing a one-hour tunnel to start after local checks. It is not a replacement for durable multi-user authentication.
+Run `npm run preview -- up` when a preview is requested. It starts this worktree
+in development mode behind an authenticated Cloudflare Quick Tunnel, with its own
+ports and data and a 3-hour default expiry. Use `--mode build` explicitly for a
+production build. The private Hermes notification contains the fragment access
+link; ordinary output and PRs contain only the plain URL. HTTP, MCP, assets and HMR
+share the gateway protection. Never tunnel the API or Vite directly.
 
-For mac13 PR previews, the private ready notification supplies a direct access
-link. The browser removes its fragment and exchanges it for a Secure HttpOnly
-cookie; no password is required. Normal rebuilds preserve access until the
-existing absolute expiry; an agent renews the review window when needed.
-MCP clients retain Bearer authentication. PR comments contain only the plain URL.
-See [the runbook](docs/preview-review-loop.md) for the security and renewal details.
-Public comments and private ready delivery each default off until verified. Access
-links go only to the approved private Slack DM through the trusted redacting
-adapter; shared channels fail closed. Worker board completion is local transport
-only: trusted durable feedback verifies the exact checked PR SHA, and controller
-readiness separately verifies the public deployed SHA.
-
-The machine-specific Cloudflare controller handles DNS, connector verification, and the one-hour expiry. Do not tunnel ports 4310 or 5173 directly. A preview and Apple Reminder are delivery operations, not automatic actions performed by `npm start`.
+See [the preview runbook](docs/previews.md) for prerequisites, lifecycle commands,
+private delivery, multiple worktrees and recovery. Previews describe mutable
+worktrees; they are started on request, not by pushes, PR events or CI.
 
 Source provenance, automated/browser verification, and live provider outcomes are recorded in `docs/VERIFICATION.md` and the YouTube package notes. Results and jobs are ephemeral; see the server notes for retention and limits. Restarting loses in-memory records, and runtime files are not committed.
 
 ## Add a platform
 
-Start with [CONTRIBUTING.md](CONTRIBUTING.md). Each planned platform has its own GitHub issue; none of those issues imply working support. The registry in `apps/server/src/platforms.ts` currently enables only YouTube. HTTP and MCP dispatch through the same registry, and media reads/downloads use the adapter that created the extraction. The UI still includes YouTube-specific player behavior; a platform PR must adapt the result view where needed.
+Start with [CONTRIBUTING.md](CONTRIBUTING.md). Each planned platform has its own GitHub issue; none of those issues imply working support. The registry in `apps/server/src/platforms.ts` enables YouTube and Substack. HTTP and MCP dispatch through the same registry, and media reads/downloads use the adapter that created the extraction. The UI renders results by platform.
 
-See [the platform roadmap](docs/platform-roadmap.md) for source research and [the agent review contract](docs/platform-development.md) for ownership and acceptance requirements. The [private preview runbook](docs/preview-review-loop.md) describes the optional mac13 controller, authentication and human review gates. Deployment and notifications require explicit installation; `npm start` remains local.
+See [the platform roadmap](docs/platform-roadmap.md) for source research and [the agent review contract](docs/platform-development.md) for ownership and acceptance requirements. The [preview runbook](docs/previews.md) describes on-request previews, authentication and human review gates. `npm start` remains local.

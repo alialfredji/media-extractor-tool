@@ -1,3 +1,5 @@
+> Historical preview workflow: controller/enrollment instructions in this plan are superseded by [simple worktree previews](simple-worktree-previews.md). Other product scope remains historical planning, not implemented behavior.
+
 # Reliable preview feedback loop — PR 13 revision plan
 
 Status: planned, not implemented. Prepared 10 November 2026 against PR 13 head `f3852b3216c4033be4fe402063a7f5833914d21b`.

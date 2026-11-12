@@ -1,6 +1,6 @@
 """Trusted single-process private delivery adapter; never install into Hermes.
 
-Launch via controller.private_notify_command: dynamically resolve the Hermes
+Launch via configure_notify.py: dynamically resolve the Hermes
 runtime owner and use hermes_cli._launchers.runtime_command for this exact helper.
 The bridge uses isolated Python and the fixed existing Hermes installation.
 The full message arrives on stdin, never argv or a persistent message file.
