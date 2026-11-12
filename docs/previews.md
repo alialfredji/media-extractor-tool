@@ -32,14 +32,22 @@ Cloudflared ignores inherited named-tunnel configuration. Shared DNS, Caddy and
 Cloudflare services are untouched. This runs trusted worktree code on the host;
 it is not a sandbox for untrusted branches.
 
-## Private Hermes delivery
+## Approved Hermes delivery
 
 Set `PREVIEW_NOTIFY_CONFIG` to a private JSON file containing an argv array that
 runs `scripts/preview/notify.py` within the existing Hermes runtime. The helper
 uses Hermes environment loading, routing and redacted transcript mirroring; it
-does not implement a Slack client or invoke an LLM. Its default approved target
-is the existing private DM. Other destinations require explicit configuration and
-approval. No public channel is accepted.
+does not implement a Slack client or invoke an LLM.
+
+The destination policy lives in repository code:
+[configure_notify.py](../scripts/preview/configure_notify.py) pins new delivery to
+`slack:C0CGY0A8DV3`, and [notify.py](../scripts/preview/notify.py) validates exact
+targets before loading the Hermes environment. Ali explicitly authorized only
+this channel for protected preview access links and human-review requests. This
+does not authorize any other channel. The old exact DM, `slack:D0CB18KLQJ2`, remains
+accepted only for backwards-compatible explicit calls. `--approved-target` can
+narrow this policy; it cannot authorize another destination. This policy is
+enforced by the helpers, not just by a personal or repository skill.
 
 Use `python3 scripts/preview/configure_notify.py --hermes-root /absolute/hermes/root
 --output /absolute/private/notify.json` on the Hermes machine. It resolves the
@@ -47,12 +55,27 @@ installed runtime through `hermes --print-runtime-command`; it does not install 
 modify Hermes. On another Mac, explicitly configure the SSH route with
 `--ssh mac13 --remote-config /absolute/private/notify.json`. Read the script help for details.
 The message is passed only through stdin; credentials stay in Hermes configuration.
+Raw tool output/errors are suppressed and access fragments are redacted before
+transcript mirroring. Never copy a protected link into PRs, logs or other channels.
+
+[runtime.ts](../scripts/preview/runtime.ts) formats a short English notification:
+`Media Extractor — branch`, followed by a preview bullet using Slack's labeled
+link syntax `<url|Open preview>`, an expiry bullet, and note bullets. Expiry uses
+Europe/Stockholm local time, for example `13 Nov 2026 at 08:32 CET (Europe/Stockholm)`,
+with CET/CEST as appropriate and no seconds. No local worktree path is included.
+Supply concise multiline `--note` content describing what changed, known limits
+or blockers, and a specific test request with an expected result. Each nonempty
+line becomes a bullet; existing bullet markers are normalized. The formatter
+preserves note content; it does not establish that capabilities work or that
+blockers are resolved.
 
 `up` sends after public authenticated readiness and anonymous denial checks.
 `refresh` sends again; `refresh --notify-only` retries delivery without restarting.
-Serving and delivery status are separate. A timeout is uncertain: check the private
-conversation before retrying to avoid duplicates. There is no notification outbox.
-Transport receipts prove sending, not that the recipient opened the link.
+Serving and delivery status are separate. A timeout is uncertain: check the exact
+approved destination before retrying to avoid duplicates. There is no notification
+outbox. Transport receipts prove sending, not that the recipient opened the link,
+completed the requested test or accepted the change. Ask the reviewer to confirm
+access and report the test result; do not invent human feedback.
 
 ## Identity, refresh and expiry
 
@@ -60,7 +83,7 @@ Each canonical worktree path has independent ports, data, grant and URL under
 `~/.local/state/media-extractor-previews/<id>/` (0700 directories, 0600 files).
 Normal output contains the plain URL, private-link file path, source, mode, expiry
 and safe delivery metadata. Never print or commit `open-preview.txt`, cookies or
-private notification content. Open the private link once; its fragment is cleared
+protected notification content. Open the private link once; its fragment is cleared
 before exchange. MCP clients may use the private grant as Bearer authentication.
 
 Status reports current HEAD and dirty state. Dev previews are mutable. A requested

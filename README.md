@@ -56,12 +56,15 @@ The root `tokens.css` and web semantic theme implement Hallmark's utilitarian Wo
 Run `npm run preview -- up` when a preview is requested. It starts this worktree
 in development mode behind an authenticated Cloudflare Quick Tunnel, with its own
 ports and data and a 3-hour default expiry. Use `--mode build` explicitly for a
-production build. The private Hermes notification contains the fragment access
-link; ordinary output and PRs contain only the plain URL. HTTP, MCP, assets and HMR
+production build. Repository notification helpers pin Hermes delivery of the
+protected fragment access link and review request to the exact approved channel
+`slack:C0CGY0A8DV3`; this grants no permission for other channels. The old exact DM
+is retained only for backwards-compatible explicit calls. Ordinary output and PRs
+contain only the plain URL. HTTP, MCP, assets and HMR
 share the gateway protection. Never tunnel the API or Vite directly.
 
 See [the preview runbook](docs/previews.md) for prerequisites, lifecycle commands,
-private delivery, multiple worktrees and recovery. Previews describe mutable
+approved delivery, message format, multiple worktrees and recovery. Previews describe mutable
 worktrees; they are started on request, not by pushes, PR events or CI.
 
 Source provenance, automated/browser verification, and live provider outcomes are recorded in `docs/VERIFICATION.md` and the YouTube package notes. Results and jobs are ephemeral; see the server notes for retention and limits. Restarting loses in-memory records, and runtime files are not committed.

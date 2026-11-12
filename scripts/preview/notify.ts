@@ -57,7 +57,8 @@ export async function notify(message: string) {
         finish({
           success,
           stage: success ? "sent" : "failed",
-          ...(success && /^slack:D[A-Z0-9]{8,}$/.test(result.target)
+          ...(success &&
+          ["slack:C0CGY0A8DV3", "slack:D0CB18KLQJ2"].includes(result.target)
             ? { target: result.target }
             : {}),
           ...(success && /^\d{10,16}\.\d{1,10}$/.test(result.message_id)

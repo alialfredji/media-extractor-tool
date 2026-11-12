@@ -18,6 +18,65 @@ class PrivateNotifyTests(unittest.TestCase):
         spec.loader.exec_module(module)
         return module
 
+    def test_exact_approved_channel_uses_native_loader_and_redacted_mirror(self):
+        adapter = self.adapter()
+        calls, mirrors = [], []
+        body = "Open preview: https://preview.example/#access=synthetic_channel_marker"
+        def mirror(platform, chat, text, thread):
+            mirrors.append(text)
+        tool = SimpleNamespace(_mirror_sent_message=mirror)
+        def send(args):
+            calls.append(args)
+            tool._mirror_sent_message("slack", "C0CGY0A8DV3", args["message"], None)
+            print(body)
+            logging.error(body)
+            return {"success": True, "message_id": "1730000000.123456"}
+        tool.send_message_tool = send
+        output = io.StringIO()
+        with patch.dict(sys.modules, {"tools": SimpleNamespace(send_message_tool=tool),
+                                      "hermes_cli": SimpleNamespace(),
+                                      "hermes_cli.send_cmd": SimpleNamespace(_load_hermes_env=lambda: calls.append("load"))}), contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+            receipt = adapter.send_private("slack:C0CGY0A8DV3", body)
+        self.assertEqual(calls, ["load", {"action": "send", "target": "slack:C0CGY0A8DV3", "message": body}])
+        self.assertEqual(mirrors, ["Open preview: https://preview.example/#access=[redacted]"])
+        self.assertEqual(output.getvalue(), "")
+        self.assertEqual(receipt, {"success": True, "target": "slack:C0CGY0A8DV3", "message_id": "1730000000.123456"})
+        self.assertIs(tool._mirror_sent_message, mirror)
+
+    def test_approved_override_cannot_authorize_other_targets_before_runtime_or_stdin(self):
+        adapter = self.adapter()
+        targets = ["slack:C0CGY0A8DV4", "slack:C0CGY0A8DV3:thread", "slack:C0CGY0A8DV3\n", "slack:D0CB18KLQJ3"]
+        for target in targets:
+            with self.subTest(target=target), patch.object(sys, "argv", ["notify.py", "--target", target, "--approved-target", target]), patch.object(sys, "stdin") as stdin, patch.dict(sys.modules, {"hermes_cli.send_cmd": SimpleNamespace(_load_hermes_env=lambda: self.fail("runtime loaded"))}), contextlib.redirect_stdout(io.StringIO()):
+                self.assertFalse(adapter.private_target(target, target))
+                self.assertFalse(adapter.send_private(target, "synthetic", approved=target)["success"])
+                self.assertEqual(adapter.main(), 1)
+                stdin.read.assert_not_called()
+
+    def test_channel_main_reads_message_only_from_stdin(self):
+        adapter = self.adapter()
+        body = "https://preview.example/#access=synthetic_stdin_marker"
+        output = io.StringIO()
+        with patch.object(sys, "argv", ["notify.py", "--target", "slack:C0CGY0A8DV3"]), patch.object(sys, "stdin", io.StringIO(body)), patch.object(adapter, "send_private", return_value={"success": True}) as send, contextlib.redirect_stdout(output):
+            self.assertEqual(adapter.main(), 0)
+        self.assertEqual(send.call_args.args, ("slack:C0CGY0A8DV3", body))
+        self.assertNotIn(body, output.getvalue())
+
+    def test_configure_send_preserves_runtime_bridge_and_pins_channel(self):
+        spec = importlib.util.spec_from_file_location("configure_notify", Path(__file__).with_name("configure_notify.py"))
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with patch.object(sys, "argv", ["configure_notify.py", "--send", "--hermes-root", str(Path(__file__).parent)]), patch.object(module.subprocess, "check_output", return_value=b'["/synthetic/python"]') as resolve, patch.object(module.os, "access", return_value=True), patch.object(module.os, "execv", side_effect=SystemExit) as execute:
+            with self.assertRaises(SystemExit):
+                module.main()
+        resolve.assert_called_once()
+        owner, argv = execute.call_args.args
+        self.assertEqual(owner, "/synthetic/python")
+        self.assertEqual(argv[:4], [owner, "-I", "-B", "-c"])
+        self.assertIn("runtime_command", argv[4])
+        self.assertEqual(argv[-3:], [str(Path(module.__file__).with_name("notify.py")), "--target", "slack:C0CGY0A8DV3"])
+        self.assertFalse(any("#access=" in arg for arg in argv))
+
     def test_production_path_uses_native_hermes_environment_loader_before_send(self):
         adapter = self.adapter()
         calls = []
