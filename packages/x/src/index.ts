@@ -349,8 +349,9 @@ export async function extractX(
           kind: "image",
           source: { id: sourceId, owner: "root" },
           url: coverUrl,
-          width: num(cover.original_img_width),
-          height: num(cover.original_img_height),
+          // Provider "original" dimensions may describe a different rendition.
+          width: null,
+          height: null,
           alt: null,
           mime: null,
           actions: ["preview", "download"],

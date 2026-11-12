@@ -4,6 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import sharp from "sharp";
+import { fetchBounded } from "@extractor/transport";
 import { fixture } from "../../../packages/contracts/src/fixtures";
 import {
   extractionSchema,
@@ -15,7 +17,133 @@ import { createHttpApp } from "./http";
 import { xAdapter } from "./platforms";
 import { speechConfig } from "./speech/config";
 
+vi.mock("@extractor/transport", () => ({ fetchBounded: vi.fn() }));
+
 describe("X service routing", () => {
+  it("reports unknown cover dimensions until the selected image bytes are measured", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "x-cover-"));
+    const postUrl = "https://x.com/i/status/123456789012345678";
+    const coverUrl = "https://pbs.twimg.com/media/article-cover.jpg";
+    const image = await sharp({
+      create: { width: 12, height: 5, channels: 3, background: "white" },
+    })
+      .jpeg()
+      .toBuffer();
+    vi.mocked(fetchBounded).mockImplementation(async (url) => {
+      if (url.toString().startsWith("https://cdn.syndication.twimg.com/"))
+        return {
+          bytes: Buffer.from("{}"),
+          mime: "application/json",
+          url: url.toString(),
+        };
+      if (url.toString().startsWith("https://api.fxtwitter.com/"))
+        return {
+          bytes: Buffer.from(
+            JSON.stringify({
+              code: 200,
+              tweet: {
+                id: "123456789012345678",
+                article: {
+                  id: "987654321012345678",
+                  title: "Cover dimensions",
+                  cover_media: {
+                    media_info: {
+                      original_img_url: coverUrl,
+                      original_img_width: 1570,
+                      original_img_height: 628,
+                    },
+                  },
+                },
+              },
+            }),
+          ),
+          mime: "application/json",
+          url: url.toString(),
+        };
+      if (url.toString() === coverUrl)
+        return { bytes: image, mime: "image/jpeg", url: coverUrl };
+      throw new Error(`Unexpected fixture URL: ${url}`);
+    });
+    const service = new ExtractionService({
+      dataDir: dir,
+      speech: speechConfig({ SPEECH_PROVIDER: "disabled" }),
+      adapters: [xAdapter],
+    });
+    await service.ready;
+    const server = createHttpApp(service).listen(0, "127.0.0.1");
+    await new Promise<void>((resolve, reject) => {
+      server.once("listening", resolve);
+      server.once("error", reject);
+    });
+    const origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+    const client = new Client({ name: "x-cover-fixture", version: "1.0.0" });
+    try {
+      await client.connect(
+        new StreamableHTTPClientTransport(new URL(origin + "/mcp")),
+      );
+      const response = await fetch(origin + "/api/extractions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: postUrl }),
+      });
+      expect(response.status).toBe(200);
+      const extraction = (await response.json()) as Extraction;
+      const cover = extraction.assets.find(
+        (asset) => asset.source?.id === "article:987654321012345678:cover",
+      );
+      expect(cover).toMatchObject({
+        kind: "image",
+        url: coverUrl,
+        width: null,
+        height: null,
+        actions: ["preview", "download"],
+      });
+      const mcp = await client.callTool({
+        name: "extract_media",
+        arguments: { url: postUrl },
+      });
+      expect((mcp.structuredContent as Extraction).assets[0]).toMatchObject({
+        source: { id: "article:987654321012345678:cover", owner: "root" },
+        width: null,
+        height: null,
+      });
+      const preview = await fetch(origin + "/api/assets/" + cover!.id);
+      expect(preview.status).toBe(200);
+      expect(Buffer.from(await preview.arrayBuffer())).toEqual(image);
+      const started = await client.callTool({
+        name: "download_asset",
+        arguments: { extractionId: extraction.id, assetId: cover!.id },
+      });
+      let job = started.structuredContent as Download;
+      for (let i = 0; i < 100 && job.state !== "completed"; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        job = (await (
+          await fetch(origin + "/api/downloads/" + job.id)
+        ).json()) as Download;
+      }
+      expect(job).toMatchObject({
+        state: "completed",
+        width: 12,
+        height: 5,
+        mime: "image/jpeg",
+      });
+      const retained = await fetch(origin + "/api/assets/" + job.fileAssetId);
+      const bytes = Buffer.from(await retained.arrayBuffer());
+      expect(bytes).toEqual(image);
+      expect(await sharp(bytes).metadata()).toMatchObject({
+        format: "jpeg",
+        width: 12,
+        height: 5,
+      });
+    } finally {
+      await client.close();
+      server.closeAllConnections();
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+      await service.close();
+      await rm(dir, { recursive: true, force: true });
+      vi.mocked(fetchBounded).mockReset();
+    }
+  });
   it("exposes unavailable public post failures without provider internals", () => {
     const error = Object.assign(new Error("X post unavailable (NOT_FOUND)."), {
       code: "content_unavailable",
