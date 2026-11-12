@@ -442,6 +442,31 @@ test("accepts only the verified custom Substack publication in the browser", asy
   );
   expect(requests).toBe(1);
 });
+test("labels publicly offered paid audio as a preview", async ({ page }) => {
+  const result = fixture("post");
+  result.platform = "substack";
+  result.assets = [
+    {
+      id: "preview-audio",
+      kind: "audio",
+      source: {
+        id: "audio:219474705:225045e8-2db5-4add-9e42-b2ab091bc740",
+        owner: "root",
+      },
+      url: "https://api.substack.com/api/v1/audio/upload/225045e8-2db5-4add-9e42-b2ab091bc740/src",
+      width: null,
+      height: null,
+      alt: "Public podcast preview audio",
+      mime: null,
+      actions: ["download"],
+    },
+  ];
+  await setup(page, result);
+  await extract(page, "https://substack.com/home/post/p-219474705");
+  await expect(
+    page.getByRole("button", { name: "Download public preview audio" }),
+  ).toBeVisible();
+});
 
 test("shows separate video and audio speech failures and retries the selected owner", async ({
   page,

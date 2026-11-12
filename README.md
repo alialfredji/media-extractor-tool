@@ -6,6 +6,8 @@ The purpose is to give people and external AI tools usable source text, captions
 
 Paste a link, then inspect the result card. Description, transcript and technical details expand on demand; the transcript switches between full text and timestamps. For YouTube videos, choose 480p, 720p, 1080p or Best and click **Download MP4**: the file saves automatically when ready. **Download thumbnail** saves the source image alongside it. 720p is the browser default. Resolution follows the video's shorter edge, so a portrait 720p Short is up to 720 × 1280; smaller sources are never upscaled. The monochrome light/dark switch follows your system initially and remembers your choice.
 
+For Substack, public `@writer/p-ID` and `/home/post/p-ID` links resolve to the publication article when the redirected post identity matches. Public Notes can expose a root video attachment; public podcast and native video assets remain separate selections. Source podcast captions appear only on the matching audio upload and a video explicitly linked as its source. External YouTube embeds remain links. Subscriber and paid posts expose only provider-public preview text, cover images, and audio explicitly flagged as a public preview and bound to that post. Restricted body, captions, and other media still require source access. A listed media asset still needs successful preparation before its bytes can be downloaded.
+
 ## Run
 
 Use Node 24 or 26 and npm 11. The required engine is declared in `package.json`; `.nvmrc` selects Node 24. Install yt-dlp, FFmpeg (including ffprobe), and gitleaks 8.30.1. Metadata extraction can run without video-download binaries; the health endpoint reports availability.

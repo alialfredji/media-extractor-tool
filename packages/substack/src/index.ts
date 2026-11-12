@@ -81,6 +81,22 @@ function htmlLinks(html: string, base: string) {
       });
     if (links.length >= 100) break;
   }
+  for (const m of html.matchAll(/<iframe\b[^>]*\bsrc="([^"]+)"/gi)) {
+    if (links.length >= 100) break;
+    const href = publicLink(m[1].replace(/&amp;/g, "&"), base);
+    if (!href) continue;
+    const url = new URL(href);
+    if (
+      ["www.youtube-nocookie.com", "www.youtube.com"].includes(url.hostname) &&
+      /^\/embed\/[A-Za-z0-9_-]{11}$/.test(url.pathname) &&
+      !links.some((link) => link.url === href)
+    )
+      links.push({
+        url: href,
+        text: "External YouTube embed",
+        source: "article",
+      });
+  }
   return links;
 }
 
@@ -214,6 +230,41 @@ export function parseSubstackPage(
             "An image attachment had an unsafe or unsupported source.",
           );
         }
+      } else if (a.type === "video") {
+        const upload = a.mediaUpload as Record<string, unknown> | undefined;
+        if (
+          typeof a.id === "string" &&
+          /^[0-9a-f-]{36}$/i.test(a.id) &&
+          a.comment_id === comment.id &&
+          a.media_upload_id === upload?.id &&
+          typeof upload?.id === "string" &&
+          /^[0-9a-f-]{36}$/i.test(upload.id) &&
+          upload.user_id === comment.user_id &&
+          upload.post_id === null &&
+          upload.media_type === "video" &&
+          upload.state === "transcoded"
+        ) {
+          const sourceId = `video:note:${id}:${upload.id}`;
+          result.assets.push({
+            id: sourceId,
+            kind: "video",
+            source: { id: sourceId, owner: "root" },
+            url: `https://api.substack.com/api/v1/video/upload/${upload.id}/src`,
+            width: typeof upload.width === "number" ? upload.width : null,
+            height: typeof upload.height === "number" ? upload.height : null,
+            alt: result.title,
+            mime: "video/mp4",
+            actions: ["download"],
+          });
+          if (
+            typeof upload.duration === "number" &&
+            Number.isFinite(upload.duration)
+          )
+            result.duration = upload.duration;
+        } else
+          result.diagnostics.partialFailures.push(
+            "A video attachment could not be bound to the public Note root.",
+          );
       } else
         result.diagnostics.partialFailures.push(
           "An attachment type is not yet resolved to accessible media.",
@@ -239,6 +290,79 @@ export function parseSubstackPage(
     identifySubstackUrl(post.canonical_url).canonicalUrl !== requested
   )
     throw new Error("Provider returned a different article identity.");
+  if (post.audience === "only_subscribers" || post.audience === "only_paid") {
+    if (
+      post.is_published !== true ||
+      post.is_geoblocked === true ||
+      typeof post.id !== "number" ||
+      typeof post.title !== "string"
+    )
+      throw new Error("Article preview is inaccessible without access.");
+    const result = baseExtraction(requested, String(post.id));
+    const byline = Array.isArray(post.publishedBylines)
+      ? (post.publishedBylines[0] as Record<string, unknown> | undefined)
+      : undefined;
+    result.title = post.title;
+    result.titleOrigin = "provider";
+    result.description =
+      typeof post.truncated_body_text === "string"
+        ? post.truncated_body_text.slice(0, 1_000_000)
+        : null;
+    result.author.name = typeof byline?.name === "string" ? byline.name : null;
+    result.publishedAt =
+      typeof post.post_date === "string" ? post.post_date : null;
+    result.counts.comments =
+      typeof post.comment_count === "number" ? post.comment_count : null;
+    if (typeof post.cover_image === "string") {
+      try {
+        validateSubstackImageUrl(post.cover_image);
+        result.assets.push({
+          id: "cover",
+          kind: "image",
+          source: { id: "cover", owner: "root" },
+          url: post.cover_image,
+          width: null,
+          height: null,
+          alt: post.title,
+          mime: null,
+          actions: ["preview", "download"],
+        });
+      } catch {
+        result.diagnostics.partialFailures.push(
+          "Public preview cover image had an unsupported source.",
+        );
+      }
+    }
+    const upload = post.podcastUpload as Record<string, unknown> | null;
+    if (
+      upload?.is_free_preview === true &&
+      typeof upload.id === "string" &&
+      /^[0-9a-f-]{36}$/i.test(upload.id) &&
+      upload.post_id === post.id &&
+      post.podcast_url ===
+        `https://api.substack.com/api/v1/audio/upload/${upload.id}/src`
+    ) {
+      const id = `audio:${post.id}:${upload.id}`;
+      result.assets.push({
+        id,
+        kind: "audio",
+        source: { id, owner: "root" },
+        url: post.podcast_url,
+        width: null,
+        height: null,
+        alt: "Public podcast preview audio",
+        mime: null,
+        actions: ["download"],
+      });
+    }
+    result.diagnostics.warnings.push(
+      "Only the publicly exposed article preview is represented.",
+    );
+    result.diagnostics.partialFailures.push(
+      "Full article and restricted media require source access.",
+    );
+    return result;
+  }
   const article = parsePublicArticle(html);
   const result = baseExtraction(requested, article.id);
   result.title = article.title;
@@ -379,13 +503,20 @@ export function validateSubstackImageUrl(value: string): URL {
       "substack-post-media.s3.amazonaws.com",
       "substack-post-media.s3.us-east-1.amazonaws.com",
     ].includes(host) && url.pathname.startsWith("/public/images/");
+  const podcastThumbnail =
+    host === "substack-video.s3.amazonaws.com" &&
+    /^\/video_upload\/post\/[1-9][0-9]*\/[0-9a-f-]{36}\/transcoded-[0-9]+\.png$/i.test(
+      url.pathname,
+    ) &&
+    !url.search &&
+    !url.hash;
   let transformed = false;
   if (host === "substackcdn.com" && url.pathname.startsWith("/image/fetch/")) {
     let decoded = url.pathname;
     for (let pass = 0; pass < 3 && decoded.includes("%"); pass++)
       decoded = decodeURIComponent(decoded);
     const match =
-      /^\/image\/fetch\/(?:[A-Za-z0-9_,.-]+\/)+(https?:\/\/[^?#]+)$/i.exec(
+      /^\/image\/fetch\/(?:[A-Za-z0-9_,.:!$-]+\/)+(https?:\/\/[^?#]+)$/i.exec(
         decoded,
       );
     const origins = decoded.match(/https?:\/\//gi) ?? [];
@@ -409,9 +540,92 @@ export function validateSubstackImageUrl(value: string): URL {
         !source.port;
     }
   }
-  if (!direct && !transformed)
+  if (!direct && !podcastThumbnail && !transformed)
     throw new Error("Unexpected image host or path.");
   return url;
+}
+
+export function validateSubstackCaptionUrl(
+  value: string,
+  postId: string,
+  uploadId: string,
+  language = "en",
+): URL {
+  const url = new URL(value);
+  if (
+    url.protocol !== "https:" ||
+    url.hostname !== "substackcdn.com" ||
+    url.username ||
+    url.password ||
+    url.port ||
+    url.hash ||
+    !/^[1-9][0-9]*$/.test(postId) ||
+    !/^[0-9a-f-]{36}$/i.test(uploadId) ||
+    !/^[a-z]{2}$/.test(language) ||
+    url.pathname !==
+      `/video_upload/post/${postId}/${uploadId}/${url.pathname.split("/")[5]}/${language}.vtt` ||
+    !/^[0-9]+$/.test(url.pathname.split("/")[5] ?? "")
+  )
+    throw new Error("Unsupported source caption URL.");
+  const keys = [...url.searchParams.keys()].sort();
+  if (
+    keys.join(",") !== "Expires,Key-Pair-Id,Signature" ||
+    !/^[0-9]+$/.test(url.searchParams.get("Expires") ?? "") ||
+    !url.searchParams.get("Key-Pair-Id") ||
+    !url.searchParams.get("Signature")
+  )
+    throw new Error("Unsupported source caption signature.");
+  return url;
+}
+
+function parseSourceVtt(value: string, language: string): Asset["captions"] {
+  if (!/^\uFEFF?WEBVTT(?:\s|$)/.test(value))
+    throw new Error("Invalid source captions.");
+  const time = (stamp: string) => {
+    const match = /^(?:(\d{2}):)?(\d{2}):(\d{2})\.(\d{3})$/.exec(stamp);
+    if (!match) throw new Error("Invalid caption timestamp.");
+    return (
+      Number(match[1] ?? 0) * 3600 +
+      Number(match[2]) * 60 +
+      Number(match[3]) +
+      Number(match[4]) / 1000
+    );
+  };
+  const segments: { start: number; duration: number; text: string }[] = [];
+  for (const block of value
+    .replace(/\r\n/g, "\n")
+    .split(/\n\s*\n/)
+    .slice(1)) {
+    const lines = block.trim().split("\n");
+    const index = lines.findIndex((line) => line.includes("-->"));
+    if (index < 0) continue;
+    const match = /^(\S+)\s+-->\s+(\S+)/.exec(lines[index]);
+    if (!match) throw new Error("Invalid caption cue.");
+    const start = time(match[1]);
+    const end = time(match[2]);
+    const text = cleanText(lines.slice(index + 1).join(" "));
+    if (!Number.isFinite(start) || end <= start || end > 4 * 3600)
+      throw new Error("Invalid caption duration.");
+    if (text)
+      segments.push({
+        start,
+        duration: Math.round((end - start) * 1000) / 1000,
+        text,
+      });
+    if (segments.length > 20_000) throw new Error("Too many source captions.");
+  }
+  const text = segments.map((segment) => segment.text).join(" ");
+  if (!text || text.length > 1_000_000)
+    throw new Error("Source captions were empty or too large.");
+  return {
+    state: "available",
+    reason: null,
+    language,
+    label: "Substack source captions",
+    autogenerated: true,
+    text,
+    segments,
+  };
 }
 
 export async function safeSubstackImageFetch(
@@ -444,7 +658,11 @@ export async function safeSubstackImageFetch(
     gif: "image/gif",
     avif: "image/avif",
   };
-  if (formats[metadata.format ?? ""] !== response.mime)
+  const avifInHeif =
+    response.mime === "image/avif" &&
+    metadata.format === "heif" &&
+    metadata.compression === "av1";
+  if (formats[metadata.format ?? ""] !== response.mime && !avifInHeif)
     throw new Error("Image signature does not match MIME.");
   return {
     bytes: response.bytes,
@@ -516,12 +734,22 @@ export async function acquireSubstackAudio(options: {
   const match = new RegExp(`^${kind}:([0-9]+):([0-9a-f-]{36})$`, "i").exec(
     options.asset.source?.id ?? "",
   );
+  const noteMatch =
+    kind === "video"
+      ? /^video:note:([0-9]+):([0-9a-f-]{36})$/i.exec(
+          options.asset.source?.id ?? "",
+        )
+      : null;
+  const noteId =
+    /^https:\/\/substack\.com\/@[a-z0-9_-]+\/note\/c-([0-9]+)$/i.exec(
+      options.url,
+    )?.[1];
   if (
-    !match ||
+    (match ? !!noteId : !noteMatch || noteMatch[1] !== noteId) ||
     !["audio", "video"].includes(kind) ||
     options.asset.source?.owner !== "root" ||
     options.asset.url !==
-      `https://api.substack.com/api/v1/${kind}/upload/${match[2]}/src`
+      `https://api.substack.com/api/v1/${kind}/upload/${(match ?? noteMatch)![2]}/src`
   )
     throw new Error("Selected media identity is invalid.");
   if (!Number.isSafeInteger(options.maxBytes) || options.maxBytes < 1)
@@ -736,7 +964,88 @@ export async function extractSubstack(
   });
   if (!response.mime.includes("text/html"))
     throw new Error("Unexpected Substack page response type.");
-  return parseSubstackPage(response.bytes.toString("utf8"), requested);
+  const resolved = identifySubstackUrl(response.url).canonicalUrl;
+  const html = response.bytes.toString("utf8");
+  const result = parseSubstackPage(html, resolved);
+  if (requested !== resolved) {
+    const aliasId = /\/(?:p-|post\/p-)([1-9][0-9]*)$/.exec(requested)?.[1];
+    if (!aliasId || result.objectId !== aliasId)
+      throw new Error(
+        "Redirected article identity did not match the requested post.",
+      );
+  }
+  const post = preload(html).post as Record<string, unknown> | undefined;
+  if (post?.audience === "everyone") {
+    const upload = post.podcastUpload as Record<string, unknown> | null;
+    const transcription = upload?.transcription as Record<
+      string,
+      unknown
+    > | null;
+    const caption = Array.isArray(transcription?.signed_captions)
+      ? (transcription.signed_captions as Record<string, unknown>[]).find(
+          (item) =>
+            item?.original === true && item.language === transcription.language,
+        )
+      : undefined;
+    if (
+      typeof upload?.id === "string" &&
+      transcription?.status === "transcribed" &&
+      transcription.media_upload_id === upload.id &&
+      typeof transcription.language === "string" &&
+      /^[a-z]{2}$/.test(transcription.language) &&
+      typeof caption?.url === "string" &&
+      result.assets.some(
+        (asset) => asset.source?.id === `audio:${result.objectId}:${upload.id}`,
+      )
+    ) {
+      try {
+        const language = transcription.language;
+        const uploadId = upload.id;
+        const captionUrl = validateSubstackCaptionUrl(
+          caption.url,
+          result.objectId,
+          uploadId,
+          language,
+        );
+        const source = await fetchBounded(captionUrl.href, {
+          validateUrl: (value) =>
+            validateSubstackCaptionUrl(
+              value,
+              result.objectId,
+              uploadId,
+              language,
+            ),
+          signal: options.signal,
+          maxBytes: 1_000_000,
+        });
+        if (
+          ![
+            "text/vtt",
+            "text/plain",
+            "application/octet-stream",
+            "binary/octet-stream",
+          ].includes(source.mime)
+        )
+          throw new Error("Unexpected source caption type.");
+        const parsed = parseSourceVtt(source.bytes.toString("utf8"), language);
+        for (const asset of result.assets) {
+          const ownAudio =
+            asset.source?.id === `audio:${result.objectId}:${upload.id}`;
+          const derivedVideo =
+            typeof upload.src_media_upload_id === "string" &&
+            asset.source?.id ===
+              `video:${result.objectId}:${upload.src_media_upload_id}`;
+          if (ownAudio || derivedVideo)
+            asset.captions = structuredClone(parsed);
+        }
+      } catch {
+        result.diagnostics.partialFailures.push(
+          "Source captions could not be retrieved or validated.",
+        );
+      }
+    }
+  }
+  return result;
 }
 
 export interface PublicArticle {

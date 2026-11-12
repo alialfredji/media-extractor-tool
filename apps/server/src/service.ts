@@ -46,7 +46,10 @@ export class ServiceError extends Error {
   }
 }
 
-export function publicError(error: unknown): ServiceError {
+export function publicError(
+  error: unknown,
+  context?: { platform: string; kind: string },
+): ServiceError {
   if (error instanceof ServiceError) return error;
   if (error instanceof SpeechError)
     return new ServiceError(
@@ -62,6 +65,18 @@ export function publicError(error: unknown): ServiceError {
     );
   const detail = error instanceof Error ? error.message : "";
   // Only fixed public copy crosses this boundary, never subprocess stderr or URLs.
+  if (
+    context?.platform === "substack" &&
+    context.kind === "video" &&
+    /size limit|byte limit|byte budget|exceeds.*limit|too large|transfer limit/i.test(
+      detail,
+    )
+  )
+    return new ServiceError(
+      413,
+      "download_too_large",
+      "This Substack video exceeds the download size limit. A lower quality is unavailable for this source.",
+    );
   const failures: Array<[RegExp, number, string, string]> = [
     [
       /HTTP (?:Error )?403|YouTube denied/i,
@@ -783,7 +798,16 @@ export class ExtractionService {
       job.value.state = job.controller.signal.aborted ? "cancelled" : "failed";
       job.value.error = job.controller.signal.aborted
         ? null
-        : publicError(error).message;
+        : publicError(
+            error,
+            stored
+              ? {
+                  platform:
+                    this.results.get(stored.extractionId)?.value.platform ?? "",
+                  kind: stored.asset.kind,
+                }
+              : undefined,
+          ).message;
       job.value.progress = null;
     } finally {
       clearTimeout(timeout);

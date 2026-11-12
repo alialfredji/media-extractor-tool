@@ -11,7 +11,8 @@ import time
 SLOTS = threading.BoundedSemaphore(32)
 PAGE = {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com",
         "youtu.be", "youtube-nocookie.com", "www.youtube-nocookie.com",
-        "substack.com", "www.thebulwark.com", "substackcdn.com",
+        "substack.com", "www.thebulwark.com", "www.lennysnewsletter.com", "substackcdn.com",
+        "substack-video.s3.amazonaws.com",
         "substack-post-media.s3.amazonaws.com",
         "substack-post-media.s3.us-east-1.amazonaws.com", "stream.mux.com"}
 SUFFIXES = ("ytimg.com", "ggpht.com", "googleusercontent.com", "googlevideo.com")

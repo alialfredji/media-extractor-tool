@@ -792,13 +792,21 @@ function ContentResult({
                     extractionId={result.id}
                     job={jobs[audio.id]}
                     onJob={onJob}
-                    label="Download audio"
+                    label={
+                      audio.alt === "Public podcast preview audio"
+                        ? "Download public preview audio"
+                        : "Download audio"
+                    }
                   />
                   {jobs[audio.id]?.fileAssetId && (
                     <audio
                       controls
                       src={assetUrl(jobs[audio.id].fileAssetId!)}
-                      aria-label="Podcast audio"
+                      aria-label={
+                        audio.alt === "Public podcast preview audio"
+                          ? "Public podcast preview audio"
+                          : "Podcast audio"
+                      }
                     />
                   )}
                 </div>

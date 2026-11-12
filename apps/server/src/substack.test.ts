@@ -4,11 +4,13 @@ import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import type { Extraction } from "@extractor/contracts";
 import { fixture } from "../../../packages/contracts/src/fixtures";
-import { ExtractionService } from "./service";
+import { ExtractionService, publicError } from "./service";
 import { substackAdapter } from "./platforms";
 import { createHttpApp } from "./http";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { speechConfig } from "./speech/config";
+import { parseSubstackPage } from "../../../packages/substack/src/index";
 
 const url = "https://example.substack.com/p/episode";
 const source = "audio:1:4778846d-d0c9-49a1-9785-dfba2bd44e62";
@@ -42,18 +44,25 @@ const original = (): Extraction => ({
   },
 });
 const services: { service: ExtractionService; dir: string }[] = [];
-async function setup(downloadAudio: typeof substackAdapter.downloadAudio) {
+async function setup(
+  downloadAudio: typeof substackAdapter.downloadAudio,
+  extract = async () => original(),
+  image = substackAdapter.image,
+  identify: typeof substackAdapter.identify = () => ({ canonicalUrl: url }),
+) {
   const dir = await mkdtemp(resolve(tmpdir(), "substack-service-"));
   const service = new ExtractionService({
     dataDir: dir,
     adapters: [
       {
         ...substackAdapter,
-        identify: () => ({ canonicalUrl: url }),
-        extract: async () => original(),
+        identify,
+        extract,
         downloadAudio,
+        image,
       },
     ],
+    speech: speechConfig({ SPEECH_PROVIDER: "disabled" }),
   });
   await service.ready;
   services.push({ service, dir });
@@ -75,6 +84,268 @@ async function settled(service: ExtractionService, id: string) {
 }
 
 describe("selected audio service routing", () => {
+  it("projects only paid preview audio through service, HTTP and MCP", async () => {
+    const input = "https://substack.com/home/post/p-219474705";
+    const canonical = "https://www.lennysnewsletter.com/p/preview-episode";
+    const upload = "225045e8-2db5-4add-9e42-b2ab091bc740";
+    const post = {
+      id: 219474705,
+      title: "Preview episode",
+      canonical_url: canonical,
+      audience: "only_paid",
+      is_published: true,
+      truncated_body_text: "Public teaser",
+      body_html: "Restricted body",
+      podcast_url: `https://api.substack.com/api/v1/audio/upload/${upload}/src`,
+      podcastUpload: { id: upload, post_id: 219474705, is_free_preview: true },
+    };
+    const html = `<script id="preloads-json">${JSON.stringify({ post, pub: { custom_domain: "www.lennysnewsletter.com", subdomain: "lenny" } })}</script>`;
+    const extract = async () => ({
+      ...parseSubstackPage(html, canonical),
+      submittedUrl: input,
+    });
+    const service = await setup(
+      async () => {
+        throw new Error("Fixture has no bytes");
+      },
+      extract,
+      substackAdapter.image,
+      substackAdapter.identify,
+    );
+    const server = createHttpApp(service).listen(0, "127.0.0.1");
+    await new Promise<void>((ok) => server.once("listening", ok));
+    const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+    const client = new Client({
+      name: "paid-preview-projection",
+      version: "1",
+    });
+    try {
+      const serviceValue = await service.extract({ url: input });
+      const response = await fetch(`${base}/api/extractions`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ url: input }),
+      });
+      expect(response.status).toBe(200);
+      const http = await response.json();
+      await client.connect(
+        new StreamableHTTPClientTransport(new URL(`${base}/mcp`)),
+      );
+      const mcp = await client.callTool({
+        name: "extract_media",
+        arguments: { url: input },
+      });
+      for (const value of [
+        serviceValue,
+        http,
+        mcp.structuredContent,
+      ] as Extraction[]) {
+        expect(value.description).toBe("Public teaser");
+        expect(value.assets.filter((asset) => asset.kind !== "image")).toEqual([
+          expect.objectContaining({
+            kind: "audio",
+            alt: "Public podcast preview audio",
+            actions: ["download"],
+          }),
+        ]);
+        expect(JSON.stringify(value)).not.toContain("Restricted body");
+        expect(value.transcript.state).not.toBe("available");
+      }
+    } finally {
+      await client.close();
+      await new Promise<void>((ok) => server.close(() => ok()));
+    }
+  });
+  it("does not advise an unavailable lower quality for an oversized Substack video", () => {
+    const error = publicError(new Error("Response exceeds size limit."), {
+      platform: "substack",
+      kind: "video",
+    });
+    expect(error.status).toBe(413);
+    expect(error.code).toBe("download_too_large");
+    expect(error.message).toMatch(/Substack.*size limit/i);
+    expect(error.message).not.toMatch(/try a lower quality/i);
+  });
+  it.each([
+    ["https://substack.com/@adrianmacovei/p-224564562", "224564562"],
+    ["https://substack.com/home/post/p-224221477", "224221477"],
+  ])("routes article alias %s through HTTP and MCP", async (alias, id) => {
+    const extract = vi.fn(async () => {
+      const value = original();
+      value.submittedUrl = alias;
+      value.canonicalUrl = "https://example.substack.com/p/episode";
+      value.objectId = id;
+      value.assets = [];
+      return value;
+    });
+    const service = await setup(
+      async () => {
+        throw new Error("No download expected");
+      },
+      extract,
+      substackAdapter.image,
+      substackAdapter.identify,
+    );
+    const server = createHttpApp(service).listen(0, "127.0.0.1");
+    await new Promise<void>((ok) => server.once("listening", ok));
+    const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+    const client = new Client({ name: "substack-alias-test", version: "1" });
+    try {
+      const response = await fetch(`${base}/api/extractions`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ url: alias }),
+      });
+      expect(response.status).toBe(200);
+      expect(await response.json()).toMatchObject({
+        platform: "substack",
+        objectId: id,
+      });
+      await client.connect(
+        new StreamableHTTPClientTransport(new URL(`${base}/mcp`)),
+      );
+      const mcp = await client.callTool({
+        name: "extract_media",
+        arguments: { url: alias },
+      });
+      expect(mcp.structuredContent).toMatchObject({
+        platform: "substack",
+        objectId: id,
+      });
+      expect(extract).toHaveBeenCalledTimes(2);
+    } finally {
+      await client.close();
+      await new Promise<void>((ok) => server.close(() => ok()));
+    }
+  });
+  it("serves a verified AVIF cover with its actual filename extension", async () => {
+    const bytes = Buffer.from("AVIF fixture bytes");
+    const service = await setup(
+      async () => {
+        throw new Error("No media download expected");
+      },
+      async () => {
+        const value = original();
+        value.assets = [
+          {
+            id: "cover",
+            kind: "image",
+            source: { id: "cover", owner: "root" },
+            url: "https://substack-post-media.s3.amazonaws.com/public/images/cover.avif",
+            width: null,
+            height: null,
+            alt: null,
+            mime: null,
+            actions: ["preview", "download"],
+          },
+        ];
+        return value;
+      },
+      async () => ({ bytes, mime: "image/avif", width: 2, height: 2 }),
+    );
+    const server = createHttpApp(service).listen(0, "127.0.0.1");
+    await new Promise<void>((ok) => server.once("listening", ok));
+    try {
+      const value = await service.extract({ url });
+      const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+      const response = await fetch(
+        `${base}/api/assets/${value.assets[0].id}?mode=download`,
+      );
+      expect(response.status).toBe(200);
+      expect(response.headers.get("content-type")).toContain("image/avif");
+      expect(response.headers.get("content-disposition")).toMatch(/\.avif"/);
+      expect(Buffer.from(await response.arrayBuffer())).toEqual(bytes);
+    } finally {
+      await new Promise<void>((ok) => server.close(() => ok()));
+    }
+  });
+  it("keeps source captions on their assets and exports timed cues over HTTP and MCP", async () => {
+    const caption = (text: string) => ({
+      state: "available" as const,
+      reason: null,
+      language: "en",
+      label: "Source captions",
+      autogenerated: true,
+      text,
+      segments: [{ start: 0.1, duration: 1.1, text }],
+    });
+    const service = await setup(
+      async () => {
+        throw new Error("Captions should not acquire speech audio");
+      },
+      async () => {
+        const value = original();
+        value.assets[0].captions = caption("Audio-owned words.");
+        value.assets.push({
+          id: "video:1:0a4a2154-16c9-47e5-9c64-10464632242e",
+          kind: "video",
+          source: {
+            id: "video:1:0a4a2154-16c9-47e5-9c64-10464632242e",
+            owner: "root",
+          },
+          url: "https://api.substack.com/api/v1/video/upload/0a4a2154-16c9-47e5-9c64-10464632242e/src",
+          width: null,
+          height: null,
+          alt: null,
+          mime: "video/mp4",
+          actions: ["download"],
+          captions: caption("Video-owned words."),
+        });
+        return value;
+      },
+    );
+    const value = await service.extract({ url });
+    expect(
+      value.mediaTranscripts?.map((job) => ({
+        assetId: job.assetId,
+        text: job.text,
+        method: job.method,
+      })),
+    ).toEqual(
+      value.assets.map((asset, i) => ({
+        assetId: asset.id,
+        text: i === 0 ? "Audio-owned words." : "Video-owned words.",
+        method: "captions",
+      })),
+    );
+    const server = createHttpApp(service).listen(0, "127.0.0.1");
+    await new Promise<void>((ok) => server.once("listening", ok));
+    const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+    const client = new Client({
+      name: "substack-caption-owner-test",
+      version: "1",
+    });
+    try {
+      await client.connect(
+        new StreamableHTTPClientTransport(new URL(base + "/mcp")),
+      );
+      for (const [index, job] of (value.mediaTranscripts ?? []).entries()) {
+        const response = await fetch(
+          `${base}/api/transcriptions/${job.id}/export?format=srt`,
+        );
+        expect(response.status).toBe(200);
+        const srt = await response.text();
+        expect(srt).toContain(
+          index === 0 ? "Audio-owned words." : "Video-owned words.",
+        );
+        expect(srt).not.toContain(
+          index === 0 ? "Video-owned words." : "Audio-owned words.",
+        );
+        const mcp = await client.callTool({
+          name: "get_transcription",
+          arguments: { id: job.id },
+        });
+        expect(mcp.structuredContent).toMatchObject({
+          assetId: job.assetId,
+          method: "captions",
+          text: job.text,
+        });
+      }
+    } finally {
+      await client.close();
+      await new Promise<void>((ok) => server.close(() => ok()));
+    }
+  });
   it.each([
     ["audio/mpeg", "mp3"],
     ["audio/mp4", "m4a"],

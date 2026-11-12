@@ -21,9 +21,9 @@ class EgressTests(unittest.TestCase):
             self.assertFalse(egress.allowed(host))
 
     def test_reviewed_substack_page_and_media_destinations(self):
-        for host in ["substack.com", "example.substack.com", "www.thebulwark.com", "api.substack.com", "substackcdn.com", "substack-post-media.s3.amazonaws.com", "substack-post-media.s3.us-east-1.amazonaws.com", "stream.mux.com"]:
+        for host in ["substack.com", "example.substack.com", "www.thebulwark.com", "www.lennysnewsletter.com", "api.substack.com", "substackcdn.com", "substack-post-media.s3.amazonaws.com", "substack-post-media.s3.us-east-1.amazonaws.com", "substack-video.s3.amazonaws.com", "stream.mux.com"]:
             self.assertTrue(egress.allowed(host), host)
-        for host in ["thebulwark.com", "evil.thebulwark.com", "substack.com.evil.example", "evilsubstack.com", "stream.mux.com.evil.example", "s3.amazonaws.com", "127.0.0.1"]:
+        for host in ["thebulwark.com", "evil.thebulwark.com", "lennysnewsletter.com", "evil.lennysnewsletter.com", "substack.com.evil.example", "evilsubstack.com", "stream.mux.com.evil.example", "substack-video.s3.amazonaws.com.evil.example", "s3.amazonaws.com", "127.0.0.1"]:
             self.assertFalse(egress.allowed(host), host)
 
     def test_private_or_mixed_dns_rejected(self):
