@@ -124,6 +124,23 @@ export const extractionSchema = z.object({
     approximate: z.boolean(),
   }),
   assets: z.array(assetSchema),
+  document: z
+    .object({
+      totalPages: z.number().int().min(1).max(10000),
+      capturedPages: z.number().int().min(0).max(100),
+      truncated: z.boolean(),
+      reason: z.string().max(200).nullable(),
+      pages: z
+        .array(
+          z.object({
+            position: z.number().int().min(1).max(10000),
+            text: z.string().max(100000).nullable(),
+            imageAssetId: z.string().nullable(),
+          }),
+        )
+        .max(100),
+    })
+    .optional(),
   transcript: transcriptSchema,
   mediaTranscripts: z.array(transcriptionSchema).optional(),
   chapters: z.array(

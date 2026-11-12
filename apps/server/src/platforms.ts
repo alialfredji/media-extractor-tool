@@ -7,6 +7,14 @@ import {
   checkDependencies,
   acquireAudio,
 } from "@extractor/youtube";
+import {
+  identifyLinkedInUrl,
+  extractLinkedIn,
+  safeLinkedInImageFetch,
+  downloadLinkedInVideo,
+  checkLinkedInDependencies,
+  acquireLinkedInAudio,
+} from "@extractor/linkedin";
 
 /** Platform implementations own URL validation and all provider network access. */
 export interface PlatformAdapter {
@@ -35,7 +43,19 @@ export const youtubeAdapter: PlatformAdapter = {
   audio: acquireAudio,
 };
 // Add a platform here only when its bounded integration is implemented and tested.
-export const platformAdapters: readonly PlatformAdapter[] = [youtubeAdapter];
+export const linkedinAdapter: PlatformAdapter = {
+  id: "linkedin",
+  identify: identifyLinkedInUrl,
+  extract: extractLinkedIn,
+  image: safeLinkedInImageFetch,
+  video: downloadLinkedInVideo,
+  check: checkLinkedInDependencies,
+  audio: acquireLinkedInAudio,
+};
+export const platformAdapters: readonly PlatformAdapter[] = [
+  youtubeAdapter,
+  linkedinAdapter,
+];
 export function resolvePlatform(url: string, adapters = platformAdapters) {
   for (const adapter of adapters) {
     try {

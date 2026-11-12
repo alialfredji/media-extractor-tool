@@ -1,6 +1,6 @@
 # Platform integration contract
 
-YouTube is the only enabled platform. Add Instagram, TikTok, LinkedIn, Threads, X, Reddit and Substack one at a time. Each integration has an issue and its own branch/worktree and PR. Begin with the platform section of [platform-roadmap.md](platform-roadmap.md); the older source locations are research references, not runtime dependencies.
+YouTube and LinkedIn are enabled in this worktree. Add Instagram, TikTok, Threads, X, Reddit and Substack one at a time. Each integration has an issue and its own branch/worktree and PR. Begin with the platform section of [platform-roadmap.md](platform-roadmap.md); the older source locations are research references, not runtime dependencies.
 
 ## Adapter boundary
 

@@ -1,10 +1,10 @@
 # Media Extractor Tool
 
-A local media extraction tool for public social links. YouTube is the first supported platform: videos, Shorts, and Community posts. More platforms will be added individually through isolated GitHub issues and reviewed PRs. Inspect text and media and explicitly prepare downloads. The browser and MCP call the same service.
+A local media extraction tool for public social links. YouTube videos, Shorts and Community posts and public LinkedIn posts and articles are supported. LinkedIn document pages are captured when their public manifests are available. Inspect text and media and explicitly prepare downloads. The browser and MCP call the same service.
 
 The purpose is to give people and external AI tools usable source text, captions/transcripts, images and video. Consuming AI tools can summarize, create action plans, study writing style, repurpose content or use images as references. This tool handles extraction; those AI workflows happen outside it.
 
-Paste a link, then inspect the result card. Description, transcript and technical details expand on demand; the transcript switches between full text and timestamps. Choose 480p, 720p, 1080p or Best and click **Download MP4**: the file saves automatically when ready. **Download thumbnail** saves the source image alongside it. 720p is the browser default. Resolution follows the video's shorter edge, so a portrait 720p Short is up to 720 × 1280; smaller sources are never upscaled. The monochrome light/dark switch follows your system initially and remembers your choice. YouTube is the currently supported platform.
+Paste a link, then inspect the result card. Description, transcript and technical details expand on demand; the transcript switches between full text and timestamps. Choose 480p, 720p, 1080p or Best and click **Download MP4**: the file saves automatically when ready. **Download thumbnail** saves the source image alongside it. 720p is the browser default. Resolution follows the video's shorter edge, so a portrait 720p Short is up to 720 × 1280; smaller sources are never upscaled. LinkedIn downloads use an exposed MP4 source and reject a quality cap below that source. The monochrome light/dark switch follows your system initially and remembers your choice.
 
 ## Run
 

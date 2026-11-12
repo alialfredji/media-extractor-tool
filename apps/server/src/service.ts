@@ -290,7 +290,7 @@ export class ExtractionService {
       throw new ServiceError(
         400,
         "unsupported_url",
-        "Enter a supported public HTTPS media URL. Currently supported: YouTube.",
+        "Enter a supported public HTTPS media URL. Currently supported: YouTube and LinkedIn.",
       );
     }
     if (this.extractionControllers.size >= 4)
@@ -323,6 +323,9 @@ export class ExtractionService {
           "extraction_cancelled",
           "Extraction was cancelled or exceeded its time limit.",
         );
+      const assetIds = new Map(
+        extracted.assets.map((asset) => [asset.id, randomUUID()]),
+      );
       const value = {
         ...extracted,
         id: randomUUID(),
@@ -330,8 +333,19 @@ export class ExtractionService {
         assets: extracted.assets.map((asset) => ({
           ...asset,
           source: asset.source ?? { id: asset.id, owner: "root" as const },
-          id: randomUUID(),
+          id: assetIds.get(asset.id)!,
         })),
+        document: extracted.document
+          ? {
+              ...extracted.document,
+              pages: extracted.document.pages.map((page) => ({
+                ...page,
+                imageAssetId: page.imageAssetId
+                  ? (assetIds.get(page.imageAssetId) ?? null)
+                  : null,
+              })),
+            }
+          : undefined,
       };
       await this.cleanup();
       while (this.results.size >= (this.options.maxResults ?? 100))
@@ -680,7 +694,9 @@ export class ExtractionService {
           throw new ServiceError(
             503,
             "missing_dependency",
-            "Video downloads require yt-dlp and FFmpeg. Install both and restart the server.",
+            result.platform === "linkedin"
+              ? "LinkedIn video downloads require FFmpeg and FFprobe. Install both and restart the server."
+              : "Video downloads require yt-dlp and FFmpeg. Install both and restart the server.",
           );
         file = await adapter.video({
           url: result.canonicalUrl,

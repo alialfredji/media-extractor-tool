@@ -9,7 +9,10 @@ export default defineConfig({
     host: "127.0.0.1",
     port: 5173,
     strictPort: true,
-    proxy: { "/api": "http://127.0.0.1:4310", "/mcp": "http://127.0.0.1:4310" },
+    proxy: {
+      "/api": `http://127.0.0.1:${process.env.EXTRACTOR_PORT ?? 4310}`,
+      "/mcp": `http://127.0.0.1:${process.env.EXTRACTOR_PORT ?? 4310}`,
+    },
     fs: { allow: ["../.."] },
   },
 });
