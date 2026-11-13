@@ -188,7 +188,7 @@ export function createMcpServer(service: ExtractionService, baseUrl: string) {
     "download_asset",
     {
       description:
-        "Explicitly prepare an image, audio or MP4 video selected by extraction and asset IDs. Video quality is best, 480p, 720p or 1080p (maximum shorter edge, including portrait Shorts; never upscaled). Poll get_download; no caller paths or URLs accepted.",
+        "Explicitly prepare an image, audio, MP4 video or retained text/JSON export selected by extraction and asset IDs. Video quality is best, 480p, 720p or 1080p (maximum shorter edge, including portrait Shorts; never upscaled). Poll get_download; no caller paths or URLs accepted.",
       inputSchema: downloadInputSchema,
       outputSchema: downloadSchema,
       annotations: {
@@ -263,7 +263,20 @@ export function createMcpServer(service: ExtractionService, baseUrl: string) {
           expiresAt: service.assetExpiry(input.id),
           access:
             "GET the resource URL; protected previews require the same Bearer Authorization header or authenticated browser cookie",
-          filename: `asset-${input.id}.${({ "audio/mpeg": "mp3", "audio/mp4": "m4a", "video/mp4": "mp4", "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" } as Record<string, string>)[asset.mime] ?? "bin"}`,
+          filename: `asset-${input.id}.${
+            (
+              {
+                "audio/mpeg": "mp3",
+                "text/plain": "txt",
+                "application/json": "json",
+                "audio/mp4": "m4a",
+                "video/mp4": "mp4",
+                "image/png": "png",
+                "image/jpeg": "jpg",
+                "image/webp": "webp",
+              } as Record<string, string>
+            )[asset.mime] ?? "bin"
+          }`,
         };
         const result = structured(value);
         if (inline) {

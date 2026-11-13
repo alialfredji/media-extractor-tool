@@ -201,6 +201,8 @@ export function createHttpApp(
           "image/gif": "gif",
           "video/mp4": "mp4",
           "audio/mpeg": "mp3",
+          "text/plain": "txt",
+          "application/json": "json",
           "audio/mp4": "m4a",
           "video/webm": "webm",
         } as Record<string, string>

@@ -168,7 +168,7 @@ try {
           retrieved.add(key);
           try {
             let id = asset.id;
-            if (asset.kind === "video" || asset.kind === "audio") {
+            if (["video", "audio", "document"].includes(asset.kind)) {
               const args = { extractionId: extraction.id, assetId: id };
               let job: Download =
                 transport === "http"

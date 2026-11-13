@@ -1556,6 +1556,19 @@ function SubstackContent({
             </div>
           );
         })}
+      {result.assets
+        .filter((a) => a.kind === "document")
+        .map((asset) => (
+          <div key={asset.id}>
+            <p>{asset.alt}</p>
+            <DownloadControl
+              asset={asset}
+              extractionId={result.id}
+              job={jobs[asset.id]}
+              onJob={onJob}
+            />
+          </div>
+        ))}
       {result.links && result.links.length > 0 && (
         <details>
           <summary>Links and citations ({result.links.length})</summary>

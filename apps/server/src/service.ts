@@ -313,7 +313,10 @@ export class ExtractionService {
     try {
       const extracted = extractionSchema.parse(
         await adapter.extract(
-          { ...parsed, url: identity.canonicalUrl },
+          {
+            ...parsed,
+            url: adapter.id === "substack" ? parsed.url : identity.canonicalUrl,
+          },
           { signal: controller.signal },
         ),
       );
@@ -335,6 +338,22 @@ export class ExtractionService {
           id: randomUUID(),
         })),
       };
+      if (value.platform === "substack")
+        for (const format of ["text", "json"] as const)
+          value.assets.push({
+            id: randomUUID(),
+            kind: "document",
+            source: { id: "export-" + format, owner: "root" },
+            url: null,
+            width: null,
+            height: null,
+            alt:
+              format === "text"
+                ? "Available body text export"
+                : "Extraction JSON export",
+            mime: format === "text" ? "text/plain" : "application/json",
+            actions: ["download"],
+          });
       await this.cleanup();
       while (this.results.size >= (this.options.maxResults ?? 100))
         await this.removeResult(this.results.keys().next().value!);
@@ -574,7 +593,7 @@ export class ExtractionService {
       throw new ServiceError(
         409,
         "download_required",
-        "Prepare the video download before reading it.",
+        "Prepare the media or export download before reading it.",
       );
     if (this.mediaControllers.size >= 4)
       throw new ServiceError(
@@ -775,6 +794,37 @@ export class ExtractionService {
                   : null;
           },
         });
+      } else if (stored.asset.kind === "document") {
+        const result = this.extractionView(
+          this.results.get(stored.extractionId)!.value,
+        );
+        const json = stored.asset.source?.id === "export-json";
+        if (!json && stored.asset.source?.id !== "export-text")
+          throw new ServiceError(400, "invalid_asset", "Unknown export asset.");
+        const bytes = Buffer.from(
+          json
+            ? JSON.stringify(result, null, 2)
+            : (result.body ?? result.description ?? ""),
+        );
+        if (bytes.length > budget)
+          throw new ServiceError(
+            413,
+            "file_too_large",
+            "The export exceeds the configured file limit.",
+          );
+        const path = resolve(
+          job.directory,
+          json ? "extraction.json" : "body.txt",
+        );
+        await writeFile(path, bytes, { flag: "wx", mode: 0o600 });
+        file = {
+          path,
+          mime: json ? "application/json" : "text/plain",
+          size: bytes.length,
+          width: null,
+          height: null,
+          codecs: null,
+        };
       } else {
         if (!stored.asset.url)
           throw new ServiceError(

@@ -152,7 +152,10 @@ describe("shared HTTP and MCP service", () => {
       ...youtubeAdapter,
       id: "substack",
       identify: () => ({ canonicalUrl: value.canonicalUrl }),
-      extract: async () => structuredClone(value),
+      extract: async (input: { url: string }) => {
+        expect(input.url).toContain("?commentId=2");
+        return structuredClone(value);
+      },
       check: async () => ({}),
       comments: async () => ({
         items: Array.from({ length: 55 }, (_, i) => ({
@@ -194,7 +197,9 @@ describe("shared HTTP and MCP service", () => {
     };
     const { request, mcp, service } = await setup({ adapters: [adapter] });
     const extraction = await (
-      await request("/api/extractions", { url: value.canonicalUrl })
+      await request("/api/extractions", {
+        url: value.canonicalUrl + "?commentId=2",
+      })
     ).json();
     expect(extraction.mediaTranscripts[0]).toMatchObject({
       method: "captions",
@@ -239,6 +244,22 @@ describe("shared HTTP and MCP service", () => {
       (await request(`/api/extractions/${extraction.id}/comments?limit=101`))
         .status,
     ).toBe(400);
+    const textAsset = extraction.assets.find(
+      (a: import("@extractor/contracts").Asset) =>
+        a.source?.id === "export-text",
+    );
+    const exported = await client.callTool({
+      name: "download_asset",
+      arguments: { extractionId: extraction.id, assetId: textAsset.id },
+    });
+    const exportJob = await finished(
+      service,
+      (exported.structuredContent as Download).id,
+    );
+    expect(exportJob.state).toBe("completed");
+    expect(
+      await (await request("/api/assets/" + exportJob.fileAssetId)).text(),
+    ).toBe("Public body");
   });
   it.each([1, 128 * 1024 ** 2])(
     "allows sequential preview downloads with %i retained bytes",
