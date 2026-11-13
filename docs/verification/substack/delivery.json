@@ -1,0 +1,64 @@
+{
+  "date": "2026-11-13T15:26:12.835Z",
+  "checkedProductRevision": "3a3dcc1a92a6eabd32c93f73a73283bb2a0d1336",
+  "productTrees": [
+    "fa141431668bcb22f7a067355b7ff0124e6e2e12",
+    "24a391faa7316da9c32c8101c032d5c22bdae6ce",
+    "09715db252e0d6b7bc867037f1835ce61e4afed7",
+    "6a07aec0952c5cfcc427aab9825d2e502cf3ac54"
+  ],
+  "evidenceOnlyChanges": true,
+  "checks": {
+    "command": "PLAYWRIGHT_PORT=59133 npm run check",
+    "node": "24.20.0",
+    "npm": "11.20.0",
+    "typecheck": "passed",
+    "lint": "passed",
+    "format": "passed",
+    "unitIntegration": {
+      "files": 18,
+      "passed": 154
+    },
+    "notificationTests": 8,
+    "egressTests": 3,
+    "browserPassed": 23,
+    "build": "passed",
+    "secrets": "passed"
+  },
+  "preview": {
+    "status": "ready",
+    "mode": "dev",
+    "source": {
+      "branch": "alialfredji/Substack",
+      "head": "3a3dcc1a92a6eabd32c93f73a73283bb2a0d1336",
+      "dirty": true
+    },
+    "mutable": true,
+    "origin": "https://institutes-michel-smile-alpha.trycloudflare.com",
+    "expiresAt": "2026-11-14T15:25:52.800Z",
+    "delivery": {
+      "success": true,
+      "stage": "sent",
+      "target": "slack:C0CGY0A8DV3",
+      "message_id": "1794583556.379359"
+    }
+  },
+  "boundary": "boundary-final.json",
+  "liveExtractionPerTransport": {
+    "passed": 18,
+    "partial": 8,
+    "blocked": 0,
+    "failed": 0,
+    "untested": 0,
+    "scope": "26 public inventory URLs; extraction fields only, not full capability acceptance"
+  },
+  "requiredOriginalUrls": 18,
+  "liveCapabilityGates": {
+    "largeArticleVideo": "S10 timed out twice; metadata and authorization verified, full file not acquired",
+    "speech": "unavailable without approved GROQ_API_KEY",
+    "nativeAIClient": "untested; actual SDK bridge with image/audio/video and timed-resource consumption verified",
+    "publicClasses": "genuine group-chat, fresh deleted/private and source-expiry samples missing"
+  },
+  "review": "Author self-review; no independent reviewer, no merge",
+  "pr": "https://github.com/alialfredji/media-extractor-tool/pull/33"
+}

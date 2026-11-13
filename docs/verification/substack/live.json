@@ -1,0 +1,3547 @@
+{
+  "date": "2026-11-13T13:28:39.356Z",
+  "revision": "e7722de067039f5208f332a36d8a7613ddc0d642",
+  "dirty": true,
+  "limits": {
+    "retentionSeconds": 3600,
+    "maxImageBytes": 16777216,
+    "maxDownloadBytes": 536870912,
+    "speech": "not configured"
+  },
+  "kind": "live-provider HTTP/MCP SDK; not actual AI-client acceptance",
+  "records": [
+    {
+      "id": "S01",
+      "label": "Text Note",
+      "url": "https://substack.com/@orelzilberman/note/c-321407111",
+      "outcomes": {
+        "http": {
+          "state": "passed",
+          "objectId": "321407111",
+          "kind": "note",
+          "body": 128,
+          "assets": [],
+          "warnings": []
+        },
+        "mcp": {
+          "state": "passed",
+          "objectId": "321407111",
+          "kind": "note",
+          "body": 128,
+          "assets": [],
+          "warnings": []
+        }
+      }
+    },
+    {
+      "id": "S02",
+      "label": "Paywalled post share",
+      "url": "https://substack.com/@theaibreak/note/p-215218285",
+      "outcomes": {
+        "http": {
+          "state": "partial",
+          "objectId": "215218285",
+          "kind": "article",
+          "body": 18,
+          "assets": [
+            {
+              "kind": "image",
+              "id": "cover",
+              "position": 0
+            }
+          ],
+          "warnings": ["Public paid preview only"]
+        },
+        "mcp": {
+          "state": "partial",
+          "objectId": "215218285",
+          "kind": "article",
+          "body": 18,
+          "assets": [
+            {
+              "kind": "image",
+              "id": "cover",
+              "position": 0
+            }
+          ],
+          "warnings": ["Public paid preview only"]
+        }
+      }
+    },
+    {
+      "id": "S03",
+      "label": "Image Note",
+      "url": "https://substack.com/@hamadakram/note/c-334810553",
+      "outcomes": {
+        "http": {
+          "state": "passed",
+          "objectId": "334810553",
+          "kind": "note",
+          "body": 296,
+          "assets": [
+            {
+              "kind": "image",
+              "id": "f118b318-01a6-4ec6-85b9-122a50e91b42",
+              "position": 0
+            }
+          ],
+          "warnings": []
+        },
+        "httpComments": {
+          "items": [
+            {
+              "id": "355430281",
+              "objectId": "334810553",
+              "parentId": "334810553",
+              "body": "Just wrote about orbital manufacturing https://bigriskbigrewards.substack.com/p/the-next-industrial-revolution-may?r=94abda&utm_medium=ios",
+              "author": "Paul Bohlen",
+              "publishedAt": "2026-10-07T21:07:08.651Z",
+              "likes": 1,
+              "replies": 1,
+              "authorId": "551395342",
+              "authorHandle": null,
+              "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-355430281"
+            },
+            {
+              "id": "355434141",
+              "objectId": "334810553",
+              "parentId": "355430281",
+              "body": "Thanks for sharing, I'll check it out",
+              "author": "Hamad Akram",
+              "publishedAt": "2026-10-07T21:12:46.891Z",
+              "likes": 1,
+              "replies": 0,
+              "authorId": "200884699",
+              "authorHandle": null,
+              "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-355434141"
+            },
+            {
+              "id": "336676873",
+              "objectId": "334810553",
+              "parentId": "334810553",
+              "body": "Hi there, let’s connect!\n\nI trade. I write. I screw up. I learn. Observing markets, behaviour , discipline, and whatever else punches hard enough to deserve a paragraph. I write about my swing trades and the outcomes of my actions. You can read more here if you’d like:\n\nhttps://acthreesixty.substack.com/p/what-after-the-close-is-and-isnt-739?r=2cp4ra&utm_campaign=post-expanded-share&utm_medium=web",
+              "author": "Andrew Chin",
+              "publishedAt": "2026-09-14T06:54:28.922Z",
+              "likes": 1,
+              "replies": 1,
+              "authorId": "142260310",
+              "authorHandle": null,
+              "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-336676873"
+            },
+            {
+              "id": "336916147",
+              "objectId": "334810553",
+              "parentId": "336676873",
+              "body": "I'll check it out!",
+              "author": "Hamad Akram",
+              "publishedAt": "2026-09-14T14:46:13.747Z",
+              "likes": 0,
+              "replies": 0,
+              "authorId": "200884699",
+              "authorHandle": null,
+              "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-336916147"
+            },
+            {
+              "id": "336364296",
+              "objectId": "334810553",
+              "parentId": "334810553",
+              "body": "Welcome to Substack Hamad!",
+              "author": "Finn from ThesisScope",
+              "publishedAt": "2026-09-13T19:22:43.975Z",
+              "likes": 1,
+              "replies": 1,
+              "authorId": "458786791",
+              "authorHandle": null,
+              "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-336364296"
+            },
+            {
+              "id": "336369609",
+              "objectId": "334810553",
+              "parentId": "336364296",
+              "body": "Thanks! Excited to be here!",
+              "author": "Hamad Akram",
+              "publishedAt": "2026-09-13T19:30:57.833Z",
+              "likes": 1,
+              "replies": 0,
+              "authorId": "200884699",
+              "authorHandle": null,
+              "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-336369609"
+            },
+            {
+              "id": "335800604",
+              "objectId": "334810553",
+              "parentId": "334810553",
+              "body": "Followed! Congratulations! It takes a while to grow - I’ve been on here for a year and am still figuring out how to grow :)",
+              "author": "Jennifer Tran",
+              "publishedAt": "2026-09-12T23:30:16.871Z",
+              "likes": 1,
+              "replies": 1,
+              "authorId": "129012500",
+              "authorHandle": null,
+              "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-335800604"
+            },
+            {
+              "id": "335831324",
+              "objectId": "334810553",
+              "parentId": "335800604",
+              "body": "Thanks!",
+              "author": "Hamad Akram",
+              "publishedAt": "2026-09-13T00:42:02.359Z",
+              "likes": 0,
+              "replies": 0,
+              "authorId": "200884699",
+              "authorHandle": null,
+              "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-335831324"
+            },
+            {
+              "id": "335548505",
+              "objectId": "334810553",
+              "parentId": "334810553",
+              "body": "Well done mate\n\n Keep it up.",
+              "author": "Kieran Duff",
+              "publishedAt": "2026-09-12T16:26:29.666Z",
+              "likes": 1,
+              "replies": 1,
+              "authorId": "515382812",
+              "authorHandle": null,
+              "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-335548505"
+            },
+            {
+              "id": "335599844",
+              "objectId": "334810553",
+              "parentId": "335548505",
+              "body": "Appreciate it!",
+              "author": "Hamad Akram",
+              "publishedAt": "2026-09-12T17:45:16.366Z",
+              "likes": 1,
+              "replies": 0,
+              "authorId": "200884699",
+              "authorHandle": null,
+              "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-335599844"
+            },
+            {
+              "id": "334988997",
+              "objectId": "334810553",
+              "parentId": "334810553",
+              "body": "Nicely done! I write on prediction markets, which incidentally might be a good target for your quant strategies. \n\nI'm new, like you. Let's support each other. Here's an example of my stuff. \n\nSubscribed.\n\nhttps://predictionmarketprof.substack.com/p/how-to-hedge-ai-heavy-portfolios?utm_source=share&utm_medium=android&r=8vy5h6",
+              "author": "Prediction Market Prof",
+              "publishedAt": "2026-09-11T19:47:48.183Z",
+              "likes": 1,
+              "replies": 1,
+              "authorId": "537390906",
+              "authorHandle": null,
+              "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-334988997"
+            },
+            {
+              "id": "335830947",
+              "objectId": "334810553",
+              "parentId": "334988997",
+              "body": "Thanks, subscribed back!",
+              "author": "Hamad Akram",
+              "publishedAt": "2026-09-13T00:41:06.895Z",
+              "likes": 0,
+              "replies": 0,
+              "authorId": "200884699",
+              "authorHandle": null,
+              "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-335830947"
+            },
+            {
+              "id": "334879074",
+              "objectId": "334810553",
+              "parentId": "334810553",
+              "body": "That surprise never really goes away, even a few weeks in. someone actually reading what you wrote and not just scrolling past still catches me off guard every time. quant research + DS overlap is a good niche, following.",
+              "author": "The AI Confession",
+              "publishedAt": "2026-09-11T17:14:27.609Z",
+              "likes": 1,
+              "replies": 1,
+              "authorId": "12447383",
+              "authorHandle": null,
+              "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-334879074"
+            },
+            {
+              "id": "335831052",
+              "objectId": "334810553",
+              "parentId": "334879074",
+              "body": "Thanks!",
+              "author": "Hamad Akram",
+              "publishedAt": "2026-09-13T00:41:22.323Z",
+              "likes": 0,
+              "replies": 0,
+              "authorId": "200884699",
+              "authorHandle": null,
+              "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-335831052"
+            },
+            {
+              "id": "335340086",
+              "objectId": "334810553",
+              "parentId": "334810553",
+              "body": "That’s the best version of the argument I’ve seen. The 2am phone call as the moat specification: it names exactly what the client is actually buying. Not the model’s outputs. The relationship, the judgment, and the person who will answer and take responsibility when something goes wrong. That’s the thing that doesn’t have an API equivalent.",
+              "author": "Ethan Cole",
+              "publishedAt": "2026-09-12T10:05:12.896Z",
+              "likes": 1,
+              "replies": 0,
+              "authorId": "480943809",
+              "authorHandle": null,
+              "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-335340086"
+            },
+            {
+              "id": "335299792",
+              "objectId": "334810553",
+              "parentId": "334810553",
+              "body": "Congrats on the growth! 30 subscribers in such a short time is a great start. Just subscribed — looking forward to reading your work.",
+              "author": "Techlatest.net",
+              "publishedAt": "2026-09-12T08:08:25.934Z",
+              "likes": 1,
+              "replies": 0,
+              "authorId": "165110515",
+              "authorHandle": null,
+              "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-335299792"
+            },
+            {
+              "id": "335272821",
+              "objectId": "334810553",
+              "parentId": "334810553",
+              "body": "Nice progress for less than two weeks in. Quant research plus product and AI is a pretty interesting mix.\n\nI’m building around AI, investing and trading process, so there’s definitely some overlap. Would be good to connect.",
+              "author": "David | AI-Driven Playbooks",
+              "publishedAt": "2026-09-12T06:47:06.806Z",
+              "likes": 1,
+              "replies": 0,
+              "authorId": "117043672",
+              "authorHandle": null,
+              "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-335272821"
+            }
+          ],
+          "state": "partial",
+          "reason": "Public response only; hidden or additional replies may be omitted",
+          "providerTotal": 10,
+          "fetched": 17,
+          "hasMore": false,
+          "target": null,
+          "order": "provider",
+          "targetFound": null,
+          "nextStart": null
+        },
+        "mcp": {
+          "state": "passed",
+          "objectId": "334810553",
+          "kind": "note",
+          "body": 296,
+          "assets": [
+            {
+              "kind": "image",
+              "id": "f118b318-01a6-4ec6-85b9-122a50e91b42",
+              "position": 0
+            }
+          ],
+          "warnings": []
+        },
+        "mcpComments": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"items\":[{\"id\":\"355430281\",\"objectId\":\"334810553\",\"parentId\":\"334810553\",\"body\":\"Just wrote about orbital manufacturing https://bigriskbigrewards.substack.com/p/the-next-industrial-revolution-may?r=94abda&utm_medium=ios\",\"author\":\"Paul Bohlen\",\"publishedAt\":\"2026-10-07T21:07:08.651Z\",\"likes\":1,\"replies\":1,\"authorId\":\"551395342\",\"authorHandle\":null,\"permalink\":\"https://substack.com/@hamadakram/note/c-334810553#comment-355430281\"},{\"id\":\"355434141\",\"objectId\":\"334810553\",\"parentId\":\"355430281\",\"body\":\"Thanks for sharing, I'll check it out\",\"author\":\"Hamad Akram\",\"publishedAt\":\"2026-10-07T21:12:46.891Z\",\"likes\":1,\"replies\":0,\"authorId\":\"200884699\",\"authorHandle\":null,\"permalink\":\"https://substack.com/@hamadakram/note/c-334810553#comment-355434141\"},{\"id\":\"336676873\",\"objectId\":\"334810553\",\"parentId\":\"334810553\",\"body\":\"Hi there, let’s connect!\\n\\nI trade. I write. I screw up. I learn. Observing markets, behaviour , discipline, and whatever else punches hard enough to deserve a paragraph. I write about my swing trades and the outcomes of my actions. You can read more here if you’d like:\\n\\nhttps://acthreesixty.substack.com/p/what-after-the-close-is-and-isnt-739?r=2cp4ra&utm_campaign=post-expanded-share&utm_medium=web\",\"author\":\"Andrew Chin\",\"publishedAt\":\"2026-09-14T06:54:28.922Z\",\"likes\":1,\"replies\":1,\"authorId\":\"142260310\",\"authorHandle\":null,\"permalink\":\"https://substack.com/@hamadakram/note/c-334810553#comment-336676873\"},{\"id\":\"336916147\",\"objectId\":\"334810553\",\"parentId\":\"336676873\",\"body\":\"I'll check it out!\",\"author\":\"Hamad Akram\",\"publishedAt\":\"2026-09-14T14:46:13.747Z\",\"likes\":0,\"replies\":0,\"authorId\":\"200884699\",\"authorHandle\":null,\"permalink\":\"https://substack.com/@hamadakram/note/c-334810553#comment-336916147\"},{\"id\":\"336364296\",\"objectId\":\"334810553\",\"parentId\":\"334810553\",\"body\":\"Welcome to Substack Hamad!\",\"author\":\"Finn from ThesisScope\",\"publishedAt\":\"2026-09-13T19:22:43.975Z\",\"likes\":1,\"replies\":1,\"authorId\":\"458786791\",\"authorHandle\":null,\"permalink\":\"https://substack.com/@hamadakram/note/c-334810553#comment-336364296\"},{\"id\":\"336369609\",\"objectId\":\"334810553\",\"parentId\":\"336364296\",\"body\":\"Thanks! Excited to be here!\",\"author\":\"Hamad Akram\",\"publishedAt\":\"2026-09-13T19:30:57.833Z\",\"likes\":1,\"replies\":0,\"authorId\":\"200884699\",\"authorHandle\":null,\"permalink\":\"https://substack.com/@hamadakram/note/c-334810553#comment-336369609\"},{\"id\":\"335800604\",\"objectId\":\"334810553\",\"parentId\":\"334810553\",\"body\":\"Followed! Congratulations! It takes a while to grow - I’ve been on here for a year and am still figuring out how to grow :)\",\"author\":\"Jennifer Tran\",\"publishedAt\":\"2026-09-12T23:30:16.871Z\",\"likes\":1,\"replies\":1,\"authorId\":\"129012500\",\"authorHandle\":null,\"permalink\":\"https://substack.com/@hamadakram/note/c-334810553#comment-335800604\"},{\"id\":\"335831324\",\"objectId\":\"334810553\",\"parentId\":\"335800604\",\"body\":\"Thanks!\",\"author\":\"Hamad Akram\",\"publishedAt\":\"2026-09-13T00:42:02.359Z\",\"likes\":0,\"replies\":0,\"authorId\":\"200884699\",\"authorHandle\":null,\"permalink\":\"https://substack.com/@hamadakram/note/c-334810553#comment-335831324\"},{\"id\":\"335548505\",\"objectId\":\"334810553\",\"parentId\":\"334810553\",\"body\":\"Well done mate\\n\\n Keep it up.\",\"author\":\"Kieran Duff\",\"publishedAt\":\"2026-09-12T16:26:29.666Z\",\"likes\":1,\"replies\":1,\"authorId\":\"515382812\",\"authorHandle\":null,\"permalink\":\"https://substack.com/@hamadakram/note/c-334810553#comment-335548505\"},{\"id\":\"335599844\",\"objectId\":\"334810553\",\"parentId\":\"335548505\",\"body\":\"Appreciate it!\",\"author\":\"Hamad Akram\",\"publishedAt\":\"2026-09-12T17:45:16.366Z\",\"likes\":1,\"replies\":0,\"authorId\":\"200884699\",\"authorHandle\":null,\"permalink\":\"https://substack.com/@hamadakram/note/c-334810553#comment-335599844\"},{\"id\":\"334988997\",\"objectId\":\"334810553\",\"parentId\":\"334810553\",\"body\":\"Nicely done! I write on prediction markets, which incidentally might be a good target for your quant strategies. \\n\\nI'm new, like you. Let's support each other. Here's an example of my stuff. \\n\\nSubscribed.\\n\\nhttps://predictionmarketprof.substack.com/p/how-to-hedge-ai-heavy-portfolios?utm_source=share&utm_medium=android&r=8vy5h6\",\"author\":\"Prediction Market Prof\",\"publishedAt\":\"2026-09-11T19:47:48.183Z\",\"likes\":1,\"replies\":1,\"authorId\":\"537390906\",\"authorHandle\":null,\"permalink\":\"https://substack.com/@hamadakram/note/c-334810553#comment-334988997\"},{\"id\":\"335830947\",\"objectId\":\"334810553\",\"parentId\":\"334988997\",\"body\":\"Thanks, subscribed back!\",\"author\":\"Hamad Akram\",\"publishedAt\":\"2026-09-13T00:41:06.895Z\",\"likes\":0,\"replies\":0,\"authorId\":\"200884699\",\"authorHandle\":null,\"permalink\":\"https://substack.com/@hamadakram/note/c-334810553#comment-335830947\"},{\"id\":\"334879074\",\"objectId\":\"334810553\",\"parentId\":\"334810553\",\"body\":\"That surprise never really goes away, even a few weeks in. someone actually reading what you wrote and not just scrolling past still catches me off guard every time. quant research + DS overlap is a good niche, following.\",\"author\":\"The AI Confession\",\"publishedAt\":\"2026-09-11T17:14:27.609Z\",\"likes\":1,\"replies\":1,\"authorId\":\"12447383\",\"authorHandle\":null,\"permalink\":\"https://substack.com/@hamadakram/note/c-334810553#comment-334879074\"},{\"id\":\"335831052\",\"objectId\":\"334810553\",\"parentId\":\"334879074\",\"body\":\"Thanks!\",\"author\":\"Hamad Akram\",\"publishedAt\":\"2026-09-13T00:41:22.323Z\",\"likes\":0,\"replies\":0,\"authorId\":\"200884699\",\"authorHandle\":null,\"permalink\":\"https://substack.com/@hamadakram/note/c-334810553#comment-335831052\"},{\"id\":\"335340086\",\"objectId\":\"334810553\",\"parentId\":\"334810553\",\"body\":\"That’s the best version of the argument I’ve seen. The 2am phone call as the moat specification: it names exactly what the client is actually buying. Not the model’s outputs. The relationship, the judgment, and the person who will answer and take responsibility when something goes wrong. That’s the thing that doesn’t have an API equivalent.\",\"author\":\"Ethan Cole\",\"publishedAt\":\"2026-09-12T10:05:12.896Z\",\"likes\":1,\"replies\":0,\"authorId\":\"480943809\",\"authorHandle\":null,\"permalink\":\"https://substack.com/@hamadakram/note/c-334810553#comment-335340086\"},{\"id\":\"335299792\",\"objectId\":\"334810553\",\"parentId\":\"334810553\",\"body\":\"Congrats on the growth! 30 subscribers in such a short time is a great start. Just subscribed — looking forward to reading your work.\",\"author\":\"Techlatest.net\",\"publishedAt\":\"2026-09-12T08:08:25.934Z\",\"likes\":1,\"replies\":0,\"authorId\":\"165110515\",\"authorHandle\":null,\"permalink\":\"https://substack.com/@hamadakram/note/c-334810553#comment-335299792\"},{\"id\":\"335272821\",\"objectId\":\"334810553\",\"parentId\":\"334810553\",\"body\":\"Nice progress for less than two weeks in. Quant research plus product and AI is a pretty interesting mix.\\n\\nI’m building around AI, investing and trading process, so there’s definitely some overlap. Would be good to connect.\",\"author\":\"David | AI-Driven Playbooks\",\"publishedAt\":\"2026-09-12T06:47:06.806Z\",\"likes\":1,\"replies\":0,\"authorId\":\"117043672\",\"authorHandle\":null,\"permalink\":\"https://substack.com/@hamadakram/note/c-334810553#comment-335272821\"}],\"state\":\"partial\",\"reason\":\"Public response only; hidden or additional replies may be omitted\",\"providerTotal\":10,\"fetched\":17,\"hasMore\":false,\"target\":null,\"order\":\"provider\",\"targetFound\":null,\"nextStart\":null}",
+              "annotations": {
+                "audience": ["assistant"],
+                "priority": 1
+              }
+            }
+          ],
+          "structuredContent": {
+            "items": [
+              {
+                "id": "355430281",
+                "objectId": "334810553",
+                "parentId": "334810553",
+                "body": "Just wrote about orbital manufacturing https://bigriskbigrewards.substack.com/p/the-next-industrial-revolution-may?r=94abda&utm_medium=ios",
+                "author": "Paul Bohlen",
+                "publishedAt": "2026-10-07T21:07:08.651Z",
+                "likes": 1,
+                "replies": 1,
+                "authorId": "551395342",
+                "authorHandle": null,
+                "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-355430281"
+              },
+              {
+                "id": "355434141",
+                "objectId": "334810553",
+                "parentId": "355430281",
+                "body": "Thanks for sharing, I'll check it out",
+                "author": "Hamad Akram",
+                "publishedAt": "2026-10-07T21:12:46.891Z",
+                "likes": 1,
+                "replies": 0,
+                "authorId": "200884699",
+                "authorHandle": null,
+                "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-355434141"
+              },
+              {
+                "id": "336676873",
+                "objectId": "334810553",
+                "parentId": "334810553",
+                "body": "Hi there, let’s connect!\n\nI trade. I write. I screw up. I learn. Observing markets, behaviour , discipline, and whatever else punches hard enough to deserve a paragraph. I write about my swing trades and the outcomes of my actions. You can read more here if you’d like:\n\nhttps://acthreesixty.substack.com/p/what-after-the-close-is-and-isnt-739?r=2cp4ra&utm_campaign=post-expanded-share&utm_medium=web",
+                "author": "Andrew Chin",
+                "publishedAt": "2026-09-14T06:54:28.922Z",
+                "likes": 1,
+                "replies": 1,
+                "authorId": "142260310",
+                "authorHandle": null,
+                "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-336676873"
+              },
+              {
+                "id": "336916147",
+                "objectId": "334810553",
+                "parentId": "336676873",
+                "body": "I'll check it out!",
+                "author": "Hamad Akram",
+                "publishedAt": "2026-09-14T14:46:13.747Z",
+                "likes": 0,
+                "replies": 0,
+                "authorId": "200884699",
+                "authorHandle": null,
+                "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-336916147"
+              },
+              {
+                "id": "336364296",
+                "objectId": "334810553",
+                "parentId": "334810553",
+                "body": "Welcome to Substack Hamad!",
+                "author": "Finn from ThesisScope",
+                "publishedAt": "2026-09-13T19:22:43.975Z",
+                "likes": 1,
+                "replies": 1,
+                "authorId": "458786791",
+                "authorHandle": null,
+                "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-336364296"
+              },
+              {
+                "id": "336369609",
+                "objectId": "334810553",
+                "parentId": "336364296",
+                "body": "Thanks! Excited to be here!",
+                "author": "Hamad Akram",
+                "publishedAt": "2026-09-13T19:30:57.833Z",
+                "likes": 1,
+                "replies": 0,
+                "authorId": "200884699",
+                "authorHandle": null,
+                "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-336369609"
+              },
+              {
+                "id": "335800604",
+                "objectId": "334810553",
+                "parentId": "334810553",
+                "body": "Followed! Congratulations! It takes a while to grow - I’ve been on here for a year and am still figuring out how to grow :)",
+                "author": "Jennifer Tran",
+                "publishedAt": "2026-09-12T23:30:16.871Z",
+                "likes": 1,
+                "replies": 1,
+                "authorId": "129012500",
+                "authorHandle": null,
+                "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-335800604"
+              },
+              {
+                "id": "335831324",
+                "objectId": "334810553",
+                "parentId": "335800604",
+                "body": "Thanks!",
+                "author": "Hamad Akram",
+                "publishedAt": "2026-09-13T00:42:02.359Z",
+                "likes": 0,
+                "replies": 0,
+                "authorId": "200884699",
+                "authorHandle": null,
+                "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-335831324"
+              },
+              {
+                "id": "335548505",
+                "objectId": "334810553",
+                "parentId": "334810553",
+                "body": "Well done mate\n\n Keep it up.",
+                "author": "Kieran Duff",
+                "publishedAt": "2026-09-12T16:26:29.666Z",
+                "likes": 1,
+                "replies": 1,
+                "authorId": "515382812",
+                "authorHandle": null,
+                "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-335548505"
+              },
+              {
+                "id": "335599844",
+                "objectId": "334810553",
+                "parentId": "335548505",
+                "body": "Appreciate it!",
+                "author": "Hamad Akram",
+                "publishedAt": "2026-09-12T17:45:16.366Z",
+                "likes": 1,
+                "replies": 0,
+                "authorId": "200884699",
+                "authorHandle": null,
+                "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-335599844"
+              },
+              {
+                "id": "334988997",
+                "objectId": "334810553",
+                "parentId": "334810553",
+                "body": "Nicely done! I write on prediction markets, which incidentally might be a good target for your quant strategies. \n\nI'm new, like you. Let's support each other. Here's an example of my stuff. \n\nSubscribed.\n\nhttps://predictionmarketprof.substack.com/p/how-to-hedge-ai-heavy-portfolios?utm_source=share&utm_medium=android&r=8vy5h6",
+                "author": "Prediction Market Prof",
+                "publishedAt": "2026-09-11T19:47:48.183Z",
+                "likes": 1,
+                "replies": 1,
+                "authorId": "537390906",
+                "authorHandle": null,
+                "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-334988997"
+              },
+              {
+                "id": "335830947",
+                "objectId": "334810553",
+                "parentId": "334988997",
+                "body": "Thanks, subscribed back!",
+                "author": "Hamad Akram",
+                "publishedAt": "2026-09-13T00:41:06.895Z",
+                "likes": 0,
+                "replies": 0,
+                "authorId": "200884699",
+                "authorHandle": null,
+                "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-335830947"
+              },
+              {
+                "id": "334879074",
+                "objectId": "334810553",
+                "parentId": "334810553",
+                "body": "That surprise never really goes away, even a few weeks in. someone actually reading what you wrote and not just scrolling past still catches me off guard every time. quant research + DS overlap is a good niche, following.",
+                "author": "The AI Confession",
+                "publishedAt": "2026-09-11T17:14:27.609Z",
+                "likes": 1,
+                "replies": 1,
+                "authorId": "12447383",
+                "authorHandle": null,
+                "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-334879074"
+              },
+              {
+                "id": "335831052",
+                "objectId": "334810553",
+                "parentId": "334879074",
+                "body": "Thanks!",
+                "author": "Hamad Akram",
+                "publishedAt": "2026-09-13T00:41:22.323Z",
+                "likes": 0,
+                "replies": 0,
+                "authorId": "200884699",
+                "authorHandle": null,
+                "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-335831052"
+              },
+              {
+                "id": "335340086",
+                "objectId": "334810553",
+                "parentId": "334810553",
+                "body": "That’s the best version of the argument I’ve seen. The 2am phone call as the moat specification: it names exactly what the client is actually buying. Not the model’s outputs. The relationship, the judgment, and the person who will answer and take responsibility when something goes wrong. That’s the thing that doesn’t have an API equivalent.",
+                "author": "Ethan Cole",
+                "publishedAt": "2026-09-12T10:05:12.896Z",
+                "likes": 1,
+                "replies": 0,
+                "authorId": "480943809",
+                "authorHandle": null,
+                "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-335340086"
+              },
+              {
+                "id": "335299792",
+                "objectId": "334810553",
+                "parentId": "334810553",
+                "body": "Congrats on the growth! 30 subscribers in such a short time is a great start. Just subscribed — looking forward to reading your work.",
+                "author": "Techlatest.net",
+                "publishedAt": "2026-09-12T08:08:25.934Z",
+                "likes": 1,
+                "replies": 0,
+                "authorId": "165110515",
+                "authorHandle": null,
+                "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-335299792"
+              },
+              {
+                "id": "335272821",
+                "objectId": "334810553",
+                "parentId": "334810553",
+                "body": "Nice progress for less than two weeks in. Quant research plus product and AI is a pretty interesting mix.\n\nI’m building around AI, investing and trading process, so there’s definitely some overlap. Would be good to connect.",
+                "author": "David | AI-Driven Playbooks",
+                "publishedAt": "2026-09-12T06:47:06.806Z",
+                "likes": 1,
+                "replies": 0,
+                "authorId": "117043672",
+                "authorHandle": null,
+                "permalink": "https://substack.com/@hamadakram/note/c-334810553#comment-335272821"
+              }
+            ],
+            "state": "partial",
+            "reason": "Public response only; hidden or additional replies may be omitted",
+            "providerTotal": 10,
+            "fetched": 17,
+            "hasMore": false,
+            "target": null,
+            "order": "provider",
+            "targetFound": null,
+            "nextStart": null
+          }
+        }
+      }
+    },
+    {
+      "id": "S04",
+      "label": "Cited post Note",
+      "url": "https://substack.com/@karozieminski/note/c-334145453",
+      "outcomes": {
+        "http": {
+          "state": "passed",
+          "objectId": "334145453",
+          "kind": "note",
+          "body": 0,
+          "assets": [],
+          "warnings": []
+        },
+        "mcp": {
+          "state": "passed",
+          "objectId": "334145453",
+          "kind": "note",
+          "body": 0,
+          "assets": [],
+          "warnings": []
+        }
+      }
+    },
+    {
+      "id": "S05",
+      "label": "Video Note",
+      "url": "https://substack.com/@mdebaugh/note/c-334702421",
+      "outcomes": {
+        "http": {
+          "state": "passed",
+          "objectId": "334702421",
+          "kind": "note",
+          "body": 0,
+          "assets": [
+            {
+              "kind": "video",
+              "id": "a1bb79d2-c8ba-40fa-8be1-d546a2622a79",
+              "position": 0
+            },
+            {
+              "kind": "thumbnail",
+              "id": "a1bb79d2-c8ba-40fa-8be1-d546a2622a79-poster",
+              "position": 1
+            }
+          ],
+          "warnings": [],
+          "transcripts": [
+            {
+              "state": "unavailable",
+              "method": null,
+              "segments": 0,
+              "reason": "Set GROQ_API_KEY on the server to enable speech transcription."
+            }
+          ]
+        },
+        "mcp": {
+          "state": "passed",
+          "objectId": "334702421",
+          "kind": "note",
+          "body": 0,
+          "assets": [
+            {
+              "kind": "video",
+              "id": "a1bb79d2-c8ba-40fa-8be1-d546a2622a79",
+              "position": 0
+            },
+            {
+              "kind": "thumbnail",
+              "id": "a1bb79d2-c8ba-40fa-8be1-d546a2622a79-poster",
+              "position": 1
+            }
+          ],
+          "warnings": [],
+          "transcripts": [
+            {
+              "state": "unavailable",
+              "method": null,
+              "segments": 0,
+              "reason": "Set GROQ_API_KEY on the server to enable speech transcription."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "S06",
+      "label": "Text and video Note",
+      "url": "https://substack.com/@bryandelimata/note/c-313637692",
+      "outcomes": {
+        "http": {
+          "state": "passed",
+          "objectId": "313637692",
+          "kind": "note",
+          "body": 69,
+          "assets": [
+            {
+              "kind": "video",
+              "id": "548cbb2c-3d76-4494-8fb9-f22ebadb0e34",
+              "position": 0
+            },
+            {
+              "kind": "thumbnail",
+              "id": "548cbb2c-3d76-4494-8fb9-f22ebadb0e34-poster",
+              "position": 1
+            }
+          ],
+          "warnings": [],
+          "transcripts": [
+            {
+              "state": "unavailable",
+              "method": null,
+              "segments": 0,
+              "reason": "Set GROQ_API_KEY on the server to enable speech transcription."
+            }
+          ]
+        },
+        "mcp": {
+          "state": "passed",
+          "objectId": "313637692",
+          "kind": "note",
+          "body": 69,
+          "assets": [
+            {
+              "kind": "video",
+              "id": "548cbb2c-3d76-4494-8fb9-f22ebadb0e34",
+              "position": 0
+            },
+            {
+              "kind": "thumbnail",
+              "id": "548cbb2c-3d76-4494-8fb9-f22ebadb0e34-poster",
+              "position": 1
+            }
+          ],
+          "warnings": [],
+          "transcripts": [
+            {
+              "state": "unavailable",
+              "method": null,
+              "segments": 0,
+              "reason": "Set GROQ_API_KEY on the server to enable speech transcription."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "S07",
+      "label": "Seven-image Note",
+      "url": "https://substack.com/@marketersnotes/note/c-333837840",
+      "outcomes": {
+        "http": {
+          "state": "passed",
+          "objectId": "333837840",
+          "kind": "note",
+          "body": 234,
+          "assets": [
+            {
+              "kind": "image",
+              "id": "fbaefd38-6f15-49ad-8c11-fb381024e0a5",
+              "position": 0
+            },
+            {
+              "kind": "image",
+              "id": "8864684b-d32b-496a-b0eb-cdddea490f72",
+              "position": 1
+            },
+            {
+              "kind": "image",
+              "id": "250aa49e-aec9-411e-b4ba-d5200e90ca14",
+              "position": 2
+            },
+            {
+              "kind": "image",
+              "id": "f29d5678-8f6d-4417-aa85-2f78d252f061",
+              "position": 3
+            },
+            {
+              "kind": "image",
+              "id": "6c341551-9d53-4ca7-86d0-b25ee161f03d",
+              "position": 4
+            },
+            {
+              "kind": "image",
+              "id": "3b278ed6-cf8d-41b7-ae84-9a812866568c",
+              "position": 5
+            },
+            {
+              "kind": "image",
+              "id": "346f2fc1-234b-4d41-9d24-1a4d8bc659eb",
+              "position": 6
+            }
+          ],
+          "warnings": []
+        },
+        "mcp": {
+          "state": "passed",
+          "objectId": "333837840",
+          "kind": "note",
+          "body": 234,
+          "assets": [
+            {
+              "kind": "image",
+              "id": "fbaefd38-6f15-49ad-8c11-fb381024e0a5",
+              "position": 0
+            },
+            {
+              "kind": "image",
+              "id": "8864684b-d32b-496a-b0eb-cdddea490f72",
+              "position": 1
+            },
+            {
+              "kind": "image",
+              "id": "250aa49e-aec9-411e-b4ba-d5200e90ca14",
+              "position": 2
+            },
+            {
+              "kind": "image",
+              "id": "f29d5678-8f6d-4417-aa85-2f78d252f061",
+              "position": 3
+            },
+            {
+              "kind": "image",
+              "id": "6c341551-9d53-4ca7-86d0-b25ee161f03d",
+              "position": 4
+            },
+            {
+              "kind": "image",
+              "id": "3b278ed6-cf8d-41b7-ae84-9a812866568c",
+              "position": 5
+            },
+            {
+              "kind": "image",
+              "id": "346f2fc1-234b-4d41-9d24-1a4d8bc659eb",
+              "position": 6
+            }
+          ],
+          "warnings": []
+        }
+      }
+    },
+    {
+      "id": "S08",
+      "label": "Long article",
+      "url": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice",
+      "outcomes": {
+        "http": {
+          "state": "passed",
+          "objectId": "204416677",
+          "kind": "article",
+          "body": 19296,
+          "assets": [
+            {
+              "kind": "image",
+              "id": "cover",
+              "position": 0
+            }
+          ],
+          "warnings": []
+        },
+        "httpComments": {
+          "items": [
+            {
+              "id": "286771740",
+              "objectId": "204416677",
+              "parentId": null,
+              "body": "Thank you so much for including me in the career pivot series amongst all these other rock star writers and creators on substack! I’m honored and blessed!! 🙌🤗🙏😮‍💨",
+              "author": "Jess, The Creator",
+              "publishedAt": "2026-07-02T14:01:42.746Z",
+              "likes": 4,
+              "replies": 1,
+              "authorId": "148819439",
+              "authorHandle": "jessthecreator",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-286771740"
+            },
+            {
+              "id": "287100896",
+              "objectId": "204416677",
+              "parentId": null,
+              "body": "MANY Thanks Katharine!! I’ll start writing soon - I’m already following several of your people in this post - and you, along with Dr Sam, gave inspired me to “have a go” at posting on Substack - along with ALL those you interviewed!!\n\nTHANKS TO YOU & THIS COMMUNITY of courageous people!! 👍👍♥️",
+              "author": "Gail Brown",
+              "publishedAt": "2026-07-02T23:31:46.240Z",
+              "likes": 3,
+              "replies": 1,
+              "authorId": "13610636",
+              "authorHandle": "gailbrown",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287100896"
+            },
+            {
+              "id": "286855200",
+              "objectId": "204416677",
+              "parentId": null,
+              "body": "Thank you for including me in the series! You pulled great insights from all of the participants! Great work by you, Katherine.",
+              "author": "Mantel Featherson, EdD",
+              "publishedAt": "2026-07-02T16:12:46.158Z",
+              "likes": 3,
+              "replies": 1,
+              "authorId": "348046801",
+              "authorHandle": "mantelfeathersonedd",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-286855200"
+            },
+            {
+              "id": "286843018",
+              "objectId": "204416677",
+              "parentId": null,
+              "body": "Thanks Katharine 👊\n\nI love what you’re doing here and I’m so stoked you chose to work with me and publish some of my ideas. You’re awesome 💪",
+              "author": "Rob Riker",
+              "publishedAt": "2026-07-02T15:53:33.643Z",
+              "likes": 3,
+              "replies": 1,
+              "authorId": "955851",
+              "authorHandle": "robriker",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-286843018"
+            },
+            {
+              "id": "288737999",
+              "objectId": "204416677",
+              "parentId": null,
+              "body": "This is such a great collection of Substack writers to learn from. Some I subscribe to, and many new-to-me creators to check out.\n\nThank you so much for including me, Katharine!",
+              "author": "Kim Doyal",
+              "publishedAt": "2026-07-05T18:32:28.993Z",
+              "likes": 2,
+              "replies": 1,
+              "authorId": "22680238",
+              "authorHandle": "kimdoyal",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288737999"
+            },
+            {
+              "id": "288654369",
+              "objectId": "204416677",
+              "parentId": null,
+              "body": "This is a fantastic resource of stories where creators have made the leap into understanding something I learned a while ago but havent quite found the right words - invention is when you take something you love (or find valuable), remix it and make it relevant for today, I think I heard this first from Mark Ronson's ted talk about music sampling and Katharine has done this for substack creators.",
+              "author": "Beth Rudden",
+              "publishedAt": "2026-07-05T16:03:56.247Z",
+              "likes": 2,
+              "replies": 1,
+              "authorId": "136274023",
+              "authorHandle": "bethrudden",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288654369"
+            },
+            {
+              "id": "288428289",
+              "objectId": "204416677",
+              "parentId": null,
+              "body": "Thank youuuu so much for including me in this series and other amazing cretaors I admire! This has been fun, reading it all back now ❤️",
+              "author": "Mia Kiraki 🎭",
+              "publishedAt": "2026-07-05T05:57:16.478Z",
+              "likes": 2,
+              "replies": 1,
+              "authorId": "362428399",
+              "authorHandle": "miakiraki",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288428289"
+            },
+            {
+              "id": "288228784",
+              "objectId": "204416677",
+              "parentId": null,
+              "body": "Reading all 39 perspectives together made me think about what actually compounds over time.\n\nVisibility matters.\n\nBut what seems to compound even more is trust.\n\nNot because people publish more often, but because they consistently help readers think, solve problems, and see something in a new way.\n\nThat's the kind of growth that feels difficult to automate and deeply worth building.",
+              "author": "Karen Guest",
+              "publishedAt": "2026-07-04T20:42:57.810Z",
+              "likes": 2,
+              "replies": 1,
+              "authorId": "330128714",
+              "authorHandle": "aihumanbehavior",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288228784"
+            },
+            {
+              "id": "287927964",
+              "objectId": "204416677",
+              "parentId": null,
+              "body": "Amazing roundup!",
+              "author": "Joel Salinas",
+              "publishedAt": "2026-07-04T11:06:44.191Z",
+              "likes": 2,
+              "replies": 1,
+              "authorId": "198127390",
+              "authorHandle": "leadershipinchange10",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287927964"
+            },
+            {
+              "id": "287904009",
+              "objectId": "204416677",
+              "parentId": null,
+              "body": "Fantastic series Katharine. And thanks so much for including me and Slow AI. 🙏",
+              "author": "Dr Sam Illingworth",
+              "publishedAt": "2026-07-04T09:43:39.276Z",
+              "likes": 2,
+              "replies": 1,
+              "authorId": "253722705",
+              "authorHandle": "samillingworth",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287904009"
+            },
+            {
+              "id": "287688746",
+              "objectId": "204416677",
+              "parentId": null,
+              "body": "You really went all in and packed crazy amount of value in this post! Thank you for including me!🦩🩷",
+              "author": "AI Meets Girlboss 🦩",
+              "publishedAt": "2026-07-03T22:18:20.140Z",
+              "likes": 2,
+              "replies": 1,
+              "authorId": "415027717",
+              "authorHandle": "aimeetsgirlboss",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287688746"
+            },
+            {
+              "id": "287530023",
+              "objectId": "204416677",
+              "parentId": null,
+              "body": "This is the best article I've seen on providing a directory to what each of us writing on Substack must learn and use to grow or risk quitting.\n\nJoel is such an inspiration because he's razor sharp on his value and message. I aspire to more Joel in my own work!",
+              "author": "Judy Ossello (AI Mechanic)",
+              "publishedAt": "2026-07-03T17:14:52.301Z",
+              "likes": 2,
+              "replies": 1,
+              "authorId": "63626954",
+              "authorHandle": "judyossello",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287530023"
+            },
+            {
+              "id": "287235449",
+              "objectId": "204416677",
+              "parentId": null,
+              "body": "Thanks for having me as part of this series, Katherine. Re-reading the interview as so cool. Reminds me of some good times in my career.",
+              "author": "Rodney Daut",
+              "publishedAt": "2026-07-03T05:51:51.895Z",
+              "likes": 2,
+              "replies": 1,
+              "authorId": "6451309",
+              "authorHandle": "rodneydaut",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287235449"
+            },
+            {
+              "id": "287223787",
+              "objectId": "204416677",
+              "parentId": null,
+              "body": "Thank you so much for including me! I love to see these highlights for everyone. Great work! 👏🏼",
+              "author": "Cristina",
+              "publishedAt": "2026-07-03T05:05:24.800Z",
+              "likes": 2,
+              "replies": 1,
+              "authorId": "7173235",
+              "authorHandle": "cristinapatrick",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287223787"
+            },
+            {
+              "id": "287219073",
+              "objectId": "204416677",
+              "parentId": null,
+              "body": "Thank you, Katharine. You have been doing such amazing work. 🍀 I feel honored to share this space with these incredible people. I am learning from them myself, and they are already pioneers in their own niches. 💜",
+              "author": "Shagoon Nayyar | The Rewrite",
+              "publishedAt": "2026-07-03T04:48:56.288Z",
+              "likes": 2,
+              "replies": 1,
+              "authorId": "222350277",
+              "authorHandle": "rewritebysn",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287219073"
+            },
+            {
+              "id": "368481040",
+              "objectId": "204416677",
+              "parentId": null,
+              "body": "Thanks for this!",
+              "author": "Ria Rueda",
+              "publishedAt": "2026-10-23T17:42:44.020Z",
+              "likes": 1,
+              "replies": 1,
+              "authorId": "222702171",
+              "authorHandle": "agirlsguidetomidlife",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-368481040"
+            },
+            {
+              "id": "340686873",
+              "objectId": "204416677",
+              "parentId": null,
+              "body": "Good insight 😃. Can i translate this article into Spanish with links to you and a description of your newsletter?",
+              "author": "Roberto",
+              "publishedAt": "2026-09-19T09:32:36.633Z",
+              "likes": 1,
+              "replies": 1,
+              "authorId": "232569868",
+              "authorHandle": "robertoequipo",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-340686873"
+            },
+            {
+              "id": "307934328",
+              "objectId": "204416677",
+              "parentId": null,
+              "body": "Thanks.  I’m not even a month in.",
+              "author": "Full Court Read",
+              "publishedAt": "2026-08-04T13:38:05.479Z",
+              "likes": 1,
+              "replies": 0,
+              "authorId": "529264878",
+              "authorHandle": "fullcourtread",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-307934328"
+            },
+            {
+              "id": "295140227",
+              "objectId": "204416677",
+              "parentId": null,
+              "body": "Awesome thanks 😊",
+              "author": "Dr. Kathleen Oden",
+              "publishedAt": "2026-07-15T17:12:38.172Z",
+              "likes": 1,
+              "replies": 1,
+              "authorId": "518674497",
+              "authorHandle": "drkathleeno",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-295140227"
+            },
+            {
+              "id": "294854920",
+              "objectId": "204416677",
+              "parentId": null,
+              "body": "Thankyou great article.",
+              "author": "Wendy Dumaresq",
+              "publishedAt": "2026-07-15T07:49:18.957Z",
+              "likes": 1,
+              "replies": 1,
+              "authorId": "101395153",
+              "authorHandle": "radiantwomenover50",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-294854920"
+            },
+            {
+              "id": "293666093",
+              "objectId": "204416677",
+              "parentId": null,
+              "body": "So much valuable insight here. Thank you for putting this together!",
+              "author": "The Integrity Journal",
+              "publishedAt": "2026-07-13T13:59:13.650Z",
+              "likes": 1,
+              "replies": 1,
+              "authorId": "283251712",
+              "authorHandle": "integrityjournal",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-293666093"
+            },
+            {
+              "id": "293452587",
+              "objectId": "204416677",
+              "parentId": null,
+              "body": "Amazing read! More amazing is your genuine thank you at the end of the article - I could really feel your heart in that. How beautiful! Thank you for writing.",
+              "author": "Sabrina Dawn",
+              "publishedAt": "2026-07-13T03:48:13.944Z",
+              "likes": 1,
+              "replies": 1,
+              "authorId": "88731014",
+              "authorHandle": "sabrinaonpaper",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-293452587"
+            },
+            {
+              "id": "287945901",
+              "objectId": "204416677",
+              "parentId": null,
+              "body": "Thanks for speaking to me about Substack. Yu created an amazing collection of useful suggestions and experiences.",
+              "author": "Dr. Axel Meierhoefer 🏕️🔥",
+              "publishedAt": "2026-07-04T11:56:36.093Z",
+              "likes": 1,
+              "replies": 1,
+              "authorId": "40006127",
+              "authorHandle": "idealwealthgrower",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287945901"
+            },
+            {
+              "id": "287416290",
+              "objectId": "204416677",
+              "parentId": null,
+              "body": "Thanks @Katherine for sharing these inspirational profiles! Wonderful work 💙",
+              "author": "Traumadelics by Maria Loayza",
+              "publishedAt": "2026-07-03T14:10:01.822Z",
+              "likes": 1,
+              "replies": 1,
+              "authorId": "76296321",
+              "authorHandle": "traumadelics",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287416290"
+            },
+            {
+              "id": "287408309",
+              "objectId": "204416677",
+              "parentId": null,
+              "body": "Thank you so much! This article alone is an amazing tool 😊",
+              "author": "Book Club For Weirdos",
+              "publishedAt": "2026-07-03T13:56:36.957Z",
+              "likes": 1,
+              "replies": 1,
+              "authorId": "499321473",
+              "authorHandle": "tawnihoneycutt",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287408309"
+            },
+            {
+              "id": "286801854",
+              "objectId": "204416677",
+              "parentId": "286771740",
+              "body": "Thank you Jess!\n\nThe best bit about this whole experience has been connecting with and learning from talented, generous writers like yourself... and the concept of 'my online colleagues' came from you :)",
+              "author": "Katharine Gallagher",
+              "publishedAt": "2026-07-02T14:49:07.369Z",
+              "likes": 2,
+              "replies": 1,
+              "authorId": "355682652",
+              "authorHandle": "katharinegallagher",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-286801854"
+            },
+            {
+              "id": "287117800",
+              "objectId": "204416677",
+              "parentId": "287100896",
+              "body": "Aw that's made my day Gail :)\n\nGo for it!",
+              "author": "Katharine Gallagher",
+              "publishedAt": "2026-07-03T00:10:15.057Z",
+              "likes": 2,
+              "replies": 0,
+              "authorId": "355682652",
+              "authorHandle": "katharinegallagher",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287117800"
+            },
+            {
+              "id": "286896172",
+              "objectId": "204416677",
+              "parentId": "286855200",
+              "body": "Thanks Mantel for your contribution. Your publication is a real resource for those building over 50.",
+              "author": "Katharine Gallagher",
+              "publishedAt": "2026-07-02T17:16:50.553Z",
+              "likes": 0,
+              "replies": 0,
+              "authorId": "355682652",
+              "authorHandle": "katharinegallagher",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-286896172"
+            },
+            {
+              "id": "286844634",
+              "objectId": "204416677",
+              "parentId": "286843018",
+              "body": "Hey, thanks Rob :)\n\nSuch a privilege to share a round-up like this, appreciate you being involved.",
+              "author": "Katharine Gallagher",
+              "publishedAt": "2026-07-02T15:56:08.198Z",
+              "likes": 1,
+              "replies": 0,
+              "authorId": "355682652",
+              "authorHandle": "katharinegallagher",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-286844634"
+            },
+            {
+              "id": "288742168",
+              "objectId": "204416677",
+              "parentId": "288737999",
+              "body": "Thank you Kim! So glad we connected, you're an inspiration to me :)",
+              "author": "Katharine Gallagher",
+              "publishedAt": "2026-07-05T18:39:51.547Z",
+              "likes": 1,
+              "replies": 1,
+              "authorId": "355682652",
+              "authorHandle": "katharinegallagher",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288742168"
+            },
+            {
+              "id": "288658789",
+              "objectId": "204416677",
+              "parentId": "288654369",
+              "body": "Hey, thanks Beth... love the Mark Ronson comparison :)\n\nGlad you are enjoying the series!",
+              "author": "Katharine Gallagher",
+              "publishedAt": "2026-07-05T16:11:51.031Z",
+              "likes": 1,
+              "replies": 0,
+              "authorId": "355682652",
+              "authorHandle": "katharinegallagher",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288658789"
+            },
+            {
+              "id": "288453111",
+              "objectId": "204416677",
+              "parentId": "288428289",
+              "body": "Thanks Mia for getting involved. Been a really fun 6 months :)",
+              "author": "Katharine Gallagher",
+              "publishedAt": "2026-07-05T07:38:10.661Z",
+              "likes": 1,
+              "replies": 0,
+              "authorId": "355682652",
+              "authorHandle": "katharinegallagher",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288453111"
+            },
+            {
+              "id": "288236399",
+              "objectId": "204416677",
+              "parentId": "288228784",
+              "body": "Love your take on this. Absolutely.\n\nThe playbooks are all first hand accounts which I find so generous and genuine.",
+              "author": "Katharine Gallagher",
+              "publishedAt": "2026-07-04T20:58:19.979Z",
+              "likes": 2,
+              "replies": 0,
+              "authorId": "355682652",
+              "authorHandle": "katharinegallagher",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288236399"
+            },
+            {
+              "id": "288182634",
+              "objectId": "204416677",
+              "parentId": "287927964",
+              "body": "Glad you like it Joel :)",
+              "author": "Katharine Gallagher",
+              "publishedAt": "2026-07-04T19:12:21.750Z",
+              "likes": 1,
+              "replies": 0,
+              "authorId": "355682652",
+              "authorHandle": "katharinegallagher",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288182634"
+            },
+            {
+              "id": "288182378",
+              "objectId": "204416677",
+              "parentId": "287904009",
+              "body": "Thanks for all your support Sam 🙏",
+              "author": "Katharine Gallagher",
+              "publishedAt": "2026-07-04T19:11:55.584Z",
+              "likes": 1,
+              "replies": 0,
+              "authorId": "355682652",
+              "authorHandle": "katharinegallagher",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288182378"
+            },
+            {
+              "id": "287690116",
+              "objectId": "204416677",
+              "parentId": "287688746",
+              "body": "Aw thanks for your support Pinkie :)\n\nTip of the iceberg when it comes to the value everyone has so generously given!",
+              "author": "Katharine Gallagher",
+              "publishedAt": "2026-07-03T22:21:11.510Z",
+              "likes": 2,
+              "replies": 0,
+              "authorId": "355682652",
+              "authorHandle": "katharinegallagher",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287690116"
+            },
+            {
+              "id": "287865175",
+              "objectId": "204416677",
+              "parentId": "287530023",
+              "body": "Thanks for your comment Judy, so glad it is helpful.",
+              "author": "Katharine Gallagher",
+              "publishedAt": "2026-07-04T07:09:21.826Z",
+              "likes": 1,
+              "replies": 0,
+              "authorId": "355682652",
+              "authorHandle": "katharinegallagher",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287865175"
+            },
+            {
+              "id": "287450763",
+              "objectId": "204416677",
+              "parentId": "287235449",
+              "body": "Yes, I have found myself enjoying re-reading so many of the interviews... so much to learn from everyone.\n\nThank you Rodney.",
+              "author": "Katharine Gallagher",
+              "publishedAt": "2026-07-03T15:05:38.456Z",
+              "likes": 2,
+              "replies": 0,
+              "authorId": "355682652",
+              "authorHandle": "katharinegallagher",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287450763"
+            },
+            {
+              "id": "287450331",
+              "objectId": "204416677",
+              "parentId": "287223787",
+              "body": "Your career path is so inspirational, proving that career resilience isn't about starting over from scratch.\n\nThank you Cristina.",
+              "author": "Katharine Gallagher",
+              "publishedAt": "2026-07-03T15:04:51.739Z",
+              "likes": 2,
+              "replies": 1,
+              "authorId": "355682652",
+              "authorHandle": "katharinegallagher",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287450331"
+            },
+            {
+              "id": "287302840",
+              "objectId": "204416677",
+              "parentId": "287219073",
+              "body": "Exactly, so many stories and so many experiences shared.\n\nThank you for being involved.",
+              "author": "Katharine Gallagher",
+              "publishedAt": "2026-07-03T10:03:50.908Z",
+              "likes": 1,
+              "replies": 0,
+              "authorId": "355682652",
+              "authorHandle": "katharinegallagher",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287302840"
+            },
+            {
+              "id": "368572337",
+              "objectId": "204416677",
+              "parentId": "368481040",
+              "body": "Appreciate your comment Ria.",
+              "author": "Katharine Gallagher",
+              "publishedAt": "2026-10-23T19:38:52.406Z",
+              "likes": 0,
+              "replies": 0,
+              "authorId": "355682652",
+              "authorHandle": "katharinegallagher",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-368572337"
+            },
+            {
+              "id": "340698475",
+              "objectId": "204416677",
+              "parentId": "340686873",
+              "body": "I've DM'd you :)",
+              "author": "Katharine Gallagher",
+              "publishedAt": "2026-09-19T10:04:18.687Z",
+              "likes": 1,
+              "replies": 0,
+              "authorId": "355682652",
+              "authorHandle": "katharinegallagher",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-340698475"
+            },
+            {
+              "id": "295155089",
+              "objectId": "204416677",
+              "parentId": "295140227",
+              "body": "Thanks for commenting Kathleen :)",
+              "author": "Katharine Gallagher",
+              "publishedAt": "2026-07-15T17:35:27.196Z",
+              "likes": 1,
+              "replies": 0,
+              "authorId": "355682652",
+              "authorHandle": "katharinegallagher",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-295155089"
+            },
+            {
+              "id": "294875579",
+              "objectId": "204416677",
+              "parentId": "294854920",
+              "body": "Thanks for your comment Wendy :)",
+              "author": "Katharine Gallagher",
+              "publishedAt": "2026-07-15T09:03:48.122Z",
+              "likes": 1,
+              "replies": 0,
+              "authorId": "355682652",
+              "authorHandle": "katharinegallagher",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-294875579"
+            },
+            {
+              "id": "294176960",
+              "objectId": "204416677",
+              "parentId": "293666093",
+              "body": "Thanks so much for your comment :)",
+              "author": "Katharine Gallagher",
+              "publishedAt": "2026-07-14T07:23:29.406Z",
+              "likes": 1,
+              "replies": 0,
+              "authorId": "355682652",
+              "authorHandle": "katharinegallagher",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-294176960"
+            },
+            {
+              "id": "294177449",
+              "objectId": "204416677",
+              "parentId": "293452587",
+              "body": "Aw I appreciate that Sabrina. It's the community on Substack that has been the real bonus.",
+              "author": "Katharine Gallagher",
+              "publishedAt": "2026-07-14T07:25:13.847Z",
+              "likes": 1,
+              "replies": 0,
+              "authorId": "355682652",
+              "authorHandle": "katharinegallagher",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-294177449"
+            },
+            {
+              "id": "288183026",
+              "objectId": "204416677",
+              "parentId": "287945901",
+              "body": "Thanks. Always a pleasure to learn from other successful Substackers :)",
+              "author": "Katharine Gallagher",
+              "publishedAt": "2026-07-04T19:13:04.407Z",
+              "likes": 2,
+              "replies": 0,
+              "authorId": "355682652",
+              "authorHandle": "katharinegallagher",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288183026"
+            },
+            {
+              "id": "287452126",
+              "objectId": "204416677",
+              "parentId": "287416290",
+              "body": "Thank you for your support Maria.\n\nGlad it is useful to others.",
+              "author": "Katharine Gallagher",
+              "publishedAt": "2026-07-03T15:07:54.458Z",
+              "likes": 1,
+              "replies": 0,
+              "authorId": "355682652",
+              "authorHandle": "katharinegallagher",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287452126"
+            },
+            {
+              "id": "287451575",
+              "objectId": "204416677",
+              "parentId": "287408309",
+              "body": "A tool... I like that.\n\nYes, it's super interesting how everyone on Substack is forging their own path.\n\nWe can all learn so much from their successes.",
+              "author": "Katharine Gallagher",
+              "publishedAt": "2026-07-03T15:07:00.463Z",
+              "likes": 1,
+              "replies": 1,
+              "authorId": "355682652",
+              "authorHandle": "katharinegallagher",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287451575"
+            },
+            {
+              "id": "286886977",
+              "objectId": "204416677",
+              "parentId": "286801854",
+              "body": "That’s awesome! I love the concept of “online colleagues!”",
+              "author": "Jess, The Creator",
+              "publishedAt": "2026-07-02T17:01:54.927Z",
+              "likes": 2,
+              "replies": 0,
+              "authorId": "148819439",
+              "authorHandle": "jessthecreator",
+              "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-286886977"
+            }
+          ],
+          "state": "partial",
+          "reason": "Public response only; hidden or additional replies may be omitted",
+          "providerTotal": 55,
+          "fetched": 53,
+          "hasMore": false,
+          "target": null,
+          "order": "provider",
+          "targetFound": null,
+          "nextStart": 50
+        },
+        "mcp": {
+          "state": "passed",
+          "objectId": "204416677",
+          "kind": "article",
+          "body": 19296,
+          "assets": [
+            {
+              "kind": "image",
+              "id": "cover",
+              "position": 0
+            }
+          ],
+          "warnings": []
+        },
+        "mcpComments": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"items\":[{\"id\":\"286771740\",\"objectId\":\"204416677\",\"parentId\":null,\"body\":\"Thank you so much for including me in the career pivot series amongst all these other rock star writers and creators on substack! I’m honored and blessed!! 🙌🤗🙏😮‍💨\",\"author\":\"Jess, The Creator\",\"publishedAt\":\"2026-07-02T14:01:42.746Z\",\"likes\":4,\"replies\":1,\"authorId\":\"148819439\",\"authorHandle\":\"jessthecreator\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-286771740\"},{\"id\":\"287100896\",\"objectId\":\"204416677\",\"parentId\":null,\"body\":\"MANY Thanks Katharine!! I’ll start writing soon - I’m already following several of your people in this post - and you, along with Dr Sam, gave inspired me to “have a go” at posting on Substack - along with ALL those you interviewed!!\\n\\nTHANKS TO YOU & THIS COMMUNITY of courageous people!! 👍👍♥️\",\"author\":\"Gail Brown\",\"publishedAt\":\"2026-07-02T23:31:46.240Z\",\"likes\":3,\"replies\":1,\"authorId\":\"13610636\",\"authorHandle\":\"gailbrown\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287100896\"},{\"id\":\"286855200\",\"objectId\":\"204416677\",\"parentId\":null,\"body\":\"Thank you for including me in the series! You pulled great insights from all of the participants! Great work by you, Katherine.\",\"author\":\"Mantel Featherson, EdD\",\"publishedAt\":\"2026-07-02T16:12:46.158Z\",\"likes\":3,\"replies\":1,\"authorId\":\"348046801\",\"authorHandle\":\"mantelfeathersonedd\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-286855200\"},{\"id\":\"286843018\",\"objectId\":\"204416677\",\"parentId\":null,\"body\":\"Thanks Katharine 👊\\n\\nI love what you’re doing here and I’m so stoked you chose to work with me and publish some of my ideas. You’re awesome 💪\",\"author\":\"Rob Riker\",\"publishedAt\":\"2026-07-02T15:53:33.643Z\",\"likes\":3,\"replies\":1,\"authorId\":\"955851\",\"authorHandle\":\"robriker\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-286843018\"},{\"id\":\"288737999\",\"objectId\":\"204416677\",\"parentId\":null,\"body\":\"This is such a great collection of Substack writers to learn from. Some I subscribe to, and many new-to-me creators to check out.\\n\\nThank you so much for including me, Katharine!\",\"author\":\"Kim Doyal\",\"publishedAt\":\"2026-07-05T18:32:28.993Z\",\"likes\":2,\"replies\":1,\"authorId\":\"22680238\",\"authorHandle\":\"kimdoyal\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288737999\"},{\"id\":\"288654369\",\"objectId\":\"204416677\",\"parentId\":null,\"body\":\"This is a fantastic resource of stories where creators have made the leap into understanding something I learned a while ago but havent quite found the right words - invention is when you take something you love (or find valuable), remix it and make it relevant for today, I think I heard this first from Mark Ronson's ted talk about music sampling and Katharine has done this for substack creators.\",\"author\":\"Beth Rudden\",\"publishedAt\":\"2026-07-05T16:03:56.247Z\",\"likes\":2,\"replies\":1,\"authorId\":\"136274023\",\"authorHandle\":\"bethrudden\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288654369\"},{\"id\":\"288428289\",\"objectId\":\"204416677\",\"parentId\":null,\"body\":\"Thank youuuu so much for including me in this series and other amazing cretaors I admire! This has been fun, reading it all back now ❤️\",\"author\":\"Mia Kiraki 🎭\",\"publishedAt\":\"2026-07-05T05:57:16.478Z\",\"likes\":2,\"replies\":1,\"authorId\":\"362428399\",\"authorHandle\":\"miakiraki\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288428289\"},{\"id\":\"288228784\",\"objectId\":\"204416677\",\"parentId\":null,\"body\":\"Reading all 39 perspectives together made me think about what actually compounds over time.\\n\\nVisibility matters.\\n\\nBut what seems to compound even more is trust.\\n\\nNot because people publish more often, but because they consistently help readers think, solve problems, and see something in a new way.\\n\\nThat's the kind of growth that feels difficult to automate and deeply worth building.\",\"author\":\"Karen Guest\",\"publishedAt\":\"2026-07-04T20:42:57.810Z\",\"likes\":2,\"replies\":1,\"authorId\":\"330128714\",\"authorHandle\":\"aihumanbehavior\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288228784\"},{\"id\":\"287927964\",\"objectId\":\"204416677\",\"parentId\":null,\"body\":\"Amazing roundup!\",\"author\":\"Joel Salinas\",\"publishedAt\":\"2026-07-04T11:06:44.191Z\",\"likes\":2,\"replies\":1,\"authorId\":\"198127390\",\"authorHandle\":\"leadershipinchange10\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287927964\"},{\"id\":\"287904009\",\"objectId\":\"204416677\",\"parentId\":null,\"body\":\"Fantastic series Katharine. And thanks so much for including me and Slow AI. 🙏\",\"author\":\"Dr Sam Illingworth\",\"publishedAt\":\"2026-07-04T09:43:39.276Z\",\"likes\":2,\"replies\":1,\"authorId\":\"253722705\",\"authorHandle\":\"samillingworth\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287904009\"},{\"id\":\"287688746\",\"objectId\":\"204416677\",\"parentId\":null,\"body\":\"You really went all in and packed crazy amount of value in this post! Thank you for including me!🦩🩷\",\"author\":\"AI Meets Girlboss 🦩\",\"publishedAt\":\"2026-07-03T22:18:20.140Z\",\"likes\":2,\"replies\":1,\"authorId\":\"415027717\",\"authorHandle\":\"aimeetsgirlboss\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287688746\"},{\"id\":\"287530023\",\"objectId\":\"204416677\",\"parentId\":null,\"body\":\"This is the best article I've seen on providing a directory to what each of us writing on Substack must learn and use to grow or risk quitting.\\n\\nJoel is such an inspiration because he's razor sharp on his value and message. I aspire to more Joel in my own work!\",\"author\":\"Judy Ossello (AI Mechanic)\",\"publishedAt\":\"2026-07-03T17:14:52.301Z\",\"likes\":2,\"replies\":1,\"authorId\":\"63626954\",\"authorHandle\":\"judyossello\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287530023\"},{\"id\":\"287235449\",\"objectId\":\"204416677\",\"parentId\":null,\"body\":\"Thanks for having me as part of this series, Katherine. Re-reading the interview as so cool. Reminds me of some good times in my career.\",\"author\":\"Rodney Daut\",\"publishedAt\":\"2026-07-03T05:51:51.895Z\",\"likes\":2,\"replies\":1,\"authorId\":\"6451309\",\"authorHandle\":\"rodneydaut\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287235449\"},{\"id\":\"287223787\",\"objectId\":\"204416677\",\"parentId\":null,\"body\":\"Thank you so much for including me! I love to see these highlights for everyone. Great work! 👏🏼\",\"author\":\"Cristina\",\"publishedAt\":\"2026-07-03T05:05:24.800Z\",\"likes\":2,\"replies\":1,\"authorId\":\"7173235\",\"authorHandle\":\"cristinapatrick\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287223787\"},{\"id\":\"287219073\",\"objectId\":\"204416677\",\"parentId\":null,\"body\":\"Thank you, Katharine. You have been doing such amazing work. 🍀 I feel honored to share this space with these incredible people. I am learning from them myself, and they are already pioneers in their own niches. 💜\",\"author\":\"Shagoon Nayyar | The Rewrite\",\"publishedAt\":\"2026-07-03T04:48:56.288Z\",\"likes\":2,\"replies\":1,\"authorId\":\"222350277\",\"authorHandle\":\"rewritebysn\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287219073\"},{\"id\":\"368481040\",\"objectId\":\"204416677\",\"parentId\":null,\"body\":\"Thanks for this!\",\"author\":\"Ria Rueda\",\"publishedAt\":\"2026-10-23T17:42:44.020Z\",\"likes\":1,\"replies\":1,\"authorId\":\"222702171\",\"authorHandle\":\"agirlsguidetomidlife\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-368481040\"},{\"id\":\"340686873\",\"objectId\":\"204416677\",\"parentId\":null,\"body\":\"Good insight 😃. Can i translate this article into Spanish with links to you and a description of your newsletter?\",\"author\":\"Roberto\",\"publishedAt\":\"2026-09-19T09:32:36.633Z\",\"likes\":1,\"replies\":1,\"authorId\":\"232569868\",\"authorHandle\":\"robertoequipo\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-340686873\"},{\"id\":\"307934328\",\"objectId\":\"204416677\",\"parentId\":null,\"body\":\"Thanks.  I’m not even a month in.\",\"author\":\"Full Court Read\",\"publishedAt\":\"2026-08-04T13:38:05.479Z\",\"likes\":1,\"replies\":0,\"authorId\":\"529264878\",\"authorHandle\":\"fullcourtread\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-307934328\"},{\"id\":\"295140227\",\"objectId\":\"204416677\",\"parentId\":null,\"body\":\"Awesome thanks 😊\",\"author\":\"Dr. Kathleen Oden\",\"publishedAt\":\"2026-07-15T17:12:38.172Z\",\"likes\":1,\"replies\":1,\"authorId\":\"518674497\",\"authorHandle\":\"drkathleeno\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-295140227\"},{\"id\":\"294854920\",\"objectId\":\"204416677\",\"parentId\":null,\"body\":\"Thankyou great article.\",\"author\":\"Wendy Dumaresq\",\"publishedAt\":\"2026-07-15T07:49:18.957Z\",\"likes\":1,\"replies\":1,\"authorId\":\"101395153\",\"authorHandle\":\"radiantwomenover50\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-294854920\"},{\"id\":\"293666093\",\"objectId\":\"204416677\",\"parentId\":null,\"body\":\"So much valuable insight here. Thank you for putting this together!\",\"author\":\"The Integrity Journal\",\"publishedAt\":\"2026-07-13T13:59:13.650Z\",\"likes\":1,\"replies\":1,\"authorId\":\"283251712\",\"authorHandle\":\"integrityjournal\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-293666093\"},{\"id\":\"293452587\",\"objectId\":\"204416677\",\"parentId\":null,\"body\":\"Amazing read! More amazing is your genuine thank you at the end of the article - I could really feel your heart in that. How beautiful! Thank you for writing.\",\"author\":\"Sabrina Dawn\",\"publishedAt\":\"2026-07-13T03:48:13.944Z\",\"likes\":1,\"replies\":1,\"authorId\":\"88731014\",\"authorHandle\":\"sabrinaonpaper\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-293452587\"},{\"id\":\"287945901\",\"objectId\":\"204416677\",\"parentId\":null,\"body\":\"Thanks for speaking to me about Substack. Yu created an amazing collection of useful suggestions and experiences.\",\"author\":\"Dr. Axel Meierhoefer 🏕️🔥\",\"publishedAt\":\"2026-07-04T11:56:36.093Z\",\"likes\":1,\"replies\":1,\"authorId\":\"40006127\",\"authorHandle\":\"idealwealthgrower\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287945901\"},{\"id\":\"287416290\",\"objectId\":\"204416677\",\"parentId\":null,\"body\":\"Thanks @Katherine for sharing these inspirational profiles! Wonderful work 💙\",\"author\":\"Traumadelics by Maria Loayza\",\"publishedAt\":\"2026-07-03T14:10:01.822Z\",\"likes\":1,\"replies\":1,\"authorId\":\"76296321\",\"authorHandle\":\"traumadelics\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287416290\"},{\"id\":\"287408309\",\"objectId\":\"204416677\",\"parentId\":null,\"body\":\"Thank you so much! This article alone is an amazing tool 😊\",\"author\":\"Book Club For Weirdos\",\"publishedAt\":\"2026-07-03T13:56:36.957Z\",\"likes\":1,\"replies\":1,\"authorId\":\"499321473\",\"authorHandle\":\"tawnihoneycutt\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287408309\"},{\"id\":\"286801854\",\"objectId\":\"204416677\",\"parentId\":\"286771740\",\"body\":\"Thank you Jess!\\n\\nThe best bit about this whole experience has been connecting with and learning from talented, generous writers like yourself... and the concept of 'my online colleagues' came from you :)\",\"author\":\"Katharine Gallagher\",\"publishedAt\":\"2026-07-02T14:49:07.369Z\",\"likes\":2,\"replies\":1,\"authorId\":\"355682652\",\"authorHandle\":\"katharinegallagher\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-286801854\"},{\"id\":\"287117800\",\"objectId\":\"204416677\",\"parentId\":\"287100896\",\"body\":\"Aw that's made my day Gail :)\\n\\nGo for it!\",\"author\":\"Katharine Gallagher\",\"publishedAt\":\"2026-07-03T00:10:15.057Z\",\"likes\":2,\"replies\":0,\"authorId\":\"355682652\",\"authorHandle\":\"katharinegallagher\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287117800\"},{\"id\":\"286896172\",\"objectId\":\"204416677\",\"parentId\":\"286855200\",\"body\":\"Thanks Mantel for your contribution. Your publication is a real resource for those building over 50.\",\"author\":\"Katharine Gallagher\",\"publishedAt\":\"2026-07-02T17:16:50.553Z\",\"likes\":0,\"replies\":0,\"authorId\":\"355682652\",\"authorHandle\":\"katharinegallagher\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-286896172\"},{\"id\":\"286844634\",\"objectId\":\"204416677\",\"parentId\":\"286843018\",\"body\":\"Hey, thanks Rob :)\\n\\nSuch a privilege to share a round-up like this, appreciate you being involved.\",\"author\":\"Katharine Gallagher\",\"publishedAt\":\"2026-07-02T15:56:08.198Z\",\"likes\":1,\"replies\":0,\"authorId\":\"355682652\",\"authorHandle\":\"katharinegallagher\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-286844634\"},{\"id\":\"288742168\",\"objectId\":\"204416677\",\"parentId\":\"288737999\",\"body\":\"Thank you Kim! So glad we connected, you're an inspiration to me :)\",\"author\":\"Katharine Gallagher\",\"publishedAt\":\"2026-07-05T18:39:51.547Z\",\"likes\":1,\"replies\":1,\"authorId\":\"355682652\",\"authorHandle\":\"katharinegallagher\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288742168\"},{\"id\":\"288658789\",\"objectId\":\"204416677\",\"parentId\":\"288654369\",\"body\":\"Hey, thanks Beth... love the Mark Ronson comparison :)\\n\\nGlad you are enjoying the series!\",\"author\":\"Katharine Gallagher\",\"publishedAt\":\"2026-07-05T16:11:51.031Z\",\"likes\":1,\"replies\":0,\"authorId\":\"355682652\",\"authorHandle\":\"katharinegallagher\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288658789\"},{\"id\":\"288453111\",\"objectId\":\"204416677\",\"parentId\":\"288428289\",\"body\":\"Thanks Mia for getting involved. Been a really fun 6 months :)\",\"author\":\"Katharine Gallagher\",\"publishedAt\":\"2026-07-05T07:38:10.661Z\",\"likes\":1,\"replies\":0,\"authorId\":\"355682652\",\"authorHandle\":\"katharinegallagher\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288453111\"},{\"id\":\"288236399\",\"objectId\":\"204416677\",\"parentId\":\"288228784\",\"body\":\"Love your take on this. Absolutely.\\n\\nThe playbooks are all first hand accounts which I find so generous and genuine.\",\"author\":\"Katharine Gallagher\",\"publishedAt\":\"2026-07-04T20:58:19.979Z\",\"likes\":2,\"replies\":0,\"authorId\":\"355682652\",\"authorHandle\":\"katharinegallagher\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288236399\"},{\"id\":\"288182634\",\"objectId\":\"204416677\",\"parentId\":\"287927964\",\"body\":\"Glad you like it Joel :)\",\"author\":\"Katharine Gallagher\",\"publishedAt\":\"2026-07-04T19:12:21.750Z\",\"likes\":1,\"replies\":0,\"authorId\":\"355682652\",\"authorHandle\":\"katharinegallagher\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288182634\"},{\"id\":\"288182378\",\"objectId\":\"204416677\",\"parentId\":\"287904009\",\"body\":\"Thanks for all your support Sam 🙏\",\"author\":\"Katharine Gallagher\",\"publishedAt\":\"2026-07-04T19:11:55.584Z\",\"likes\":1,\"replies\":0,\"authorId\":\"355682652\",\"authorHandle\":\"katharinegallagher\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288182378\"},{\"id\":\"287690116\",\"objectId\":\"204416677\",\"parentId\":\"287688746\",\"body\":\"Aw thanks for your support Pinkie :)\\n\\nTip of the iceberg when it comes to the value everyone has so generously given!\",\"author\":\"Katharine Gallagher\",\"publishedAt\":\"2026-07-03T22:21:11.510Z\",\"likes\":2,\"replies\":0,\"authorId\":\"355682652\",\"authorHandle\":\"katharinegallagher\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287690116\"},{\"id\":\"287865175\",\"objectId\":\"204416677\",\"parentId\":\"287530023\",\"body\":\"Thanks for your comment Judy, so glad it is helpful.\",\"author\":\"Katharine Gallagher\",\"publishedAt\":\"2026-07-04T07:09:21.826Z\",\"likes\":1,\"replies\":0,\"authorId\":\"355682652\",\"authorHandle\":\"katharinegallagher\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287865175\"},{\"id\":\"287450763\",\"objectId\":\"204416677\",\"parentId\":\"287235449\",\"body\":\"Yes, I have found myself enjoying re-reading so many of the interviews... so much to learn from everyone.\\n\\nThank you Rodney.\",\"author\":\"Katharine Gallagher\",\"publishedAt\":\"2026-07-03T15:05:38.456Z\",\"likes\":2,\"replies\":0,\"authorId\":\"355682652\",\"authorHandle\":\"katharinegallagher\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287450763\"},{\"id\":\"287450331\",\"objectId\":\"204416677\",\"parentId\":\"287223787\",\"body\":\"Your career path is so inspirational, proving that career resilience isn't about starting over from scratch.\\n\\nThank you Cristina.\",\"author\":\"Katharine Gallagher\",\"publishedAt\":\"2026-07-03T15:04:51.739Z\",\"likes\":2,\"replies\":1,\"authorId\":\"355682652\",\"authorHandle\":\"katharinegallagher\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287450331\"},{\"id\":\"287302840\",\"objectId\":\"204416677\",\"parentId\":\"287219073\",\"body\":\"Exactly, so many stories and so many experiences shared.\\n\\nThank you for being involved.\",\"author\":\"Katharine Gallagher\",\"publishedAt\":\"2026-07-03T10:03:50.908Z\",\"likes\":1,\"replies\":0,\"authorId\":\"355682652\",\"authorHandle\":\"katharinegallagher\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287302840\"},{\"id\":\"368572337\",\"objectId\":\"204416677\",\"parentId\":\"368481040\",\"body\":\"Appreciate your comment Ria.\",\"author\":\"Katharine Gallagher\",\"publishedAt\":\"2026-10-23T19:38:52.406Z\",\"likes\":0,\"replies\":0,\"authorId\":\"355682652\",\"authorHandle\":\"katharinegallagher\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-368572337\"},{\"id\":\"340698475\",\"objectId\":\"204416677\",\"parentId\":\"340686873\",\"body\":\"I've DM'd you :)\",\"author\":\"Katharine Gallagher\",\"publishedAt\":\"2026-09-19T10:04:18.687Z\",\"likes\":1,\"replies\":0,\"authorId\":\"355682652\",\"authorHandle\":\"katharinegallagher\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-340698475\"},{\"id\":\"295155089\",\"objectId\":\"204416677\",\"parentId\":\"295140227\",\"body\":\"Thanks for commenting Kathleen :)\",\"author\":\"Katharine Gallagher\",\"publishedAt\":\"2026-07-15T17:35:27.196Z\",\"likes\":1,\"replies\":0,\"authorId\":\"355682652\",\"authorHandle\":\"katharinegallagher\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-295155089\"},{\"id\":\"294875579\",\"objectId\":\"204416677\",\"parentId\":\"294854920\",\"body\":\"Thanks for your comment Wendy :)\",\"author\":\"Katharine Gallagher\",\"publishedAt\":\"2026-07-15T09:03:48.122Z\",\"likes\":1,\"replies\":0,\"authorId\":\"355682652\",\"authorHandle\":\"katharinegallagher\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-294875579\"},{\"id\":\"294176960\",\"objectId\":\"204416677\",\"parentId\":\"293666093\",\"body\":\"Thanks so much for your comment :)\",\"author\":\"Katharine Gallagher\",\"publishedAt\":\"2026-07-14T07:23:29.406Z\",\"likes\":1,\"replies\":0,\"authorId\":\"355682652\",\"authorHandle\":\"katharinegallagher\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-294176960\"},{\"id\":\"294177449\",\"objectId\":\"204416677\",\"parentId\":\"293452587\",\"body\":\"Aw I appreciate that Sabrina. It's the community on Substack that has been the real bonus.\",\"author\":\"Katharine Gallagher\",\"publishedAt\":\"2026-07-14T07:25:13.847Z\",\"likes\":1,\"replies\":0,\"authorId\":\"355682652\",\"authorHandle\":\"katharinegallagher\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-294177449\"},{\"id\":\"288183026\",\"objectId\":\"204416677\",\"parentId\":\"287945901\",\"body\":\"Thanks. Always a pleasure to learn from other successful Substackers :)\",\"author\":\"Katharine Gallagher\",\"publishedAt\":\"2026-07-04T19:13:04.407Z\",\"likes\":2,\"replies\":0,\"authorId\":\"355682652\",\"authorHandle\":\"katharinegallagher\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288183026\"},{\"id\":\"287452126\",\"objectId\":\"204416677\",\"parentId\":\"287416290\",\"body\":\"Thank you for your support Maria.\\n\\nGlad it is useful to others.\",\"author\":\"Katharine Gallagher\",\"publishedAt\":\"2026-07-03T15:07:54.458Z\",\"likes\":1,\"replies\":0,\"authorId\":\"355682652\",\"authorHandle\":\"katharinegallagher\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287452126\"},{\"id\":\"287451575\",\"objectId\":\"204416677\",\"parentId\":\"287408309\",\"body\":\"A tool... I like that.\\n\\nYes, it's super interesting how everyone on Substack is forging their own path.\\n\\nWe can all learn so much from their successes.\",\"author\":\"Katharine Gallagher\",\"publishedAt\":\"2026-07-03T15:07:00.463Z\",\"likes\":1,\"replies\":1,\"authorId\":\"355682652\",\"authorHandle\":\"katharinegallagher\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287451575\"},{\"id\":\"286886977\",\"objectId\":\"204416677\",\"parentId\":\"286801854\",\"body\":\"That’s awesome! I love the concept of “online colleagues!”\",\"author\":\"Jess, The Creator\",\"publishedAt\":\"2026-07-02T17:01:54.927Z\",\"likes\":2,\"replies\":0,\"authorId\":\"148819439\",\"authorHandle\":\"jessthecreator\",\"permalink\":\"https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-286886977\"}],\"state\":\"partial\",\"reason\":\"Public response only; hidden or additional replies may be omitted\",\"providerTotal\":55,\"fetched\":53,\"hasMore\":false,\"target\":null,\"order\":\"provider\",\"targetFound\":null,\"nextStart\":50}",
+              "annotations": {
+                "audience": ["assistant"],
+                "priority": 1
+              }
+            }
+          ],
+          "structuredContent": {
+            "items": [
+              {
+                "id": "286771740",
+                "objectId": "204416677",
+                "parentId": null,
+                "body": "Thank you so much for including me in the career pivot series amongst all these other rock star writers and creators on substack! I’m honored and blessed!! 🙌🤗🙏😮‍💨",
+                "author": "Jess, The Creator",
+                "publishedAt": "2026-07-02T14:01:42.746Z",
+                "likes": 4,
+                "replies": 1,
+                "authorId": "148819439",
+                "authorHandle": "jessthecreator",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-286771740"
+              },
+              {
+                "id": "287100896",
+                "objectId": "204416677",
+                "parentId": null,
+                "body": "MANY Thanks Katharine!! I’ll start writing soon - I’m already following several of your people in this post - and you, along with Dr Sam, gave inspired me to “have a go” at posting on Substack - along with ALL those you interviewed!!\n\nTHANKS TO YOU & THIS COMMUNITY of courageous people!! 👍👍♥️",
+                "author": "Gail Brown",
+                "publishedAt": "2026-07-02T23:31:46.240Z",
+                "likes": 3,
+                "replies": 1,
+                "authorId": "13610636",
+                "authorHandle": "gailbrown",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287100896"
+              },
+              {
+                "id": "286855200",
+                "objectId": "204416677",
+                "parentId": null,
+                "body": "Thank you for including me in the series! You pulled great insights from all of the participants! Great work by you, Katherine.",
+                "author": "Mantel Featherson, EdD",
+                "publishedAt": "2026-07-02T16:12:46.158Z",
+                "likes": 3,
+                "replies": 1,
+                "authorId": "348046801",
+                "authorHandle": "mantelfeathersonedd",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-286855200"
+              },
+              {
+                "id": "286843018",
+                "objectId": "204416677",
+                "parentId": null,
+                "body": "Thanks Katharine 👊\n\nI love what you’re doing here and I’m so stoked you chose to work with me and publish some of my ideas. You’re awesome 💪",
+                "author": "Rob Riker",
+                "publishedAt": "2026-07-02T15:53:33.643Z",
+                "likes": 3,
+                "replies": 1,
+                "authorId": "955851",
+                "authorHandle": "robriker",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-286843018"
+              },
+              {
+                "id": "288737999",
+                "objectId": "204416677",
+                "parentId": null,
+                "body": "This is such a great collection of Substack writers to learn from. Some I subscribe to, and many new-to-me creators to check out.\n\nThank you so much for including me, Katharine!",
+                "author": "Kim Doyal",
+                "publishedAt": "2026-07-05T18:32:28.993Z",
+                "likes": 2,
+                "replies": 1,
+                "authorId": "22680238",
+                "authorHandle": "kimdoyal",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288737999"
+              },
+              {
+                "id": "288654369",
+                "objectId": "204416677",
+                "parentId": null,
+                "body": "This is a fantastic resource of stories where creators have made the leap into understanding something I learned a while ago but havent quite found the right words - invention is when you take something you love (or find valuable), remix it and make it relevant for today, I think I heard this first from Mark Ronson's ted talk about music sampling and Katharine has done this for substack creators.",
+                "author": "Beth Rudden",
+                "publishedAt": "2026-07-05T16:03:56.247Z",
+                "likes": 2,
+                "replies": 1,
+                "authorId": "136274023",
+                "authorHandle": "bethrudden",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288654369"
+              },
+              {
+                "id": "288428289",
+                "objectId": "204416677",
+                "parentId": null,
+                "body": "Thank youuuu so much for including me in this series and other amazing cretaors I admire! This has been fun, reading it all back now ❤️",
+                "author": "Mia Kiraki 🎭",
+                "publishedAt": "2026-07-05T05:57:16.478Z",
+                "likes": 2,
+                "replies": 1,
+                "authorId": "362428399",
+                "authorHandle": "miakiraki",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288428289"
+              },
+              {
+                "id": "288228784",
+                "objectId": "204416677",
+                "parentId": null,
+                "body": "Reading all 39 perspectives together made me think about what actually compounds over time.\n\nVisibility matters.\n\nBut what seems to compound even more is trust.\n\nNot because people publish more often, but because they consistently help readers think, solve problems, and see something in a new way.\n\nThat's the kind of growth that feels difficult to automate and deeply worth building.",
+                "author": "Karen Guest",
+                "publishedAt": "2026-07-04T20:42:57.810Z",
+                "likes": 2,
+                "replies": 1,
+                "authorId": "330128714",
+                "authorHandle": "aihumanbehavior",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288228784"
+              },
+              {
+                "id": "287927964",
+                "objectId": "204416677",
+                "parentId": null,
+                "body": "Amazing roundup!",
+                "author": "Joel Salinas",
+                "publishedAt": "2026-07-04T11:06:44.191Z",
+                "likes": 2,
+                "replies": 1,
+                "authorId": "198127390",
+                "authorHandle": "leadershipinchange10",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287927964"
+              },
+              {
+                "id": "287904009",
+                "objectId": "204416677",
+                "parentId": null,
+                "body": "Fantastic series Katharine. And thanks so much for including me and Slow AI. 🙏",
+                "author": "Dr Sam Illingworth",
+                "publishedAt": "2026-07-04T09:43:39.276Z",
+                "likes": 2,
+                "replies": 1,
+                "authorId": "253722705",
+                "authorHandle": "samillingworth",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287904009"
+              },
+              {
+                "id": "287688746",
+                "objectId": "204416677",
+                "parentId": null,
+                "body": "You really went all in and packed crazy amount of value in this post! Thank you for including me!🦩🩷",
+                "author": "AI Meets Girlboss 🦩",
+                "publishedAt": "2026-07-03T22:18:20.140Z",
+                "likes": 2,
+                "replies": 1,
+                "authorId": "415027717",
+                "authorHandle": "aimeetsgirlboss",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287688746"
+              },
+              {
+                "id": "287530023",
+                "objectId": "204416677",
+                "parentId": null,
+                "body": "This is the best article I've seen on providing a directory to what each of us writing on Substack must learn and use to grow or risk quitting.\n\nJoel is such an inspiration because he's razor sharp on his value and message. I aspire to more Joel in my own work!",
+                "author": "Judy Ossello (AI Mechanic)",
+                "publishedAt": "2026-07-03T17:14:52.301Z",
+                "likes": 2,
+                "replies": 1,
+                "authorId": "63626954",
+                "authorHandle": "judyossello",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287530023"
+              },
+              {
+                "id": "287235449",
+                "objectId": "204416677",
+                "parentId": null,
+                "body": "Thanks for having me as part of this series, Katherine. Re-reading the interview as so cool. Reminds me of some good times in my career.",
+                "author": "Rodney Daut",
+                "publishedAt": "2026-07-03T05:51:51.895Z",
+                "likes": 2,
+                "replies": 1,
+                "authorId": "6451309",
+                "authorHandle": "rodneydaut",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287235449"
+              },
+              {
+                "id": "287223787",
+                "objectId": "204416677",
+                "parentId": null,
+                "body": "Thank you so much for including me! I love to see these highlights for everyone. Great work! 👏🏼",
+                "author": "Cristina",
+                "publishedAt": "2026-07-03T05:05:24.800Z",
+                "likes": 2,
+                "replies": 1,
+                "authorId": "7173235",
+                "authorHandle": "cristinapatrick",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287223787"
+              },
+              {
+                "id": "287219073",
+                "objectId": "204416677",
+                "parentId": null,
+                "body": "Thank you, Katharine. You have been doing such amazing work. 🍀 I feel honored to share this space with these incredible people. I am learning from them myself, and they are already pioneers in their own niches. 💜",
+                "author": "Shagoon Nayyar | The Rewrite",
+                "publishedAt": "2026-07-03T04:48:56.288Z",
+                "likes": 2,
+                "replies": 1,
+                "authorId": "222350277",
+                "authorHandle": "rewritebysn",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287219073"
+              },
+              {
+                "id": "368481040",
+                "objectId": "204416677",
+                "parentId": null,
+                "body": "Thanks for this!",
+                "author": "Ria Rueda",
+                "publishedAt": "2026-10-23T17:42:44.020Z",
+                "likes": 1,
+                "replies": 1,
+                "authorId": "222702171",
+                "authorHandle": "agirlsguidetomidlife",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-368481040"
+              },
+              {
+                "id": "340686873",
+                "objectId": "204416677",
+                "parentId": null,
+                "body": "Good insight 😃. Can i translate this article into Spanish with links to you and a description of your newsletter?",
+                "author": "Roberto",
+                "publishedAt": "2026-09-19T09:32:36.633Z",
+                "likes": 1,
+                "replies": 1,
+                "authorId": "232569868",
+                "authorHandle": "robertoequipo",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-340686873"
+              },
+              {
+                "id": "307934328",
+                "objectId": "204416677",
+                "parentId": null,
+                "body": "Thanks.  I’m not even a month in.",
+                "author": "Full Court Read",
+                "publishedAt": "2026-08-04T13:38:05.479Z",
+                "likes": 1,
+                "replies": 0,
+                "authorId": "529264878",
+                "authorHandle": "fullcourtread",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-307934328"
+              },
+              {
+                "id": "295140227",
+                "objectId": "204416677",
+                "parentId": null,
+                "body": "Awesome thanks 😊",
+                "author": "Dr. Kathleen Oden",
+                "publishedAt": "2026-07-15T17:12:38.172Z",
+                "likes": 1,
+                "replies": 1,
+                "authorId": "518674497",
+                "authorHandle": "drkathleeno",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-295140227"
+              },
+              {
+                "id": "294854920",
+                "objectId": "204416677",
+                "parentId": null,
+                "body": "Thankyou great article.",
+                "author": "Wendy Dumaresq",
+                "publishedAt": "2026-07-15T07:49:18.957Z",
+                "likes": 1,
+                "replies": 1,
+                "authorId": "101395153",
+                "authorHandle": "radiantwomenover50",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-294854920"
+              },
+              {
+                "id": "293666093",
+                "objectId": "204416677",
+                "parentId": null,
+                "body": "So much valuable insight here. Thank you for putting this together!",
+                "author": "The Integrity Journal",
+                "publishedAt": "2026-07-13T13:59:13.650Z",
+                "likes": 1,
+                "replies": 1,
+                "authorId": "283251712",
+                "authorHandle": "integrityjournal",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-293666093"
+              },
+              {
+                "id": "293452587",
+                "objectId": "204416677",
+                "parentId": null,
+                "body": "Amazing read! More amazing is your genuine thank you at the end of the article - I could really feel your heart in that. How beautiful! Thank you for writing.",
+                "author": "Sabrina Dawn",
+                "publishedAt": "2026-07-13T03:48:13.944Z",
+                "likes": 1,
+                "replies": 1,
+                "authorId": "88731014",
+                "authorHandle": "sabrinaonpaper",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-293452587"
+              },
+              {
+                "id": "287945901",
+                "objectId": "204416677",
+                "parentId": null,
+                "body": "Thanks for speaking to me about Substack. Yu created an amazing collection of useful suggestions and experiences.",
+                "author": "Dr. Axel Meierhoefer 🏕️🔥",
+                "publishedAt": "2026-07-04T11:56:36.093Z",
+                "likes": 1,
+                "replies": 1,
+                "authorId": "40006127",
+                "authorHandle": "idealwealthgrower",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287945901"
+              },
+              {
+                "id": "287416290",
+                "objectId": "204416677",
+                "parentId": null,
+                "body": "Thanks @Katherine for sharing these inspirational profiles! Wonderful work 💙",
+                "author": "Traumadelics by Maria Loayza",
+                "publishedAt": "2026-07-03T14:10:01.822Z",
+                "likes": 1,
+                "replies": 1,
+                "authorId": "76296321",
+                "authorHandle": "traumadelics",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287416290"
+              },
+              {
+                "id": "287408309",
+                "objectId": "204416677",
+                "parentId": null,
+                "body": "Thank you so much! This article alone is an amazing tool 😊",
+                "author": "Book Club For Weirdos",
+                "publishedAt": "2026-07-03T13:56:36.957Z",
+                "likes": 1,
+                "replies": 1,
+                "authorId": "499321473",
+                "authorHandle": "tawnihoneycutt",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287408309"
+              },
+              {
+                "id": "286801854",
+                "objectId": "204416677",
+                "parentId": "286771740",
+                "body": "Thank you Jess!\n\nThe best bit about this whole experience has been connecting with and learning from talented, generous writers like yourself... and the concept of 'my online colleagues' came from you :)",
+                "author": "Katharine Gallagher",
+                "publishedAt": "2026-07-02T14:49:07.369Z",
+                "likes": 2,
+                "replies": 1,
+                "authorId": "355682652",
+                "authorHandle": "katharinegallagher",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-286801854"
+              },
+              {
+                "id": "287117800",
+                "objectId": "204416677",
+                "parentId": "287100896",
+                "body": "Aw that's made my day Gail :)\n\nGo for it!",
+                "author": "Katharine Gallagher",
+                "publishedAt": "2026-07-03T00:10:15.057Z",
+                "likes": 2,
+                "replies": 0,
+                "authorId": "355682652",
+                "authorHandle": "katharinegallagher",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287117800"
+              },
+              {
+                "id": "286896172",
+                "objectId": "204416677",
+                "parentId": "286855200",
+                "body": "Thanks Mantel for your contribution. Your publication is a real resource for those building over 50.",
+                "author": "Katharine Gallagher",
+                "publishedAt": "2026-07-02T17:16:50.553Z",
+                "likes": 0,
+                "replies": 0,
+                "authorId": "355682652",
+                "authorHandle": "katharinegallagher",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-286896172"
+              },
+              {
+                "id": "286844634",
+                "objectId": "204416677",
+                "parentId": "286843018",
+                "body": "Hey, thanks Rob :)\n\nSuch a privilege to share a round-up like this, appreciate you being involved.",
+                "author": "Katharine Gallagher",
+                "publishedAt": "2026-07-02T15:56:08.198Z",
+                "likes": 1,
+                "replies": 0,
+                "authorId": "355682652",
+                "authorHandle": "katharinegallagher",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-286844634"
+              },
+              {
+                "id": "288742168",
+                "objectId": "204416677",
+                "parentId": "288737999",
+                "body": "Thank you Kim! So glad we connected, you're an inspiration to me :)",
+                "author": "Katharine Gallagher",
+                "publishedAt": "2026-07-05T18:39:51.547Z",
+                "likes": 1,
+                "replies": 1,
+                "authorId": "355682652",
+                "authorHandle": "katharinegallagher",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288742168"
+              },
+              {
+                "id": "288658789",
+                "objectId": "204416677",
+                "parentId": "288654369",
+                "body": "Hey, thanks Beth... love the Mark Ronson comparison :)\n\nGlad you are enjoying the series!",
+                "author": "Katharine Gallagher",
+                "publishedAt": "2026-07-05T16:11:51.031Z",
+                "likes": 1,
+                "replies": 0,
+                "authorId": "355682652",
+                "authorHandle": "katharinegallagher",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288658789"
+              },
+              {
+                "id": "288453111",
+                "objectId": "204416677",
+                "parentId": "288428289",
+                "body": "Thanks Mia for getting involved. Been a really fun 6 months :)",
+                "author": "Katharine Gallagher",
+                "publishedAt": "2026-07-05T07:38:10.661Z",
+                "likes": 1,
+                "replies": 0,
+                "authorId": "355682652",
+                "authorHandle": "katharinegallagher",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288453111"
+              },
+              {
+                "id": "288236399",
+                "objectId": "204416677",
+                "parentId": "288228784",
+                "body": "Love your take on this. Absolutely.\n\nThe playbooks are all first hand accounts which I find so generous and genuine.",
+                "author": "Katharine Gallagher",
+                "publishedAt": "2026-07-04T20:58:19.979Z",
+                "likes": 2,
+                "replies": 0,
+                "authorId": "355682652",
+                "authorHandle": "katharinegallagher",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288236399"
+              },
+              {
+                "id": "288182634",
+                "objectId": "204416677",
+                "parentId": "287927964",
+                "body": "Glad you like it Joel :)",
+                "author": "Katharine Gallagher",
+                "publishedAt": "2026-07-04T19:12:21.750Z",
+                "likes": 1,
+                "replies": 0,
+                "authorId": "355682652",
+                "authorHandle": "katharinegallagher",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288182634"
+              },
+              {
+                "id": "288182378",
+                "objectId": "204416677",
+                "parentId": "287904009",
+                "body": "Thanks for all your support Sam 🙏",
+                "author": "Katharine Gallagher",
+                "publishedAt": "2026-07-04T19:11:55.584Z",
+                "likes": 1,
+                "replies": 0,
+                "authorId": "355682652",
+                "authorHandle": "katharinegallagher",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288182378"
+              },
+              {
+                "id": "287690116",
+                "objectId": "204416677",
+                "parentId": "287688746",
+                "body": "Aw thanks for your support Pinkie :)\n\nTip of the iceberg when it comes to the value everyone has so generously given!",
+                "author": "Katharine Gallagher",
+                "publishedAt": "2026-07-03T22:21:11.510Z",
+                "likes": 2,
+                "replies": 0,
+                "authorId": "355682652",
+                "authorHandle": "katharinegallagher",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287690116"
+              },
+              {
+                "id": "287865175",
+                "objectId": "204416677",
+                "parentId": "287530023",
+                "body": "Thanks for your comment Judy, so glad it is helpful.",
+                "author": "Katharine Gallagher",
+                "publishedAt": "2026-07-04T07:09:21.826Z",
+                "likes": 1,
+                "replies": 0,
+                "authorId": "355682652",
+                "authorHandle": "katharinegallagher",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287865175"
+              },
+              {
+                "id": "287450763",
+                "objectId": "204416677",
+                "parentId": "287235449",
+                "body": "Yes, I have found myself enjoying re-reading so many of the interviews... so much to learn from everyone.\n\nThank you Rodney.",
+                "author": "Katharine Gallagher",
+                "publishedAt": "2026-07-03T15:05:38.456Z",
+                "likes": 2,
+                "replies": 0,
+                "authorId": "355682652",
+                "authorHandle": "katharinegallagher",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287450763"
+              },
+              {
+                "id": "287450331",
+                "objectId": "204416677",
+                "parentId": "287223787",
+                "body": "Your career path is so inspirational, proving that career resilience isn't about starting over from scratch.\n\nThank you Cristina.",
+                "author": "Katharine Gallagher",
+                "publishedAt": "2026-07-03T15:04:51.739Z",
+                "likes": 2,
+                "replies": 1,
+                "authorId": "355682652",
+                "authorHandle": "katharinegallagher",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287450331"
+              },
+              {
+                "id": "287302840",
+                "objectId": "204416677",
+                "parentId": "287219073",
+                "body": "Exactly, so many stories and so many experiences shared.\n\nThank you for being involved.",
+                "author": "Katharine Gallagher",
+                "publishedAt": "2026-07-03T10:03:50.908Z",
+                "likes": 1,
+                "replies": 0,
+                "authorId": "355682652",
+                "authorHandle": "katharinegallagher",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287302840"
+              },
+              {
+                "id": "368572337",
+                "objectId": "204416677",
+                "parentId": "368481040",
+                "body": "Appreciate your comment Ria.",
+                "author": "Katharine Gallagher",
+                "publishedAt": "2026-10-23T19:38:52.406Z",
+                "likes": 0,
+                "replies": 0,
+                "authorId": "355682652",
+                "authorHandle": "katharinegallagher",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-368572337"
+              },
+              {
+                "id": "340698475",
+                "objectId": "204416677",
+                "parentId": "340686873",
+                "body": "I've DM'd you :)",
+                "author": "Katharine Gallagher",
+                "publishedAt": "2026-09-19T10:04:18.687Z",
+                "likes": 1,
+                "replies": 0,
+                "authorId": "355682652",
+                "authorHandle": "katharinegallagher",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-340698475"
+              },
+              {
+                "id": "295155089",
+                "objectId": "204416677",
+                "parentId": "295140227",
+                "body": "Thanks for commenting Kathleen :)",
+                "author": "Katharine Gallagher",
+                "publishedAt": "2026-07-15T17:35:27.196Z",
+                "likes": 1,
+                "replies": 0,
+                "authorId": "355682652",
+                "authorHandle": "katharinegallagher",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-295155089"
+              },
+              {
+                "id": "294875579",
+                "objectId": "204416677",
+                "parentId": "294854920",
+                "body": "Thanks for your comment Wendy :)",
+                "author": "Katharine Gallagher",
+                "publishedAt": "2026-07-15T09:03:48.122Z",
+                "likes": 1,
+                "replies": 0,
+                "authorId": "355682652",
+                "authorHandle": "katharinegallagher",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-294875579"
+              },
+              {
+                "id": "294176960",
+                "objectId": "204416677",
+                "parentId": "293666093",
+                "body": "Thanks so much for your comment :)",
+                "author": "Katharine Gallagher",
+                "publishedAt": "2026-07-14T07:23:29.406Z",
+                "likes": 1,
+                "replies": 0,
+                "authorId": "355682652",
+                "authorHandle": "katharinegallagher",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-294176960"
+              },
+              {
+                "id": "294177449",
+                "objectId": "204416677",
+                "parentId": "293452587",
+                "body": "Aw I appreciate that Sabrina. It's the community on Substack that has been the real bonus.",
+                "author": "Katharine Gallagher",
+                "publishedAt": "2026-07-14T07:25:13.847Z",
+                "likes": 1,
+                "replies": 0,
+                "authorId": "355682652",
+                "authorHandle": "katharinegallagher",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-294177449"
+              },
+              {
+                "id": "288183026",
+                "objectId": "204416677",
+                "parentId": "287945901",
+                "body": "Thanks. Always a pleasure to learn from other successful Substackers :)",
+                "author": "Katharine Gallagher",
+                "publishedAt": "2026-07-04T19:13:04.407Z",
+                "likes": 2,
+                "replies": 0,
+                "authorId": "355682652",
+                "authorHandle": "katharinegallagher",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-288183026"
+              },
+              {
+                "id": "287452126",
+                "objectId": "204416677",
+                "parentId": "287416290",
+                "body": "Thank you for your support Maria.\n\nGlad it is useful to others.",
+                "author": "Katharine Gallagher",
+                "publishedAt": "2026-07-03T15:07:54.458Z",
+                "likes": 1,
+                "replies": 0,
+                "authorId": "355682652",
+                "authorHandle": "katharinegallagher",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287452126"
+              },
+              {
+                "id": "287451575",
+                "objectId": "204416677",
+                "parentId": "287408309",
+                "body": "A tool... I like that.\n\nYes, it's super interesting how everyone on Substack is forging their own path.\n\nWe can all learn so much from their successes.",
+                "author": "Katharine Gallagher",
+                "publishedAt": "2026-07-03T15:07:00.463Z",
+                "likes": 1,
+                "replies": 1,
+                "authorId": "355682652",
+                "authorHandle": "katharinegallagher",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-287451575"
+              },
+              {
+                "id": "286886977",
+                "objectId": "204416677",
+                "parentId": "286801854",
+                "body": "That’s awesome! I love the concept of “online colleagues!”",
+                "author": "Jess, The Creator",
+                "publishedAt": "2026-07-02T17:01:54.927Z",
+                "likes": 2,
+                "replies": 0,
+                "authorId": "148819439",
+                "authorHandle": "jessthecreator",
+                "permalink": "https://learngrowmonetize.substack.com/p/39-substack-creators-best-advice#comment-286886977"
+              }
+            ],
+            "state": "partial",
+            "reason": "Public response only; hidden or additional replies may be omitted",
+            "providerTotal": 55,
+            "fetched": 53,
+            "hasMore": false,
+            "target": null,
+            "order": "provider",
+            "targetFound": null,
+            "nextStart": 50
+          }
+        }
+      }
+    },
+    {
+      "id": "S09",
+      "label": "Podcast article",
+      "url": "https://lenny.substack.com/p/how-we-built-grok-bot-in-a-month",
+      "outcomes": {
+        "http": {
+          "state": "partial",
+          "objectId": "214070217",
+          "kind": "article",
+          "body": 407,
+          "assets": [
+            {
+              "kind": "image",
+              "id": "cover",
+              "position": 0
+            },
+            {
+              "kind": "audio",
+              "id": "043265e7-f84b-435a-9f2e-1a21d48b633c",
+              "position": 1
+            }
+          ],
+          "warnings": [
+            "Public paid preview only",
+            "Paid preview: full-episode captions were not attached without proof of preview timing."
+          ],
+          "transcripts": [
+            {
+              "state": "unavailable",
+              "method": null,
+              "segments": 0,
+              "reason": "Set GROQ_API_KEY on the server to enable speech transcription."
+            }
+          ]
+        },
+        "mcp": {
+          "state": "partial",
+          "objectId": "214070217",
+          "kind": "article",
+          "body": 407,
+          "assets": [
+            {
+              "kind": "image",
+              "id": "cover",
+              "position": 0
+            },
+            {
+              "kind": "audio",
+              "id": "043265e7-f84b-435a-9f2e-1a21d48b633c",
+              "position": 1
+            }
+          ],
+          "warnings": [
+            "Public paid preview only",
+            "Paid preview: full-episode captions were not attached without proof of preview timing."
+          ],
+          "transcripts": [
+            {
+              "state": "unavailable",
+              "method": null,
+              "segments": 0,
+              "reason": "Set GROQ_API_KEY on the server to enable speech transcription."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "S10",
+      "label": "Video article",
+      "url": "https://lenny.substack.com/p/build-your-own-company-brain-the",
+      "outcomes": {
+        "http": {
+          "state": "passed",
+          "objectId": "214090220",
+          "kind": "article",
+          "body": 2572,
+          "assets": [
+            {
+              "kind": "image",
+              "id": "cover",
+              "position": 0
+            },
+            {
+              "kind": "image",
+              "id": "inline-1",
+              "position": 1
+            },
+            {
+              "kind": "audio",
+              "id": "519fb0ee-fb14-458e-a37c-fbdbbd481a03",
+              "position": 2
+            },
+            {
+              "kind": "video",
+              "id": "f8025b46-188d-4db7-933e-2d53eca6ea53",
+              "position": 3
+            }
+          ],
+          "warnings": [],
+          "transcripts": [
+            {
+              "state": "unavailable",
+              "method": null,
+              "segments": 0,
+              "reason": "Set GROQ_API_KEY on the server to enable speech transcription."
+            },
+            {
+              "state": "unavailable",
+              "method": null,
+              "segments": 0,
+              "reason": "Set GROQ_API_KEY on the server to enable speech transcription."
+            }
+          ]
+        },
+        "mcp": {
+          "state": "passed",
+          "objectId": "214090220",
+          "kind": "article",
+          "body": 2572,
+          "assets": [
+            {
+              "kind": "image",
+              "id": "cover",
+              "position": 0
+            },
+            {
+              "kind": "image",
+              "id": "inline-1",
+              "position": 1
+            },
+            {
+              "kind": "audio",
+              "id": "519fb0ee-fb14-458e-a37c-fbdbbd481a03",
+              "position": 2
+            },
+            {
+              "kind": "video",
+              "id": "f8025b46-188d-4db7-933e-2d53eca6ea53",
+              "position": 3
+            }
+          ],
+          "warnings": [],
+          "transcripts": [
+            {
+              "state": "unavailable",
+              "method": null,
+              "segments": 0,
+              "reason": "Set GROQ_API_KEY on the server to enable speech transcription."
+            },
+            {
+              "state": "unavailable",
+              "method": null,
+              "segments": 0,
+              "reason": "Set GROQ_API_KEY on the server to enable speech transcription."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "S11",
+      "label": "Text",
+      "url": "https://substack.com/@laxmitiwari/note/c-329349328?r=1fgktd&utm_source=notes-share-action&utm_medium=web",
+      "outcomes": {
+        "http": {
+          "state": "passed",
+          "objectId": "329349328",
+          "kind": "note",
+          "body": 462,
+          "assets": [],
+          "warnings": []
+        },
+        "mcp": {
+          "state": "passed",
+          "objectId": "329349328",
+          "kind": "note",
+          "body": 462,
+          "assets": [],
+          "warnings": []
+        }
+      }
+    },
+    {
+      "id": "S12",
+      "label": "Text with link",
+      "url": "https://substack.com/profile/354103791-niharika-sikka/note/c-331834511?r=1fgktd&utm_source=notes-share-action&utm_medium=web",
+      "outcomes": {
+        "http": {
+          "state": "passed",
+          "objectId": "331834511",
+          "kind": "note",
+          "body": 330,
+          "assets": [],
+          "warnings": []
+        },
+        "mcp": {
+          "state": "passed",
+          "objectId": "331834511",
+          "kind": "note",
+          "body": 330,
+          "assets": [],
+          "warnings": []
+        }
+      }
+    },
+    {
+      "id": "S13",
+      "label": "Text and chat thread",
+      "url": "https://substack.com/chat/9017472/post/84b16782-bfd0-4680-8492-f5acf09ee0a4?utm_source=notes-share-action",
+      "outcomes": {
+        "http": {
+          "state": "partial",
+          "objectId": "84b16782-bfd0-4680-8492-f5acf09ee0a4",
+          "kind": "chat",
+          "body": 509,
+          "assets": [],
+          "warnings": ["Public chat preview only; replies require access"]
+        },
+        "mcp": {
+          "state": "partial",
+          "objectId": "84b16782-bfd0-4680-8492-f5acf09ee0a4",
+          "kind": "chat",
+          "body": 509,
+          "assets": [],
+          "warnings": ["Public chat preview only; replies require access"]
+        }
+      }
+    },
+    {
+      "id": "S14",
+      "label": "Text and image",
+      "url": "https://substack.com/@thetalentsignal/note/c-332964770?r=1fgktd&utm_source=notes-share-action&utm_medium=web",
+      "outcomes": {
+        "http": {
+          "state": "passed",
+          "objectId": "332964770",
+          "kind": "note",
+          "body": 119,
+          "assets": [
+            {
+              "kind": "image",
+              "id": "beda4d84-a200-4aae-bfdd-f0a73cbaca1b",
+              "position": 0
+            }
+          ],
+          "warnings": []
+        },
+        "mcp": {
+          "state": "passed",
+          "objectId": "332964770",
+          "kind": "note",
+          "body": 119,
+          "assets": [
+            {
+              "kind": "image",
+              "id": "beda4d84-a200-4aae-bfdd-f0a73cbaca1b",
+              "position": 0
+            }
+          ],
+          "warnings": []
+        }
+      }
+    },
+    {
+      "id": "S15",
+      "label": "Text and multiple images",
+      "url": "https://substack.com/@nehakabra1/note/c-332998362?r=1fgktd&utm_source=notes-share-action&utm_medium=web",
+      "outcomes": {
+        "http": {
+          "state": "passed",
+          "objectId": "332998362",
+          "kind": "note",
+          "body": 290,
+          "assets": [
+            {
+              "kind": "image",
+              "id": "74398391-3772-454b-8953-56002c460bb0",
+              "position": 0
+            },
+            {
+              "kind": "image",
+              "id": "a0f4b263-97b6-4fd4-a450-b1a9ddc58527",
+              "position": 1
+            }
+          ],
+          "warnings": []
+        },
+        "mcp": {
+          "state": "passed",
+          "objectId": "332998362",
+          "kind": "note",
+          "body": 290,
+          "assets": [
+            {
+              "kind": "image",
+              "id": "74398391-3772-454b-8953-56002c460bb0",
+              "position": 0
+            },
+            {
+              "kind": "image",
+              "id": "a0f4b263-97b6-4fd4-a450-b1a9ddc58527",
+              "position": 1
+            }
+          ],
+          "warnings": []
+        }
+      }
+    },
+    {
+      "id": "S16",
+      "label": "Text and video",
+      "url": "https://substack.com/@dannystuart/note/c-316211295?r=1fgktd&utm_source=notes-share-action&utm_medium=web",
+      "outcomes": {
+        "http": {
+          "state": "passed",
+          "objectId": "316211295",
+          "kind": "note",
+          "body": 353,
+          "assets": [
+            {
+              "kind": "video",
+              "id": "846a32cb-5d06-4219-8991-65166b43ca6c",
+              "position": 0
+            },
+            {
+              "kind": "thumbnail",
+              "id": "846a32cb-5d06-4219-8991-65166b43ca6c-poster",
+              "position": 1
+            }
+          ],
+          "warnings": [],
+          "transcripts": [
+            {
+              "state": "unavailable",
+              "method": null,
+              "segments": 0,
+              "reason": "Set GROQ_API_KEY on the server to enable speech transcription."
+            }
+          ]
+        },
+        "mcp": {
+          "state": "passed",
+          "objectId": "316211295",
+          "kind": "note",
+          "body": 353,
+          "assets": [
+            {
+              "kind": "video",
+              "id": "846a32cb-5d06-4219-8991-65166b43ca6c",
+              "position": 0
+            },
+            {
+              "kind": "thumbnail",
+              "id": "846a32cb-5d06-4219-8991-65166b43ca6c-poster",
+              "position": 1
+            }
+          ],
+          "warnings": [],
+          "transcripts": [
+            {
+              "state": "unavailable",
+              "method": null,
+              "segments": 0,
+              "reason": "Set GROQ_API_KEY on the server to enable speech transcription."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "S17",
+      "label": "Article reader share",
+      "url": "https://substack.com/home/post/p-157747792",
+      "outcomes": {
+        "http": {
+          "state": "passed",
+          "objectId": "157747792",
+          "kind": "article",
+          "body": 7413,
+          "assets": [
+            {
+              "kind": "image",
+              "id": "cover",
+              "position": 0
+            },
+            {
+              "kind": "image",
+              "id": "inline-1",
+              "position": 1
+            }
+          ],
+          "warnings": []
+        },
+        "mcp": {
+          "state": "passed",
+          "objectId": "157747792",
+          "kind": "article",
+          "body": 7413,
+          "assets": [
+            {
+              "kind": "image",
+              "id": "cover",
+              "position": 0
+            },
+            {
+              "kind": "image",
+              "id": "inline-1",
+              "position": 1
+            }
+          ],
+          "warnings": []
+        }
+      }
+    },
+    {
+      "id": "S18",
+      "label": "Article reader share",
+      "url": "https://substack.com/home/post/p-183063799",
+      "outcomes": {
+        "http": {
+          "state": "partial",
+          "objectId": "183063799",
+          "kind": "article",
+          "body": 60,
+          "assets": [
+            {
+              "kind": "image",
+              "id": "cover",
+              "position": 0
+            }
+          ],
+          "warnings": ["Public paid preview only"]
+        },
+        "mcp": {
+          "state": "partial",
+          "objectId": "183063799",
+          "kind": "article",
+          "body": 60,
+          "assets": [
+            {
+              "kind": "image",
+              "id": "cover",
+              "position": 0
+            }
+          ],
+          "warnings": ["Public paid preview only"]
+        }
+      }
+    },
+    {
+      "id": "S19",
+      "label": "Open publication share",
+      "url": "https://open.substack.com/pub/learngrowmonetize/p/39-substack-creators-best-advice",
+      "outcomes": {
+        "http": {
+          "state": "passed",
+          "objectId": "204416677",
+          "kind": "article",
+          "body": 19296,
+          "assets": [
+            {
+              "kind": "image",
+              "id": "cover",
+              "position": 0
+            }
+          ],
+          "warnings": []
+        },
+        "mcp": {
+          "state": "passed",
+          "objectId": "204416677",
+          "kind": "article",
+          "body": 19296,
+          "assets": [
+            {
+              "kind": "image",
+              "id": "cover",
+              "position": 0
+            }
+          ],
+          "warnings": []
+        }
+      }
+    },
+    {
+      "id": "S20",
+      "label": "Custom publication",
+      "url": "https://www.lennysnewsletter.com/p/how-we-built-grok-bot-in-a-month",
+      "outcomes": {
+        "http": {
+          "state": "partial",
+          "objectId": "214070217",
+          "kind": "article",
+          "body": 407,
+          "assets": [
+            {
+              "kind": "image",
+              "id": "cover",
+              "position": 0
+            },
+            {
+              "kind": "audio",
+              "id": "043265e7-f84b-435a-9f2e-1a21d48b633c",
+              "position": 1
+            }
+          ],
+          "warnings": [
+            "Public paid preview only",
+            "Paid preview: full-episode captions were not attached without proof of preview timing."
+          ],
+          "transcripts": [
+            {
+              "state": "unavailable",
+              "method": null,
+              "segments": 0,
+              "reason": "Set GROQ_API_KEY on the server to enable speech transcription."
+            }
+          ]
+        },
+        "mcp": {
+          "state": "partial",
+          "objectId": "214070217",
+          "kind": "article",
+          "body": 407,
+          "assets": [
+            {
+              "kind": "image",
+              "id": "cover",
+              "position": 0
+            },
+            {
+              "kind": "image",
+              "id": "episode-art",
+              "position": 1
+            },
+            {
+              "kind": "audio",
+              "id": "043265e7-f84b-435a-9f2e-1a21d48b633c",
+              "position": 2
+            },
+            {
+              "kind": "document",
+              "id": "export-text"
+            },
+            {
+              "kind": "document",
+              "id": "export-json"
+            }
+          ],
+          "warnings": [
+            "Public paid preview only",
+            "Paid preview: full-episode captions were not attached without proof of preview timing."
+          ],
+          "transcripts": [
+            {
+              "state": "unavailable",
+              "method": null,
+              "segments": 0,
+              "reason": "Set GROQ_API_KEY on the server to enable speech transcription."
+            }
+          ],
+          "testedAt": "2026-11-13T13:44:34.235Z",
+          "revision": "0dbac1b2c2f03b2d91646d554d8e5c050c913a4f",
+          "evidence": "auth-current.json"
+        }
+      },
+      "priorOutcomes": [
+        {
+          "transport": "mcp",
+          "revision": "e7722de067039f5208f332a36d8a7613ddc0d642",
+          "date": "2026-11-13T13:28:39.356Z",
+          "outcome": {
+            "state": "blocked",
+            "reason": "Error: [{\"type\":\"text\",\"text\":\"rate_limited: The provider is limiting requests. Wait a few minutes, then retry.\"}]"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S21",
+      "label": "Profile scope",
+      "url": "https://substack.com/@hamadakram",
+      "outcomes": {
+        "http": {
+          "state": "partial",
+          "objectId": "https://substack.com/@hamadakram",
+          "kind": "page",
+          "body": 0,
+          "assets": [],
+          "warnings": [
+            "Classified directory/profile URL; no content was fetched and no bulk crawl was started"
+          ]
+        },
+        "mcp": {
+          "state": "partial",
+          "objectId": "https://substack.com/@hamadakram",
+          "kind": "page",
+          "body": 0,
+          "assets": [],
+          "warnings": [
+            "Classified directory/profile URL; no content was fetched and no bulk crawl was started"
+          ]
+        }
+      }
+    },
+    {
+      "id": "S22",
+      "label": "Originally unavailable candidate; public object observed",
+      "url": "https://substack.com/@hamadakram/note/c-1",
+      "outcomes": {
+        "http": {
+          "state": "passed",
+          "objectId": "1",
+          "kind": "note",
+          "body": 11,
+          "assets": [],
+          "warnings": []
+        },
+        "mcp": {
+          "state": "passed",
+          "objectId": "1",
+          "kind": "note",
+          "body": 11,
+          "assets": [
+            {
+              "kind": "document",
+              "id": "export-text"
+            },
+            {
+              "kind": "document",
+              "id": "export-json"
+            }
+          ],
+          "warnings": [],
+          "testedAt": "2026-11-13T13:44:34.235Z",
+          "revision": "0dbac1b2c2f03b2d91646d554d8e5c050c913a4f",
+          "evidence": "auth-current.json"
+        }
+      },
+      "priorOutcomes": [
+        {
+          "transport": "mcp",
+          "revision": "e7722de067039f5208f332a36d8a7613ddc0d642",
+          "date": "2026-11-13T13:28:39.356Z",
+          "outcome": {
+            "state": "blocked",
+            "reason": "Error: [{\"type\":\"text\",\"text\":\"rate_limited: The provider is limiting requests. Wait a few minutes, then retry.\"}]"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S23",
+      "label": "Public podcast with source captions",
+      "url": "https://dwarkesh.substack.com/p/robert-caro",
+      "outcomes": {
+        "http": {
+          "state": "passed",
+          "objectId": "222791845",
+          "kind": "article",
+          "body": 41296,
+          "assets": [
+            {
+              "kind": "image",
+              "id": "cover",
+              "position": 0
+            },
+            {
+              "kind": "image",
+              "id": "episode-art",
+              "position": 1
+            },
+            {
+              "kind": "audio",
+              "id": "4efad8f8-1708-4d82-85cb-93fe57991727",
+              "position": 2
+            },
+            {
+              "kind": "video",
+              "id": "1c55c5fa-fd6f-461f-baad-f17b529dcc67",
+              "position": 3
+            },
+            {
+              "kind": "document",
+              "id": "export-text"
+            },
+            {
+              "kind": "document",
+              "id": "export-json"
+            }
+          ],
+          "warnings": [],
+          "transcripts": [
+            {
+              "state": "complete",
+              "method": "captions",
+              "segments": 940,
+              "reason": null
+            },
+            {
+              "state": "unavailable",
+              "method": null,
+              "segments": 0,
+              "reason": "Set GROQ_API_KEY on the server to enable speech transcription."
+            }
+          ],
+          "testedAt": "2026-11-13T13:44:34.235Z",
+          "revision": "0dbac1b2c2f03b2d91646d554d8e5c050c913a4f",
+          "evidence": "auth-current.json"
+        },
+        "mcp": {
+          "state": "passed",
+          "objectId": "222791845",
+          "kind": "article",
+          "body": 41296,
+          "assets": [
+            {
+              "kind": "image",
+              "id": "cover",
+              "position": 0
+            },
+            {
+              "kind": "image",
+              "id": "episode-art",
+              "position": 1
+            },
+            {
+              "kind": "audio",
+              "id": "4efad8f8-1708-4d82-85cb-93fe57991727",
+              "position": 2
+            },
+            {
+              "kind": "video",
+              "id": "1c55c5fa-fd6f-461f-baad-f17b529dcc67",
+              "position": 3
+            },
+            {
+              "kind": "document",
+              "id": "export-text"
+            },
+            {
+              "kind": "document",
+              "id": "export-json"
+            }
+          ],
+          "warnings": [],
+          "transcripts": [
+            {
+              "state": "complete",
+              "method": "captions",
+              "segments": 940,
+              "reason": null
+            },
+            {
+              "state": "unavailable",
+              "method": null,
+              "segments": 0,
+              "reason": "Set GROQ_API_KEY on the server to enable speech transcription."
+            }
+          ],
+          "testedAt": "2026-11-13T13:44:34.235Z",
+          "revision": "0dbac1b2c2f03b2d91646d554d8e5c050c913a4f",
+          "evidence": "auth-current.json"
+        }
+      },
+      "priorOutcomes": [
+        {
+          "transport": "http",
+          "revision": "e7722de067039f5208f332a36d8a7613ddc0d642",
+          "date": "2026-11-13T13:28:39.356Z",
+          "outcome": {
+            "state": "blocked",
+            "reason": "Error: {\"error\":{\"code\":\"rate_limited\",\"message\":\"The provider is limiting requests. Wait a few minutes, then retry.\"}}"
+          }
+        },
+        {
+          "transport": "mcp",
+          "revision": "e7722de067039f5208f332a36d8a7613ddc0d642",
+          "date": "2026-11-13T13:28:39.356Z",
+          "outcome": {
+            "state": "blocked",
+            "reason": "Error: [{\"type\":\"text\",\"text\":\"rate_limited: The provider is limiting requests. Wait a few minutes, then retry.\"}]"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S24",
+      "label": "Observed public Note reply target",
+      "url": "https://substack.com/@hamadakram/note/c-334810553?commentId=355430281",
+      "outcomes": {
+        "http": {
+          "state": "passed",
+          "objectId": "334810553",
+          "kind": "note",
+          "body": 296,
+          "assets": [
+            {
+              "kind": "image",
+              "id": "f118b318-01a6-4ec6-85b9-122a50e91b42",
+              "position": 0
+            },
+            {
+              "kind": "document",
+              "id": "export-text"
+            },
+            {
+              "kind": "document",
+              "id": "export-json"
+            }
+          ],
+          "warnings": [],
+          "comments": {
+            "target": "355430281",
+            "targetFound": true,
+            "fetched": 17,
+            "state": "partial"
+          },
+          "testedAt": "2026-11-13T13:44:34.235Z",
+          "revision": "0dbac1b2c2f03b2d91646d554d8e5c050c913a4f",
+          "evidence": "auth-current.json"
+        },
+        "mcp": {
+          "state": "passed",
+          "objectId": "334810553",
+          "kind": "note",
+          "body": 296,
+          "assets": [
+            {
+              "kind": "image",
+              "id": "f118b318-01a6-4ec6-85b9-122a50e91b42",
+              "position": 0
+            },
+            {
+              "kind": "document",
+              "id": "export-text"
+            },
+            {
+              "kind": "document",
+              "id": "export-json"
+            }
+          ],
+          "warnings": [],
+          "comments": {
+            "target": "355430281",
+            "targetFound": true,
+            "fetched": 17,
+            "state": "partial"
+          },
+          "testedAt": "2026-11-13T13:44:34.235Z",
+          "revision": "0dbac1b2c2f03b2d91646d554d8e5c050c913a4f",
+          "evidence": "auth-current.json"
+        }
+      },
+      "priorOutcomes": [
+        {
+          "transport": "http",
+          "revision": "e7722de067039f5208f332a36d8a7613ddc0d642",
+          "date": "2026-11-13T13:28:39.356Z",
+          "outcome": {
+            "state": "blocked",
+            "reason": "Error: {\"error\":{\"code\":\"rate_limited\",\"message\":\"The provider is limiting requests. Wait a few minutes, then retry.\"}}"
+          }
+        },
+        {
+          "transport": "mcp",
+          "revision": "e7722de067039f5208f332a36d8a7613ddc0d642",
+          "date": "2026-11-13T13:28:39.356Z",
+          "outcome": {
+            "state": "blocked",
+            "reason": "Error: [{\"type\":\"text\",\"text\":\"rate_limited: The provider is limiting requests. Wait a few minutes, then retry.\"}]"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S25",
+      "label": "Publication directory scope",
+      "url": "https://learngrowmonetize.substack.com/",
+      "outcomes": {
+        "http": {
+          "state": "partial",
+          "objectId": "https://learngrowmonetize.substack.com/",
+          "kind": "page",
+          "body": 0,
+          "assets": [],
+          "warnings": [
+            "Classified directory/profile URL; no content was fetched and no bulk crawl was started"
+          ]
+        },
+        "mcp": {
+          "state": "partial",
+          "objectId": "https://learngrowmonetize.substack.com/",
+          "kind": "page",
+          "body": 0,
+          "assets": [],
+          "warnings": [
+            "Classified directory/profile URL; no content was fetched and no bulk crawl was started"
+          ]
+        }
+      }
+    },
+    {
+      "id": "S26",
+      "label": "Archive scope",
+      "url": "https://learngrowmonetize.substack.com/archive",
+      "outcomes": {
+        "http": {
+          "state": "partial",
+          "objectId": "https://learngrowmonetize.substack.com/archive",
+          "kind": "page",
+          "body": 0,
+          "assets": [],
+          "warnings": [
+            "Classified directory/profile URL; no content was fetched and no bulk crawl was started"
+          ]
+        },
+        "mcp": {
+          "state": "partial",
+          "objectId": "https://learngrowmonetize.substack.com/archive",
+          "kind": "page",
+          "body": 0,
+          "assets": [],
+          "warnings": [
+            "Classified directory/profile URL; no content was fetched and no bulk crawl was started"
+          ]
+        }
+      }
+    },
+    {
+      "id": "YT01",
+      "label": "YouTube video regression",
+      "url": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+      "outcomes": {
+        "http": {
+          "state": "partial",
+          "objectId": "jNQXAC9IVRw",
+          "kind": "video",
+          "assets": [
+            {
+              "kind": "thumbnail",
+              "id": "14d18081-d81a-4e57-b148-24618314bd18"
+            },
+            {
+              "kind": "video",
+              "id": "22393cde-362e-41be-a364-c5a3b7271267"
+            }
+          ],
+          "warnings": [
+            "Public YouTube extraction is best effort. Comment bodies are not collected."
+          ],
+          "transcripts": [
+            {
+              "state": "complete",
+              "method": "captions",
+              "segments": 6,
+              "reason": null
+            }
+          ]
+        },
+        "mcp": {
+          "state": "partial",
+          "objectId": "jNQXAC9IVRw",
+          "kind": "video",
+          "assets": [
+            {
+              "kind": "thumbnail",
+              "id": "c26b2dc3-fd61-40fd-8e70-5933f725ddf1"
+            },
+            {
+              "kind": "video",
+              "id": "22d1deab-c9a7-4d50-a8f1-2e2e13ebaae4"
+            }
+          ],
+          "warnings": [
+            "Public YouTube extraction is best effort. Comment bodies are not collected."
+          ],
+          "transcripts": [
+            {
+              "state": "complete",
+              "method": "captions",
+              "segments": 6,
+              "reason": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "YT02",
+      "label": "YouTube Short regression",
+      "url": "https://www.youtube.com/shorts/GolBkTYpHJo",
+      "outcomes": {
+        "http": {
+          "state": "partial",
+          "objectId": "GolBkTYpHJo",
+          "kind": "short",
+          "assets": [
+            {
+              "kind": "thumbnail",
+              "id": "4b5feeef-0d16-4b20-be09-ccd64968015b"
+            },
+            {
+              "kind": "video",
+              "id": "4a5dba64-b523-4cee-ba25-c4ff93c8e804"
+            }
+          ],
+          "warnings": [
+            "Public YouTube extraction is best effort. Comment bodies are not collected."
+          ],
+          "transcripts": [
+            {
+              "state": "complete",
+              "method": "captions",
+              "segments": 53,
+              "reason": null
+            }
+          ]
+        },
+        "mcp": {
+          "state": "partial",
+          "objectId": "GolBkTYpHJo",
+          "kind": "short",
+          "assets": [
+            {
+              "kind": "thumbnail",
+              "id": "5dce5fa4-135c-4cdd-af96-682749b37f35"
+            },
+            {
+              "kind": "video",
+              "id": "3448345d-f176-431f-a382-af37c6a4579c"
+            }
+          ],
+          "warnings": [
+            "Public YouTube extraction is best effort. Comment bodies are not collected."
+          ],
+          "transcripts": [
+            {
+              "state": "complete",
+              "method": "captions",
+              "segments": 53,
+              "reason": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "YT03",
+      "label": "YouTube Community regression",
+      "url": "https://www.youtube.com/post/Ugkxa-p54YTQ_wRftrCOOUSYSMwGjwElnXi1",
+      "outcomes": {
+        "http": {
+          "state": "partial",
+          "objectId": "Ugkxa-p54YTQ_wRftrCOOUSYSMwGjwElnXi1",
+          "kind": "post",
+          "assets": [
+            {
+              "kind": "image",
+              "id": "ad30514a-5a8d-453f-bb02-e91666ea2e74"
+            },
+            {
+              "kind": "image",
+              "id": "87038163-469b-4e09-a4f3-24e27b7ce492"
+            },
+            {
+              "kind": "image",
+              "id": "dd167768-7aed-4e4a-a9ef-896b5c24cb80"
+            },
+            {
+              "kind": "image",
+              "id": "18b0f1f0-658e-4120-915a-b5d89b381e09"
+            },
+            {
+              "kind": "image",
+              "id": "f5de3b63-ba94-4a44-963a-a4c2c1968699"
+            },
+            {
+              "kind": "image",
+              "id": "5ca7de61-e395-4fe4-8417-4d0b4512348e"
+            },
+            {
+              "kind": "image",
+              "id": "24228729-7cc1-4a9c-9589-ff9f7b566fcb"
+            }
+          ],
+          "warnings": [
+            "Public YouTube extraction is best effort. Comment bodies are not collected."
+          ]
+        },
+        "mcp": {
+          "state": "partial",
+          "objectId": "Ugkxa-p54YTQ_wRftrCOOUSYSMwGjwElnXi1",
+          "kind": "post",
+          "assets": [
+            {
+              "kind": "image",
+              "id": "b7045cf3-1b26-424f-a18c-994d6f887d25"
+            },
+            {
+              "kind": "image",
+              "id": "217411a0-3ffa-4150-a466-0f83afdb7471"
+            },
+            {
+              "kind": "image",
+              "id": "0a73429a-b20b-495d-81cd-6f10ec5cf753"
+            },
+            {
+              "kind": "image",
+              "id": "e2fb0d70-43be-457a-afcf-bff67dd69c15"
+            },
+            {
+              "kind": "image",
+              "id": "54bd6224-3f61-4ad6-b8e1-11ab8f15da56"
+            },
+            {
+              "kind": "image",
+              "id": "f3688e62-26b9-4724-9af5-7f5d3b1596eb"
+            },
+            {
+              "kind": "image",
+              "id": "5b894590-2f11-4e38-81cd-a953125fea6d"
+            }
+          ],
+          "warnings": [
+            "Public YouTube extraction is best effort. Comment bodies are not collected."
+          ]
+        }
+      }
+    }
+  ],
+  "files": [
+    {
+      "sample": "S02",
+      "transport": "http",
+      "kind": "image",
+      "mime": "image/png",
+      "size": 2048031,
+      "sha256": "f01207483651ba0ec0778fb544af76a0f5cd5e5307a058d762bc3931f7fd26c0",
+      "state": "retrieved"
+    },
+    {
+      "sample": "S02",
+      "transport": "mcp",
+      "kind": "image",
+      "mime": "image/png",
+      "size": 2048031,
+      "sha256": "f01207483651ba0ec0778fb544af76a0f5cd5e5307a058d762bc3931f7fd26c0",
+      "state": "retrieved"
+    },
+    {
+      "sample": "S05",
+      "transport": "http",
+      "kind": "video",
+      "mime": "video/mp4",
+      "size": 36291638,
+      "sha256": "753f67864300bed6af41baf7f53fcc081482a7bd0a117798ca6f7efd3b22b85c",
+      "state": "retrieved"
+    },
+    {
+      "sample": "S05",
+      "transport": "mcp",
+      "kind": "video",
+      "mime": "video/mp4",
+      "size": 36291638,
+      "sha256": "753f67864300bed6af41baf7f53fcc081482a7bd0a117798ca6f7efd3b22b85c",
+      "state": "retrieved"
+    },
+    {
+      "sample": "S06",
+      "transport": "http",
+      "kind": "video",
+      "mime": "video/mp4",
+      "size": 25754252,
+      "sha256": "58229eeea3ad0fc59c9965b2455b5dee37a0c0e1c4dc82374a9140969ecdadc9",
+      "state": "retrieved"
+    },
+    {
+      "sample": "S06",
+      "transport": "mcp",
+      "kind": "video",
+      "mime": "video/mp4",
+      "size": 25754252,
+      "sha256": "58229eeea3ad0fc59c9965b2455b5dee37a0c0e1c4dc82374a9140969ecdadc9",
+      "state": "retrieved"
+    },
+    {
+      "sample": "S07",
+      "transport": "http",
+      "kind": "image",
+      "mime": "image/jpeg",
+      "size": 213534,
+      "sha256": "e1c7cff9441f08d4d0b2d8726ec8a023a31b220fb01da7ecbb40e2ba2e3c4c18",
+      "state": "retrieved"
+    },
+    {
+      "sample": "S07",
+      "transport": "http",
+      "kind": "image",
+      "mime": "image/jpeg",
+      "size": 201386,
+      "sha256": "912566f2d929e6e505266be64c461a6c1ac33b5d3a9aeef23d3c37d00d54b736",
+      "state": "retrieved"
+    },
+    {
+      "sample": "S07",
+      "transport": "http",
+      "kind": "image",
+      "mime": "image/jpeg",
+      "size": 134822,
+      "sha256": "3856052421585a8ee7188de313b51a9539eb6f49d5e490e7e634d72fc0cd43ca",
+      "state": "retrieved"
+    },
+    {
+      "sample": "S07",
+      "transport": "http",
+      "kind": "image",
+      "mime": "image/jpeg",
+      "size": 91034,
+      "sha256": "b4893ab152a386645afdff6942ac215d3ba6f3bce7b9de0a9734eb8738304427",
+      "state": "retrieved"
+    },
+    {
+      "sample": "S07",
+      "transport": "http",
+      "kind": "image",
+      "mime": "image/jpeg",
+      "size": 277425,
+      "sha256": "ed8f0ebb9c3f6c5a3ae3a3b723c3ff5506b637b9b29817ce03b4d2c0f7c54a05",
+      "state": "retrieved"
+    },
+    {
+      "sample": "S07",
+      "transport": "http",
+      "kind": "image",
+      "mime": "image/jpeg",
+      "size": 166453,
+      "sha256": "6b7031c38ca9295ee2b302924034d1fa919a2f689f77fb6199c4815d1ee9d20f",
+      "state": "retrieved"
+    },
+    {
+      "sample": "S07",
+      "transport": "http",
+      "kind": "image",
+      "mime": "image/jpeg",
+      "size": 162428,
+      "sha256": "97313941dfe6e51398123be20ecc73a128e09dbe50bc979fc11ecee0c890975b",
+      "state": "retrieved"
+    },
+    {
+      "sample": "S07",
+      "transport": "mcp",
+      "kind": "image",
+      "mime": "image/jpeg",
+      "size": 213534,
+      "sha256": "e1c7cff9441f08d4d0b2d8726ec8a023a31b220fb01da7ecbb40e2ba2e3c4c18",
+      "state": "retrieved"
+    },
+    {
+      "sample": "S07",
+      "transport": "mcp",
+      "kind": "image",
+      "mime": "image/jpeg",
+      "size": 201386,
+      "sha256": "912566f2d929e6e505266be64c461a6c1ac33b5d3a9aeef23d3c37d00d54b736",
+      "state": "retrieved"
+    },
+    {
+      "sample": "S07",
+      "transport": "mcp",
+      "kind": "image",
+      "mime": "image/jpeg",
+      "size": 134822,
+      "sha256": "3856052421585a8ee7188de313b51a9539eb6f49d5e490e7e634d72fc0cd43ca",
+      "state": "retrieved"
+    },
+    {
+      "sample": "S07",
+      "transport": "mcp",
+      "kind": "image",
+      "mime": "image/jpeg",
+      "size": 91034,
+      "sha256": "b4893ab152a386645afdff6942ac215d3ba6f3bce7b9de0a9734eb8738304427",
+      "state": "retrieved"
+    },
+    {
+      "sample": "S07",
+      "transport": "mcp",
+      "kind": "image",
+      "mime": "image/jpeg",
+      "size": 277425,
+      "sha256": "ed8f0ebb9c3f6c5a3ae3a3b723c3ff5506b637b9b29817ce03b4d2c0f7c54a05",
+      "state": "retrieved"
+    },
+    {
+      "sample": "S07",
+      "transport": "mcp",
+      "kind": "image",
+      "mime": "image/jpeg",
+      "size": 166453,
+      "sha256": "6b7031c38ca9295ee2b302924034d1fa919a2f689f77fb6199c4815d1ee9d20f",
+      "state": "retrieved"
+    },
+    {
+      "sample": "S07",
+      "transport": "mcp",
+      "kind": "image",
+      "mime": "image/jpeg",
+      "size": 162428,
+      "sha256": "97313941dfe6e51398123be20ecc73a128e09dbe50bc979fc11ecee0c890975b",
+      "state": "retrieved"
+    },
+    {
+      "sample": "S09",
+      "transport": "http",
+      "kind": "audio",
+      "mime": "audio/mpeg",
+      "size": 79406671,
+      "sha256": "fc40848b78679b54b29ab65089f6f67dbd2736b5f8c4075df2ea7225a294a130",
+      "state": "retrieved"
+    },
+    {
+      "sample": "S09",
+      "transport": "mcp",
+      "kind": "audio",
+      "mime": "audio/mpeg",
+      "size": 79406671,
+      "sha256": "fc40848b78679b54b29ab65089f6f67dbd2736b5f8c4075df2ea7225a294a130",
+      "state": "retrieved"
+    }
+  ],
+  "finalRechecks": {
+    "date": "2026-11-13T13:44:34.235Z",
+    "revision": "0dbac1b2c2f03b2d91646d554d8e5c050c913a4f",
+    "evidence": "auth-current.json",
+    "note": "Bounded rechecks after provider cooldown; original rate-limit outcomes retained per record"
+  },
+  "acceptanceScope": {
+    "totals": "Extraction-field outcomes only; not end-to-end capability acceptance.",
+    "liveSpeech": "Blocked: no approved GROQ_API_KEY configured.",
+    "nativeTargetClient": "Untested; SDK bridge actual image/audio/video/resource consumption is recorded separately.",
+    "missingPublicClasses": [
+      "genuine group-chat thread",
+      "fresh deleted/private negative samples",
+      "source-expiry lifecycle"
+    ]
+  }
+}

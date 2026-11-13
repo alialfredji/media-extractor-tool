@@ -1,0 +1,285 @@
+{
+  "date": "2026-11-13T13:44:34.235Z",
+  "revision": "0dbac1b2c2f03b2d91646d554d8e5c050c913a4f",
+  "origin": "https://institutes-michel-smile-alpha.trycloudflare.com",
+  "statuses": {
+    "/api/health": {
+      "anonymous": 401,
+      "authenticated": 200
+    },
+    "/mcp": {
+      "anonymous": 401,
+      "authenticated": 405
+    },
+    "/api/assets/invalid": {
+      "anonymous": 401,
+      "authenticated": 404
+    }
+  },
+  "rechecks": [
+    {
+      "id": "S23",
+      "transport": "http",
+      "outcome": {
+        "state": "passed",
+        "objectId": "222791845",
+        "kind": "article",
+        "body": 41296,
+        "assets": [
+          {
+            "kind": "image",
+            "id": "cover",
+            "position": 0
+          },
+          {
+            "kind": "image",
+            "id": "episode-art",
+            "position": 1
+          },
+          {
+            "kind": "audio",
+            "id": "4efad8f8-1708-4d82-85cb-93fe57991727",
+            "position": 2
+          },
+          {
+            "kind": "video",
+            "id": "1c55c5fa-fd6f-461f-baad-f17b529dcc67",
+            "position": 3
+          },
+          {
+            "kind": "document",
+            "id": "export-text"
+          },
+          {
+            "kind": "document",
+            "id": "export-json"
+          }
+        ],
+        "warnings": [],
+        "transcripts": [
+          {
+            "state": "complete",
+            "method": "captions",
+            "segments": 940,
+            "reason": null
+          },
+          {
+            "state": "unavailable",
+            "method": null,
+            "segments": 0,
+            "reason": "Set GROQ_API_KEY on the server to enable speech transcription."
+          }
+        ]
+      }
+    },
+    {
+      "id": "S23",
+      "transport": "mcp",
+      "outcome": {
+        "state": "passed",
+        "objectId": "222791845",
+        "kind": "article",
+        "body": 41296,
+        "assets": [
+          {
+            "kind": "image",
+            "id": "cover",
+            "position": 0
+          },
+          {
+            "kind": "image",
+            "id": "episode-art",
+            "position": 1
+          },
+          {
+            "kind": "audio",
+            "id": "4efad8f8-1708-4d82-85cb-93fe57991727",
+            "position": 2
+          },
+          {
+            "kind": "video",
+            "id": "1c55c5fa-fd6f-461f-baad-f17b529dcc67",
+            "position": 3
+          },
+          {
+            "kind": "document",
+            "id": "export-text"
+          },
+          {
+            "kind": "document",
+            "id": "export-json"
+          }
+        ],
+        "warnings": [],
+        "transcripts": [
+          {
+            "state": "complete",
+            "method": "captions",
+            "segments": 940,
+            "reason": null
+          },
+          {
+            "state": "unavailable",
+            "method": null,
+            "segments": 0,
+            "reason": "Set GROQ_API_KEY on the server to enable speech transcription."
+          }
+        ]
+      }
+    },
+    {
+      "id": "S24",
+      "transport": "http",
+      "outcome": {
+        "state": "passed",
+        "objectId": "334810553",
+        "kind": "note",
+        "body": 296,
+        "assets": [
+          {
+            "kind": "image",
+            "id": "f118b318-01a6-4ec6-85b9-122a50e91b42",
+            "position": 0
+          },
+          {
+            "kind": "document",
+            "id": "export-text"
+          },
+          {
+            "kind": "document",
+            "id": "export-json"
+          }
+        ],
+        "warnings": [],
+        "comments": {
+          "target": "355430281",
+          "targetFound": true,
+          "fetched": 17,
+          "state": "partial"
+        }
+      }
+    },
+    {
+      "id": "S24",
+      "transport": "mcp",
+      "outcome": {
+        "state": "passed",
+        "objectId": "334810553",
+        "kind": "note",
+        "body": 296,
+        "assets": [
+          {
+            "kind": "image",
+            "id": "f118b318-01a6-4ec6-85b9-122a50e91b42",
+            "position": 0
+          },
+          {
+            "kind": "document",
+            "id": "export-text"
+          },
+          {
+            "kind": "document",
+            "id": "export-json"
+          }
+        ],
+        "warnings": [],
+        "comments": {
+          "target": "355430281",
+          "targetFound": true,
+          "fetched": 17,
+          "state": "partial"
+        }
+      }
+    },
+    {
+      "id": "S20",
+      "transport": "mcp",
+      "outcome": {
+        "state": "partial",
+        "objectId": "214070217",
+        "kind": "article",
+        "body": 407,
+        "assets": [
+          {
+            "kind": "image",
+            "id": "cover",
+            "position": 0
+          },
+          {
+            "kind": "image",
+            "id": "episode-art",
+            "position": 1
+          },
+          {
+            "kind": "audio",
+            "id": "043265e7-f84b-435a-9f2e-1a21d48b633c",
+            "position": 2
+          },
+          {
+            "kind": "document",
+            "id": "export-text"
+          },
+          {
+            "kind": "document",
+            "id": "export-json"
+          }
+        ],
+        "warnings": [
+          "Public paid preview only",
+          "Paid preview: full-episode captions were not attached without proof of preview timing."
+        ],
+        "transcripts": [
+          {
+            "state": "unavailable",
+            "method": null,
+            "segments": 0,
+            "reason": "Set GROQ_API_KEY on the server to enable speech transcription."
+          }
+        ]
+      }
+    },
+    {
+      "id": "S22",
+      "transport": "mcp",
+      "outcome": {
+        "state": "passed",
+        "objectId": "1",
+        "kind": "note",
+        "body": 11,
+        "assets": [
+          {
+            "kind": "document",
+            "id": "export-text"
+          },
+          {
+            "kind": "document",
+            "id": "export-json"
+          }
+        ],
+        "warnings": []
+      }
+    }
+  ],
+  "tools": [
+    "extract_media",
+    "extract_youtube",
+    "get_extraction",
+    "get_comments",
+    "transcribe_media",
+    "get_transcription",
+    "cancel_transcription",
+    "get_speech_settings",
+    "set_speech_concurrency",
+    "download_asset",
+    "get_download",
+    "cancel_download",
+    "read_asset"
+  ],
+  "managedExport": {
+    "state": "passed",
+    "mime": "application/json",
+    "size": 2403,
+    "sha256": "e315b31d6341d91d306891a18d0b8fd91f673fbba85bda5c7c03cf03d956c2a9",
+    "providerCalls": 0
+  }
+}
