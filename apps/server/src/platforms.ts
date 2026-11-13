@@ -8,6 +8,14 @@ import {
 } from "@extractor/instagram";
 import type { Asset, Extraction } from "@extractor/contracts";
 import {
+  identifyXUrl,
+  extractX,
+  safeXImage,
+  downloadXVideo,
+  acquireXAudio,
+  checkXDependencies,
+} from "@extractor/x";
+import {
   identifyTikTokUrl,
   extractTikTok,
   safeImageFetch as tiktokImage,
@@ -15,6 +23,7 @@ import {
   acquireAudio as tiktokAudio,
   checkDependencies as tiktokCheck,
 } from "@extractor/tiktok";
+
 import {
   extractYoutube,
   identifyYouTubeUrl,
@@ -68,6 +77,15 @@ export const instagramAdapter: PlatformAdapter = {
   audio: instagramAudio,
   check: instagramCheck,
 };
+export const xAdapter: PlatformAdapter = {
+  id: "x",
+  identify: identifyXUrl,
+  extract: extractX,
+  image: safeXImage,
+  video: downloadXVideo,
+  audio: acquireXAudio,
+  check: checkXDependencies,
+};
 export const tiktokAdapter: PlatformAdapter = {
   id: "tiktok",
   identify: identifyTikTokUrl,
@@ -90,6 +108,7 @@ export const platformAdapters: readonly PlatformAdapter[] = [
   youtubeAdapter,
   linkedinAdapter,
   instagramAdapter,
+  xAdapter,
   tiktokAdapter,
 ];
 export function resolvePlatform(url: string, adapters = platformAdapters) {

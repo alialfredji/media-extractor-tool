@@ -1,11 +1,11 @@
 {
-  "at": "2026-11-13T15:09:28.485Z",
-  "sourceParent": "2f422ca16c55918223968be7802110ca7aa58dfa",
-  "integratedMain": "e5a1ac9dd4916c339e81c1dc2a44d4a733650a95",
+  "at": "2026-11-13T15:12:32.911Z",
+  "sourceParent": "48436cd2a530f6d9b9ce5d8c950a2c89b7559872",
+  "integratedMain": "4f2ec937dae6af1097d3169bfab109568d42e10f",
   "command": "PATH=/Users/admin/.local/bin:$PATH PLAYWRIGHT_PORT=56220 npm run check",
   "outcome": "pass",
-  "unitIntegrationTests": 181,
-  "browserTests": 35,
+  "unitIntegrationTests": 209,
+  "browserTests": 37,
   "notificationTests": 8,
   "relayTests": 3,
   "checks": [
@@ -20,13 +20,18 @@
     "pinned secret scan"
   ],
   "sourceHashes": {
-    "apps/web/src/App.tsx": "72349355c709522046fc1c3fd9f24fb19c30e501166945e2638c95846e2ee4ce",
-    "apps/server/src/service.ts": "a747128537912424a93e74a5a18463dd8c001989896fba536fbc75ef1ef31a37",
+    "apps/web/src/App.tsx": "3644a3fed82d29045057168da86365a7506c6bc13e31036b5abbdde2191ea307",
+    "apps/server/src/service.ts": "2cf7efd971af0eb44b87b272b816c7391801d6c87db6a07c790c2e76b14a141f",
     "apps/server/src/runtime.ts": "11c54b4dda9aa7acdd57d1fa56512deb941af463092561fa836c789de7c66792",
     "apps/server/src/http.ts": "08b9b891267dd8c3e41ecaf2c9224dd35f46e014a19d83fcd99239c8e344c771",
-    "apps/server/src/platforms.ts": "52d1649c0511b3b1ed302647f7aa7c513d9cc630c4441d34b5c0ae8813713229",
-    "apps/server/src/mcp.ts": "6e4e9ba00925b853d43f2aec8fe4149ead6ffb9118c3bd47d1b3a9eac8de19bb",
-    "packages/contracts/src/index.ts": "d6fdb9bd2a97aa82893c2ea905cfe5d10e8439ea98f849f84279178ae945b68f",
-    "package-lock.json": "f2798666c70006fe1e44cbaf198a942069863749313cfa41b001e6d87fcf2109"
+    "apps/server/src/platforms.ts": "b453181a88f94021f49e272ca6be82d7d54d276a74b439b224ed52e403265cc5",
+    "apps/server/src/mcp.ts": "9b7c3df41c132ad7ce84f95f81ff946bf41213a34ab02ac5fba481cd54ed5884",
+    "packages/contracts/src/index.ts": "dede8b74ba57b88ee506b3f3b323d1a4618e7de833c7bcfd3ce7973b945883ac",
+    "package-lock.json": "0435ccf7039346177224ce7f1d8bd1759e145dbe817b460ae2083faa57a9995d"
+  },
+  "previousIntegration": {
+    "main": "e5a1ac9dd4916c339e81c1dc2a44d4a733650a95",
+    "unitIntegrationTests": 181,
+    "browserTests": 35
   }
 }
