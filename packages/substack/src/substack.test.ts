@@ -2,6 +2,57 @@ import { describe, it, expect } from "vitest";
 import { identifySubstackUrl, normalize, plain, validateUrl } from "./index";
 const url = "https://substack.com/@example/note/c-123";
 describe("Substack identity and normalization", () => {
+  it("retains historical nested attachment metadata and numeric strings without inventing null counts", () => {
+    const r = normalize(
+      {
+        item: {
+          comment: {
+            id: 123,
+            body: "Note",
+            reaction_count: "0",
+            attachments: [
+              {
+                type: "image",
+                id: "nested",
+                image: {
+                  url: "https://substackcdn.com/a.png",
+                  width: "200",
+                  height: 100,
+                  alt_text: "Nested alt",
+                },
+              },
+              {
+                type: "video",
+                id: "metadata-only",
+                video: {
+                  width: 640,
+                  height: 480,
+                  duration_seconds: 12,
+                  alt: "Video alt",
+                },
+              },
+            ],
+          },
+        },
+      },
+      { url },
+      identifySubstackUrl(url),
+    );
+    expect(r.counts).toMatchObject({ likes: 0, comments: null });
+    expect(r.assets[0]).toMatchObject({
+      width: 200,
+      height: 100,
+      alt: "Nested alt",
+    });
+    expect(r.assets[1]).toMatchObject({
+      kind: "video",
+      width: 640,
+      height: 480,
+      duration: 12,
+      alt: "Video alt",
+      actions: [],
+    });
+  });
   it.each([
     "http://substack.com/@a/note/c-1",
     "https://substack.com.evil.test/@a/note/c-1",

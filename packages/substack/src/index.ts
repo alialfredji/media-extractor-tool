@@ -129,7 +129,12 @@ const get = (
   });
 const str = (v: unknown): string | null => (typeof v === "string" ? v : null);
 const num = (v: unknown): number | null =>
-  typeof v === "number" && Number.isFinite(v) ? v : null;
+  (typeof v === "number" ||
+    (typeof v === "string" && /^\d+(?:\.\d+)?$/.test(v))) &&
+  Number.isFinite(Number(v)) &&
+  Number(v) >= 0
+    ? Number(v)
+    : null;
 export function plain(html: string) {
   return html
     .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "")
@@ -204,7 +209,15 @@ export function normalize(
       ...extra,
     });
   };
-  if (!note) add(root.cover_image, "image", "cover", { role: "cover" });
+  if (!note) {
+    add(root.cover_image, "image", "cover", { role: "cover" });
+    add(
+      root.podcast_episode_image_url ?? root.podcast_art_url,
+      "image",
+      "episode-art",
+      { role: "cover" },
+    );
+  }
   for (const m of html.matchAll(/<img\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi))
     add(m[1].replace(/&amp;/g, "&"), "image", "inline-" + assets.length, {
       role: "inline",
@@ -213,35 +226,42 @@ export function normalize(
     links.push({ url: m[1].replace(/&amp;/g, "&"), kind: "link", title: null });
   const attachments: Row[] =
     note && Array.isArray(root.attachments) ? root.attachments : [];
-  for (const a of attachments.slice(0, 50)) {
+  for (const raw of attachments.slice(0, 50)) {
+    const a = {
+      ...raw,
+      ...(raw.image ?? raw.video ?? {}),
+      type: raw.type ?? (raw.video ? "video" : raw.image ? "image" : null),
+    };
     if (a.type === "image")
       add(
         a.imageUrl ?? a.image?.url ?? a.url ?? a.image_url ?? a.src,
         "image",
         String(a.id ?? assets.length),
         {
-          width: num(a.imageWidth),
-          height: num(a.imageHeight),
+          width: num(a.width ?? a.imageWidth),
+          height: num(a.height ?? a.imageHeight),
           alt: str(a.alt ?? a.alt_text),
           role: "gallery",
         },
       );
-    if (["video", "audio"].includes(a.type) && a.mediaUpload) {
-      const m = a.mediaUpload;
-      const id = String(m.id);
+    if (["video", "audio"].includes(a.type)) {
+      const m = a.mediaUpload ?? a;
+      const id = String(
+        m.id ?? a.id ?? `attachment-${root.id}-${assets.length}`,
+      );
       assets.push({
         id,
         kind: a.type === "audio" ? "audio" : "video",
         source: { id, owner: "root" },
         url: null,
-        width: num(m.width),
-        height: num(m.height),
-        alt: null,
-        mime: "video/mp4",
-        duration: num(m.duration),
+        width: num(a.width ?? m.width),
+        height: num(a.height ?? m.height),
+        alt: str(a.alt ?? a.alt_text),
+        mime: a.type === "audio" ? "audio/mpeg" : "video/mp4",
+        duration: num(a.duration_seconds ?? a.duration ?? m.duration),
         position: assets.length,
         role: "original",
-        actions: ["download"],
+        actions: a.mediaUpload?.id ? ["download"] : [],
       });
     }
     if (a.type === "post" && a.post?.canonical_url)
@@ -255,8 +275,18 @@ export function normalize(
       });
   }
   for (const [kind, m] of [
-    ["audio", root.podcastUpload],
-    ["video", root.videoUpload],
+    [
+      "audio",
+      root.podcastUpload ??
+        (root.podcast_upload_id
+          ? { id: root.podcast_upload_id, duration: root.podcast_duration }
+          : null),
+    ],
+    [
+      "video",
+      root.videoUpload ??
+        (root.video_upload_id ? { id: root.video_upload_id } : null),
+    ],
   ] as const)
     if (m?.id) {
       assets.push({
@@ -605,8 +635,13 @@ export async function extractSubstack(
   const result = normalize(data, input, identity);
   const root = data.item?.comment ?? data;
   const media = (root.attachments ?? [])
-    .map((a: Row) => a.mediaUpload)
-    .concat([root.podcastUpload, root.videoUpload]);
+    .map((a: Row) => a.mediaUpload ?? a.video?.mediaUpload)
+    .concat([
+      root.podcastUpload ??
+        (root.podcast_upload_id ? { id: root.podcast_upload_id } : null),
+      root.videoUpload ??
+        (root.video_upload_id ? { id: root.video_upload_id } : null),
+    ]);
   for (const asset of result.assets.filter(
     (a) => a.kind === "audio" || a.kind === "video",
   )) {
@@ -704,11 +739,15 @@ export async function image(
   const metadata = await sharp(r.bytes, {
     limitInputPixels: 40_000_000,
   }).metadata();
-  if (!["jpeg", "png", "webp", "gif"].includes(metadata.format ?? ""))
+  if (
+    !["jpeg", "png", "webp", "gif", "avif", "heif"].includes(
+      metadata.format ?? "",
+    )
+  )
     throw new Error("Unsupported image bytes.");
   return {
     bytes: r.bytes,
-    mime: "image/" + (metadata.format === "jpeg" ? "jpeg" : metadata.format),
+    mime: "image/" + (metadata.format === "heif" ? "avif" : metadata.format),
     width: metadata.width ?? null,
     height: metadata.height ?? null,
   };
@@ -737,8 +776,13 @@ export async function download(options: {
     throw new Error("Selected asset no longer belongs to this object.");
   const root = d.item?.comment ?? d;
   const m = (root.attachments ?? [])
-    .map((a: Row) => a.mediaUpload)
-    .concat([root.podcastUpload, root.videoUpload])
+    .map((a: Row) => a.mediaUpload ?? a.video?.mediaUpload)
+    .concat([
+      root.podcastUpload ??
+        (root.podcast_upload_id ? { id: root.podcast_upload_id } : null),
+      root.videoUpload ??
+        (root.video_upload_id ? { id: root.video_upload_id } : null),
+    ])
     .find((m: Row) => m && String(m.id) === selected.source?.id);
   if (!m || !/^[a-f0-9-]{36}$/i.test(String(m.id)))
     throw new Error(

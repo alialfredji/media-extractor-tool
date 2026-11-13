@@ -1470,13 +1470,17 @@ function SubstackContent({
                   ? " · " + Math.round(asset.duration) + "s"
                   : ""}
               </p>
-              <DownloadControl
-                asset={asset}
-                allowQuality={false}
-                extractionId={result.id}
-                job={job}
-                onJob={onJob}
-              />
+              {asset.actions.includes("download") ? (
+                <DownloadControl
+                  asset={asset}
+                  allowQuality={false}
+                  extractionId={result.id}
+                  job={job}
+                  onJob={onJob}
+                />
+              ) : (
+                <p className="subtle">Public download source unavailable</p>
+              )}
               {job?.fileAssetId &&
                 (asset.kind === "audio" ? (
                   <audio controls src={assetUrl(job.fileAssetId)} />
