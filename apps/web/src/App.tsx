@@ -400,7 +400,7 @@ function DownloadControl({
           <span className="job-state">Cancelled</span>
         )}
       </div>
-      {video && !running && (
+      {video && !sourceQualityOnly && !running && (
         <p className="quality-hint">
           {sourceOnly
             ? "Downloads the exposed source at its original resolution."
