@@ -204,6 +204,12 @@ function validUrl(value: string) {
         "fixupx.com",
         "www.fixupx.com",
         "t.co",
+        "tiktok.com",
+        "www.tiktok.com",
+        "m.tiktok.com",
+        "vm.tiktok.com",
+        "vt.tiktok.com",
+
         "www.linkedin.com",
         "lnkd.in",
       ].includes(u.hostname) ||
@@ -729,9 +735,11 @@ function ContentResult({
               Open on{" "}
               {result.platform === "x"
                 ? "X"
-                : result.platform === "linkedin"
-                  ? "LinkedIn"
-                  : "YouTube"}
+                : result.platform === "tiktok"
+                  ? "TikTok"
+                  : result.platform === "linkedin"
+                    ? "LinkedIn"
+                    : "YouTube"}
               <ArrowUpRight data-icon="inline-end" />
             </Button>
           </div>
@@ -764,6 +772,8 @@ function ContentResult({
                 ["views", result.counts.views],
                 ["likes", result.counts.likes],
                 ["comments", result.counts.comments],
+                ["shares", result.counts.shares ?? null],
+                ["saves", result.counts.saves ?? null],
               ] as const
             )
               .filter(([, value]) => value !== null)
@@ -779,6 +789,12 @@ function ContentResult({
           </dl>
         </CardHeader>
         <CardContent>
+          {result.platform === "tiktok" && (
+            <p role="status">
+              TikTok integration is incomplete. Video downloads may be
+              restricted. Comments and replies are not collected.
+            </p>
+          )}
           {result.platform === "x" ? (
             <div>
               {result.assets.map((asset, index) => (
@@ -881,7 +897,20 @@ function ContentResult({
             </div>
           ) : video ? (
             <div className="primary-media">
-              {result.platform === "youtube" && embed ? (
+              {result.platform === "tiktok" ? (
+                thumbnail ? (
+                  <img
+                    style={{
+                      width: "100%",
+                      height: "auto",
+                      maxHeight: "32rem",
+                      objectFit: "contain",
+                    }}
+                    src={assetUrl(thumbnail.id)}
+                    alt="TikTok cover — download video to play"
+                  />
+                ) : null
+              ) : result.platform === "youtube" && embed ? (
                 <iframe
                   className="video-player"
                   src={
@@ -937,7 +966,11 @@ function ContentResult({
           ) : (
             <ImageGallery
               key={result.id}
-              assets={images}
+              assets={
+                result.platform === "tiktok"
+                  ? images.filter((asset) => asset.kind === "image")
+                  : images
+              }
               result={result}
               jobs={jobs}
               onJob={onJob}
@@ -1580,7 +1613,7 @@ export function App() {
                   id="youtube-url"
                   type="url"
                   autoComplete="url"
-                  placeholder="Paste a YouTube, X or LinkedIn link"
+                  placeholder="Paste a YouTube, X, LinkedIn or TikTok post link"
 
                   value={url}
                   onChange={(event) => {
@@ -1599,7 +1632,7 @@ export function App() {
               </div>
               {invalid && (
                 <FieldError id="url-error">
-                  Enter a public HTTPS YouTube, X or LinkedIn link.
+                  Enter an HTTPS YouTube, X, LinkedIn or TikTok post link.
                 </FieldError>
               )}
             </Field>

@@ -1,6 +1,6 @@
 # Platform integration contract
 
-YouTube, LinkedIn and public X posts/profiles are enabled in this review branch. X acceptance remains incomplete; see [the review record](verification/x-review-2026-11-13.md) for limits. Add further platforms one at a time. Each integration has an issue and its own branch/worktree and PR. Begin with the platform section of [platform-roadmap.md](platform-roadmap.md); the older source locations are research references, not runtime dependencies.
+YouTube, LinkedIn, public X posts/profiles and incomplete TikTok posts are enabled. X acceptance remains incomplete; see [the review record](verification/x-review-2026-11-13.md) for limits. Add further platforms one at a time. Each integration has an issue and its own branch/worktree and PR. Begin with the platform section of [platform-roadmap.md](platform-roadmap.md); the older source locations are research references, not runtime dependencies.
 
 ## Adapter boundary
 

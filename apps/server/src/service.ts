@@ -76,6 +76,18 @@ export function publicError(error: unknown): ServiceError {
       "The public X providers did not return this content. It may be unavailable or restricted; retry later.",
     ],
     [
+      /TikTok profile\/page or live capture is unsupported/,
+      422,
+      "unsupported_tiktok_page",
+      "TikTok profiles, collections and live capture are not supported in this draft. Submit a video or photo post.",
+    ],
+    [
+      /TikTok public post unavailable/,
+      502,
+      "tiktok_unavailable",
+      "TikTok public data is unavailable. Restriction, removal and missing public data cannot be distinguished.",
+    ],
+    [
       /HTTP (?:Error )?403|YouTube denied/i,
       422,
       "media_rejected",
@@ -310,7 +322,7 @@ export class ExtractionService {
       throw new ServiceError(
         400,
         "unsupported_url",
-        "Enter a supported public HTTPS media URL. Currently supported: YouTube, LinkedIn and X.",
+        "Enter a supported public HTTPS media URL. Supported: YouTube, LinkedIn, X and TikTok posts (TikTok integration incomplete).",
       );
     }
     if (this.extractionControllers.size >= 4)
@@ -500,6 +512,8 @@ export class ExtractionService {
   }
   private extractionView(value: Extraction): Extraction {
     const result = structuredClone(value);
+    if (result.platform === "tiktok")
+      for (const asset of result.assets) asset.url = null;
     const videos = result.assets.filter((a) => a.kind === "video");
     const video = videos.length === 1 ? videos[0] : undefined;
     if (
@@ -781,11 +795,10 @@ export class ExtractionService {
           throw new ServiceError(
             503,
             "missing_dependency",
-            result.platform === "linkedin"
-              ? "LinkedIn video downloads require FFmpeg and FFprobe. Install both and restart the server."
-              : adapter.id === "youtube"
-                ? "Video downloads require yt-dlp and FFmpeg. Install both and restart the server."
-                : "A required platform media dependency is unavailable. Check server health and restart after installing it.",
+            `Missing download dependencies: ${Object.entries(dependencies)
+              .filter(([, dependency]) => !dependency.available)
+              .map(([name]) => name)
+              .join(", ")}. Install them and restart the server.`,
           );
         file = await adapter.video({
           url: result.canonicalUrl,

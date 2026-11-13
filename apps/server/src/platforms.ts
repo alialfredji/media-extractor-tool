@@ -8,6 +8,15 @@ import {
   checkXDependencies,
 } from "@extractor/x";
 import {
+  identifyTikTokUrl,
+  extractTikTok,
+  safeImageFetch as tiktokImage,
+  downloadVideo as tiktokVideo,
+  acquireAudio as tiktokAudio,
+  checkDependencies as tiktokCheck,
+} from "@extractor/tiktok";
+
+import {
   extractYoutube,
   identifyYouTubeUrl,
   safeImageFetch,
@@ -60,6 +69,15 @@ export const xAdapter: PlatformAdapter = {
   audio: acquireXAudio,
   check: checkXDependencies,
 };
+export const tiktokAdapter: PlatformAdapter = {
+  id: "tiktok",
+  identify: identifyTikTokUrl,
+  extract: extractTikTok,
+  image: tiktokImage,
+  video: tiktokVideo,
+  audio: tiktokAudio,
+  check: tiktokCheck,
+};
 export const linkedinAdapter: PlatformAdapter = {
   id: "linkedin",
   identify: identifyLinkedInUrl,
@@ -73,6 +91,7 @@ export const platformAdapters: readonly PlatformAdapter[] = [
   youtubeAdapter,
   linkedinAdapter,
   xAdapter,
+  tiktokAdapter,
 ];
 export function resolvePlatform(url: string, adapters = platformAdapters) {
   for (const adapter of adapters) {

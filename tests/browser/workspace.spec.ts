@@ -258,6 +258,62 @@ async function setup(page: Page, result: Extraction) {
   await page.goto("/");
 }
 
+test("inspects TikTok metadata without opening the YouTube player", async ({
+  page,
+}) => {
+  const result = fixture();
+  result.platform = "tiktok";
+  result.canonicalUrl =
+    "https://www.tiktok.com/@creator/video/7672082875675675926";
+  result.counts.shares = 384;
+  result.counts.saves = 511;
+  await setup(page, result);
+  await page
+    .getByRole("textbox", { name: "Media URL" })
+    .fill(result.canonicalUrl);
+  await page.getByRole("button", { name: "Extract", exact: true }).click();
+  await expect(
+    page.getByRole("link", { name: "Open on TikTok" }),
+  ).toHaveAttribute("href", result.canonicalUrl);
+  await expect(
+    page.getByText(/TikTok integration is incomplete/),
+  ).toBeVisible();
+  await expect(page.getByText("shares", { exact: true })).toBeVisible();
+  await expect(page.getByText("saves", { exact: true })).toBeVisible();
+  await expect(page.locator("iframe")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Play video", exact: true }),
+  ).toHaveCount(0);
+});
+
+test("keeps the TikTok cover out of the ordered photo gallery", async ({
+  page,
+}) => {
+  const result = fixture("post", 2);
+  result.platform = "tiktok";
+  result.canonicalUrl =
+    "https://www.tiktok.com/@creator/photo/7653056330592177430";
+  result.assets.push({
+    ...result.assets[0],
+    id: "separate-cover",
+    kind: "thumbnail",
+  });
+  await setup(page, result);
+  await page
+    .getByRole("textbox", { name: "Media URL" })
+    .fill(result.canonicalUrl);
+  await page.getByRole("button", { name: "Extract", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Preview image 1", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Preview image 2", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /Preview thumbnail/ }),
+  ).toHaveCount(0);
+});
+
 for (const width of [375, 1440]) {
   test(`automatic speech updates without an extra click at ${width}px`, async ({
     page,
