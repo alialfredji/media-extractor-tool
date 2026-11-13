@@ -1,0 +1,755 @@
+{
+  "at": "2026-11-13T14:19:06.816Z",
+  "revision": "1f77e8ff995b8db580a55a37c0814c06ed51f0a9",
+  "dirty": true,
+  "client": "MCP SDK 1.32.1 + public HTTP; Codex CLI recorded separately",
+  "cases": [
+    {
+      "id": "single-image",
+      "url": "https://www.instagram.com/p/DcnChHjqVxl/",
+      "images": 1,
+      "videos": 0,
+      "outcome": "pass",
+      "assets": [
+        {
+          "position": 1,
+          "kind": "image",
+          "sourceId": "3974156268128001125",
+          "jobState": "completed",
+          "mcpDelivery": "image",
+          "artifact": {
+            "bytes": 231202,
+            "sha256": "d1667a696c7d1facb73ff451df03db2542747e3fcb1c269240d351f8eb4642c8",
+            "mime": "image/jpeg",
+            "httpStatus": 200,
+            "width": 1448,
+            "height": 1931,
+            "format": "jpeg"
+          },
+          "inlineByteParity": true,
+          "originalMcpDelivery": "image",
+          "outcome": "pass"
+        }
+      ],
+      "transcripts": [],
+      "httpMcpParity": true,
+      "metadata": {
+        "platform": "instagram",
+        "objectId": "DcnChHjqVxl",
+        "captionCharacters": 744,
+        "author": "mustafaalfredji",
+        "imageCount": 1,
+        "videoCount": 0
+      },
+      "expectedType": true,
+      "distinctArtifacts": true
+    },
+    {
+      "id": "reel",
+      "url": "https://www.instagram.com/reel/DfhpCg0Jdba/",
+      "images": 0,
+      "videos": 1,
+      "outcome": "pass",
+      "assets": [
+        {
+          "position": 1,
+          "kind": "video",
+          "sourceId": "4026680034426476250",
+          "jobState": "completed",
+          "mcpDelivery": "resource_link",
+          "artifact": {
+            "bytes": 3453940,
+            "sha256": "ed3345ad9db54564ddf4d8b51988e65b22d7e2329f9a80865e6272cba90c59b3",
+            "mime": "video/mp4",
+            "httpStatus": 200,
+            "duration": 112.033333,
+            "streams": [
+              {
+                "kind": "video",
+                "codec": "h264",
+                "width": 720,
+                "height": 1280
+              },
+              {
+                "kind": "audio",
+                "codec": "aac"
+              }
+            ]
+          },
+          "outcome": "pass"
+        }
+      ],
+      "transcripts": [
+        {
+          "sourceId": "4026680034426476250",
+          "position": 1,
+          "state": "complete",
+          "errorCode": null,
+          "reason": null,
+          "characters": 2078,
+          "textSha256": "d61be25931c52e0dd80d0f461dd20b67e26acf21d2ce615d5bbbdd94690e1fb8",
+          "segments": 30,
+          "correctOwner": true
+        }
+      ],
+      "httpMcpParity": true,
+      "metadata": {
+        "platform": "instagram",
+        "objectId": "DfhpCg0Jdba",
+        "captionCharacters": 74,
+        "author": "corespear",
+        "imageCount": 0,
+        "videoCount": 1
+      },
+      "expectedType": true,
+      "distinctArtifacts": true
+    },
+    {
+      "id": "video-post",
+      "url": "https://www.instagram.com/p/DaMjBWeqGuV/",
+      "images": 0,
+      "videos": 1,
+      "outcome": "pass",
+      "assets": [
+        {
+          "position": 1,
+          "kind": "video",
+          "sourceId": "3930670599271639957",
+          "jobState": "completed",
+          "mcpDelivery": "resource_link",
+          "artifact": {
+            "bytes": 6016858,
+            "sha256": "8bab0d5a53b867ed29ebd3a5777e3446d5e19f1be9f8f8b73fadfdeb42ad1f79",
+            "mime": "video/mp4",
+            "httpStatus": 200,
+            "duration": 38.166667,
+            "streams": [
+              {
+                "kind": "video",
+                "codec": "h264",
+                "width": 720,
+                "height": 1280
+              },
+              {
+                "kind": "audio",
+                "codec": "aac"
+              }
+            ]
+          },
+          "outcome": "pass"
+        }
+      ],
+      "transcripts": [
+        {
+          "sourceId": "3930670599271639957",
+          "position": 1,
+          "state": "complete",
+          "errorCode": null,
+          "reason": null,
+          "characters": 512,
+          "textSha256": "424d4b18c1c520f993ac71850f74dd03285759d69513e3e1c613763a4a08ec25",
+          "segments": 6,
+          "correctOwner": true
+        }
+      ],
+      "httpMcpParity": true,
+      "metadata": {
+        "platform": "instagram",
+        "objectId": "DaMjBWeqGuV",
+        "captionCharacters": 89,
+        "author": "mustafaalfredji",
+        "imageCount": 0,
+        "videoCount": 1
+      },
+      "expectedType": true,
+      "distinctArtifacts": true
+    },
+    {
+      "id": "image-carousel",
+      "url": "https://www.instagram.com/p/DcgTtl7EdaH/",
+      "images": 20,
+      "videos": 0,
+      "outcome": "pass",
+      "assets": [
+        {
+          "position": 1,
+          "kind": "image",
+          "sourceId": "3972251114069562838",
+          "jobState": "completed",
+          "mcpDelivery": "resource_link",
+          "artifact": {
+            "bytes": 2641153,
+            "sha256": "b22d8746eedcde43a80ff7b962cc3489d85b5b58c9d923f3a42aa43d25fa780f",
+            "mime": "image/jpeg",
+            "httpStatus": 200,
+            "width": 3072,
+            "height": 4096,
+            "format": "jpeg"
+          },
+          "originalMcpDelivery": "resource_link",
+          "outcome": "pass"
+        },
+        {
+          "position": 2,
+          "kind": "image",
+          "sourceId": "3972251152095283718",
+          "jobState": "completed",
+          "mcpDelivery": "resource_link",
+          "artifact": {
+            "bytes": 3886952,
+            "sha256": "7d32d1c1a21a08a9d6f93e99579f507b908bb6c1da063115eb77a79624483d30",
+            "mime": "image/jpeg",
+            "httpStatus": 200,
+            "width": 3072,
+            "height": 4096,
+            "format": "jpeg"
+          },
+          "originalMcpDelivery": "resource_link",
+          "outcome": "pass"
+        },
+        {
+          "position": 3,
+          "kind": "image",
+          "sourceId": "3972251156516173240",
+          "jobState": "completed",
+          "mcpDelivery": "resource_link",
+          "artifact": {
+            "bytes": 1262511,
+            "sha256": "16a25f84a398cc37a2bce3943869e36ad4573d77bec61a3e712a1487c4424e13",
+            "mime": "image/jpeg",
+            "httpStatus": 200,
+            "width": 2160,
+            "height": 2880,
+            "format": "jpeg"
+          },
+          "originalMcpDelivery": "resource_link",
+          "outcome": "pass"
+        },
+        {
+          "position": 4,
+          "kind": "image",
+          "sourceId": "3972251163545570787",
+          "jobState": "completed",
+          "mcpDelivery": "resource_link",
+          "artifact": {
+            "bytes": 1612897,
+            "sha256": "145330e6dfba4563152448b0c7b988d7bb1bb1d2766c449ed9faacd54740de1d",
+            "mime": "image/jpeg",
+            "httpStatus": 200,
+            "width": 3072,
+            "height": 4096,
+            "format": "jpeg"
+          },
+          "originalMcpDelivery": "resource_link",
+          "outcome": "pass"
+        },
+        {
+          "position": 5,
+          "kind": "image",
+          "sourceId": "3972251166481736049",
+          "jobState": "completed",
+          "mcpDelivery": "resource_link",
+          "artifact": {
+            "bytes": 2503907,
+            "sha256": "6401edb2402f926e290ce7a429baac8c2cc27beaa03a1e97403647d5e4c1f6e9",
+            "mime": "image/jpeg",
+            "httpStatus": 200,
+            "width": 3072,
+            "height": 4096,
+            "format": "jpeg"
+          },
+          "originalMcpDelivery": "resource_link",
+          "outcome": "pass"
+        },
+        {
+          "position": 6,
+          "kind": "image",
+          "sourceId": "3972251170751428410",
+          "jobState": "completed",
+          "mcpDelivery": "resource_link",
+          "artifact": {
+            "bytes": 1215262,
+            "sha256": "14683066d2129930ac79d626cd1df97ecb2771991dc7ac187b2039aa846cb8e5",
+            "mime": "image/jpeg",
+            "httpStatus": 200,
+            "width": 2160,
+            "height": 2880,
+            "format": "jpeg"
+          },
+          "originalMcpDelivery": "resource_link",
+          "outcome": "pass"
+        },
+        {
+          "position": 7,
+          "kind": "image",
+          "sourceId": "3972251172823599428",
+          "jobState": "completed",
+          "mcpDelivery": "resource_link",
+          "artifact": {
+            "bytes": 1917477,
+            "sha256": "c34dd3a7fb7e82aed611b53e93d4b275c90148113086b02c9e8af340f17a6e6a",
+            "mime": "image/jpeg",
+            "httpStatus": 200,
+            "width": 3072,
+            "height": 4096,
+            "format": "jpeg"
+          },
+          "originalMcpDelivery": "resource_link",
+          "outcome": "pass"
+        },
+        {
+          "position": 8,
+          "kind": "image",
+          "sourceId": "3972251174367067100",
+          "jobState": "completed",
+          "mcpDelivery": "image",
+          "artifact": {
+            "bytes": 681371,
+            "sha256": "50350ab1f6d155e2573dc88cf3d9e8b740144c43d5d202188a7eedd716ac72f0",
+            "mime": "image/jpeg",
+            "httpStatus": 200,
+            "width": 1526,
+            "height": 2034,
+            "format": "jpeg"
+          },
+          "inlineByteParity": true,
+          "originalMcpDelivery": "image",
+          "outcome": "pass"
+        },
+        {
+          "position": 9,
+          "kind": "image",
+          "sourceId": "3972251176053013023",
+          "jobState": "completed",
+          "mcpDelivery": "resource_link",
+          "artifact": {
+            "bytes": 1264481,
+            "sha256": "66f98526613e369148cbab7a244ca005bb55134a8d13709de54f5880024d2255",
+            "mime": "image/jpeg",
+            "httpStatus": 200,
+            "width": 2160,
+            "height": 2880,
+            "format": "jpeg"
+          },
+          "originalMcpDelivery": "resource_link",
+          "outcome": "pass"
+        },
+        {
+          "position": 10,
+          "kind": "image",
+          "sourceId": "3972251178401843925",
+          "jobState": "completed",
+          "mcpDelivery": "resource_link",
+          "artifact": {
+            "bytes": 1876753,
+            "sha256": "6174da91f354fbe80d734eb769226b50ec7dffe2e93fbf99c1f1fd5361085c1f",
+            "mime": "image/jpeg",
+            "httpStatus": 200,
+            "width": 3072,
+            "height": 4095,
+            "format": "jpeg"
+          },
+          "originalMcpDelivery": "resource_link",
+          "outcome": "pass"
+        },
+        {
+          "position": 11,
+          "kind": "image",
+          "sourceId": "3972251207325951086",
+          "jobState": "completed",
+          "mcpDelivery": "image",
+          "artifact": {
+            "bytes": 914042,
+            "sha256": "fa994447232b6602ac3465d9a6ed3d7e9ca2e225d48ebf6a798e51632d868e8d",
+            "mime": "image/jpeg",
+            "httpStatus": 200,
+            "width": 3072,
+            "height": 4096,
+            "format": "jpeg"
+          },
+          "inlineByteParity": true,
+          "originalMcpDelivery": "image",
+          "outcome": "pass"
+        },
+        {
+          "position": 12,
+          "kind": "image",
+          "sourceId": "3972251326930682680",
+          "jobState": "completed",
+          "mcpDelivery": "image",
+          "artifact": {
+            "bytes": 1025371,
+            "sha256": "89a729b53c13594c3eb12a7dabcabac139c1be12d919753e41b1e1cc8e859f0a",
+            "mime": "image/jpeg",
+            "httpStatus": 200,
+            "width": 2160,
+            "height": 2880,
+            "format": "jpeg"
+          },
+          "inlineByteParity": true,
+          "originalMcpDelivery": "image",
+          "outcome": "pass"
+        },
+        {
+          "position": 13,
+          "kind": "image",
+          "sourceId": "3972251396203806058",
+          "jobState": "completed",
+          "mcpDelivery": "resource_link",
+          "artifact": {
+            "bytes": 1967686,
+            "sha256": "5e1a75921c69c98542f436b48759adb1339cc33647c086bda4780add95ca22cd",
+            "mime": "image/jpeg",
+            "httpStatus": 200,
+            "width": 2683,
+            "height": 3577,
+            "format": "jpeg"
+          },
+          "originalMcpDelivery": "resource_link",
+          "outcome": "pass"
+        },
+        {
+          "position": 14,
+          "kind": "image",
+          "sourceId": "3972251409642184513",
+          "jobState": "completed",
+          "mcpDelivery": "resource_link",
+          "artifact": {
+            "bytes": 2570431,
+            "sha256": "5d7dd710b4ce0f14092b21c5596bfe2ad875cd5fa88baf6426fde665157dcfc5",
+            "mime": "image/jpeg",
+            "httpStatus": 200,
+            "width": 3072,
+            "height": 4095,
+            "format": "jpeg"
+          },
+          "originalMcpDelivery": "resource_link",
+          "outcome": "pass"
+        },
+        {
+          "position": 15,
+          "kind": "image",
+          "sourceId": "3972251414037968249",
+          "jobState": "completed",
+          "mcpDelivery": "resource_link",
+          "artifact": {
+            "bytes": 1260443,
+            "sha256": "ea267c093246f2daec92fde6f267b31f786c9dcb2b654ab986a8a9403738f514",
+            "mime": "image/jpeg",
+            "httpStatus": 200,
+            "width": 2160,
+            "height": 2880,
+            "format": "jpeg"
+          },
+          "originalMcpDelivery": "resource_link",
+          "outcome": "pass"
+        },
+        {
+          "position": 16,
+          "kind": "image",
+          "sourceId": "3972251514567084267",
+          "jobState": "completed",
+          "mcpDelivery": "resource_link",
+          "artifact": {
+            "bytes": 1778851,
+            "sha256": "0cb1921ebb7a86d7138a7502a637accffb503378958a1cc11ade050d7c5712f6",
+            "mime": "image/jpeg",
+            "httpStatus": 200,
+            "width": 2648,
+            "height": 3530,
+            "format": "jpeg"
+          },
+          "originalMcpDelivery": "resource_link",
+          "outcome": "pass"
+        },
+        {
+          "position": 17,
+          "kind": "image",
+          "sourceId": "3972251537862290372",
+          "jobState": "completed",
+          "mcpDelivery": "resource_link",
+          "artifact": {
+            "bytes": 1163442,
+            "sha256": "83d967b2f1cba042625fd3ff976ba2a2ab14fbf935aefc08270449da416b78b4",
+            "mime": "image/jpeg",
+            "httpStatus": 200,
+            "width": 2217,
+            "height": 2956,
+            "format": "jpeg"
+          },
+          "originalMcpDelivery": "resource_link",
+          "outcome": "pass"
+        },
+        {
+          "position": 18,
+          "kind": "image",
+          "sourceId": "3972251777432469936",
+          "jobState": "completed",
+          "mcpDelivery": "resource_link",
+          "artifact": {
+            "bytes": 1099674,
+            "sha256": "fadddbdd0d7ea9643a3eba2d0d7df54bee94b4f64b138c47ef67b696ac4d2df1",
+            "mime": "image/jpeg",
+            "httpStatus": 200,
+            "width": 2160,
+            "height": 2880,
+            "format": "jpeg"
+          },
+          "originalMcpDelivery": "resource_link",
+          "outcome": "pass"
+        },
+        {
+          "position": 19,
+          "kind": "image",
+          "sourceId": "3972251783363253562",
+          "jobState": "completed",
+          "mcpDelivery": "resource_link",
+          "artifact": {
+            "bytes": 1504798,
+            "sha256": "0f8fff3d74a4a8b5ddddb86b658a09da4e84ae5322fe9c82625eafa2faf0da95",
+            "mime": "image/jpeg",
+            "httpStatus": 200,
+            "width": 3072,
+            "height": 4096,
+            "format": "jpeg"
+          },
+          "originalMcpDelivery": "resource_link",
+          "outcome": "pass"
+        },
+        {
+          "position": 20,
+          "kind": "image",
+          "sourceId": "3972251799469295072",
+          "jobState": "completed",
+          "mcpDelivery": "resource_link",
+          "artifact": {
+            "bytes": 1894219,
+            "sha256": "19319820514f6d3262375e44d7f8fc2a566169f0e52aae73216e4cac43f970da",
+            "mime": "image/jpeg",
+            "httpStatus": 200,
+            "width": 3072,
+            "height": 4096,
+            "format": "jpeg"
+          },
+          "originalMcpDelivery": "resource_link",
+          "outcome": "pass"
+        }
+      ],
+      "transcripts": [],
+      "httpMcpParity": true,
+      "metadata": {
+        "platform": "instagram",
+        "objectId": "DcgTtl7EdaH",
+        "captionCharacters": 206,
+        "author": "imjustec",
+        "imageCount": 20,
+        "videoCount": 0
+      },
+      "expectedType": true,
+      "distinctArtifacts": true
+    },
+    {
+      "id": "video-carousel",
+      "url": "https://www.instagram.com/p/BQ0eAlwhDrw/",
+      "images": 0,
+      "videos": 3,
+      "outcome": "pass",
+      "assets": [
+        {
+          "position": 1,
+          "kind": "video",
+          "sourceId": "1455917388444111830",
+          "jobState": "completed",
+          "mcpDelivery": "resource_link",
+          "artifact": {
+            "bytes": 53449,
+            "sha256": "50a0d9008f249b88ae6eb8f1754b0553d082918b689bcaad83504ee87db656fc",
+            "mime": "video/mp4",
+            "httpStatus": 200,
+            "duration": 4.004004,
+            "streams": [
+              {
+                "kind": "video",
+                "codec": "h264",
+                "width": 640,
+                "height": 640
+              }
+            ]
+          },
+          "outcome": "pass"
+        },
+        {
+          "position": 2,
+          "kind": "video",
+          "sourceId": "1455917472833528275",
+          "jobState": "completed",
+          "mcpDelivery": "resource_link",
+          "artifact": {
+            "bytes": 3302193,
+            "sha256": "0a04cad3511cff59339c604bd62dc052531ace610dd59e6b8a1ce2512a307f16",
+            "mime": "video/mp4",
+            "httpStatus": 200,
+            "duration": 31.698365,
+            "streams": [
+              {
+                "kind": "video",
+                "codec": "h264",
+                "width": 640,
+                "height": 640
+              }
+            ]
+          },
+          "outcome": "pass"
+        },
+        {
+          "position": 3,
+          "kind": "video",
+          "sourceId": "1455917492202657669",
+          "jobState": "completed",
+          "mcpDelivery": "resource_link",
+          "artifact": {
+            "bytes": 1217821,
+            "sha256": "52821905182be4314becca7eeea3ea00896a0856e178d4449aa458d96626ae7a",
+            "mime": "video/mp4",
+            "httpStatus": 200,
+            "duration": 6.506507,
+            "streams": [
+              {
+                "kind": "video",
+                "codec": "h264",
+                "width": 640,
+                "height": 640
+              }
+            ]
+          },
+          "outcome": "pass"
+        }
+      ],
+      "transcripts": [
+        {
+          "sourceId": "1455917388444111830",
+          "position": 1,
+          "state": "no_audio",
+          "errorCode": null,
+          "reason": "This media has no audio stream.",
+          "characters": 0,
+          "textSha256": null,
+          "segments": 0,
+          "correctOwner": true
+        },
+        {
+          "sourceId": "1455917472833528275",
+          "position": 2,
+          "state": "no_audio",
+          "errorCode": null,
+          "reason": "This media has no audio stream.",
+          "characters": 0,
+          "textSha256": null,
+          "segments": 0,
+          "correctOwner": true
+        },
+        {
+          "sourceId": "1455917492202657669",
+          "position": 3,
+          "state": "no_audio",
+          "errorCode": null,
+          "reason": "This media has no audio stream.",
+          "characters": 0,
+          "textSha256": null,
+          "segments": 0,
+          "correctOwner": true
+        }
+      ],
+      "httpMcpParity": true,
+      "metadata": {
+        "platform": "instagram",
+        "objectId": "BQ0eAlwhDrw",
+        "captionCharacters": 1013,
+        "author": "instagram",
+        "imageCount": 0,
+        "videoCount": 3
+      },
+      "expectedType": true,
+      "distinctArtifacts": true
+    },
+    {
+      "id": "mixed-carousel",
+      "url": "https://www.instagram.com/p/DduKfFmDxsG/",
+      "images": 1,
+      "videos": 1,
+      "outcome": "pass",
+      "assets": [
+        {
+          "position": 1,
+          "kind": "image",
+          "sourceId": "3994165003949968195",
+          "jobState": "completed",
+          "mcpDelivery": "image",
+          "artifact": {
+            "bytes": 277936,
+            "sha256": "a79f652cf72a26d33566bcaa22ba7dec35696096bdc291d085ff271bdea19b42",
+            "mime": "image/jpeg",
+            "httpStatus": 200,
+            "width": 1080,
+            "height": 1350,
+            "format": "jpeg"
+          },
+          "inlineByteParity": true,
+          "originalMcpDelivery": "image",
+          "outcome": "pass"
+        },
+        {
+          "position": 2,
+          "kind": "video",
+          "sourceId": "3994165022376850396",
+          "jobState": "completed",
+          "mcpDelivery": "resource_link",
+          "artifact": {
+            "bytes": 655435,
+            "sha256": "e2b9aae69c313cb44838a73d6bbf8f555c4d19cc2b659e15c56937524417e887",
+            "mime": "video/mp4",
+            "httpStatus": 200,
+            "duration": 17.875,
+            "streams": [
+              {
+                "kind": "video",
+                "codec": "h264",
+                "width": 720,
+                "height": 900
+              },
+              {
+                "kind": "audio",
+                "codec": "aac"
+              }
+            ]
+          },
+          "outcome": "pass"
+        }
+      ],
+      "transcripts": [
+        {
+          "sourceId": "3994165022376850396",
+          "position": 2,
+          "state": "no_speech",
+          "errorCode": null,
+          "reason": "No speech was detected in the audio.",
+          "characters": 0,
+          "textSha256": null,
+          "segments": 0,
+          "correctOwner": true
+        }
+      ],
+      "httpMcpParity": true,
+      "metadata": {
+        "platform": "instagram",
+        "objectId": "DduKfFmDxsG",
+        "captionCharacters": 197,
+        "author": "instagram",
+        "imageCount": 1,
+        "videoCount": 1
+      },
+      "expectedType": true,
+      "distinctArtifacts": true
+    }
+  ]
+}

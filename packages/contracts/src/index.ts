@@ -128,6 +128,14 @@ export const extractionSchema = z.object({
   canonicalUrl: z.string(),
   platform: z.string().regex(/^[a-z][a-z0-9-]*$/),
   objectId: z.string(),
+  kind: z.enum(["video", "short", "post", "profile"]),
+  identity: z
+    .object({
+      objectType: z.enum(["post", "reel", "profile", "share"]),
+      resolvedUrl: z.string(),
+      selectedIndex: z.number().int().positive().max(100).nullable(),
+    })
+    .optional(),
   objectType: z
     .enum([
       "post",
@@ -145,8 +153,6 @@ export const extractionSchema = z.object({
   resolvedUrl: z.string().max(2048).optional(),
   modifiedAt: z.string().max(200).nullable().optional(),
   keywords: z.array(z.string().max(500)).max(100).optional(),
-  kind: z.enum(["video", "short", "post", "profile"]),
-
   title: z.string().nullable(),
   titleOrigin: z.enum(["provider", "derived", "unavailable"]),
   description: z.string().nullable(),
@@ -156,6 +162,7 @@ export const extractionSchema = z.object({
     verified: z.boolean().nullable().optional(),
     name: z.string().nullable(),
     channelId: z.string().nullable(),
+    providerId: z.string().nullable().optional(),
     url: z.string().nullable(),
     followers: z.number().int().nonnegative().nullable().optional(),
   }),
@@ -303,6 +310,7 @@ export const getInputSchema = z.object({
       "transcript",
       "segments",
       "provider",
+      "assets",
       "media",
       "related",
       "detail",

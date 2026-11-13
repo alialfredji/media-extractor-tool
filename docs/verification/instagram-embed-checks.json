@@ -1,0 +1,20 @@
+{
+  "at": "2026-11-13T13:40:28.180Z",
+  "baseRevision": "ce9b65997e62398ad3c559b439407b48904b73ac",
+  "dirty": true,
+  "unitIntegration": 143,
+  "browser": 26,
+  "typecheck": "pass",
+  "lint": "pass",
+  "format": "pass",
+  "build": "pass",
+  "previewNotifyPython": 8,
+  "egressPython": 3,
+  "fullCheck": "blocked at secret scanning by existing untracked .env runtime credentials; file left untouched",
+  "sourceDigests": {
+    "apps/server/src/service.ts": "31503fa2334bb39c4efca1494b21c9fe8543fda87b572cabcb8afeb1bd9f4e18",
+    "apps/server/src/instagram.test.ts": "1c2fe21ebf3ab5c59c18ffee2f6593bfa4d9239731129844e334533fe1b84f54",
+    "packages/instagram/src/index.ts": "2dc4cc14339b5719d5d240ed0be883b9d26a57f7854de4b5c3b2e08e13587630",
+    "packages/instagram/src/instagram.test.ts": "75ce44a6604b5f05e143771da465fe44e07d5beb7e166d1fc12e56ea6abac086"
+  }
+}

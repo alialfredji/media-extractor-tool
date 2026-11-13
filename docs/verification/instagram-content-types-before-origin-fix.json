@@ -1,0 +1,122 @@
+{
+  "at": "2026-11-13T14:14:58.804Z",
+  "revision": "1f77e8ff995b8db580a55a37c0814c06ed51f0a9",
+  "dirty": true,
+  "client": "MCP SDK 1.32.1 + public HTTP; Codex CLI recorded separately",
+  "cases": [
+    {
+      "id": "single-image",
+      "url": "https://www.instagram.com/p/DcnChHjqVxl/",
+      "images": 1,
+      "videos": 0,
+      "outcome": "fail",
+      "assets": [
+        {
+          "position": 1,
+          "kind": "image",
+          "sourceId": "3974156268128001125",
+          "jobState": "completed",
+          "mcpDelivery": "image",
+          "outcome": "fail",
+          "error": "Asset delivery/probe did not complete; see live job state."
+        }
+      ],
+      "transcripts": [],
+      "httpMcpParity": true,
+      "metadata": {
+        "platform": "instagram",
+        "objectId": "DcnChHjqVxl",
+        "captionCharacters": 744,
+        "author": "mustafaalfredji",
+        "imageCount": 1,
+        "videoCount": 0
+      },
+      "expectedType": true,
+      "distinctArtifacts": true
+    },
+    {
+      "id": "reel",
+      "url": "https://www.instagram.com/reel/DfhpCg0Jdba/",
+      "images": 0,
+      "videos": 1,
+      "outcome": "fail",
+      "assets": [
+        {
+          "position": 1,
+          "kind": "video",
+          "sourceId": "4026680034426476250",
+          "jobState": "completed",
+          "mcpDelivery": "resource_link",
+          "outcome": "fail",
+          "error": "Asset delivery/probe did not complete; see live job state."
+        }
+      ],
+      "transcripts": [
+        {
+          "sourceId": "4026680034426476250",
+          "position": 1,
+          "state": "complete",
+          "errorCode": null,
+          "reason": null,
+          "characters": 2078,
+          "textSha256": "d61be25931c52e0dd80d0f461dd20b67e26acf21d2ce615d5bbbdd94690e1fb8",
+          "segments": 30,
+          "correctOwner": true
+        }
+      ],
+      "httpMcpParity": true,
+      "metadata": {
+        "platform": "instagram",
+        "objectId": "DfhpCg0Jdba",
+        "captionCharacters": 74,
+        "author": "corespear",
+        "imageCount": 0,
+        "videoCount": 1
+      },
+      "expectedType": true,
+      "distinctArtifacts": true
+    },
+    {
+      "id": "video-post",
+      "url": "https://www.instagram.com/p/DaMjBWeqGuV/",
+      "images": 0,
+      "videos": 1,
+      "outcome": "fail",
+      "assets": [
+        {
+          "position": 1,
+          "kind": "video",
+          "sourceId": "3930670599271639957",
+          "jobState": "completed",
+          "mcpDelivery": "resource_link",
+          "outcome": "fail",
+          "error": "Asset delivery/probe did not complete; see live job state."
+        }
+      ],
+      "transcripts": [
+        {
+          "sourceId": "3930670599271639957",
+          "position": 1,
+          "state": "complete",
+          "errorCode": null,
+          "reason": null,
+          "characters": 512,
+          "textSha256": "424d4b18c1c520f993ac71850f74dd03285759d69513e3e1c613763a4a08ec25",
+          "segments": 6,
+          "correctOwner": true
+        }
+      ],
+      "httpMcpParity": true,
+      "metadata": {
+        "platform": "instagram",
+        "objectId": "DaMjBWeqGuV",
+        "captionCharacters": 89,
+        "author": "mustafaalfredji",
+        "imageCount": 0,
+        "videoCount": 1
+      },
+      "expectedType": true,
+      "distinctArtifacts": true
+    }
+  ]
+}

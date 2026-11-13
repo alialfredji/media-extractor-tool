@@ -1,6 +1,6 @@
 # Media Extractor Tool
 
-A local media extraction tool for public social links. YouTube videos, Shorts and Community posts and public LinkedIn posts and articles are supported. LinkedIn document pages are captured when their public manifests are available. Inspect text and media and explicitly prepare downloads. The browser and MCP call the same service.
+A local media extraction tool for public social links. YouTube videos, Shorts and Community posts, public Instagram posts/Reels/profiles, and public LinkedIn posts/articles are supported. LinkedIn document pages are captured when their public manifests are available. Inspect text and media and explicitly prepare downloads. The browser and MCP call the same service.
 
 LinkedIn returns typed metadata, sampled comments (captured versus reported counts), linked-page relations and ordered document pages with separate page text. Public profile/newsletter metadata and URL variants can return partial results; public access varies. Select videos independently for captions, shared speech and downloads. Source caption text without timing does not offer SRT/VTT. Missing captions use the existing configured speech provider and budget; Groq uploads audio when configured. No login credentials or paid acquisition provider are added by this integration. Current live failures and remaining acceptance gates are recorded in [LinkedIn verification](docs/verification/linkedin/2026-11-13.md).
 
@@ -9,6 +9,8 @@ LinkedIn returns typed metadata, sampled comments (captured versus reported coun
 The purpose is to give people and external AI tools usable source text, captions/transcripts, images and video. Consuming AI tools can summarize, create action plans, study writing style, repurpose content or use images as references. This tool handles extraction; those AI workflows happen outside it.
 
 Paste a link, then inspect the result card. Description, transcript and technical details expand on demand; the transcript switches between full text and timestamps. Choose 480p, 720p, 1080p or Best and click **Download MP4**: the file saves automatically when ready. **Download thumbnail** saves the source image alongside it. 720p is the browser default. Resolution follows the video's shorter edge, so a portrait 720p Short is up to 720 × 1280; smaller sources are never upscaled. LinkedIn downloads use an exposed MP4 source and reject a quality cap below that source. The monochrome light/dark switch follows your system initially and remembers your choice. YouTube, public X posts/profiles and LinkedIn are supported. X replies are counts only; standalone Articles and Spaces are unsupported. See [X limits](packages/x/README.md).
+
+Instagram uses anonymous public page/embed data, ordered original media, native playback after preparing an MP4, and per-video speech. Single-image, Reel, video-post, image/video/mixed-carousel delivery and actual Codex CLI retrieval are documented in [Instagram validation](docs/verification/instagram-validation.md). Private/login-only content remains unavailable; no comments are collected for Instagram.
 
 ## TikTok draft
 
@@ -79,6 +81,6 @@ Source provenance, automated/browser verification, and live provider outcomes ar
 
 ## Add a platform
 
-Start with [CONTRIBUTING.md](CONTRIBUTING.md). Each planned platform has its own GitHub issue; none of those issues imply working support. The registry in `apps/server/src/platforms.ts` enables YouTube, LinkedIn, public X posts/profiles and incomplete TikTok post support. HTTP and MCP dispatch through the same registry, and media reads/downloads use the adapter that created the extraction. The UI still includes YouTube-specific player behavior; a platform PR must adapt the result view where needed.
+Start with [CONTRIBUTING.md](CONTRIBUTING.md). Each planned platform has its own GitHub issue; none of those issues imply working support. The registry in `apps/server/src/platforms.ts` enables YouTube, Instagram, LinkedIn, public X posts/profiles and incomplete TikTok post support. HTTP and MCP dispatch through the same registry, and media reads/downloads use the adapter that created the extraction. The UI still includes YouTube-specific player behavior; a platform PR must adapt the result view where needed.
 
 See [the platform roadmap](docs/platform-roadmap.md) for source research and [the agent review contract](docs/platform-development.md) for ownership and acceptance requirements. The [preview runbook](docs/previews.md) describes on-request previews, authentication and human review gates. `npm start` remains local.

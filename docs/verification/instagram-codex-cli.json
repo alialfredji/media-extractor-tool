@@ -1,0 +1,866 @@
+{
+  "at": "2026-11-13T14:43:23.796Z",
+  "cliVersion": "codex-cli 0.167.2",
+  "setup": "Ephemeral codex exec on the Mac, workspace-write sandbox with network access, isolated QA folder, temporary MCP config, Bearer token supplied via environment; no normal Codex configuration changes",
+  "transport": "Protected public Cloudflare HTTP MCP + protected HTTP artifact retrieval",
+  "outcome": "pass",
+  "verdict": "PASS. Fresh MCP retrievals succeeded:\n\n- Reel: 3,453,940 bytes, H.264/AAC, 720×1280; HTTP retrieval and probe passed.\n- Transcription: complete, matching video asset ID; exact text, SRT, and VTT saved.\n- Image: 231,202 bytes, 1448×1931; retrieved, probed, and viewed.\n\nResults saved in [evidence.json](evidence.json). Previous failures preserved in `evidence.prior-serialized-run.json`.\n\n---\n**Tail:** Both retrieval cases passed with fresh IDs and actual downloaded bytes. No storage retry was needed.",
+  "remainingTypeVerdict": "- **Video post: PASS** — retrieved 720p video; transcript `complete`.\n- **20-image carousel: PASS** — verified 20 distinct ordered sources; retrieved and inspected position 20.\n- **Video carousel: PASS** — verified 3 distinct sources; retrieved position 2. All transcripts ended `no_audio`.\n- **Mixed carousel: PASS** — retrieved image 1 and video 2; video transcript ended `no_speech`.\n\nAll five local files passed byte-count and SHA-256 verification. Transcript ownership matched exactly.\n\nSaved [extra-evidence.json](extra-evidence.json). Previous evidence remains untouched.",
+  "mcpImagePayloadObserved": true,
+  "mcpResourceLinkObserved": true,
+  "artifacts": [
+    {
+      "file": "reel.mp4",
+      "bytes": 3453940,
+      "sha256": "ed3345ad9db54564ddf4d8b51988e65b22d7e2329f9a80865e6272cba90c59b3",
+      "proofMatchesBytes": true,
+      "mime": "video/mp4",
+      "duration": "112.033333",
+      "streams": [
+        {
+          "type": "video",
+          "codec": "h264",
+          "width": 720,
+          "height": 1280
+        },
+        {
+          "type": "audio",
+          "codec": "aac"
+        }
+      ]
+    },
+    {
+      "file": "single-image.jpg",
+      "bytes": 231202,
+      "sha256": "d1667a696c7d1facb73ff451df03db2542747e3fcb1c269240d351f8eb4642c8",
+      "proofMatchesBytes": true,
+      "mime": "image/jpeg",
+      "duration": "0.040000",
+      "streams": [
+        {
+          "type": "video",
+          "codec": "mjpeg",
+          "width": 1448,
+          "height": 1931
+        }
+      ]
+    },
+    {
+      "file": "video-post.mp4",
+      "bytes": 6016858,
+      "sha256": "8bab0d5a53b867ed29ebd3a5777e3446d5e19f1be9f8f8b73fadfdeb42ad1f79",
+      "proofMatchesBytes": true,
+      "mime": "video/mp4",
+      "duration": "38.166667",
+      "streams": [
+        {
+          "type": "video",
+          "codec": "h264",
+          "width": 720,
+          "height": 1280
+        },
+        {
+          "type": "audio",
+          "codec": "aac"
+        }
+      ]
+    },
+    {
+      "file": "image-carousel-slide20.jpg",
+      "bytes": 1894219,
+      "sha256": "19319820514f6d3262375e44d7f8fc2a566169f0e52aae73216e4cac43f970da",
+      "proofMatchesBytes": true,
+      "mime": "image/jpeg",
+      "duration": "0.040000",
+      "streams": [
+        {
+          "type": "video",
+          "codec": "mjpeg",
+          "width": 3072,
+          "height": 4096
+        }
+      ]
+    },
+    {
+      "file": "video-carousel-slide2.mp4",
+      "bytes": 3302193,
+      "sha256": "0a04cad3511cff59339c604bd62dc052531ace610dd59e6b8a1ce2512a307f16",
+      "proofMatchesBytes": true,
+      "mime": "video/mp4",
+      "duration": "31.698365",
+      "streams": [
+        {
+          "type": "video",
+          "codec": "h264",
+          "width": 640,
+          "height": 640
+        }
+      ]
+    },
+    {
+      "file": "mixed-image.jpg",
+      "bytes": 277936,
+      "sha256": "a79f652cf72a26d33566bcaa22ba7dec35696096bdc291d085ff271bdea19b42",
+      "proofMatchesBytes": true,
+      "mime": "image/jpeg",
+      "duration": "0.040000",
+      "streams": [
+        {
+          "type": "video",
+          "codec": "mjpeg",
+          "width": 1080,
+          "height": 1350
+        }
+      ]
+    },
+    {
+      "file": "mixed-video2.mp4",
+      "bytes": 655435,
+      "sha256": "e2b9aae69c313cb44838a73d6bbf8f555c4d19cc2b659e15c56937524417e887",
+      "proofMatchesBytes": true,
+      "mime": "video/mp4",
+      "duration": "17.875000",
+      "streams": [
+        {
+          "type": "video",
+          "codec": "h264",
+          "width": 720,
+          "height": 900
+        },
+        {
+          "type": "audio",
+          "codec": "aac"
+        }
+      ]
+    }
+  ],
+  "toolCalls": [
+    {
+      "server": "instagram_qa",
+      "tool": "extract_media",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "url": "https://www.instagram.com/reel/DfhpCg0Jdba/"
+      },
+      "contentTypes": ["text"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "download_asset",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "extractionId": "c57237c6-a6a2-473a-b78c-1f13b7f09e0b",
+        "assetId": "51c90e9e-d720-4d4a-900c-8d32aa53d934",
+        "quality": "720p"
+      },
+      "contentTypes": ["text"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "get_download",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "id": "08b2575e-49d3-4afa-85a6-22585419b7a5"
+      },
+      "contentTypes": ["text"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "get_transcription",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "id": "7bceb44f-17c4-4197-83ea-f788993733bd",
+        "format": "json"
+      },
+      "contentTypes": ["text"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "get_download",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "id": "08b2575e-49d3-4afa-85a6-22585419b7a5"
+      },
+      "contentTypes": ["text"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "get_transcription",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "id": "7bceb44f-17c4-4197-83ea-f788993733bd",
+        "format": "json"
+      },
+      "contentTypes": ["text"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "read_asset",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "id": "3685c126-387a-4011-ab6e-eb2e12ec8229",
+        "mode": "download"
+      },
+      "contentTypes": ["text", "resource_link"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "get_transcription",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "id": "7bceb44f-17c4-4197-83ea-f788993733bd",
+        "format": "text"
+      },
+      "contentTypes": ["text"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "get_transcription",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "id": "7bceb44f-17c4-4197-83ea-f788993733bd",
+        "format": "srt"
+      },
+      "contentTypes": ["text"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "get_transcription",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "id": "7bceb44f-17c4-4197-83ea-f788993733bd",
+        "format": "vtt"
+      },
+      "contentTypes": ["text"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "extract_media",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "url": "https://www.instagram.com/p/DcnChHjqVxl/"
+      },
+      "contentTypes": ["text"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "read_asset",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "id": "b78cc880-303b-44df-a8be-0903611b6da6",
+        "mode": "download"
+      },
+      "contentTypes": ["text", "image"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "extract_media",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "url": "https://www.instagram.com/p/DaMjBWeqGuV/"
+      },
+      "contentTypes": ["text"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "download_asset",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "extractionId": "e38f08ff-7e0e-4cad-bb39-7be29e59be5f",
+        "assetId": "d252776c-4a3a-45ef-a4e5-fdeed9639a4c",
+        "quality": "720p"
+      },
+      "contentTypes": ["text"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "get_transcription",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "id": "d632bfea-00e2-42a9-bb38-15d7e7223ed1"
+      },
+      "contentTypes": ["text"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "get_download",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "id": "60fdfcfb-3905-45d0-a379-2effe448ab23"
+      },
+      "contentTypes": ["text"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "get_transcription",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "id": "d632bfea-00e2-42a9-bb38-15d7e7223ed1"
+      },
+      "contentTypes": ["text"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "get_download",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "id": "60fdfcfb-3905-45d0-a379-2effe448ab23"
+      },
+      "contentTypes": ["text"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "read_asset",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "id": "54db8b16-2a24-49ce-b965-f66225944f74"
+      },
+      "contentTypes": ["text", "resource_link"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "extract_media",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "url": "https://www.instagram.com/p/DcgTtl7EdaH/?img_index=20"
+      },
+      "contentTypes": ["text"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "read_asset",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "id": "420497e4-0f08-46cc-92f1-c5c20649907d"
+      },
+      "contentTypes": ["text", "resource_link"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "extract_media",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "url": "https://www.instagram.com/p/BQ0eAlwhDrw/"
+      },
+      "contentTypes": ["text"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "download_asset",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "extractionId": "f6ec39dc-6172-443c-8ba7-1c3584fe79c0",
+        "assetId": "472f88f0-36a8-4339-bd22-2c355ff688f2",
+        "quality": "720p"
+      },
+      "contentTypes": ["text"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "get_transcription",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "id": "70967852-589d-4786-98cd-ab45c849f736"
+      },
+      "contentTypes": ["text"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "get_transcription",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "id": "7eae3286-359c-4f3f-9f5c-65765b5166fb"
+      },
+      "contentTypes": ["text"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "get_transcription",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "id": "c97c4bcf-5a7b-460f-983e-799347814571"
+      },
+      "contentTypes": ["text"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "get_download",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "id": "0e3ba1e2-72cc-4d1d-8e1a-eea29a740751"
+      },
+      "contentTypes": ["text"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "read_asset",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "id": "97f29234-4698-4347-a453-ffa3eb339362"
+      },
+      "contentTypes": ["text", "resource_link"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "extract_media",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "url": "https://www.instagram.com/p/DduKfFmDxsG/"
+      },
+      "contentTypes": ["text"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "read_asset",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "id": "98bdd62e-d298-4401-a1d2-ea552c62d155"
+      },
+      "contentTypes": ["text", "image"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "download_asset",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "extractionId": "0f95a5fc-f00e-4634-86f4-63bdf93419c9",
+        "assetId": "5bedbf4c-eac1-4bed-b64c-cade32e7e383",
+        "quality": "720p"
+      },
+      "contentTypes": ["text"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "get_transcription",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "id": "99bfadf2-66f9-4bab-b04d-cd04e9d34112"
+      },
+      "contentTypes": ["text"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "get_download",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "id": "9d4b7814-5cbd-49b9-9910-d6289d903836"
+      },
+      "contentTypes": ["text"]
+    },
+    {
+      "server": "instagram_qa",
+      "tool": "read_asset",
+      "status": "completed",
+      "error": null,
+      "arguments": {
+        "id": "aec39863-765e-4cdc-8fe1-9559743fbdaf"
+      },
+      "contentTypes": ["text", "resource_link"]
+    }
+  ],
+  "priorAttempts": [
+    {
+      "result": "blocked",
+      "reason": "Ephemeral MCP policy initially needed explicit tool approval; configured approval for this test server only."
+    },
+    {
+      "result": "failed",
+      "reason": "Client rejected localhost artifact URL; fixed server artifact origin without trusting forwarded headers."
+    },
+    {
+      "result": "failed",
+      "reason": "Parallel bulk downloads reserved the workspace budget; final run serialized without raising limits."
+    }
+  ],
+  "preservedPrivateLogs": "data/verification/codex-client/ (ignored runtime evidence; no credentials in logs)",
+  "extractions": [
+    {
+      "id": "c57237c6-a6a2-473a-b78c-1f13b7f09e0b",
+      "objectId": "DfhpCg0Jdba",
+      "selectedIndex": null,
+      "assets": [
+        {
+          "id": "51c90e9e-d720-4d4a-900c-8d32aa53d934",
+          "kind": "video",
+          "position": 1,
+          "sourceId": "4026680034426476250"
+        }
+      ]
+    },
+    {
+      "id": "246f68b7-9c97-4876-a8b8-2f4189e3b405",
+      "objectId": "DcnChHjqVxl",
+      "selectedIndex": null,
+      "assets": [
+        {
+          "id": "b78cc880-303b-44df-a8be-0903611b6da6",
+          "kind": "image",
+          "position": 1,
+          "sourceId": "3974156268128001125"
+        }
+      ]
+    },
+    {
+      "id": "e38f08ff-7e0e-4cad-bb39-7be29e59be5f",
+      "objectId": "DaMjBWeqGuV",
+      "selectedIndex": null,
+      "assets": [
+        {
+          "id": "d252776c-4a3a-45ef-a4e5-fdeed9639a4c",
+          "kind": "video",
+          "position": 1,
+          "sourceId": "3930670599271639957"
+        }
+      ]
+    },
+    {
+      "id": "1cd78532-df8a-4afe-be72-05a6fb8c7b75",
+      "objectId": "DcgTtl7EdaH",
+      "selectedIndex": 20,
+      "assets": [
+        {
+          "id": "492c6cc0-ebc5-4702-9ccb-fc22c267aac5",
+          "kind": "image",
+          "position": 1,
+          "sourceId": "3972251114069562838"
+        },
+        {
+          "id": "e63773f2-e199-4eb5-b7aa-b25c12c36725",
+          "kind": "image",
+          "position": 2,
+          "sourceId": "3972251152095283718"
+        },
+        {
+          "id": "fbde99d0-def7-4535-8cd3-85cdbed02eed",
+          "kind": "image",
+          "position": 3,
+          "sourceId": "3972251156516173240"
+        },
+        {
+          "id": "30dd8d1d-bb07-47eb-955e-b0192a976114",
+          "kind": "image",
+          "position": 4,
+          "sourceId": "3972251163545570787"
+        },
+        {
+          "id": "716e4bcc-44a4-40bf-8a14-4df48fc7ea13",
+          "kind": "image",
+          "position": 5,
+          "sourceId": "3972251166481736049"
+        },
+        {
+          "id": "e4555cf5-d401-46a0-b212-43fa96d97b81",
+          "kind": "image",
+          "position": 6,
+          "sourceId": "3972251170751428410"
+        },
+        {
+          "id": "64766ca2-fa4e-406a-a135-fe2e284cb086",
+          "kind": "image",
+          "position": 7,
+          "sourceId": "3972251172823599428"
+        },
+        {
+          "id": "1a4050e4-22c9-4297-b80b-facfbe87b680",
+          "kind": "image",
+          "position": 8,
+          "sourceId": "3972251174367067100"
+        },
+        {
+          "id": "d45bbcde-0c87-46a6-ab86-26cb01a62056",
+          "kind": "image",
+          "position": 9,
+          "sourceId": "3972251176053013023"
+        },
+        {
+          "id": "d7711399-403b-4316-b226-5f5e21d2b4d1",
+          "kind": "image",
+          "position": 10,
+          "sourceId": "3972251178401843925"
+        },
+        {
+          "id": "cd278769-c373-49be-90d9-1fb84447ec32",
+          "kind": "image",
+          "position": 11,
+          "sourceId": "3972251207325951086"
+        },
+        {
+          "id": "a619bdc1-4b05-46c9-b5f9-28d46c80db94",
+          "kind": "image",
+          "position": 12,
+          "sourceId": "3972251326930682680"
+        },
+        {
+          "id": "c0e9109d-eae7-4dab-a500-4730fc2a6daf",
+          "kind": "image",
+          "position": 13,
+          "sourceId": "3972251396203806058"
+        },
+        {
+          "id": "c89d1154-5b55-4d70-992d-1b9f0393db27",
+          "kind": "image",
+          "position": 14,
+          "sourceId": "3972251409642184513"
+        },
+        {
+          "id": "d8efe085-1311-45d5-b0a1-62c3adc0d32e",
+          "kind": "image",
+          "position": 15,
+          "sourceId": "3972251414037968249"
+        },
+        {
+          "id": "562189b8-a1b1-4af4-87db-adf369c018cb",
+          "kind": "image",
+          "position": 16,
+          "sourceId": "3972251514567084267"
+        },
+        {
+          "id": "b1d08618-8767-40d9-b126-3388981da813",
+          "kind": "image",
+          "position": 17,
+          "sourceId": "3972251537862290372"
+        },
+        {
+          "id": "20a7e61a-226a-40b9-a2af-de76a80ddf75",
+          "kind": "image",
+          "position": 18,
+          "sourceId": "3972251777432469936"
+        },
+        {
+          "id": "52596118-e358-4af8-b58a-85955af839ca",
+          "kind": "image",
+          "position": 19,
+          "sourceId": "3972251783363253562"
+        },
+        {
+          "id": "420497e4-0f08-46cc-92f1-c5c20649907d",
+          "kind": "image",
+          "position": 20,
+          "sourceId": "3972251799469295072"
+        }
+      ]
+    },
+    {
+      "id": "f6ec39dc-6172-443c-8ba7-1c3584fe79c0",
+      "objectId": "BQ0eAlwhDrw",
+      "selectedIndex": null,
+      "assets": [
+        {
+          "id": "05f31878-26c7-4a09-a9da-861c960860c0",
+          "kind": "video",
+          "position": 1,
+          "sourceId": "1455917388444111830"
+        },
+        {
+          "id": "472f88f0-36a8-4339-bd22-2c355ff688f2",
+          "kind": "video",
+          "position": 2,
+          "sourceId": "1455917472833528275"
+        },
+        {
+          "id": "eb78c40f-d0a1-450e-99d3-234448a86528",
+          "kind": "video",
+          "position": 3,
+          "sourceId": "1455917492202657669"
+        }
+      ]
+    },
+    {
+      "id": "0f95a5fc-f00e-4634-86f4-63bdf93419c9",
+      "objectId": "DduKfFmDxsG",
+      "selectedIndex": null,
+      "assets": [
+        {
+          "id": "98bdd62e-d298-4401-a1d2-ea552c62d155",
+          "kind": "image",
+          "position": 1,
+          "sourceId": "3994165003949968195"
+        },
+        {
+          "id": "5bedbf4c-eac1-4bed-b64c-cade32e7e383",
+          "kind": "video",
+          "position": 2,
+          "sourceId": "3994165022376850396"
+        }
+      ]
+    }
+  ],
+  "completedDownloads": [
+    {
+      "id": "08b2575e-49d3-4afa-85a6-22585419b7a5",
+      "extractionId": "c57237c6-a6a2-473a-b78c-1f13b7f09e0b",
+      "assetId": "51c90e9e-d720-4d4a-900c-8d32aa53d934",
+      "fileAssetId": "3685c126-387a-4011-ab6e-eb2e12ec8229",
+      "size": 3453940,
+      "quality": "720p"
+    },
+    {
+      "id": "60fdfcfb-3905-45d0-a379-2effe448ab23",
+      "extractionId": "e38f08ff-7e0e-4cad-bb39-7be29e59be5f",
+      "assetId": "d252776c-4a3a-45ef-a4e5-fdeed9639a4c",
+      "fileAssetId": "54db8b16-2a24-49ce-b965-f66225944f74",
+      "size": 6016858,
+      "quality": "720p"
+    },
+    {
+      "id": "0e3ba1e2-72cc-4d1d-8e1a-eea29a740751",
+      "extractionId": "f6ec39dc-6172-443c-8ba7-1c3584fe79c0",
+      "assetId": "472f88f0-36a8-4339-bd22-2c355ff688f2",
+      "fileAssetId": "97f29234-4698-4347-a453-ffa3eb339362",
+      "size": 3302193,
+      "quality": "720p"
+    },
+    {
+      "id": "9d4b7814-5cbd-49b9-9910-d6289d903836",
+      "extractionId": "0f95a5fc-f00e-4634-86f4-63bdf93419c9",
+      "assetId": "5bedbf4c-eac1-4bed-b64c-cade32e7e383",
+      "fileAssetId": "aec39863-765e-4cdc-8fe1-9559743fbdaf",
+      "size": 655435,
+      "quality": "720p"
+    }
+  ],
+  "deliveredAssets": [
+    {
+      "id": "3685c126-387a-4011-ab6e-eb2e12ec8229",
+      "mime": "video/mp4",
+      "size": 3453940,
+      "delivery": "resource_link",
+      "resourceOrigin": "https://joan-shade-flying-valium.trycloudflare.com",
+      "contentTypes": ["text", "resource_link"]
+    },
+    {
+      "id": "b78cc880-303b-44df-a8be-0903611b6da6",
+      "mime": "image/jpeg",
+      "size": 231202,
+      "delivery": "image",
+      "resourceOrigin": "https://joan-shade-flying-valium.trycloudflare.com",
+      "contentTypes": ["text", "image"]
+    },
+    {
+      "id": "54db8b16-2a24-49ce-b965-f66225944f74",
+      "mime": "video/mp4",
+      "size": 6016858,
+      "delivery": "resource_link",
+      "resourceOrigin": "https://joan-shade-flying-valium.trycloudflare.com",
+      "contentTypes": ["text", "resource_link"]
+    },
+    {
+      "id": "420497e4-0f08-46cc-92f1-c5c20649907d",
+      "mime": "image/jpeg",
+      "size": 1894219,
+      "delivery": "resource_link",
+      "resourceOrigin": "https://joan-shade-flying-valium.trycloudflare.com",
+      "contentTypes": ["text", "resource_link"]
+    },
+    {
+      "id": "97f29234-4698-4347-a453-ffa3eb339362",
+      "mime": "video/mp4",
+      "size": 3302193,
+      "delivery": "resource_link",
+      "resourceOrigin": "https://joan-shade-flying-valium.trycloudflare.com",
+      "contentTypes": ["text", "resource_link"]
+    },
+    {
+      "id": "98bdd62e-d298-4401-a1d2-ea552c62d155",
+      "mime": "image/jpeg",
+      "size": 277936,
+      "delivery": "image",
+      "resourceOrigin": "https://joan-shade-flying-valium.trycloudflare.com",
+      "contentTypes": ["text", "image"]
+    },
+    {
+      "id": "aec39863-765e-4cdc-8fe1-9559743fbdaf",
+      "mime": "video/mp4",
+      "size": 655435,
+      "delivery": "resource_link",
+      "resourceOrigin": "https://joan-shade-flying-valium.trycloudflare.com",
+      "contentTypes": ["text", "resource_link"]
+    }
+  ],
+  "transcriptions": [
+    {
+      "id": "7bceb44f-17c4-4197-83ea-f788993733bd",
+      "assetId": "51c90e9e-d720-4d4a-900c-8d32aa53d934",
+      "state": "complete",
+      "characters": 2078,
+      "segments": 30
+    },
+    {
+      "id": "d632bfea-00e2-42a9-bb38-15d7e7223ed1",
+      "assetId": "d252776c-4a3a-45ef-a4e5-fdeed9639a4c",
+      "state": "complete",
+      "characters": 512,
+      "segments": 6
+    },
+    {
+      "id": "70967852-589d-4786-98cd-ab45c849f736",
+      "assetId": "05f31878-26c7-4a09-a9da-861c960860c0",
+      "state": "no_audio",
+      "characters": 0,
+      "segments": 0
+    },
+    {
+      "id": "7eae3286-359c-4f3f-9f5c-65765b5166fb",
+      "assetId": "472f88f0-36a8-4339-bd22-2c355ff688f2",
+      "state": "no_audio",
+      "characters": 0,
+      "segments": 0
+    },
+    {
+      "id": "c97c4bcf-5a7b-460f-983e-799347814571",
+      "assetId": "eb78c40f-d0a1-450e-99d3-234448a86528",
+      "state": "no_audio",
+      "characters": 0,
+      "segments": 0
+    },
+    {
+      "id": "99bfadf2-66f9-4bab-b04d-cd04e9d34112",
+      "assetId": "5bedbf4c-eac1-4bed-b64c-cade32e7e383",
+      "state": "no_speech",
+      "characters": 0,
+      "segments": 0
+    }
+  ],
+  "localArtifacts": "data/verification/codex-client/artifacts",
+  "coveredTypes": [
+    "single image",
+    "Reel",
+    "video post",
+    "20-image carousel (selected slide 20)",
+    "three-video carousel (selected slide 2)",
+    "mixed carousel (image 1 and video 2)"
+  ]
+}

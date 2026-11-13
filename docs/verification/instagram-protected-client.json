@@ -1,0 +1,31 @@
+{
+  "at": "2026-11-13T13:02:06.255Z",
+  "client": "@modelcontextprotocol/sdk 1.32.1, Streamable HTTP across public Cloudflare preview",
+  "origin": "https://joan-shade-flying-valium.trycloudflare.com",
+  "results": [
+    {
+      "anonymous": 401,
+      "authenticated": 200
+    },
+    {
+      "toolCount": 12
+    },
+    {
+      "url": "https://www.instagram.com/zuck/",
+      "isError": false,
+      "platform": "instagram",
+      "objectId": "zuck",
+      "assets": 0
+    },
+    {
+      "url": "https://www.instagram.com/reel/DdCYVC5Bjca/",
+      "isError": true,
+      "error": [
+        {
+          "type": "text",
+          "text": "instagram_public_content_unavailable: Instagram did not expose anonymous public content. The post may be private, deleted, login-only or blocked. No login or bypass is used."
+        }
+      ]
+    }
+  ]
+}
