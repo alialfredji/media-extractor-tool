@@ -1,0 +1,46 @@
+[
+  {
+    "url": "https://substack.com/@mdebaugh/note/c-334702421",
+    "http": 200,
+    "platform": "substack",
+    "transcripts": [
+      {
+        "state": "complete",
+        "phase": "done",
+        "provider": "groq",
+        "method": "speech",
+        "reason": null,
+        "errorCode": null,
+        "characters": 839,
+        "segments": 9,
+        "chunks": 1,
+        "completedChunks": 1,
+        "latencyMs": 23622,
+        "testDeadline": false
+      }
+    ],
+    "ms": 26914
+  },
+  {
+    "url": "https://substack.com/@bryandelimata/note/c-313637692",
+    "http": 200,
+    "platform": "substack",
+    "transcripts": [
+      {
+        "state": "complete",
+        "phase": "done",
+        "provider": "groq",
+        "method": "speech",
+        "reason": null,
+        "errorCode": null,
+        "characters": 793,
+        "segments": 9,
+        "chunks": 1,
+        "completedChunks": 1,
+        "latencyMs": 13844,
+        "testDeadline": false
+      }
+    ],
+    "ms": 15013
+  }
+]

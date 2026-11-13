@@ -1,0 +1,8 @@
+{
+  "environment": "Existing deployed server (unchanged)",
+  "state": "complete",
+  "createdAt": "2026-11-13T21:58:36.728Z",
+  "capturedAt": "2026-11-13T21:59:29.682Z",
+  "latencyMs": 52954,
+  "source": "Observed connected Media Extractor get_transcription response during this session; job expired before final evidence refresh."
+}

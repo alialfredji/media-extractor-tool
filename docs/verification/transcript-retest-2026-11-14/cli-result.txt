@@ -1,0 +1,19 @@
+Live retest completed using only transcript_test MCP tools.
+
+| Link | Actual outcome | Timing |
+|---|---|---|
+| [Instagram reel](https://www.instagram.com/reel/Dd6myu3O6WG/) | **Speech succeeded**: English, Groq `whisper-large-v3-turbo`; 24 timed segments, 1/1 chunks, covering the 91.958-second video. | Extraction: **15.08s**. Speech job: **17.625s** from creation to capture. |
+| [LinkedIn](https://lnkd.in/p/ezsmh5Wg) | **Extraction failed**; no media or speech job returned. | **6.56s** |
+
+Instagram’s automatic job was polled through `queued → running/acquiring → running/preparing → complete`. Source captions were unavailable; these excerpts came from the **speech transcription**:
+
+- **26.03s:** “is that I woke up this morning with a very, very urgent feeling.”
+- **57.49s:** “So it's time for you to take ownership.”
+
+Job ID: `50f68aba-026c-4b02-a52c-e5ec06d78c37`. Server timestamps: `23:25:28.745Z → 23:25:46.370Z`, November 13, 2026.
+
+LinkedIn returned exactly:
+
+> `provider_failed: The provider could not complete this request. Try again or check whether the source is public.`
+
+That error does not establish why the provider failed or whether the post is private.

@@ -1,0 +1,17 @@
+The live Groq test succeeded: the [reel](https://www.instagram.com/reel/Dd6myu3O6WG/) reached **complete**, returning actual English speech with 24 timed segments.
+
+| Field | Result |
+|---|---|
+| Job ID | `07d0c6b9-df0d-457b-b392-203105304f13` |
+| Provider / model | Groq / `whisper-large-v3-turbo` |
+| Method | `speech` |
+| createdAt | `2026-11-13T22:02:46.712Z` |
+| capturedAt | `2026-11-13T22:02:53.427Z` |
+| Created → captured latency | **6.715 seconds** |
+| Media duration | 91.958 seconds |
+
+The message connects ambition with responsibility toward family. The speaker starts with his mother’s gratitude, including “not just because of the money but because of how you grow as a person” (about 0:14). He then argues that taking ownership benefits the people who supported you: “So it’s time for you to take ownership” (0:57).
+
+Its practical value is a shift from pursuing success solely for yourself toward becoming someone others can depend on. The ending adds a more intense competitive message—“who the fuck told you to be comfortable?” (1:30)—which encourages continued effort even after financial success. My reading: the useful core is gratitude translated into action; the constant urgency is the speaker’s motivational framing.
+
+The transcript begins mid-sentence (“up dinner…”), so the opening is incomplete. No files or credentials were inspected.

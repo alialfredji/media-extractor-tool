@@ -1,0 +1,25 @@
+[
+  {
+    "tool": "extract_media",
+    "status": "completed",
+    "id": "35f0252a-14ed-41a3-a71b-2238cb915eb5"
+  },
+  {
+    "tool": "get_transcription",
+    "status": "completed",
+    "id": "07d0c6b9-df0d-457b-b392-203105304f13",
+    "state": "running",
+    "phase": "preparing",
+    "createdAt": "2026-11-13T22:02:46.712Z",
+    "capturedAt": null
+  },
+  {
+    "tool": "get_transcription",
+    "status": "completed",
+    "id": "07d0c6b9-df0d-457b-b392-203105304f13",
+    "state": "complete",
+    "phase": "done",
+    "createdAt": "2026-11-13T22:02:46.712Z",
+    "capturedAt": "2026-11-13T22:02:53.427Z"
+  }
+]

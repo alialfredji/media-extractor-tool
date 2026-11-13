@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runMediaCommand } from "@extractor/youtube";
@@ -131,4 +131,70 @@ it("selects fallback formats only by exact stored provider identity", () => {
       asset,
     ),
   ).toThrow(/safe direct/);
+});
+
+it("retains speech source bytes without encoding video and cleans rejected sources", async () => {
+  const root = await mkdtemp(join(tmpdir(), "instagram-speech-"));
+  try {
+    const source = join(root, "original.mp4");
+    await runMediaCommand("ffmpeg", [
+      "-nostdin",
+      "-v",
+      "error",
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=red:s=64x64:d=1",
+      "-f",
+      "lavfi",
+      "-i",
+      "sine=frequency=440:duration=1",
+      "-c:v",
+      "libx264",
+      "-c:a",
+      "aac",
+      "-shortest",
+      source,
+    ]);
+    const bytes = await readFile(source);
+    vi.mocked(safeFetch).mockResolvedValue({
+      bytes,
+      mime: "video/mp4",
+      url: "https://video.cdninstagram.com/a.mp4",
+    });
+    const asset = {
+      id: "a",
+      kind: "video",
+      source: { id: "a", owner: "root" },
+      url: "https://video.cdninstagram.com/a.mp4",
+    } as any;
+    const options = {
+      url: "https://instagram.com/p/Example123/",
+      asset,
+      assetId: "a",
+      outputDir: root,
+      signal: new AbortController().signal,
+      maxBytes: 100000,
+      maxDuration: 10,
+    };
+    const audio = await acquireAudio(options);
+    expect(audio.hasAudio).toBe(true);
+    expect(await readFile(audio.path!)).toEqual(bytes);
+    await rm(audio.path!);
+    await expect(
+      acquireAudio({ ...options, maxDuration: 0.5 }),
+    ).rejects.toThrow(/duration/);
+    await expect(
+      acquireAudio({ ...options, signal: AbortSignal.abort() }),
+    ).rejects.toThrow();
+    vi.mocked(safeFetch).mockResolvedValue({
+      bytes: Buffer.from("broken"),
+      mime: "video/mp4",
+      url: asset.url,
+    });
+    await expect(acquireAudio(options)).rejects.toThrow();
+    expect(await readdir(root)).toEqual(["original.mp4"]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
