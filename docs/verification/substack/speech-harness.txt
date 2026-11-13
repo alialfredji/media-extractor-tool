@@ -1,0 +1,82 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import { execSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+
+const link = new URL(readFileSync(process.env.PREVIEW_PRIVATE_LINK_FILE!, "utf8").trim());
+const token = new URLSearchParams(link.hash.slice(1)).get("access");
+const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
+const client = new Client({ name: "substack-approved-live-speech-qa", version: "1" });
+const report: any = {
+  date: new Date().toISOString(),
+  revision: execSync("git rev-parse HEAD", { encoding: "utf8" }).trim(),
+  origin: link.origin,
+  authorization: "User authorized copying Instagram .env.local and using its existing Groq key for QA; credentials remain ignored and are never recorded.",
+  records: [],
+};
+const save = () => writeFileSync("docs/verification/substack/speech-live.json", JSON.stringify(report, null, 2) + "\n");
+async function http(path: string, body?: unknown) {
+  const r = await fetch(link.origin + path, { headers, method: body ? "POST" : "GET", body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(60000) });
+  if (!r.ok) throw new Error(`HTTP ${r.status} at ${path.split("?")[0]}`);
+  return r.json();
+}
+async function tool(name: string, args: Record<string, unknown>) {
+  const result = await client.callTool({ name, arguments: args });
+  if (result.isError) throw new Error(`MCP ${name} returned a public error`);
+  return result.structuredContent as any;
+}
+try {
+  report.healthBefore = await http("/api/health");
+  await client.connect(new StreamableHTTPClientTransport(new URL(link.origin + "/mcp"), { requestInit: { headers } }));
+  for (const item of [
+    { id: "S05", transport: "http", url: "https://substack.com/@mdebaugh/note/c-334702421" },
+    { id: "S06", transport: "mcp", url: "https://substack.com/@bryandelimata/note/c-313637692" },
+  ]) {
+    const record: any = { ...item, startedAt: new Date().toISOString() };
+    report.records.push(record);
+    try {
+      const extraction = item.transport === "http" ? await http("/api/extractions", { url: item.url }) : await tool("extract_media", { url: item.url });
+      const asset = extraction.assets.find((a: any) => a.kind === "video");
+      if (!asset) throw new Error("Expected selected video asset");
+      record.sourceId = asset.source?.id;
+      let job = extraction.mediaTranscripts.find((j: any) => j.assetId === asset.id);
+      if (!job) throw new Error("Expected automatic transcription job");
+      record.initialState = job.state;
+      const started = Date.now();
+      while (["queued", "running"].includes(job.state) && Date.now() - started < 360000) {
+        await new Promise(r => setTimeout(r, 2000));
+        job = item.transport === "http" ? await http(`/api/transcriptions/${job.id}?detail=full`) : await tool("get_transcription", { id: job.id, detail: "full" });
+        record.lastState = job.state;
+        record.lastPhase = job.phase;
+        save();
+      }
+      record.completedAt = new Date().toISOString();
+      record.job = job;
+      if (job.state !== "complete" || job.method !== "speech" || !job.text?.trim()) throw new Error(`Speech state ${job.state}: ${job.reason ?? job.error ?? "no complete speech text"}`);
+      if (!job.segments?.length || job.segments.some((s: any) => !Number.isFinite(s.start) || !Number.isFinite(s.duration) || s.duration < 0)) throw new Error("Missing real segment timing");
+      const resource = await tool("get_transcription", { id: job.id, format: "vtt" });
+      if (new URL(resource.url).origin !== link.origin) throw new Error("Resource URL did not use the protected public origin");
+      const anon = await fetch(resource.url, { signal: AbortSignal.timeout(15000) });
+      record.exportAnonymousStatus = anon.status;
+      await anon.body?.cancel();
+      const timed = await fetch(resource.url, { headers, signal: AbortSignal.timeout(30000) });
+      if (!timed.ok || anon.status !== 401) throw new Error("Protected timed export access failed");
+      const vtt = await timed.text();
+      record.export = { mime: timed.headers.get("content-type"), bytes: Buffer.byteLength(vtt), sha256: createHash("sha256").update(vtt).digest("hex"), timingSegments: (vtt.match(/ --> /g) ?? []).length };
+      record.status = "passed";
+    } catch (error) {
+      record.status = "failed";
+      record.reason = String(error).replace(/https?:\S+/g, "[redacted URL]");
+    }
+    save();
+  }
+  report.healthAfter = await http("/api/health");
+} catch (error) {
+  report.reason = String(error).replace(/https?:\S+/g, "[redacted URL]");
+} finally {
+  await client.close();
+  report.status = report.records.length === 2 && report.records.every((r: any) => r.status === "passed") ? "passed" : "partial";
+  save();
+  console.log(JSON.stringify({ status: report.status, records: report.records.map((r: any) => ({ id: r.id, transport: r.transport, status: r.status, reason: r.reason, state: r.job?.state, segments: r.job?.segments?.length, export: r.export })) }));
+}

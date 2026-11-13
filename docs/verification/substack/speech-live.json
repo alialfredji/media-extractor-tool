@@ -1,0 +1,272 @@
+{
+  "date": "2026-11-13T17:23:39.199Z",
+  "revision": "8bff1c381d3ea8711ee3395b851c6508a48899e7",
+  "origin": "https://institutes-michel-smile-alpha.trycloudflare.com",
+  "authorization": "User authorized copying Instagram .env.local and using its existing Groq key for QA; credentials remain ignored and are never recorded.",
+  "records": [
+    {
+      "id": "S05",
+      "transport": "http",
+      "url": "https://substack.com/@mdebaugh/note/c-334702421",
+      "startedAt": "2026-11-13T17:23:39.984Z",
+      "sourceId": "a1bb79d2-c8ba-40fa-8be1-d546a2622a79",
+      "initialState": "queued",
+      "lastState": "complete",
+      "lastPhase": "done",
+      "completedAt": "2026-11-13T17:23:46.744Z",
+      "job": {
+        "id": "51235480-2b5f-40e3-964f-1aee07aa6bc6",
+        "extractionId": "c539a70c-e4bc-470e-a8dc-4f0d6d574aba",
+        "assetId": "46330e0e-ccf2-44ac-95b8-3dbeacf33ccb",
+        "state": "complete",
+        "phase": "done",
+        "captionState": "unavailable",
+        "audioState": "available",
+        "method": "speech",
+        "provider": "groq",
+        "model": "whisper-large-v3-turbo",
+        "language": "English",
+        "text": "$100 on those flyers. Someone got that flyer, came, and then they bought something from you. Great. However, you paid that money. Now you want to start thinking about how you can maximize the lifetime value of that customer acquisition. Because if you're paying this money in order to acquire a new customer, you need to make sure not only that you're making enough money off of that customer itself so that you're not in a negative in terms of the marketing money that you're spending. But on the flip side of that, if you're not spending enough, meaning if your customer acquisition costs, the lifetime values are like a five to one, for example, that's too high. That means you're making more off of your customers than you're spending in terms of where your marketing money should be going. At that point, you're making too much money.",
+        "segments": [
+          {
+            "start": 0.47,
+            "duration": 6.42,
+            "text": "$100 on those flyers. Someone got that flyer, came, and then they bought something from you."
+          },
+          {
+            "start": 7.59,
+            "duration": 6.499999999999999,
+            "text": "Great. However, you paid that money. Now you want to start thinking about how you can maximize the"
+          },
+          {
+            "start": 14.09,
+            "duration": 5.459999999999999,
+            "text": "lifetime value of that customer acquisition. Because if you're paying this money in order"
+          },
+          {
+            "start": 19.549999999999997,
+            "duration": 6.420000000000002,
+            "text": "to acquire a new customer, you need to make sure not only that you're making enough money"
+          },
+          {
+            "start": 25.97,
+            "duration": 5.059999999999999,
+            "text": "off of that customer itself so that you're not in a negative in terms of the marketing money that"
+          },
+          {
+            "start": 31.029999999999998,
+            "duration": 6.140000000000004,
+            "text": "you're spending. But on the flip side of that, if you're not spending enough, meaning if your"
+          },
+          {
+            "start": 37.17,
+            "duration": 4.159999999999997,
+            "text": "customer acquisition costs, the lifetime values are like a five to one, for example, that's"
+          },
+          {
+            "start": 41.33,
+            "duration": 4.039997999999997,
+            "text": "too high. That means you're making more off of your customers than you're spending"
+          },
+          {
+            "start": 45.369997999999995,
+            "duration": 5.400002000000001,
+            "text": "in terms of where your marketing money should be going. At that point, you're making too much money."
+          }
+        ],
+        "completedChunks": 1,
+        "totalChunks": 1,
+        "reason": null,
+        "errorCode": null,
+        "createdAt": "2026-11-13T17:23:40.494Z",
+        "capturedAt": "2026-11-13T17:23:46.331Z"
+      },
+      "exportAnonymousStatus": 401,
+      "export": {
+        "mime": "text/vtt; charset=utf-8",
+        "bytes": 1144,
+        "sha256": "535111d497c07427d6eed85e4d8aed10a23432244c5e120133d1917d9229cc08",
+        "timingSegments": 9
+      },
+      "status": "passed"
+    },
+    {
+      "id": "S06",
+      "transport": "mcp",
+      "url": "https://substack.com/@bryandelimata/note/c-313637692",
+      "startedAt": "2026-11-13T17:23:47.002Z",
+      "sourceId": "548cbb2c-3d76-4494-8fb9-f22ebadb0e34",
+      "initialState": "queued",
+      "lastState": "complete",
+      "lastPhase": "done",
+      "completedAt": "2026-11-13T17:23:53.625Z",
+      "job": {
+        "id": "7d2cd482-32ff-4748-becf-0ebd7cc4a4ab",
+        "extractionId": "0524a81c-2c3f-410c-88a0-0d719f051bd4",
+        "assetId": "453ceb66-3eb4-468e-983d-c15319ac2c5d",
+        "state": "complete",
+        "phase": "done",
+        "captionState": "unavailable",
+        "audioState": "available",
+        "method": "speech",
+        "provider": "groq",
+        "model": "whisper-large-v3-turbo",
+        "language": "English",
+        "text": "posted content online, you likely know what it's like to have to decide between posting for views and posting what actually interests you. I've been a full-time content creator now for five years, and I've recently started to feel a little boxed in by my content. I've grown a lot in real life and haven't done the best job sharing it here online. That's why I'm on day two of posting takes I've never shared on social media on a platform called Substack. I have no existing audience there. I think like 20 people now. That means no expectations. Today, I wrote about why I sold my dream car and I currently don't even own a car. I will say I am marrying into a pretty sweet Toyota Yaris. Topics like that genuinely excite me. And if you're interested in reading the full article, comment car.",
+        "segments": [
+          {
+            "start": 0.47,
+            "duration": 4.02,
+            "text": "posted content online, you likely know what it's like to have to decide between posting for views"
+          },
+          {
+            "start": 4.489999999999999,
+            "duration": 4.18,
+            "text": "and posting what actually interests you. I've been a full-time content creator now for five years,"
+          },
+          {
+            "start": 8.81,
+            "duration": 4.5600000000000005,
+            "text": "and I've recently started to feel a little boxed in by my content. I've grown a lot in real life"
+          },
+          {
+            "start": 13.370000000000001,
+            "duration": 4.139999000000001,
+            "text": "and haven't done the best job sharing it here online. That's why I'm on day two of posting"
+          },
+          {
+            "start": 17.509999,
+            "duration": 4.640000999999998,
+            "text": "takes I've never shared on social media on a platform called Substack. I have no existing"
+          },
+          {
+            "start": 22.15,
+            "duration": 4.960000000000001,
+            "text": "audience there. I think like 20 people now. That means no expectations. Today, I wrote about why I"
+          },
+          {
+            "start": 27.11,
+            "duration": 5.880000000000003,
+            "text": "sold my dream car and I currently don't even own a car. I will say I am marrying into a pretty sweet"
+          },
+          {
+            "start": 32.99,
+            "duration": 4.119999999999997,
+            "text": "Toyota Yaris. Topics like that genuinely excite me. And if you're interested in reading the full"
+          },
+          {
+            "start": 37.11,
+            "duration": 1.3599999999999994,
+            "text": "article, comment car."
+          }
+        ],
+        "completedChunks": 1,
+        "totalChunks": 1,
+        "reason": null,
+        "errorCode": null,
+        "createdAt": "2026-11-13T17:23:47.396Z",
+        "capturedAt": "2026-11-13T17:23:51.556Z"
+      },
+      "exportAnonymousStatus": 401,
+      "export": {
+        "mime": "text/vtt; charset=utf-8",
+        "bytes": 1098,
+        "sha256": "78781c22e38318eff7bf7231aaace67ad9eb077514f684b3b81fd5dc88010740",
+        "timingSegments": 9
+      },
+      "status": "passed"
+    }
+  ],
+  "healthBefore": {
+    "status": "ok",
+    "platforms": ["youtube", "substack"],
+    "dependencies": {
+      "yt-dlp": {
+        "available": true,
+        "version": "2026.10.26"
+      },
+      "ffmpeg": {
+        "available": true,
+        "version": "ffmpeg version 6.1.1-tessus  https://evermeet.cx/ffmpeg/  Copyright (c) 2000-2023 the FFmpeg developers"
+      },
+      "ffprobe": {
+        "available": true,
+        "version": "ffprobe version 4.0.2 Copyright (c) 2007-2018 the FFmpeg developers"
+      }
+    },
+    "retentionMs": 3600000,
+    "persistence": "ephemeral",
+    "speech": {
+      "provider": "groq",
+      "model": "whisper-large-v3-turbo",
+      "configured": true,
+      "available": true,
+      "availabilityVerified": false,
+      "reason": null,
+      "concurrency": 5,
+      "running": 0,
+      "queued": 0,
+      "dailyBudgetUsd": 1,
+      "budgetDay": "UTC",
+      "maxDurationSeconds": 3600,
+      "cloudFallback": false
+    },
+    "runningDownloads": 0,
+    "queuedDownloads": 0
+  },
+  "healthAfter": {
+    "status": "ok",
+    "platforms": ["youtube", "substack"],
+    "dependencies": {
+      "yt-dlp": {
+        "available": true,
+        "version": "2026.10.26"
+      },
+      "ffmpeg": {
+        "available": true,
+        "version": "ffmpeg version 6.1.1-tessus  https://evermeet.cx/ffmpeg/  Copyright (c) 2000-2023 the FFmpeg developers"
+      },
+      "ffprobe": {
+        "available": true,
+        "version": "ffprobe version 4.0.2 Copyright (c) 2007-2018 the FFmpeg developers"
+      }
+    },
+    "retentionMs": 3600000,
+    "persistence": "ephemeral",
+    "speech": {
+      "provider": "groq",
+      "model": "whisper-large-v3-turbo",
+      "configured": true,
+      "available": true,
+      "availabilityVerified": true,
+      "reason": null,
+      "concurrency": 5,
+      "running": 0,
+      "queued": 0,
+      "dailyBudgetUsd": 1,
+      "budgetDay": "UTC",
+      "maxDurationSeconds": 3600,
+      "cloudFallback": false
+    },
+    "runningDownloads": 0,
+    "queuedDownloads": 0
+  },
+  "status": "passed",
+  "budget": {
+    "dailyCapUsd": 1,
+    "maxDurationSeconds": 3600,
+    "reservationLedger": [
+      {
+        "day": "2026-11-13",
+        "reservedUsd": 0.0025807305555555554
+      }
+    ],
+    "scope": "Conservative runtime reservations across this worktree QA, not an invoice or measured provider bill. Existing configured caps preserved."
+  },
+  "resourceOriginFix": {
+    "revision": "8bff1c381d3ea8711ee3395b851c6508a48899e7",
+    "verified": "VTT URLs match the public HTTPS preview origin; anonymous requests denied, authenticated retrieval succeeds.",
+    "initialJobs": "Two initial Groq jobs also completed before this fix; final rerun verified the public gateway after it."
+  },
+  "harnessCorrection": "Initial harness used nonexistent segment.end; final executed harness validates documented start/duration."
+}

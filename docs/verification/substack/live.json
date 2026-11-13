@@ -3536,12 +3536,17 @@
   },
   "acceptanceScope": {
     "totals": "Extraction-field outcomes only; not end-to-end capability acceptance.",
-    "liveSpeech": "Blocked: no approved GROQ_API_KEY configured.",
+    "liveSpeech": "Verified on S05 HTTP and S06 MCP with authorized existing Groq configuration; see speech-live.json. Original bulk outcomes retain their historical missing-key states.",
     "nativeTargetClient": "Untested; SDK bridge actual image/audio/video/resource consumption is recorded separately.",
     "missingPublicClasses": [
       "genuine group-chat thread",
       "fresh deleted/private negative samples",
       "source-expiry lifecycle"
     ]
+  },
+  "speechRechecks": {
+    "evidence": "speech-live.json",
+    "passed": ["S05 HTTP", "S06 MCP"],
+    "scope": "Captionless video speech, exact source ownership and protected timed exports. No claim that every listed media asset was transcribed."
   }
 }
