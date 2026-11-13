@@ -33,6 +33,7 @@ export function createHttpApp(
     webDir?: string;
     allowDevOrigins?: boolean;
     publicOrigin?: string;
+    resourceOrigin?: string;
     access?: { token: string; expiresAt?: number };
     deployment?: {
       platform: string;
@@ -275,7 +276,7 @@ export function createHttpApp(
   app.post("/mcp", async (req, res) => {
     const server = createMcpServer(
       service,
-      options.publicOrigin ?? requestOrigin(req),
+      options.publicOrigin ?? options.resourceOrigin ?? requestOrigin(req),
     );
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: undefined,

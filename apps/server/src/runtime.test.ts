@@ -46,6 +46,27 @@ async function endpoint(app: express.Express) {
 }
 
 describe("preview configuration and authentication", () => {
+  it("uses the configured preview gateway for resources while retaining loopback binding", () => {
+    expect(
+      runtimeConfig({ PREVIEW_PUBLIC_HOST: "preview.example" }, "/app"),
+    ).toMatchObject({
+      host: "127.0.0.1",
+      resourceOrigin: "https://preview.example",
+      publicOrigin: undefined,
+      access: undefined,
+    });
+    for (const value of [
+      "",
+      "localhost",
+      "a.example/path",
+      "a.example:443",
+      "user@a.example",
+      "a.example#access=secret",
+    ])
+      expect(() =>
+        runtimeConfig({ PREVIEW_PUBLIC_HOST: value }, "/app"),
+      ).toThrow(/PREVIEW_PUBLIC_HOST/);
+  });
   it("validates server-only download limits and retains the local default", () => {
     expect(runtimeConfig({}, "/app")).toMatchObject({
       maxDownloadBytes: 512 * 1024 ** 2,

@@ -74,6 +74,15 @@ export function runtimeConfig(env: NodeJS.ProcessEnv, root: string) {
         "Remote operation requires public origin, token file, expiry and isolated egress proxy.",
       );
   }
+  // The local preview stays loopback-only behind its protected gateway. Use
+  // that configured gateway for resource links, never forwarded request data.
+  const previewHost = env.PREVIEW_PUBLIC_HOST;
+  if (
+    previewHost !== undefined &&
+    !/^[a-z0-9][a-z0-9.-]+\.[a-z]{2,}$/i.test(previewHost)
+  )
+    throw new Error("PREVIEW_PUBLIC_HOST must be an HTTPS gateway hostname.");
+  const resourceOrigin = previewHost ? `https://${previewHost}` : undefined;
   const sha = env.EXTRACTOR_REVISION;
   const platform = env.EXTRACTOR_PREVIEW_PLATFORM ?? "YouTube";
   if (!/^[A-Za-z][A-Za-z0-9 &-]{0,39}$/.test(platform))
@@ -109,6 +118,7 @@ export function runtimeConfig(env: NodeJS.ProcessEnv, root: string) {
     maxArtifactBytes,
     maxDownloadBytes,
     publicOrigin,
+    resourceOrigin,
     access: token ? { token, expiresAt } : undefined,
     deployment: sha
       ? { platform, pr, sha, expiresAt: env.EXTRACTOR_EXPIRES_AT, ...metadata }

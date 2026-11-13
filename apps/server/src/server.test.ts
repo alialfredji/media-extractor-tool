@@ -40,7 +40,10 @@ const instances: Array<{
 const imageBytes = Buffer.from("bounded fixture image");
 const source = "https://www.youtube.com/watch?v=jNQXAC9IVRw";
 
-async function setup(options: Partial<ServiceOptions> = {}) {
+async function setup(
+  options: Partial<ServiceOptions> = {},
+  httpOptions: Parameters<typeof createHttpApp>[1] = {},
+) {
   const directory = await mkdtemp(resolve(tmpdir(), "youtube-server-test-"));
   const service = new ExtractionService({
     ...options,
@@ -76,7 +79,7 @@ async function setup(options: Partial<ServiceOptions> = {}) {
   await service.ready;
   const instance: (typeof instances)[number] = { service, directory };
   instances.push(instance);
-  const server = createHttpApp(service).listen(0, "127.0.0.1");
+  const server = createHttpApp(service, httpOptions).listen(0, "127.0.0.1");
   await new Promise<void>((resolve, reject) => {
     server.once("listening", resolve);
     server.once("error", reject);
@@ -167,16 +170,19 @@ describe("shared HTTP and MCP service", () => {
         actions: ["preview" as const],
       })),
     ];
-    const { request, mcp, service } = await setup({
-      adapters: [
-        {
-          ...youtubeAdapter,
-          id: "substack",
-          identify: () => ({ canonicalUrl: value.canonicalUrl }),
-          extract: async () => structuredClone(value),
-        },
-      ],
-    });
+    const { request, mcp, service } = await setup(
+      {
+        adapters: [
+          {
+            ...youtubeAdapter,
+            id: "substack",
+            identify: () => ({ canonicalUrl: value.canonicalUrl }),
+            extract: async () => structuredClone(value),
+          },
+        ],
+      },
+      { resourceOrigin: "https://preview.example" },
+    );
     const r = await request("/api/extractions", { url: value.canonicalUrl });
     expect(r.status).toBe(200);
     const summary = await r.json();
@@ -218,7 +224,10 @@ describe("shared HTTP and MCP service", () => {
       ]),
     );
     const resource = exportResult.structuredContent as { url: string };
-    const file = await fetch(resource.url);
+    expect(new URL(resource.url).origin).toBe("https://preview.example");
+    const file = await request(
+      new URL(resource.url).pathname + new URL(resource.url).search,
+    );
     expect((await file.text()).match(/-->/g)).toHaveLength(200);
     const jsonAsset = summary.assets.find(
       (a: import("@extractor/contracts").Asset) =>
@@ -234,6 +243,13 @@ describe("shared HTTP and MCP service", () => {
     ).json();
     expect(exported.body).toHaveLength(10000);
     expect(exported.mediaTranscripts[0].segments).toHaveLength(200);
+    const managed = await client.callTool({
+      name: "read_asset",
+      arguments: { id: download.fileAssetId },
+    });
+    expect(
+      new URL((managed.structuredContent as { url: string }).url).origin,
+    ).toBe("https://preview.example");
   });
   it("delivers selected podcast bytes, exact captions and paged comments through HTTP and MCP", async () => {
     const value = fixture();
