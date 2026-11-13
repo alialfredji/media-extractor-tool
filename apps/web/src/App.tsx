@@ -766,7 +766,11 @@ function ContentResult({
             </div>
           ) : (
             <ImageGallery
-              assets={images}
+              assets={
+                result.platform === "tiktok"
+                  ? images.filter((asset) => asset.kind === "image")
+                  : images
+              }
               result={result}
               jobs={jobs}
               onJob={onJob}

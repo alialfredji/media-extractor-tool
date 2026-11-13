@@ -33,7 +33,11 @@
       "mcp": {
         "error": false
       },
-      "frontend": "pending current revision inspection",
+      "frontend": {
+        "testedAt": "2026-11-13T14:04:20.078Z",
+        "result": "result rendered",
+        "source": "b278f9e clean protected preview"
+      },
       "testedAt": "2026-11-13T13:58:26.368Z",
       "artifacts": [
         {
@@ -147,7 +151,11 @@
       "mcp": {
         "error": false
       },
-      "frontend": "pending current revision inspection",
+      "frontend": {
+        "testedAt": "2026-11-13T14:04:21.588Z",
+        "result": "result rendered",
+        "source": "b278f9e clean protected preview"
+      },
       "testedAt": "2026-11-13T13:58:31.156Z",
       "artifacts": [
         {
@@ -250,7 +258,11 @@
       "mcp": {
         "error": false
       },
-      "frontend": "pending current revision inspection",
+      "frontend": {
+        "testedAt": "2026-11-13T14:04:23.178Z",
+        "result": "result rendered",
+        "source": "b278f9e clean protected preview"
+      },
       "testedAt": "2026-11-13T13:58:35.820Z",
       "artifacts": [
         {
@@ -356,7 +368,11 @@
           }
         ]
       },
-      "frontend": "pending current revision inspection",
+      "frontend": {
+        "testedAt": "2026-11-13T14:04:24.720Z",
+        "result": "unsupported profile rendered",
+        "source": "b278f9e clean protected preview"
+      },
       "testedAt": "2026-11-13T13:58:37.557Z",
       "artifacts": []
     },
@@ -376,7 +392,11 @@
       "mcp": {
         "error": false
       },
-      "frontend": "pending current revision inspection",
+      "frontend": {
+        "testedAt": "2026-11-13T14:04:26.352Z",
+        "result": "result rendered",
+        "source": "b278f9e clean protected preview"
+      },
       "testedAt": "2026-11-13T13:58:37.573Z",
       "artifacts": [
         {
@@ -483,7 +503,11 @@
       "mcp": {
         "error": false
       },
-      "frontend": "pending current revision inspection",
+      "frontend": {
+        "testedAt": "2026-11-13T14:04:32.811Z",
+        "result": "result rendered",
+        "source": "b278f9e clean protected preview"
+      },
       "testedAt": "2026-11-13T13:58:42.680Z",
       "artifacts": [
         {
@@ -579,7 +603,11 @@
       "mcp": {
         "error": false
       },
-      "frontend": "pending current revision inspection",
+      "frontend": {
+        "testedAt": "2026-11-13T14:04:34.801Z",
+        "result": "result rendered",
+        "source": "b278f9e clean protected preview"
+      },
       "testedAt": "2026-11-13T13:58:44.570Z",
       "artifacts": [
         {
@@ -705,7 +733,11 @@
       "mcp": {
         "error": false
       },
-      "frontend": "pending current revision inspection",
+      "frontend": {
+        "testedAt": "2026-11-13T14:04:36.852Z",
+        "result": "result rendered",
+        "source": "b278f9e clean protected preview"
+      },
       "testedAt": "2026-11-13T13:58:48.685Z",
       "artifacts": [
         {

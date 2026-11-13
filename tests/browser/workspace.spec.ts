@@ -57,6 +57,34 @@ test("inspects TikTok metadata without opening the YouTube player", async ({
   ).toHaveCount(0);
 });
 
+test("keeps the TikTok cover out of the ordered photo gallery", async ({
+  page,
+}) => {
+  const result = fixture("post", 2);
+  result.platform = "tiktok";
+  result.canonicalUrl =
+    "https://www.tiktok.com/@creator/photo/7653056330592177430";
+  result.assets.push({
+    ...result.assets[0],
+    id: "separate-cover",
+    kind: "thumbnail",
+  });
+  await setup(page, result);
+  await page
+    .getByRole("textbox", { name: "Media URL" })
+    .fill(result.canonicalUrl);
+  await page.getByRole("button", { name: "Extract", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Preview image 1", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Preview image 2", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /Preview thumbnail/ }),
+  ).toHaveCount(0);
+});
+
 for (const width of [375, 1440]) {
   test(`automatic speech updates without an extra click at ${width}px`, async ({
     page,
