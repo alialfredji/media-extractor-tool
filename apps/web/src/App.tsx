@@ -178,9 +178,18 @@ function validUrl(value: string) {
       !u.username &&
       !u.password &&
       !u.port &&
-      ["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"].includes(
-        u.hostname,
-      )
+      [
+        "youtube.com",
+        "www.youtube.com",
+        "m.youtube.com",
+        "youtu.be",
+        "instagram.com",
+        "www.instagram.com",
+        "m.instagram.com",
+        "instagr.am",
+        "www.instagr.am",
+        "ig.me",
+      ].includes(u.hostname)
     );
   } catch {
     return false;
@@ -568,9 +577,18 @@ function ContentResult({
 }) {
   const [embed, setEmbed] = useState(false);
   const [view, setView] = useState("full");
-  const video = result.assets.find(
-    (asset) => asset.kind === "video" && asset.actions.includes("download"),
+  const [selectedVideo, setSelectedVideo] = useState<string | null>(
+    () =>
+      result.assets.find(
+        (a) =>
+          a.kind === "video" && a.position === result.identity?.selectedIndex,
+      )?.id ?? null,
   );
+  const video =
+    result.assets.find((a) => a.id === selectedVideo && a.kind === "video") ??
+    result.assets.find(
+      (asset) => asset.kind === "video" && asset.actions.includes("download"),
+    );
   const speech = result.mediaTranscripts?.find((t) => t.assetId === video?.id);
   const speechRunning = speech && ["queued", "running"].includes(speech.state);
   const [speechError, setSpeechError] = useState<string | null>(null);
@@ -587,7 +605,16 @@ function ContentResult({
             ? `${speech.provider} · ${speech.model}`
             : result.transcript.label,
       }
-    : result.transcript;
+    : result.platform === "instagram" &&
+        result.assets.filter((a) => a.kind === "video").length > 1
+      ? (video?.captions ?? {
+          ...result.transcript,
+          state: "unavailable",
+          text: null,
+          segments: [],
+          reason: "Select a video to inspect its transcript.",
+        })
+      : result.transcript;
   async function speechAction(cancel: boolean) {
     if (!video) return;
     setSpeechBusy(true);
@@ -624,7 +651,7 @@ function ContentResult({
     );
     const anchor = document.createElement("a");
     anchor.href = href;
-    anchor.download = "youtube-" + result.objectId + ".json";
+    anchor.download = result.platform + "-" + result.objectId + ".json";
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(href), 1000);
   }
@@ -646,12 +673,12 @@ function ContentResult({
                 />
               }
             >
-              Open on YouTube
+              Open on {result.platform === "youtube" ? "YouTube" : "Instagram"}
               <ArrowUpRight data-icon="inline-end" />
             </Button>
           </div>
           <CardTitle>
-            <h2>{result.title || "Untitled YouTube content"}</h2>
+            <h2>{result.title || "Untitled content"}</h2>
           </CardTitle>
           <CardDescription>
             <span className="result-meta">
@@ -685,7 +712,77 @@ function ContentResult({
           </dl>
         </CardHeader>
         <CardContent>
-          {result.kind !== "post" ? (
+          {result.platform === "instagram" ? (
+            <>
+              <div className="image-grid">
+                {result.assets
+                  .filter((a) => a.kind !== "thumbnail")
+                  .map((asset) => (
+                    <figure key={asset.id} className="media-figure">
+                      <figcaption>
+                        Slide {asset.position ?? 1} · {asset.kind}
+                      </figcaption>
+                      {asset.kind === "image" ? (
+                        <img
+                          src={assetUrl(asset.id)}
+                          alt={asset.alt || `Slide ${asset.position}`}
+                          style={{ width: "100%", height: "auto" }}
+                        />
+                      ) : (
+                        <>
+                          {jobs[asset.id]?.fileAssetId ? (
+                            <video
+                              controls
+                              preload="metadata"
+                              src={assetUrl(jobs[asset.id].fileAssetId!)}
+                              style={{ width: "100%" }}
+                            />
+                          ) : (
+                            <p className="subtle">
+                              Prepare the MP4 to play this video.
+                            </p>
+                          )}
+                          <Button
+                            variant={
+                              video?.id === asset.id ? "default" : "outline"
+                            }
+                            onClick={() => setSelectedVideo(asset.id)}
+                          >
+                            Transcript for slide {asset.position}
+                          </Button>
+                        </>
+                      )}
+                      <DownloadControl
+                        asset={asset}
+                        extractionId={result.id}
+                        job={jobs[asset.id]}
+                        onJob={onJob}
+                      />
+                    </figure>
+                  ))}
+              </div>
+              {result.author.handle && (
+                <p>
+                  @{result.author.handle}
+                  {result.author.followers != null
+                    ? ` · ${result.author.followers.toLocaleString()} followers`
+                    : ""}
+                </p>
+              )}
+              {result.identity?.selectedIndex && (
+                <p className="subtle">
+                  Requested slide {result.identity.selectedIndex}
+                </p>
+              )}
+              {result.diagnostics.warnings
+                .filter((w) => /Slide|truncat/i.test(w))
+                .map((w) => (
+                  <p className="subtle" key={w}>
+                    {w}
+                  </p>
+                ))}
+            </>
+          ) : result.kind !== "post" ? (
             <div className="primary-media">
               {embed ? (
                 <iframe
@@ -746,7 +843,11 @@ function ContentResult({
           <Accordion multiple>
             <AccordionItem value="description">
               <AccordionTrigger>
-                {result.kind === "post" ? "Post text" : "Description"}
+                {result.kind === "profile"
+                  ? "Biography"
+                  : result.kind === "post"
+                    ? "Post text"
+                    : "Description"}
               </AccordionTrigger>
               <AccordionContent>
                 {result.description ? (
@@ -939,7 +1040,7 @@ function ContentResult({
                     Download JSON
                   </Button>
                 </div>
-                {result.kind !== "post" && (
+                {result.platform === "youtube" && result.kind !== "post" && (
                   <ImageGallery
                     assets={images}
                     result={result}
@@ -1034,18 +1135,32 @@ function ContentResult({
                 </Accordion>
                 {result.relations.length > 0 && (
                   <div className="relations">
-                    <h3>Referenced videos</h3>
+                    <h3>
+                      {result.platform === "youtube"
+                        ? "Referenced videos"
+                        : "Referenced links"}
+                    </h3>
                     {result.relations.map((relation, index) => (
                       <div key={index}>
                         <p>{relation.title || relation.url}</p>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={pending}
-                          onClick={() => void extract(relation.url)}
-                        >
-                          Extract video
-                        </Button>
+                        {relation.kind === "linked_page" ? (
+                          <a
+                            href={relation.url}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            Open link
+                          </a>
+                        ) : (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={pending}
+                            onClick={() => void extract(relation.url)}
+                          >
+                            Extract video
+                          </Button>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -1274,7 +1389,7 @@ export function App() {
                   id="youtube-url"
                   type="url"
                   autoComplete="url"
-                  placeholder="Paste a media link (YouTube supported)"
+                  placeholder="Paste a media link (YouTube or Instagram)"
                   value={url}
                   onChange={(event) => {
                     setUrl(event.target.value);
@@ -1292,7 +1407,7 @@ export function App() {
               </div>
               {invalid && (
                 <FieldError id="url-error">
-                  Enter an HTTPS YouTube link.
+                  Enter an HTTPS YouTube or Instagram link.
                 </FieldError>
               )}
             </Field>

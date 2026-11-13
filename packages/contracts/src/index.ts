@@ -89,6 +89,8 @@ export const assetSchema = z.object({
       owner: z.enum(["root", "related"]),
     })
     .optional(),
+  position: z.number().int().positive().max(100).optional(),
+  duration: z.number().nonnegative().nullable().optional(),
   captions: captionSchema.optional(),
   url: z.string().nullable(),
   width: z.number().nullable(),
@@ -105,13 +107,23 @@ export const extractionSchema = z.object({
   canonicalUrl: z.string(),
   platform: z.string().regex(/^[a-z][a-z0-9-]*$/),
   objectId: z.string(),
-  kind: z.enum(["video", "short", "post"]),
+  kind: z.enum(["video", "short", "post", "profile"]),
+  identity: z
+    .object({
+      objectType: z.enum(["post", "reel", "profile", "share"]),
+      resolvedUrl: z.string(),
+      selectedIndex: z.number().int().positive().max(100).nullable(),
+    })
+    .optional(),
   title: z.string().nullable(),
   titleOrigin: z.enum(["provider", "derived", "unavailable"]),
   description: z.string().nullable(),
   author: z.object({
     name: z.string().nullable(),
     channelId: z.string().nullable(),
+    handle: z.string().nullable().optional(),
+    providerId: z.string().nullable().optional(),
+    followers: z.number().nonnegative().nullable().optional(),
     url: z.string().nullable(),
   }),
   publishedAt: z.string().nullable(),
@@ -132,7 +144,7 @@ export const extractionSchema = z.object({
   relations: z.array(
     z.object({
       url: z.string(),
-      kind: z.literal("video"),
+      kind: z.enum(["video", "linked_page"]),
       title: z.string().nullable(),
     }),
   ),
@@ -152,7 +164,15 @@ export const extractInputSchema = z.object({
 export const getInputSchema = z.object({
   id: z.string(),
   section: z
-    .enum(["all", "text", "transcript", "segments", "provider"])
+    .enum([
+      "all",
+      "text",
+      "transcript",
+      "segments",
+      "provider",
+      "assets",
+      "relations",
+    ])
     .default("all"),
   start: z.number().int().nonnegative().default(0),
   limit: z.number().int().min(1).max(1000).default(200),

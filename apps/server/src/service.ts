@@ -64,6 +64,12 @@ export function publicError(error: unknown): ServiceError {
   // Only fixed public copy crosses this boundary, never subprocess stderr or URLs.
   const failures: Array<[RegExp, number, string, string]> = [
     [
+      /Instagram public content unavailable/i,
+      502,
+      "instagram_public_content_unavailable",
+      "Instagram did not expose anonymous public content. The post may be private, deleted, login-only or blocked. No login or bypass is used.",
+    ],
+    [
       /HTTP (?:Error )?403|YouTube denied/i,
       502,
       "media_rejected",
@@ -290,7 +296,7 @@ export class ExtractionService {
       throw new ServiceError(
         400,
         "unsupported_url",
-        "Enter a supported public HTTPS media URL. Currently supported: YouTube.",
+        "Enter a supported public HTTPS media URL. Currently supported: YouTube and Instagram.",
       );
     }
     if (this.extractionControllers.size >= 4)
@@ -376,6 +382,14 @@ export class ExtractionService {
       );
     const result = this.extractionView(stored.value);
     if (section === "all") return structuredClone(result);
+    if (section === "assets" || section === "relations")
+      return {
+        id,
+        start,
+        limit,
+        total: result[section].length,
+        [section]: result[section].slice(start, start + limit),
+      };
     if (section === "text")
       return {
         id,
@@ -424,6 +438,8 @@ export class ExtractionService {
           label: `${speech.provider} · ${speech.model}`,
         };
     }
+    if (result.platform === "instagram")
+      for (const asset of result.assets) asset.url = null;
     return result;
   }
   speechSettings(input?: unknown) {

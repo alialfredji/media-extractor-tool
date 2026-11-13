@@ -1,0 +1,50 @@
+# Instagram review evidence — 13 November 2026
+
+This is a **partial implementation review**, not completed platform acceptance. Branch `alialfredji/Instagram` starts from main `3fbc331a8438a06718b2d913b82f37e1b10c6e58`; issue [#1](https://github.com/alialfredji/media-extractor-tool/issues/1). Owner: Codex for Ali. The isolated Orca worktree preserves other platform work. No merge is authorized.
+
+## Feature scorecard
+
+| Feature                           | Evidence/status                                                                                                                                                                      |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Public profile biography/identity | Live partial: zuck, _u/zuck, instagram, nasa through HTTP and MCP; only actually exposed fields retained                                                                             |
+| Public posts/Reels and originals  | Parser/acquisition fixtures pass; IG01–04 and IG07 blocked live, not positive passes                                                                                                 |
+| Ordered mixed carousel            | Fixture preserves image A, video A, missing slide, video B and provider source IDs; no recommendations                                                                               |
+| Selected playable video           | Actual local generated red/blue MP4 fixtures; selecting B yields a probed two-second H.264 MP4 rather than A; live provider bytes blocked                                            |
+| Original images                   | Deterministic HTTP and MCP inline PNG byte parity; live Instagram originals blocked                                                                                                  |
+| Per-video source transcript       | Fixture text bound by exact content URL; written caption separate; ambiguous text retained as evidence                                                                               |
+| Backend speech                    | Connected to existing selected-asset backend; existing multi-video speech tests pass. Live Instagram audio/Groq recognition not run: accessible video and configured key unavailable |
+| Access policy                     | Original blocked routes return `instagram_public_content_unavailable` in HTTP/MCP; browser displays safe error; no login/cookies/bypass/comments                                     |
+| URL/network safety                | HTTPS/host/credential/port checks, DNS pinning and redirect revalidation via shared transport; local-only FFmpeg input; remote relay policy coordinated                              |
+| MCP retrieval                     | SDK integration retrieves actual inline PNG bytes; intended external AI client/protected video resource retrieval and downstream editor handoff remain unverified                    |
+| Browser                           | Four mixed-carousel fixture screenshots: 375/1440 px, light/dark; no YouTube iframe. Live protected preview inspected with Orca; per-link record below                               |
+| YouTube                           | Existing video/Short/Community, service, speech, legacy MCP and browser fixture regressions retained; fresh live YouTube media not claimed                                           |
+
+## Manifest and results
+
+[Live manifest/results](instagram-live.json) include IG01 Reel, IG02 image carousel, IG03 single image, IG04 post video, IG05 profile, IG06 profile alias, IG07 legacy tv, and added IG08 Instagram/IG09 NASA profiles. Each original link was retained and tested separately through HTTP and the MCP SDK. Generated IDs/timestamps are omitted. Public post failures remain blocked. Added profiles prove metadata only and do not substitute for image/video coverage.
+
+[Browser live record](instagram-browser-live.json) records the original seven candidates in the authenticated public preview. Provider values are untrusted data. No signed CDN URLs or preview grants are committed. `scripts/instagram-live.ts` reproduces the HTTP/MCP probe. `scripts/instagram-discover.ts` attempted to discover fresh public posts from three profiles; none exposed shortcode records, so no invented replacement media sample is listed.
+
+Deterministic tests: `packages/instagram/src/instagram.test.ts`, `media.test.ts`, `apps/server/src/instagram.test.ts`, and `tests/browser/instagram.spec.ts`. The media fixture uses actual FFmpeg/FFprobe; the network response is mocked. This proves selected local output, not provider accessibility. Existing shared speech tests prove per-video dispatch with fixtures, not live cloud entitlement.
+
+## Review
+
+The protected development preview is privately delivered through the repository review skill to `slack:C0CGY0A8DV3`. It is a mutable worktree, not an immutable deployment. Serving/protection and notification receipts are checked independently. A prior saved config routed an initial notification to the legacy DM; that preview was stopped and its grant revoked, and a worktree-specific current helper config now pins the approved channel.
+
+1. Paste <https://www.instagram.com/zuck/> or <https://www.instagram.com/_u/zuck/>. Expect the same profile identity and available biography/metadata, Instagram source link and JSON export, with no invented downloads.
+2. Paste <https://www.instagram.com/reel/DdCYVC5Bjca/> or <https://www.instagram.com/p/Dc8Fq8OElf3/>. Current expectation is a clear anonymous-access error, retaining an earlier successful result.
+3. Try <https://www.youtube.com/watch?v=jNQXAC9IVRw>. Check the existing inspect/copy/download flow; live YouTube reliability is independent of deterministic regressions.
+
+Please confirm the protected link opens and report an actual test result. No reviewer access, feedback or approval is inferred from a delivery receipt.
+
+## Remaining acceptance work
+
+- Obtain accessible public single-image, image-carousel and mixed multi-video examples; retrieve/probe every original through HTTP and MCP and the actual intended client. Blocked historical samples remain recorded.
+- Live-verify bounded yt-dlp source resolution when a known video has no exposed direct URL. The fallback is implemented and selects by exact stored provider ID; unavailable slides carry partial warnings. No sibling is substituted.
+- Prove live selected-video audio and configured backend speech, including no-audio/no-speech/provider-error outcomes, actual timed exports and cancellation. Structured public transcripts currently support owned text only.
+- Complete original seven browser checks plus positive media download/copy/export, initial image-slide focus, expired-CDN same-item refresh and protected external-client large-file retrieval. Fixtures currently cover slide selection for videos, safe source rules and cancellation, but do not establish all of these acceptance gates.
+- Public share redirects are bounded; nonresolving share links return safe errors. Stories/highlights/live/audio/feed routes remain unsupported. Avatar/unknown profile facts are available only in sanitized bounded evidence, not separate original-avatar delivery.
+
+No new provider spending, comments collector, authentication, bypass, downstream image generation, other platform integration or broad cleanup was added. Shared changes are limited to optional Instagram identity/author/position fields, profile kind, linked-page relations, section pagination, registry, safe error copy, UI, lockfile and relay destinations. Node 24.20.0/npm 12.0.2 were available; npm 11 is the repository recommendation. FFmpeg/FFprobe required the installed `~/.local/bin` on PATH; an executable permission on the installed FFprobe was repaired before successful media verification.
+
+Visual evidence (synthetic mixed media, checked worktree): [phone dark](instagram-375-dark.png), [phone light](instagram-375-light.png), [desktop light](instagram-1440-light.png), [desktop dark](instagram-1440-dark.png). Final automated results and tested revision are recorded in `instagram-checks.json`.
