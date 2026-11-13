@@ -1,5 +1,13 @@
 import type { Asset, Extraction } from "@extractor/contracts";
 import {
+  identifyTikTokUrl,
+  extractTikTok,
+  safeImageFetch as tiktokImage,
+  downloadVideo as tiktokVideo,
+  acquireAudio as tiktokAudio,
+  checkDependencies as tiktokCheck,
+} from "@extractor/tiktok";
+import {
   extractYoutube,
   identifyYouTubeUrl,
   safeImageFetch,
@@ -35,7 +43,19 @@ export const youtubeAdapter: PlatformAdapter = {
   audio: acquireAudio,
 };
 // Add a platform here only when its bounded integration is implemented and tested.
-export const platformAdapters: readonly PlatformAdapter[] = [youtubeAdapter];
+export const tiktokAdapter: PlatformAdapter = {
+  id: "tiktok",
+  identify: identifyTikTokUrl,
+  extract: extractTikTok,
+  image: tiktokImage,
+  video: tiktokVideo,
+  audio: tiktokAudio,
+  check: tiktokCheck,
+};
+export const platformAdapters: readonly PlatformAdapter[] = [
+  youtubeAdapter,
+  tiktokAdapter,
+];
 export function resolvePlatform(url: string, adapters = platformAdapters) {
   for (const adapter of adapters) {
     try {

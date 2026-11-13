@@ -110,20 +110,33 @@ export const extractionSchema = z.object({
   titleOrigin: z.enum(["provider", "derived", "unavailable"]),
   description: z.string().nullable(),
   author: z.object({
+    id: z.string().nullable().optional(),
+    handle: z.string().nullable().optional(),
+    verified: z.boolean().nullable().optional(),
     name: z.string().nullable(),
     channelId: z.string().nullable(),
     url: z.string().nullable(),
   }),
   publishedAt: z.string().nullable(),
+  language: z.string().nullable().optional(),
   publishedText: z.string().nullable(),
   duration: z.number().nullable(),
   counts: z.object({
     views: z.number().nullable(),
     likes: z.number().nullable(),
     comments: z.number().nullable(),
+    shares: z.number().nullable().optional(),
+    saves: z.number().nullable().optional(),
     approximate: z.boolean(),
   }),
   assets: z.array(assetSchema),
+  comments: z
+    .object({
+      state: z.enum(["unavailable", "restricted", "failed"]),
+      reason: z.string(),
+      fetched: z.number().int().nonnegative(),
+    })
+    .optional(),
   transcript: transcriptSchema,
   mediaTranscripts: z.array(transcriptionSchema).optional(),
   chapters: z.array(

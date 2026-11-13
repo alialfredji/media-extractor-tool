@@ -178,9 +178,17 @@ function validUrl(value: string) {
       !u.username &&
       !u.password &&
       !u.port &&
-      ["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"].includes(
-        u.hostname,
-      )
+      [
+        "youtube.com",
+        "www.youtube.com",
+        "m.youtube.com",
+        "youtu.be",
+        "tiktok.com",
+        "www.tiktok.com",
+        "m.tiktok.com",
+        "vm.tiktok.com",
+        "vt.tiktok.com",
+      ].includes(u.hostname)
     );
   } catch {
     return false;
@@ -624,7 +632,7 @@ function ContentResult({
     );
     const anchor = document.createElement("a");
     anchor.href = href;
-    anchor.download = "youtube-" + result.objectId + ".json";
+    anchor.download = result.platform + "-" + result.objectId + ".json";
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(href), 1000);
   }
@@ -646,12 +654,12 @@ function ContentResult({
                 />
               }
             >
-              Open on YouTube
+              Open on {result.platform === "tiktok" ? "TikTok" : "YouTube"}
               <ArrowUpRight data-icon="inline-end" />
             </Button>
           </div>
           <CardTitle>
-            <h2>{result.title || "Untitled YouTube content"}</h2>
+            <h2>{result.title || "Untitled content"}</h2>
           </CardTitle>
           <CardDescription>
             <span className="result-meta">
@@ -670,6 +678,8 @@ function ContentResult({
                 ["views", result.counts.views],
                 ["likes", result.counts.likes],
                 ["comments", result.counts.comments],
+                ["shares", result.counts.shares ?? null],
+                ["saves", result.counts.saves ?? null],
               ] as const
             )
               .filter(([, value]) => value !== null)
@@ -685,9 +695,28 @@ function ContentResult({
           </dl>
         </CardHeader>
         <CardContent>
+          {result.platform === "tiktok" && (
+            <p role="status">
+              TikTok integration is incomplete. Video downloads may be
+              restricted. Comments and replies are not collected.
+            </p>
+          )}
           {result.kind !== "post" ? (
             <div className="primary-media">
-              {embed ? (
+              {result.platform === "tiktok" ? (
+                thumbnail ? (
+                  <img
+                    style={{
+                      width: "100%",
+                      height: "auto",
+                      maxHeight: "32rem",
+                      objectFit: "contain",
+                    }}
+                    src={assetUrl(thumbnail.id)}
+                    alt="TikTok cover — download video to play"
+                  />
+                ) : null
+              ) : embed ? (
                 <iframe
                   className="video-player"
                   src={
@@ -1274,7 +1303,7 @@ export function App() {
                   id="youtube-url"
                   type="url"
                   autoComplete="url"
-                  placeholder="Paste a media link (YouTube supported)"
+                  placeholder="Paste a YouTube or TikTok post link"
                   value={url}
                   onChange={(event) => {
                     setUrl(event.target.value);
@@ -1292,7 +1321,7 @@ export function App() {
               </div>
               {invalid && (
                 <FieldError id="url-error">
-                  Enter an HTTPS YouTube link.
+                  Enter an HTTPS YouTube or TikTok post link.
                 </FieldError>
               )}
             </Field>
