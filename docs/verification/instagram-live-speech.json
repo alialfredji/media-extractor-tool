@@ -1,0 +1,90 @@
+{
+  "at": "2026-11-13T13:55:24.828Z",
+  "revision": "f459826bb787fe2aeb6a3a096f6f5db4a8f35c53",
+  "case": "IG10",
+  "url": "https://www.instagram.com/reel/DfhpCg0Jdba/",
+  "transport": "protected public MCP SDK 1.32.1 and HTTP",
+  "settings": {
+    "provider": "groq",
+    "model": "whisper-large-v3-turbo",
+    "configured": true,
+    "available": true,
+    "availabilityVerified": false,
+    "reason": null,
+    "concurrency": 5,
+    "running": 0,
+    "queued": 0,
+    "dailyBudgetUsd": 1,
+    "budgetDay": "UTC",
+    "maxDurationSeconds": 3600,
+    "cloudFallback": false
+  },
+  "states": [
+    "queued/queued",
+    "running/acquiring",
+    "running/preparing",
+    "running/transcribing",
+    "complete/done"
+  ],
+  "job": {
+    "state": "complete",
+    "phase": "done",
+    "method": "speech",
+    "provider": "groq",
+    "model": "whisper-large-v3-turbo",
+    "language": "English",
+    "audioState": "available",
+    "captionState": "unavailable",
+    "errorCode": null,
+    "reason": null,
+    "completedChunks": 1,
+    "totalChunks": 1,
+    "textCharacters": 2078,
+    "textSha256": "d61be25931c52e0dd80d0f461dd20b67e26acf21d2ce615d5bbbdd94690e1fb8",
+    "segmentCount": 30,
+    "firstSegment": {
+      "start": 0.47,
+      "duration": 1.9399999
+    }
+  },
+  "httpParity": {
+    "status": 200,
+    "state": "complete",
+    "sameText": true,
+    "sameAsset": true,
+    "sameSegments": true
+  },
+  "exports": {
+    "text": {
+      "mime": "text/plain",
+      "characters": 2078,
+      "hasTimedCues": false
+    },
+    "srt": {
+      "mime": "application/x-subrip",
+      "characters": 3089,
+      "hasTimedCues": true
+    },
+    "vtt": {
+      "mime": "text/vtt",
+      "characters": 3097,
+      "hasTimedCues": true
+    }
+  },
+  "finalSettings": {
+    "provider": "groq",
+    "model": "whisper-large-v3-turbo",
+    "configured": true,
+    "available": true,
+    "availabilityVerified": true,
+    "reason": null,
+    "concurrency": 5,
+    "running": 0,
+    "queued": 0,
+    "dailyBudgetUsd": 1,
+    "budgetDay": "UTC",
+    "maxDurationSeconds": 3600,
+    "cloudFallback": false
+  },
+  "outcome": "pass"
+}
