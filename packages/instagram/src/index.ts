@@ -309,6 +309,8 @@ export function parseInstagramPage(html: string, input: string): Extraction {
       (v.shortcode === identity.objectId || v.code === identity.objectId) &&
       (v.display_url ||
         v.video_url ||
+        v.video_versions ||
+        v.image_versions2 ||
         v.carousel_media ||
         v.edge_sidecar_to_children) &&
       (!post || Object.keys(v).length > Object.keys(post).length)
@@ -559,6 +561,52 @@ export function parseInstagramPage(html: string, input: string): Extraction {
     },
   });
 }
+/** The logged-out query also includes unrelated author timeline posts: never walk them. */
+export function parseInstagramQuery(value: unknown, input: string): Extraction {
+  const identity = identifyInstagramUrl(input);
+  const root = (value as Json)?.data?.xig_polaris_media;
+  const post = root?.if_not_gated_logged_out;
+  if (
+    !["post", "reel"].includes(identity.objectType) ||
+    root?.code !== identity.objectId ||
+    post?.code !== identity.objectId ||
+    !post?.pk ||
+    String(root.pk) !== String(post.pk)
+  )
+    throw new Error(
+      "Instagram logged-out post unavailable or identity mismatch.",
+    );
+  const media = {
+    code: post.code,
+    id: String(post.pk),
+    caption: { text: post.caption?.text },
+    user: {
+      username: post.user?.username,
+      full_name: post.user?.full_name,
+      id: post.user?.pk,
+    },
+    taken_at: post.taken_at,
+    like_count: post.like_count,
+    comment_count: post.comment_count,
+    media_type: post.media_type,
+    original_width: post.original_width,
+    original_height: post.original_height,
+    display_url: post.display_uri,
+    image_versions2: post.image_versions2,
+    video_versions: post.video_versions,
+    accessibility_caption: post.accessibility_caption,
+  };
+  const html =
+    '<script type="application/json">' +
+    JSON.stringify(media).replace(/</g, "\\u003c") +
+    "</script>";
+  const result = parseInstagramPage(html, input);
+  if (!result.assets.some((asset) => asset.url))
+    throw new Error("Instagram logged-out media unavailable.");
+  result.diagnostics.sources = ["public_logged_out_query"];
+  return result;
+}
+
 export async function extractInstagram(
   input: { url: string; debug?: boolean },
   options: { signal?: AbortSignal } = {},
@@ -589,6 +637,48 @@ export async function extractInstagram(
       failures.push(
         embed ? "Public embed unavailable." : "Public page unavailable.",
       );
+    }
+  }
+  if (
+    (!result || !result.assets.some((a) => a.url)) &&
+    ["post", "reel"].includes(identity.objectType)
+  ) {
+    try {
+      let mediaId = 0n;
+      for (const character of identity.objectId) {
+        mediaId =
+          mediaId * 64n +
+          BigInt(
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_".indexOf(
+              character,
+            ),
+          );
+      }
+      const response = await safeFetch(
+        "https://www.instagram.com/api/graphql",
+        {
+          signal: options.signal,
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "X-IG-App-ID": "936619743392459",
+            "X-FB-Friendly-Name":
+              "PolarisLoggedOutDesktopWWWPostRootContentQuery",
+          },
+          body: new URLSearchParams({
+            variables: JSON.stringify({ media_id: String(mediaId) }),
+            doc_id: "27130156389949648",
+            server_timestamps: "true",
+          }).toString(),
+        },
+      );
+      result = parseInstagramQuery(
+        JSON.parse(response.bytes.toString("utf8")),
+        identity.canonicalUrl,
+      );
+    } catch {
+      options.signal?.throwIfAborted();
+      failures.push("Public logged-out query unavailable.");
     }
   }
   if (!result)

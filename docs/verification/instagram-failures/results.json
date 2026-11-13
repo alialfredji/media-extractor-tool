@@ -1,0 +1,97 @@
+{
+  "testedAt": "2026-11-13",
+  "base": "5780274",
+  "context": "Development Mac, anonymous public access, patched worktree; no production deployment",
+  "samples": [
+    {
+      "url": "https://www.instagram.com/reel/DepcKnMpI7O/",
+      "author": "sineadbovell",
+      "sources": ["public_logged_out_query"],
+      "httpStatus": 200,
+      "mcpError": false,
+      "parity": true,
+      "download": {
+        "state": "completed",
+        "mime": "video/mp4",
+        "width": 720,
+        "height": 1280,
+        "status": 200,
+        "bytes": 24712487,
+        "sha256": "fde599cdfcc0df64fb3d47b5ac697ed60780d55ece0851d46f9184d70781e101",
+        "duration": 72.866667,
+        "streams": [
+          {
+            "codec": "h264",
+            "type": "video",
+            "width": 720,
+            "height": 1280
+          },
+          {
+            "codec": "aac",
+            "type": "audio"
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://www.instagram.com/reel/DerR94BBM4g/",
+      "author": "theianchristianson",
+      "sources": ["public_logged_out_query"],
+      "httpStatus": 200,
+      "mcpError": false,
+      "parity": true,
+      "download": {
+        "state": "completed",
+        "mime": "video/mp4",
+        "width": 1276,
+        "height": 718,
+        "status": 200,
+        "bytes": 17982149,
+        "sha256": "f9cef36579c26b291af186b214a99e5b93a4a89013fee30c2b9b3a95c49c5b38",
+        "duration": 148.2139,
+        "streams": [
+          {
+            "codec": "h264",
+            "type": "video",
+            "width": 1276,
+            "height": 718
+          },
+          {
+            "codec": "aac",
+            "type": "audio"
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://www.instagram.com/reel/Dd6myu3O6WG/",
+      "author": "niksetting",
+      "sources": ["public_embed"],
+      "httpStatus": 200,
+      "mcpError": false,
+      "parity": true,
+      "download": {
+        "state": "completed",
+        "mime": "video/mp4",
+        "width": 960,
+        "height": 720,
+        "status": 200,
+        "bytes": 17186959,
+        "sha256": "2db6cf7783214618c1ff478733af09caf193a81f8758221e42aab6f3dba49c35",
+        "duration": 91.958625,
+        "streams": [
+          {
+            "codec": "h264",
+            "type": "video",
+            "width": 960,
+            "height": 720
+          },
+          {
+            "codec": "aac",
+            "type": "audio"
+          }
+        ]
+      }
+    }
+  ]
+}
