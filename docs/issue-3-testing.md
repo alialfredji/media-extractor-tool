@@ -1,6 +1,6 @@
 # Issue 3 tester guide — LinkedIn
 
-This guide tests the uncommitted development worktree. No PR or protected preview exists yet. Use public URLs only; no account or cloud speech setup is needed.
+Current review is PR #27 on `platform/linkedin`. Use the protected link delivered privately or in the authorized chat. See [13 November verification](verification/linkedin/2026-11-13.md) for current outcomes; earlier observations below are historical. Public source-caption tests need no speech credential; generated speech remains blocked without configured credentials.
 
 ## Setup and actions
 

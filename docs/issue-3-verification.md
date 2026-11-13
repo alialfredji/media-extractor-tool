@@ -1,3 +1,5 @@
+Current revision series: [13 November verification, complete live matrix and blockers](verification/linkedin/2026-11-13.md). The record below is retained historical evidence.
+
 # Issue 3 verification — 12 November 2026
 
 ## Automated and fixture evidence

@@ -1,6 +1,89 @@
 import { test, expect, type Page } from "@playwright/test";
 import { fixture } from "../../packages/contracts/src/fixtures";
 
+test("shows typed LinkedIn comment coverage and copies the public sample", async ({
+  page,
+}) => {
+  const result = fixture("post", 1);
+  result.platform = "linkedin";
+  result.comments = {
+    state: "partial",
+    reason: "Public sample only.",
+    coverage: "sample",
+    reportedCount: 10,
+    capturedCount: 1,
+    limit: 50,
+    truncated: true,
+    items: [
+      {
+        id: "comment-1",
+        text: "Public comment body",
+        author: "Writer",
+        publishedAt: "2026-11-13",
+        likes: 3,
+      },
+    ],
+  };
+  await setup(page, result);
+  await extract(page);
+  await page
+    .getByRole("button", {
+      name: "Comments (1 captured of 10 reported)",
+      exact: true,
+    })
+    .click();
+  await expect(
+    page.getByText("Public comment body", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Writer · 3 likes", { exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Copy complete comment sample" })
+    .click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    "Writer: Public comment body",
+  );
+});
+
+test("selects the exact second LinkedIn video and its captions", async ({
+  page,
+}) => {
+  const result = fixture();
+  result.platform = "linkedin";
+  const video = result.assets.find((asset) => asset.kind === "video")!;
+  video.captions = {
+    ...result.transcript,
+    text: "First video captions",
+    segments: [],
+  };
+  result.assets.push({
+    ...video,
+    id: "second-video",
+    captions: { ...video.captions, text: "Second video captions" },
+  });
+  await setup(page, result);
+  let selected = "";
+  await page.route("**/api/downloads", (route) => {
+    selected = route.request().postDataJSON().assetId;
+    return route.fulfill({
+      status: 503,
+      json: { error: "Fixture acquisition stopped." },
+    });
+  });
+  await extract(page);
+  await page.getByRole("button", { name: "Video 2", exact: true }).click();
+  await page.getByRole("button", { name: "Transcript", exact: true }).click();
+  await expect(
+    page.getByText("Second video captions", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("First video captions", { exact: true }),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: "Download MP4", exact: true }).click();
+  expect(selected).toBe("second-video");
+});
+
 test("reveals LinkedIn document images one page at a time", async ({
   page,
 }) => {

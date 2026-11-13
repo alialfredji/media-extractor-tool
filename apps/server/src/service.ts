@@ -409,6 +409,44 @@ export class ExtractionService {
           result.transcript.segments.slice(start, start + limit),
         ),
       };
+    if (
+      section === "comments" ||
+      section === "documents" ||
+      section === "relations"
+    ) {
+      const items =
+        section === "comments"
+          ? (result.comments?.items ?? [])
+          : section === "documents"
+            ? (result.document?.pages ?? [])
+            : result.relations;
+      const maximum =
+        section === "comments" ? 50 : section === "documents" ? 100 : 1000;
+      const boundedLimit = Math.min(limit, maximum);
+      return {
+        id,
+        section,
+        start,
+        limit: boundedLimit,
+        total: items.length,
+        hasMore: start + boundedLimit < items.length,
+        ...(section === "comments"
+          ? {
+              comments: result.comments
+                ? { ...result.comments, items: undefined }
+                : null,
+            }
+          : {}),
+        ...(section === "documents"
+          ? {
+              document: result.document
+                ? { ...result.document, pages: undefined }
+                : null,
+            }
+          : {}),
+        items: structuredClone(items.slice(start, start + boundedLimit)),
+      };
+    }
     return { id, providerData: structuredClone(result.providerData ?? null) };
   }
   private extractionView(value: Extraction): Extraction {

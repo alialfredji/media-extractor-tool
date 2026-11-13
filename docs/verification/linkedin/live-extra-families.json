@@ -1,0 +1,108 @@
+{
+  "date": "2026-11-13T13:14:50.970Z",
+  "client": "MCP SDK 1.32.1 over protected HTTPS; not user AI-client UI",
+  "results": [
+    {
+      "kind": "event",
+      "url": "https://www.linkedin.com/events/7501018877322100737/",
+      "date": "2026-11-13T13:14:44.234Z",
+      "httpStatus": 502,
+      "httpError": null,
+      "mcp": "failed",
+      "outcome": "failed/unavailable"
+    },
+    {
+      "kind": "multi-image-candidate",
+      "url": "https://www.linkedin.com/posts/yourivandenhurk_linkedin-what-is-going-on-with-your-image-activity-7473615571507433472-axhN",
+      "date": "2026-11-13T13:14:44.237Z",
+      "httpStatus": 200,
+      "httpError": null,
+      "mcp": "pass",
+      "textLength": 362,
+      "assets": 1,
+      "comments": 7,
+      "transcriptLength": 0,
+      "partialFailures": [],
+      "parity": true,
+      "sectionsParity": [true, true, true],
+      "files": [
+        {
+          "kind": "image",
+          "bytes": 49277,
+          "mime": "image/jpeg",
+          "sha256": "7775b46595dc5205f156bd8543fcade23709eb6457afdb386a7db15152b8faef"
+        }
+      ],
+      "anonymousArtifactStatus": 401,
+      "outcome": "extracted"
+    },
+    {
+      "kind": "multi-image-candidate-2",
+      "url": "https://www.linkedin.com/posts/micadam_adding-multiple-images-in-a-linkedin-post-activity-7130078917352153088-W_oY",
+      "date": "2026-11-13T13:14:44.237Z",
+      "httpStatus": 200,
+      "httpError": null,
+      "mcp": "pass",
+      "textLength": 1089,
+      "assets": 8,
+      "comments": 10,
+      "pages": 8,
+      "transcriptLength": 0,
+      "partialFailures": [],
+      "parity": true,
+      "sectionsParity": [true, true, true],
+      "files": [
+        {
+          "kind": "image",
+          "bytes": 96434,
+          "mime": "image/jpeg",
+          "sha256": "e97464ad6f0ad77026c4917bdc9d1c7ac387a5784feb0d3f25f4bdb55ec95a21"
+        },
+        {
+          "kind": "image",
+          "bytes": 82169,
+          "mime": "image/jpeg",
+          "sha256": "d042724a628cda696cdbd4ac44a36e6a1fbd162e931f4fc1106cecb48d10ae0d"
+        },
+        {
+          "kind": "image",
+          "bytes": 88898,
+          "mime": "image/jpeg",
+          "sha256": "c9a82b05192453f0f816c06dfaf1554e40379fb46c8678a222d5f06b5f24cdd2"
+        },
+        {
+          "kind": "image",
+          "bytes": 99422,
+          "mime": "image/jpeg",
+          "sha256": "5080b8b27d8bee913fd9c0e948c0fb2b891569430729a18ba68ac0927b7ef552"
+        },
+        {
+          "kind": "image",
+          "bytes": 108870,
+          "mime": "image/jpeg",
+          "sha256": "2b71e8d7a8969852dab4a1982f4164ac290df05392d6fb8c3395206de06a1857"
+        },
+        {
+          "kind": "image",
+          "bytes": 109601,
+          "mime": "image/jpeg",
+          "sha256": "56af3af2749ea3291d85ac3549bdc454cd8826c46810ca741e521276d2eac4b7"
+        },
+        {
+          "kind": "image",
+          "bytes": 63500,
+          "mime": "image/jpeg",
+          "sha256": "1064eb33145eff77ccc4527fbe1fb5b23dfaaa9f6c3145a0602fc5d84e3463a3"
+        },
+        {
+          "kind": "image",
+          "bytes": 71389,
+          "mime": "image/jpeg",
+          "sha256": "af6415baefc4b128c3fc20536b5dc796f7e01bd40774181dc97ffbd208a59d5f"
+        }
+      ],
+      "anonymousArtifactStatus": 401,
+      "outcome": "extracted"
+    }
+  ]
+}

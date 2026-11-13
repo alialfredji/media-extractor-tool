@@ -15,14 +15,32 @@ import { fetchBounded } from "@extractor/transport";
 export function identifyLinkedInUrl(value: string) {
   const url = new URL(value);
   if (
+    url.protocol === "https:" &&
+    url.hostname === "lnkd.in" &&
+    !url.port &&
+    !url.username &&
+    !url.password &&
+    !url.search &&
+    /^\/(?:p\/)?[A-Za-z0-9_-]+\/?$/.test(url.pathname)
+  )
+    return {
+      canonicalUrl: `https://lnkd.in${url.pathname.replace(/\/$/, "")}`,
+    };
+  if (
     url.protocol !== "https:" ||
-    url.hostname !== "www.linkedin.com" ||
+    !/^(?:(?:www|[a-z]{2})\.)?linkedin\.com$/.test(url.hostname) ||
     url.port ||
     url.username ||
     url.password ||
-    url.search ||
-    url.hash ||
-    !/^\/(?:posts\/[A-Za-z0-9_-]+|pulse\/[A-Za-z0-9_-]+)\/?$/.test(url.pathname)
+    [...url.searchParams.keys()].some(
+      (key) =>
+        !/^(?:utm_[a-z_]+|trk|trackingId|rcm|lipi|originalSubdomain)$/.test(
+          key,
+        ),
+    ) ||
+    !/^\/(?:posts\/[A-Za-z0-9_-]+|pulse\/[A-Za-z0-9_-]+|jobs\/view\/[A-Za-z0-9_-]+|(?:embed\/)?feed\/update\/urn:li:(?:activity|ugcPost|share):\d+|(?:in|company|school|showcase|events|video|videos|newsletters)\/[A-Za-z0-9_-]+)\/?$/.test(
+      url.pathname,
+    )
   )
     throw new Error("Unsupported LinkedIn public URL.");
   return {
@@ -34,13 +52,17 @@ function sameLinkedInObject(requested: string, returned: string) {
   const original = identifyLinkedInUrl(requested).canonicalUrl;
   const final = identifyLinkedInUrl(returned).canonicalUrl;
   if (original === final) return final;
-  const originalId = original.match(/activity-(\d{10,})/i)?.[1];
-  const finalId = final.match(/activity-(\d{10,})/i)?.[1];
+  const originalId = original.match(
+    /(?:activity-|urn:li:(?:activity|ugcPost|share):)(\d{10,})/i,
+  )?.[1];
+  const finalId = final.match(
+    /(?:activity-|urn:li:(?:activity|ugcPost|share):)(\d{10,})/i,
+  )?.[1];
   if (
     originalId &&
     originalId === finalId &&
-    original.includes("/posts/") &&
-    final.includes("/posts/")
+    /\/(posts|(?:embed\/)?feed\/update)\//.test(original) &&
+    /\/(posts|(?:embed\/)?feed\/update)\//.test(final)
   )
     return final;
   throw new Error("LinkedIn redirected to a different public object.");
@@ -122,7 +144,8 @@ export function parseDocumentConfig(value: string) {
     const doc = object(object(JSON.parse(decodeHtml(value))).doc);
     const totalPages = number(doc.totalPageCount);
     const manifest = string(doc.manifestUrl);
-    if (totalPages === null || totalPages > 1000 || !manifest) return null;
+    if (totalPages === null || totalPages < 1 || totalPages > 1000 || !manifest)
+      return null;
     const manifestUrl = validateLinkedInDocumentUrl(manifest).href;
     const coverImages = (Array.isArray(doc.coverPages) ? doc.coverPages : [])
       .slice(0, 3)
@@ -148,6 +171,8 @@ function htmlText(value: string) {
 }
 
 type RecordValue = Record<string, unknown>;
+const list = (value: unknown): unknown[] =>
+  Array.isArray(value) ? value : value == null ? [] : [value];
 const object = (value: unknown): RecordValue =>
   value && typeof value === "object" && !Array.isArray(value)
     ? (value as RecordValue)
@@ -159,12 +184,40 @@ const number = (value: unknown): number | null =>
     ? value
     : null;
 
+function parseDuration(value: unknown): number | null {
+  if (typeof value !== "string") return null;
+  const match = value.match(
+    /^PT(?:(\d+(?:\.\d+)?)H)?(?:(\d+(?:\.\d+)?)M)?(?:(\d+(?:\.\d+)?)S)?$/,
+  );
+  if (!match || !match.slice(1).some(Boolean)) return null;
+  const seconds =
+    Number(match[1] || 0) * 3600 +
+    Number(match[2] || 0) * 60 +
+    Number(match[3] || 0);
+  return Number.isFinite(seconds) ? seconds : null;
+}
 export function parseLinkedInPage(
   html: string,
   canonicalUrl: string,
+  debug = false,
 ): Extraction {
   if (html.length > 3_000_000)
     throw new Error("LinkedIn page exceeds size limit.");
+  const metadata: Record<string, string> = {};
+  for (const match of html.matchAll(/<meta\b[^>]*>/gi)) {
+    const attrs = Object.fromEntries(
+      [...match[0].matchAll(/([\w:-]+)\s*=\s*(["'])([\s\S]*?)\2/g)].map(
+        (attribute) => [attribute[1].toLowerCase(), decodeHtml(attribute[3])],
+      ),
+    );
+    const key = attrs.property ?? attrs.name;
+    if (
+      /^(og:(title|description|image|type|site_name)|twitter:(title|description|image)|description|author|article:(published_time|modified_time))$/.test(
+        key ?? "",
+      )
+    )
+      metadata[key] = (attrs.content ?? "").slice(0, 5000);
+  }
   const scripts = [
     ...html.matchAll(
       /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
@@ -173,19 +226,41 @@ export function parseLinkedInPage(
   let data: RecordValue | null = null;
   for (const script of scripts.slice(0, 20)) {
     try {
-      const candidate = object(JSON.parse(script[1]));
-      if (
-        [
-          "SocialMediaPosting",
-          "Article",
-          "NewsArticle",
-          "VideoObject",
-        ].includes(String(candidate["@type"])) &&
-        (candidate["@id"] === canonicalUrl || candidate.url === canonicalUrl)
-      ) {
-        data = candidate;
-        break;
+      const parsed: unknown = JSON.parse(script[1]);
+      const candidates = list(parsed).flatMap((item) =>
+        list(object(item)["@graph"] ?? item),
+      );
+      for (const entry of candidates.slice(0, 100)) {
+        const candidate = object(entry);
+        if (
+          [
+            "SocialMediaPosting",
+            "Article",
+            "NewsArticle",
+            "BlogPosting",
+            "Person",
+            "Organization",
+            "JobPosting",
+            "Event",
+            "VideoObject",
+          ].some((type) => list(candidate["@type"]).includes(type)) &&
+          [candidate["@id"], candidate.url].some((value) => {
+            if (typeof value !== "string") return false;
+            try {
+              return (
+                sameLinkedInObject(canonicalUrl, value) ===
+                identifyLinkedInUrl(value).canonicalUrl
+              );
+            } catch {
+              return false;
+            }
+          })
+        ) {
+          data = candidate;
+          break;
+        }
       }
+      if (data) break;
     } catch {
       /* Ignore malformed provider data. */
     }
@@ -195,19 +270,11 @@ export function parseLinkedInPage(
     const canonical = html.match(
       /<link\b[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["']/i,
     )?.[1];
-    const metadata = (key: string) =>
-      decodeHtml(
-        html.match(
-          new RegExp(
-            `<meta\\b[^>]*(?:property|name)=["']${key}["'][^>]*content=["']([^"']*)["']`,
-            "i",
-          ),
-        )?.[1] ?? "",
-      ).slice(0, 5000);
-    const title = metadata("og:title");
-    const description = metadata("og:description") || metadata("description");
+    const title = metadata["og:title"] ?? metadata["twitter:title"] ?? "";
+    const description = metadata["og:description"] || metadata.description;
     if (
       !canonical ||
+      /sign in|log ?in|security verification|authwall/i.test(title) ||
       sameLinkedInObject(canonicalUrl, canonical) !== canonicalUrl ||
       (!title && !description)
     )
@@ -221,7 +288,15 @@ export function parseLinkedInPage(
     };
     partialPage = true;
   }
-  const author = object(data.author ?? data.creator);
+  const rawAuthor =
+    list(data.author ?? data.creator ?? metadata.author)[0] ??
+    (list(data["@type"]).some((type) =>
+      ["Person", "Organization"].includes(String(type)),
+    )
+      ? data
+      : null);
+  const author =
+    typeof rawAuthor === "string" ? { name: rawAuthor } : object(rawAuthor);
   const image = object(data.image);
   const rawImage = string(image.url ?? data.thumbnailUrl);
   const imageUrl = rawImage
@@ -233,78 +308,142 @@ export function parseLinkedInPage(
         }
       })()
     : null;
-  const comments = number(data.commentCount);
+  const actionCount = (statistics: unknown, action: string) => {
+    const entry = list(statistics)
+      .map(object)
+      .find(
+        (item) =>
+          String(object(item.interactionType)["@id"] ?? item.interactionType)
+            .split("/")
+            .at(-1) === action,
+      );
+    return number(entry?.userInteractionCount);
+  };
+  const comments =
+    number(data.commentCount) ??
+    actionCount(data.interactionStatistic, "CommentAction");
   const commentItems = (Array.isArray(data.comment) ? data.comment : [])
     .slice(0, 50)
     .map((entry) => ({
+      id:
+        string(object(entry)["@id"] ?? object(entry).identifier)?.slice(
+          0,
+          500,
+        ) ?? null,
       text: string(object(entry).text)?.slice(0, 5_000) ?? null,
-      author: string(object(object(entry).author).name)?.slice(0, 200) ?? null,
+      author:
+        string(
+          object(object(entry).author ?? object(entry).creator).name,
+        )?.slice(0, 200) ?? null,
+      publishedAt: string(object(entry).datePublished),
+      likes: actionCount(object(entry).interactionStatistic, "LikeAction"),
     }));
-  const stats = Array.isArray(data.interactionStatistic)
-    ? data.interactionStatistic.map(object)
-    : [];
-  const likes = stats.find((entry) =>
-    String(entry.interactionType).endsWith("LikeAction"),
+  const uniqueComments = commentItems.filter(
+    (entry, index, items) =>
+      items.findIndex(
+        (other) => JSON.stringify(other) === JSON.stringify(entry),
+      ) === index,
   );
   const warnings = [];
+  if (scripts.length > 20)
+    warnings.push("JSON-LD script inspection truncated at 20 scripts.");
   if (comments !== null && commentItems.length < comments)
     warnings.push(
       `Only ${commentItems.length} of ${comments} comments appears in public JSON-LD.`,
     );
   if (rawImage && !imageUrl)
     warnings.push("Provider image URL failed validation.");
-  const isVideo = data["@type"] === "VideoObject";
-  const rawVideo = string(data.contentUrl);
-  const videoUrl = rawVideo
-    ? (() => {
-        try {
-          return validateLinkedInVideoUrl(rawVideo).href;
-        } catch {
-          return null;
-        }
-      })()
-    : null;
-  if (rawVideo && !videoUrl)
-    warnings.push("Provider video URL failed validation.");
+  const isVideo = list(data["@type"]).includes("VideoObject");
   const captionText = string(data.transcript)?.slice(0, 1_000_000) ?? null;
   const assets: Array<Record<string, unknown>> = [];
-  if (imageUrl)
+  const seen = new Set<string>();
+  for (const entry of [
+    ...list(data.image),
+    ...list(
+      data.thumbnailUrl ?? metadata["og:image"] ?? metadata["twitter:image"],
+    ),
+  ].slice(0, 100)) {
+    const item = object(entry);
+    const raw = string(typeof entry === "string" ? entry : item.url);
+    if (!raw) continue;
+    try {
+      const url = validateLinkedInMediaUrl(raw).href;
+      if (seen.has(url)) continue;
+      seen.add(url);
+      assets.push({
+        id: `image-${assets.length}`,
+        kind:
+          isVideo ||
+          list(
+            data.thumbnailUrl ??
+              metadata["og:image"] ??
+              metadata["twitter:image"],
+          ).includes(entry)
+            ? "thumbnail"
+            : "image",
+        source: { id: url, owner: "root" },
+        url,
+        width: number(item.width),
+        height: number(item.height),
+        alt: string(item.caption ?? item.description),
+        mime: null,
+        actions: ["preview", "download"],
+      });
+    } catch {
+      warnings.push("Provider image URL failed validation.");
+    }
+  }
+  if (
+    list(data.image).length +
+      list(
+        data.thumbnailUrl ?? metadata["og:image"] ?? metadata["twitter:image"],
+      ).length >
+    100
+  )
+    warnings.push("Public image list truncated at 100 entries.");
+  const videos = [...(isVideo ? [data] : []), ...list(data.video).map(object)];
+  for (const [index, video] of videos.slice(0, 50).entries()) {
+    const raw = string(video.contentUrl);
+    if (!raw) continue;
+    let videoUrl: string;
+    try {
+      videoUrl = validateLinkedInVideoUrl(raw).href;
+    } catch {
+      warnings.push("Provider video URL failed validation.");
+      continue;
+    }
+    if (seen.has(videoUrl)) continue;
+    seen.add(videoUrl);
+    const text = string(video.transcript)?.slice(0, 1_000_000) ?? null;
+    const duration = parseDuration(video.duration);
     assets.push({
-      id: "image-0",
-      kind: isVideo ? "thumbnail" : "image",
-      source: { id: imageUrl, owner: "root" },
-      url: imageUrl,
-      width: null,
-      height: null,
-      alt: string(image.caption) ?? string(image.description),
-      mime: null,
-      actions: ["preview", "download"],
-    });
-  if (videoUrl)
-    assets.push({
-      id: "video-0",
+      id: `video-${index}`,
+      duration,
       kind: "video",
       source: { id: videoUrl, owner: "root" },
       url: null,
-      width: number(data.width),
-      height: number(data.height),
+      width: number(video.width),
+      height: number(video.height),
       alt: null,
       mime: "video/mp4",
       actions: ["download"],
-      ...(captionText
+      ...(text
         ? {
             captions: {
               state: "available",
               reason: null,
-              language: null,
+              language: string(video.inLanguage),
               label: "LinkedIn public transcript",
               autogenerated: null,
-              text: captionText,
+              text,
               segments: [],
             },
           }
         : {}),
     });
+  }
+  if (videos.length > 50)
+    warnings.push("Public video list truncated at 50 entries.");
   const article = canonicalUrl.includes("/pulse/");
   const articleBody = article
     ? html.match(
@@ -312,8 +451,49 @@ export function parseLinkedInPage(
       )?.[1]
     : null;
   const description =
-    string(data.articleBody ?? data.description) ??
-    (articleBody ? htmlText(articleBody) : null);
+    string(data.articleBody)?.slice(0, 1_000_000) ??
+    (articleBody ? htmlText(articleBody) : null) ??
+    string(
+      data.description ??
+        data.text ??
+        metadata["og:description"] ??
+        metadata.description,
+    )?.slice(0, 1_000_000) ??
+    null;
+  if (
+    String(data.articleBody ?? data.description ?? data.text ?? "").length >
+    1_000_000
+  )
+    warnings.push("Public body text truncated at one million characters.");
+  const objectType = canonicalUrl.includes("/pulse/")
+    ? "article"
+    : /\/(in)\//.test(canonicalUrl)
+      ? "profile"
+      : /\/(company|school|showcase)\//.test(canonicalUrl)
+        ? "organization"
+        : /\/jobs\//.test(canonicalUrl)
+          ? "job"
+          : /\/events\//.test(canonicalUrl)
+            ? "event"
+            : /\/newsletters\//.test(canonicalUrl)
+              ? "newsletter"
+              : /\/videos?\//.test(canonicalUrl)
+                ? "video"
+                : "post";
+  const links = [
+    ...new Set(
+      (description?.match(/https?:\/\/[^\s<>]+/g) ?? [])
+        .slice(0, 100)
+        .filter((value) => {
+          try {
+            const url = new URL(value);
+            return !url.username && !url.password;
+          } catch {
+            return false;
+          }
+        }),
+    ),
+  ];
   return extractionSchema.parse({
     schemaVersion: "1",
     id: randomUUID(),
@@ -321,10 +501,42 @@ export function parseLinkedInPage(
     submittedUrl: canonicalUrl,
     canonicalUrl,
     platform: "linkedin",
-    objectId: canonicalUrl.split("/").filter(Boolean).at(-1),
+    objectId:
+      canonicalUrl.match(
+        /(?:activity-|urn:li:(?:activity|ugcPost|share):)(\d+)/,
+      )?.[1] ?? canonicalUrl.split("/").filter(Boolean).at(-1),
+    objectType,
+    urn:
+      canonicalUrl.match(/urn:li:(?:activity|ugcPost|share):\d+/)?.[0] ??
+      (canonicalUrl.match(/activity-(\d+)/)?.[1]
+        ? `urn:li:activity:${canonicalUrl.match(/activity-(\d+)/)![1]}`
+        : null),
+    resolvedUrl: canonicalUrl,
+    modifiedAt: string(data.dateModified ?? metadata["article:modified_time"]),
+    keywords: list(data.keywords)
+      .flatMap((value) =>
+        typeof value === "string"
+          ? value
+              .split(",")
+              .map((word) => word.trim().slice(0, 500))
+              .filter(Boolean)
+          : [],
+      )
+      .slice(0, 100),
     kind: "post",
-    title: string(data.headline ?? data.name),
-    titleOrigin: string(data.headline ?? data.name)
+    title:
+      string(
+        data.headline ??
+          data.name ??
+          metadata["og:title"] ??
+          metadata["twitter:title"],
+      )?.slice(0, 5000) ?? null,
+    titleOrigin: string(
+      data.headline ??
+        data.name ??
+        metadata["og:title"] ??
+        metadata["twitter:title"],
+    )
       ? "provider"
       : "unavailable",
     description,
@@ -332,30 +544,43 @@ export function parseLinkedInPage(
       name: string(author.name),
       channelId: null,
       url: string(author.url),
+      followers: actionCount(author.interactionStatistic, "FollowAction"),
     },
-    publishedAt: string(data.datePublished),
+    publishedAt: string(
+      data.datePublished ??
+        data.uploadDate ??
+        metadata["article:published_time"],
+    ),
     publishedText: null,
-    duration:
-      typeof data.duration === "string" &&
-      /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.test(data.duration)
-        ? (() => {
-            const m = data.duration.match(
-              /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/,
-            )!;
-            return (
-              Number(m[1] || 0) * 3600 +
-              Number(m[2] || 0) * 60 +
-              Number(m[3] || 0)
-            );
-          })()
-        : null,
+    duration: parseDuration(data.duration),
     counts: {
       views: null,
-      likes: likes ? number(likes.userInteractionCount) : null,
+      likes: actionCount(data.interactionStatistic, "LikeAction"),
       comments,
       approximate: false,
     },
-    assets,
+    assets: assets.map((asset, position) => ({
+      ...asset,
+      position,
+      role: asset.kind === "thumbnail" ? "thumbnail" : "original",
+    })),
+    comments: {
+      state: uniqueComments.length ? "partial" : "unavailable",
+      reason:
+        "Only the public JSON-LD comment sample is available; full discussions are not collected.",
+      coverage: "sample",
+      reportedCount: comments,
+      capturedCount: uniqueComments.length,
+      limit: 50,
+      truncated:
+        comments === null ||
+        uniqueComments.length < comments ||
+        list(data.comment).length > 50,
+      items: uniqueComments.map((comment, index) => ({
+        ...comment,
+        id: comment.id ?? `comment-${index + 1}`,
+      })),
+    },
     transcript: {
       state: isVideo
         ? captionText
@@ -370,7 +595,7 @@ export function parseLinkedInPage(
       segments: [],
     },
     chapters: [],
-    relations: [],
+    relations: links.map((url) => ({ url, kind: "linked_page", title: null })),
     diagnostics: {
       extractorVersion: "linkedin-public-jsonld-1",
       sources: [
@@ -384,21 +609,45 @@ export function parseLinkedInPage(
           ]
         : [],
       fieldAvailability: {
-        comments: comments === null ? "unavailable" : "sampled_json_ld",
+        comments: uniqueComments.length ? "sampled_json_ld" : "unavailable",
       },
     },
     providerData: {
+      ...(debug
+        ? {
+            raw: boundedDebug({
+              metadata,
+              structured: scripts.slice(0, 20).flatMap((script) => {
+                try {
+                  return [JSON.parse(script[1])];
+                } catch {
+                  return [];
+                }
+              }),
+            }),
+          }
+        : {}),
+      contentType: string(data["@type"]) ?? list(data["@type"]),
+      modifiedAt: string(
+        data.dateModified ?? metadata["article:modified_time"],
+      ),
+      keywords: list(data.keywords)
+        .filter((value) => typeof value === "string")
+        .slice(0, 100)
+        .map((value) => String(value).slice(0, 500)),
+      followers: actionCount(author.interactionStatistic, "FollowAction"),
+      outboundLinks: links,
       comments: {
         reportedCount: comments,
-        capturedCount: commentItems.length,
-        items: commentItems,
+        capturedCount: uniqueComments.length,
+        items: uniqueComments,
       },
     },
   });
 }
 
 export async function extractLinkedIn(
-  input: { url: string },
+  input: { url: string; debug?: boolean },
   options: { signal?: AbortSignal } = {},
 ) {
   const { canonicalUrl } = identifyLinkedInUrl(input.url);
@@ -409,14 +658,64 @@ export async function extractLinkedIn(
   });
   if (response.mime !== "text/html")
     throw new Error("LinkedIn did not return HTML.");
-  const returnedUrl = sameLinkedInObject(canonicalUrl, response.url);
+  const returnedUrl =
+    new URL(canonicalUrl).hostname === "lnkd.in"
+      ? identifyLinkedInUrl(response.url).canonicalUrl
+      : sameLinkedInObject(canonicalUrl, response.url);
+  if (new URL(returnedUrl).hostname === "lnkd.in")
+    throw new Error("LinkedIn short link did not resolve to a public object.");
   const result = parseLinkedInPage(
     response.bytes.toString("utf8"),
     returnedUrl,
+    input.debug,
   );
   await enrichDocument(result, response.bytes.toString("utf8"), options.signal);
   result.submittedUrl = input.url;
   return result;
+}
+function redactedDebug(value: unknown, depth = 0): unknown {
+  if (depth > 5) return "[depth limit]";
+  if (typeof value === "string") {
+    if (/^https?:\/\//i.test(value)) {
+      try {
+        const url = new URL(value);
+        url.search = "";
+        url.hash = "";
+        url.username = "";
+        url.password = "";
+        return url.href.slice(0, 2000);
+      } catch {
+        return "[invalid URL]";
+      }
+    }
+    return value.slice(0, 2000);
+  }
+  if (Array.isArray(value))
+    return value.slice(0, 30).map((item) => redactedDebug(item, depth + 1));
+  if (value && typeof value === "object")
+    return Object.fromEntries(
+      Object.entries(value)
+        .filter(
+          ([key]) =>
+            !/token|cookie|authorization|password|secret|session|csrf/i.test(
+              key,
+            ),
+        )
+        .slice(0, 50)
+        .map(([key, item]) => [key, redactedDebug(item, depth + 1)]),
+    );
+  return value;
+}
+function boundedDebug(value: unknown) {
+  const redacted = redactedDebug(value);
+  const serialized = JSON.stringify(redacted);
+  return Buffer.byteLength(serialized) <= 256_000
+    ? redacted
+    : {
+        truncated: true,
+        reason: "Debug source exceeds 256 KB.",
+        preview: serialized.slice(0, 50_000),
+      };
 }
 
 async function documentJson(url: string, signal?: AbortSignal) {
@@ -432,7 +731,7 @@ async function documentJson(url: string, signal?: AbortSignal) {
 
 function ownedDocumentConfig(html: string, canonicalUrl: string) {
   const activityId = canonicalUrl.match(
-    /\/posts\/[^/]*activity-(\d{10,})/i,
+    /(?:\/posts\/[^/]*activity-|urn:li:activity:)(\d{10,})/i,
   )?.[1];
   const articles: boolean[] = [];
   let documentIframeFound = false;
@@ -482,6 +781,7 @@ async function enrichDocument(
     position: number;
     text: string | null;
     imageAssetId: string | null;
+    textState?: "available" | "empty" | "unavailable" | "failed";
   }> = [];
   const maximum = Math.min(config.totalPages, 100);
   try {
@@ -489,11 +789,27 @@ async function enrichDocument(
     const resolutions = Array.isArray(manifest.perResolutions)
       ? manifest.perResolutions.map(object)
       : [];
-    const selected =
-      resolutions.find((item) => item.width === 800) ??
-      resolutions.find((item) => item.width === 487);
+    const selected = resolutions
+      .filter((item) => {
+        try {
+          return (
+            number(item.width) !== null &&
+            Boolean(validateLinkedInDocumentUrl(String(item.imageManifestUrl)))
+          );
+        } catch {
+          return false;
+        }
+      })
+      .sort(
+        (a, b) =>
+          Math.abs(Number(a.width) - 810) - Math.abs(Number(b.width) - 810),
+      )[0];
     const imageManifestUrl = string(selected?.imageManifestUrl);
     const textManifestUrl = string(manifest.transcriptManifestUrl);
+    if (!textManifestUrl)
+      result.diagnostics.partialFailures.push(
+        "Document page text is not exposed by the public manifest.",
+      );
     const [imageResult, textResult] = await Promise.allSettled([
       imageManifestUrl
         ? documentJson(imageManifestUrl, signal)
@@ -519,6 +835,15 @@ async function enrichDocument(
       ? imageManifest.pages
       : [];
     const texts = Array.isArray(textManifest.pages) ? textManifest.pages : [];
+    if (result.providerData?.raw)
+      result.providerData.raw = boundedDebug({
+        root: result.providerData.raw,
+        document: config,
+        documentManifest: manifest,
+        imageManifest,
+        documentTranscript: textManifest,
+      });
+    let textBudget = 1_000_000;
     for (let index = 0; index < maximum; index++) {
       let imageUrl: string | null = null;
       const rawImage = string(images[index]);
@@ -536,6 +861,8 @@ async function enrichDocument(
         result.assets.push({
           id: assetId!,
           kind: "image",
+          position: index + 1,
+          role: "document_page",
           source: { id: imageUrl, owner: "root" },
           url: imageUrl,
           width: null,
@@ -544,9 +871,27 @@ async function enrichDocument(
           mime: null,
           actions: ["preview", "download"],
         });
-      const text = string(texts[index])?.slice(0, 100_000) ?? null;
+      const rawText = string(texts[index]);
+      const text = rawText?.slice(0, Math.min(textBudget, 100_000)) ?? null;
+      textBudget -= text?.length ?? 0;
+      if (rawText && rawText.length > (text?.length ?? 0))
+        result.diagnostics.partialFailures.push(
+          `Document page ${index + 1} text truncated by safety bounds.`,
+        );
       if (imageUrl || text)
-        pages.push({ position: index + 1, text, imageAssetId: assetId });
+        pages.push({
+          position: index + 1,
+          text,
+          imageAssetId: assetId,
+          textState:
+            textResult.status === "rejected"
+              ? "failed"
+              : typeof texts[index] !== "string"
+                ? "unavailable"
+                : texts[index].trim()
+                  ? "available"
+                  : "empty",
+        });
     }
   } catch (error) {
     if (signal?.aborted) throw error;
@@ -563,6 +908,8 @@ async function enrichDocument(
       result.assets.push({
         id: assetId,
         kind: "image",
+        position: index + 1,
+        role: "document_preview",
         source: { id: url, owner: "root" },
         url,
         width: null,
@@ -575,6 +922,11 @@ async function enrichDocument(
     }
   }
   result.document = {
+    state:
+      pages.length === config.totalPages &&
+      !result.diagnostics.partialFailures.length
+        ? "available"
+        : "partial",
     totalPages: config.totalPages,
     capturedPages: pages.length,
     truncated: pages.length < config.totalPages,
@@ -671,11 +1023,41 @@ async function acquireSelected(options: {
   try {
     options.signal?.throwIfAborted();
     options.onProgress?.(null);
-    const response = await fetchBounded(mediaUrl.href, {
-      validateUrl: validateLinkedInVideoUrl,
-      signal: options.signal,
-      maxBytes: maximum,
-    });
+    const fetchMedia = (value: string) =>
+      fetchBounded(value, {
+        validateUrl: validateLinkedInVideoUrl,
+        signal: options.signal,
+        maxBytes: maximum,
+      });
+    let response;
+    try {
+      response = await fetchMedia(mediaUrl.href);
+    } catch (error) {
+      if (
+        options.signal?.aborted ||
+        !/HTTP (403|404|410)\b/.test(
+          error instanceof Error ? error.message : "",
+        )
+      )
+        throw error;
+      const refreshed = await extractLinkedIn(
+        { url: options.url },
+        { signal: options.signal },
+      );
+      const candidates = refreshed.assets.filter(
+        (asset) =>
+          asset.kind === "video" &&
+          asset.source?.owner === "root" &&
+          new URL(asset.source.id).pathname === mediaUrl.pathname,
+      );
+      if (candidates.length !== 1 || !candidates[0].source)
+        throw new Error(
+          "LinkedIn selected source changed during refresh; extract the post again.",
+        );
+      response = await fetchMedia(
+        validateLinkedInVideoUrl(candidates[0].source.id).href,
+      );
+    }
     if (
       response.mime !== "video/mp4" ||
       response.bytes.length < 12 ||
@@ -775,6 +1157,10 @@ export async function acquireLinkedInAudio(options: {
       [
         "-v",
         "error",
+        "-f",
+        "mov",
+        "-enable_drefs",
+        "0",
         "-protocol_whitelist",
         "file",
         "-show_format",

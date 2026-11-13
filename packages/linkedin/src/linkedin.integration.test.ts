@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import {
   downloadLinkedInVideo,
+  acquireLinkedInAudio,
   extractLinkedIn,
   parseLinkedInPage,
 } from "./index";
@@ -29,6 +30,25 @@ const json = (url: string, data: unknown) => ({
 });
 
 describe("LinkedIn bounded extraction integration fixtures", () => {
+  it("resolves a shortlink only into an identified public object", async () => {
+    const html = `<script type="application/ld+json">${JSON.stringify({ "@type": "SocialMediaPosting", "@id": remapped, articleBody: "Resolved post" })}</script>`;
+    vi.mocked(fetchBounded).mockResolvedValue({
+      url: remapped,
+      mime: "text/html",
+      bytes: Buffer.from(html),
+    });
+    const result = await extractLinkedIn({ url: "https://lnkd.in/example" });
+    expect(result.canonicalUrl).toBe(remapped);
+    expect(result.submittedUrl).toBe("https://lnkd.in/example");
+    vi.mocked(fetchBounded).mockResolvedValue({
+      url: "https://evil.test/posts/example",
+      mime: "text/html",
+      bytes: Buffer.from(html),
+    });
+    await expect(
+      extractLinkedIn({ url: "https://lnkd.in/example" }),
+    ).rejects.toThrow();
+  });
   it("keeps verified cover images when the image manifest fails but page text survives", async () => {
     const config = JSON.stringify({
       doc: {
@@ -53,8 +73,18 @@ describe("LinkedIn bounded extraction integration fixtures", () => {
     });
     const result = await extractLinkedIn({ url: requested });
     expect(result.document?.pages).toEqual([
-      { position: 1, text: "First page", imageAssetId: "document-page-1" },
-      { position: 2, text: "Second page", imageAssetId: null },
+      {
+        position: 1,
+        text: "First page",
+        imageAssetId: "document-page-1",
+        textState: "available",
+      },
+      {
+        position: 2,
+        text: "Second page",
+        imageAssetId: null,
+        textState: "available",
+      },
     ]);
     expect(
       result.assets.find((asset) => asset.id === "document-page-1")?.url,
@@ -184,6 +214,50 @@ describe("LinkedIn bounded extraction integration fixtures", () => {
       expect(file.mime).toBe("video/mp4");
       expect(file.width).toBe(16);
       expect(await readFile(file.path)).toEqual(real);
+      const second = {
+        ...asset,
+        id: "second-video",
+        source: { id: source + "?selected=second", owner: "root" as const },
+      };
+      await downloadLinkedInVideo({ ...input, asset: second });
+      expect(vi.mocked(fetchBounded).mock.lastCall?.[0]).toBe(second.source.id);
+      const audio = await acquireLinkedInAudio({
+        ...input,
+        asset: second,
+        assetId: second.id,
+        signal: new AbortController().signal,
+        maxBytes: 1_000_000,
+        maxDuration: 5,
+      });
+      expect(audio.hasAudio).toBe(false);
+      expect(audio.path).toBeNull();
+      const renewed = source + "?renewed=1";
+      const page = (contentUrl: string) => ({
+        url: requested,
+        mime: "text/html",
+        bytes: Buffer.from(
+          `<script type="application/ld+json">${JSON.stringify({ "@type": "VideoObject", "@id": requested, contentUrl })}</script>`,
+        ),
+      });
+      vi.mocked(fetchBounded)
+        .mockReset()
+        .mockRejectedValueOnce(new Error("Provider returned HTTP 403."))
+        .mockResolvedValueOnce(page(renewed))
+        .mockResolvedValueOnce({
+          url: renewed,
+          mime: "video/mp4",
+          bytes: real,
+        });
+      await downloadLinkedInVideo(input);
+      expect(vi.mocked(fetchBounded).mock.lastCall?.[0]).toBe(renewed);
+      vi.mocked(fetchBounded)
+        .mockReset()
+        .mockRejectedValueOnce(new Error("Provider returned HTTP 403."))
+        .mockResolvedValueOnce(page(source + "/different"));
+      await expect(downloadLinkedInVideo(input)).rejects.toThrow(
+        /selected source changed/,
+      );
+      expect(fetchBounded).toHaveBeenCalledTimes(2);
     } finally {
       await rm(directory, { recursive: true, force: true });
     }

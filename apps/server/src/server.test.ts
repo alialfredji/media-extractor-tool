@@ -177,6 +177,26 @@ describe("shared HTTP and MCP service", () => {
     linked.platform = "linkedin";
     linked.canonicalUrl = remapped;
     linked.submittedUrl = requested;
+    linked.modifiedAt = "2026-11-13";
+    linked.comments = {
+      state: "partial",
+      reason: "Public sample",
+      coverage: "sample",
+      reportedCount: 20,
+      capturedCount: 2,
+      limit: 50,
+      truncated: true,
+      items: [1, 2].map((n) => ({
+        id: `comment-${n}`,
+        text: `Comment ${n}`,
+        author: "Writer",
+        publishedAt: null,
+        likes: n,
+      })),
+    };
+    linked.relations = [
+      { kind: "linked_page", url: "https://example.com/", title: null },
+    ];
     linked.document = {
       totalPages: 1,
       capturedPages: 1,
@@ -217,7 +237,26 @@ describe("shared HTTP and MCP service", () => {
       expect(result.document?.pages[0].imageAssetId).toBe(result.assets[1].id);
       expect(result.assets[1].id).not.toBe(linked.assets[1].id);
       expect(result.document?.pages[0].text).toBe("Page text");
+      expect(result.comments).toEqual(linked.comments);
+      expect(result.modifiedAt).toBe(linked.modifiedAt);
     }
+    for (const section of ["comments", "documents", "relations"]) {
+      const response = await request(
+        `/api/extractions/${http.id}?section=${section}&start=1&limit=1`,
+      );
+      const expected = await response.json();
+      const tool = await client.callTool({
+        name: "get_extraction",
+        arguments: { id: http.id, section, start: 1, limit: 1 },
+      });
+      expect(tool.structuredContent).toEqual(expected);
+      expect(expected.items.length).toBeLessThanOrEqual(1);
+      if (section === "comments")
+        expect(expected.items[0].text).toBe("Comment 2");
+    }
+    expect(
+      (await request(`/api/extractions/${http.id}?section=unsupported`)).status,
+    ).toBe(400);
   });
   it.each([1, 128 * 1024 ** 2])(
     "allows sequential preview downloads with %i retained bytes",
