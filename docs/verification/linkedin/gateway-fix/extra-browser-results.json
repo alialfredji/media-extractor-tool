@@ -1,0 +1,18 @@
+{
+  "date": "2026-11-13T14:04:31.558Z",
+  "comments": true,
+  "phone": {
+    "width": 375,
+    "overflow": false
+  },
+  "document": {
+    "images": 10,
+    "lastLoaded": true
+  },
+  "video": {
+    "time": 1.000489,
+    "duration": 161.540998,
+    "width": 1280,
+    "error": null
+  }
+}
