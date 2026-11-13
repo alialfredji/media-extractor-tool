@@ -1,0 +1,254 @@
+[
+  {
+    "url": "https://www.instagram.com/reel/DepcKnMpI7O/",
+    "http": 200,
+    "platform": "instagram",
+    "transcripts": [
+      {
+        "state": "complete",
+        "phase": "done",
+        "provider": "groq",
+        "method": "speech",
+        "reason": null,
+        "errorCode": null,
+        "characters": 1419,
+        "segments": 23,
+        "chunks": 1,
+        "completedChunks": 1,
+        "latencyMs": 6170,
+        "testDeadline": false
+      }
+    ],
+    "ms": 7932
+  },
+  {
+    "url": "https://www.instagram.com/reel/Dd6myu3O6WG/",
+    "http": 200,
+    "platform": "instagram",
+    "transcripts": [
+      {
+        "state": "complete",
+        "phase": "done",
+        "provider": "groq",
+        "method": "speech",
+        "reason": null,
+        "errorCode": null,
+        "characters": 1509,
+        "segments": 24,
+        "chunks": 1,
+        "completedChunks": 1,
+        "latencyMs": 6112,
+        "testDeadline": false
+      }
+    ],
+    "ms": 8049
+  },
+  {
+    "url": "https://lnkd.in/p/ezsmh5Wg",
+    "http": 424,
+    "error": {
+      "code": "provider_failed",
+      "message": "The provider could not complete this request. Try again or check whether the source is public."
+    },
+    "ms": 1077
+  },
+  {
+    "url": "https://lnkd.in/p/grnYjjWg",
+    "http": 424,
+    "error": {
+      "code": "provider_failed",
+      "message": "The provider could not complete this request. Try again or check whether the source is public."
+    },
+    "ms": 1261
+  },
+  {
+    "url": "https://www.linkedin.com/videos/genfurukawa_heres-my-3-minute-method-to-turn-any-video-activity-7255593044358377472-_NSy",
+    "http": 200,
+    "platform": "linkedin",
+    "transcripts": [
+      {
+        "state": "complete",
+        "phase": "done",
+        "provider": null,
+        "method": "captions",
+        "reason": null,
+        "errorCode": null,
+        "characters": 2321,
+        "segments": 0,
+        "chunks": 0,
+        "completedChunks": 0,
+        "latencyMs": -9,
+        "testDeadline": false
+      }
+    ],
+    "ms": 683
+  },
+  {
+    "url": "https://substack.com/@mdebaugh/note/c-334702421",
+    "http": 200,
+    "platform": "substack",
+    "transcripts": [
+      {
+        "state": "failed",
+        "phase": "done",
+        "provider": null,
+        "method": null,
+        "reason": "Audio could not be acquired or prepared. Metadata remains available.",
+        "errorCode": "audio_acquisition_failed",
+        "characters": 0,
+        "segments": 0,
+        "chunks": 0,
+        "completedChunks": 0,
+        "latencyMs": null,
+        "testDeadline": false
+      }
+    ],
+    "ms": 1365
+  },
+  {
+    "url": "https://substack.com/@bryandelimata/note/c-313637692",
+    "http": 200,
+    "platform": "substack",
+    "transcripts": [
+      {
+        "state": "failed",
+        "phase": "done",
+        "provider": null,
+        "method": null,
+        "reason": "Audio could not be acquired or prepared. Metadata remains available.",
+        "errorCode": "audio_acquisition_failed",
+        "characters": 0,
+        "segments": 0,
+        "chunks": 0,
+        "completedChunks": 0,
+        "latencyMs": null,
+        "testDeadline": false
+      }
+    ],
+    "ms": 1360
+  },
+  {
+    "url": "https://x.com/SkyFootball/status/2097798508476555343",
+    "http": 200,
+    "platform": "x",
+    "transcripts": [
+      {
+        "state": "complete",
+        "phase": "done",
+        "provider": "groq",
+        "method": "speech",
+        "reason": null,
+        "errorCode": null,
+        "characters": 872,
+        "segments": 17,
+        "chunks": 1,
+        "completedChunks": 1,
+        "latencyMs": 2273,
+        "testDeadline": false
+      }
+    ],
+    "ms": 3676
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+    "http": 200,
+    "platform": "youtube",
+    "transcripts": [
+      {
+        "state": "complete",
+        "phase": "done",
+        "provider": null,
+        "method": "captions",
+        "reason": null,
+        "errorCode": null,
+        "characters": 217,
+        "segments": 6,
+        "chunks": 0,
+        "completedChunks": 0,
+        "latencyMs": -956,
+        "testDeadline": false
+      }
+    ],
+    "ms": 965
+  },
+  {
+    "url": "https://www.threads.com/@zuck/post/Ddt7cL5EfUG",
+    "http": 200,
+    "platform": "threads",
+    "transcripts": [
+      {
+        "state": "no_speech",
+        "phase": "done",
+        "provider": null,
+        "method": null,
+        "reason": "No speech was detected in the audio.",
+        "errorCode": null,
+        "characters": 0,
+        "segments": 0,
+        "chunks": 0,
+        "completedChunks": 0,
+        "latencyMs": 1099,
+        "testDeadline": false
+      },
+      {
+        "state": "complete",
+        "phase": "done",
+        "provider": "groq",
+        "method": "speech",
+        "reason": null,
+        "errorCode": null,
+        "characters": 251,
+        "segments": 10,
+        "chunks": 1,
+        "completedChunks": 1,
+        "latencyMs": 4309,
+        "testDeadline": false
+      }
+    ],
+    "ms": 6290
+  },
+  {
+    "url": "https://www.tiktok.com/@butterflymoments.se/video/7672082875675675926",
+    "http": 200,
+    "platform": "tiktok",
+    "transcripts": [
+      {
+        "state": "no_speech",
+        "phase": "done",
+        "provider": null,
+        "method": null,
+        "reason": "No speech was detected in the audio.",
+        "errorCode": null,
+        "characters": 0,
+        "segments": 0,
+        "chunks": 0,
+        "completedChunks": 0,
+        "latencyMs": 5374,
+        "testDeadline": false
+      }
+    ],
+    "ms": 8512
+  },
+  {
+    "url": "https://x.com/iiiichigo_chan/status/2097752959526330501",
+    "http": 200,
+    "platform": "x",
+    "transcripts": [
+      {
+        "state": "cancelled",
+        "phase": "done",
+        "provider": null,
+        "method": null,
+        "reason": "Speech transcription was cancelled.",
+        "errorCode": "cancelled",
+        "characters": 0,
+        "segments": 0,
+        "chunks": 0,
+        "completedChunks": 0,
+        "latencyMs": null,
+        "testDeadline": true
+      }
+    ],
+    "ms": 91150
+  }
+]
