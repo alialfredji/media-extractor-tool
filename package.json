@@ -22,11 +22,12 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:browser": "playwright test",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run test:preview-notify && npm run test:egress && npm run build && npm run test:browser && npm run secrets",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run test:preview-notify && npm run test:egress && npm run test:native && npm run build && npm run test:browser && npm run secrets",
     "secrets": "node scripts/secrets.mjs",
     "preview": "tsx scripts/preview/cli.ts",
     "test:preview-notify": "python3 -m unittest discover -s scripts/preview -p 'test_*.py'",
-    "test:egress": "python3 -m unittest discover -s deploy -p 'test_egress.py'"
+    "test:egress": "python3 -m unittest discover -s deploy -p 'test_egress.py'",
+    "test:native": "node --test deploy/native/*.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "5.3.0",

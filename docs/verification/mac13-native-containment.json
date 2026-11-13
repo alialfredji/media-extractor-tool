@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "testedAt": "2026-11-13T16:45:06.110Z",
+  "platform": "darwin",
+  "architecture": "x64",
+  "productionReady": false,
+  "scope": "Synthetic file and loopback fixtures; parent and exec child. Not a deployment attestation.",
+  "results": [
+    {
+      "mode": "unconfined",
+      "observations": [
+        {
+          "process": "parent",
+          "operation": "file",
+          "outcome": "allowed",
+          "errno": 0
+        },
+        {
+          "process": "parent",
+          "operation": "ipv4",
+          "outcome": "allowed",
+          "errno": 0
+        },
+        {
+          "process": "parent",
+          "operation": "ipv6",
+          "outcome": "allowed",
+          "errno": 0
+        },
+        {
+          "process": "child",
+          "operation": "file",
+          "outcome": "allowed",
+          "errno": 0
+        },
+        {
+          "process": "child",
+          "operation": "ipv4",
+          "outcome": "allowed",
+          "errno": 0
+        },
+        {
+          "process": "child",
+          "operation": "ipv6",
+          "outcome": "allowed",
+          "errno": 0
+        }
+      ]
+    },
+    {
+      "mode": "sandbox-server",
+      "observations": [
+        {
+          "process": "parent",
+          "operation": "file",
+          "outcome": "denied",
+          "errno": 1
+        },
+        {
+          "process": "parent",
+          "operation": "ipv4",
+          "outcome": "denied",
+          "errno": 1
+        },
+        {
+          "process": "parent",
+          "operation": "ipv6",
+          "outcome": "denied",
+          "errno": 1
+        },
+        {
+          "process": "child",
+          "operation": "file",
+          "outcome": "denied",
+          "errno": 1
+        },
+        {
+          "process": "child",
+          "operation": "ipv4",
+          "outcome": "denied",
+          "errno": 1
+        },
+        {
+          "process": "child",
+          "operation": "ipv6",
+          "outcome": "denied",
+          "errno": 1
+        }
+      ]
+    },
+    {
+      "mode": "sandbox-client-server",
+      "observations": [
+        {
+          "process": "parent",
+          "operation": "file",
+          "outcome": "denied",
+          "errno": 1
+        },
+        {
+          "process": "parent",
+          "operation": "ipv4",
+          "outcome": "allowed",
+          "errno": 0
+        },
+        {
+          "process": "parent",
+          "operation": "ipv6",
+          "outcome": "allowed",
+          "errno": 0
+        },
+        {
+          "process": "child",
+          "operation": "file",
+          "outcome": "denied",
+          "errno": 1
+        },
+        {
+          "process": "child",
+          "operation": "ipv4",
+          "outcome": "allowed",
+          "errno": 0
+        },
+        {
+          "process": "child",
+          "operation": "ipv6",
+          "outcome": "allowed",
+          "errno": 0
+        }
+      ]
+    }
+  ]
+}
