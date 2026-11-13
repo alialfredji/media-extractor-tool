@@ -11,6 +11,8 @@ import { resolve, sep } from "node:path";
 import { z } from "zod";
 import {
   assetInputSchema,
+  commentsInputSchema,
+  commentCollectionSchema,
   downloadInputSchema,
   extractInputSchema,
   extractionSchema,
@@ -336,7 +338,7 @@ export class ExtractionService {
       throw new ServiceError(
         400,
         "unsupported_url",
-        "Enter a supported public HTTPS media URL. Supported: YouTube, Instagram, LinkedIn, Threads, X and TikTok posts (TikTok integration incomplete).",
+        "Enter a supported public HTTPS media URL. Supported: YouTube, Instagram, LinkedIn, Threads, X, Substack and TikTok posts (TikTok integration incomplete).",
       );
     }
     if (this.extractionControllers.size >= 4)
@@ -359,7 +361,9 @@ export class ExtractionService {
         await adapter.extract(
           {
             ...parsed,
-            url: adapter.id === "x" ? parsed.url : identity.canonicalUrl,
+            url: ["x", "substack"].includes(adapter.id)
+              ? parsed.url
+              : identity.canonicalUrl,
           },
           { signal: controller.signal },
         ),
@@ -401,6 +405,22 @@ export class ExtractionService {
             }
           : undefined,
       };
+      if (value.platform === "substack")
+        for (const format of ["text", "json"] as const)
+          value.assets.push({
+            id: randomUUID(),
+            kind: "document",
+            source: { id: "export-" + format, owner: "root" },
+            url: null,
+            width: null,
+            height: null,
+            alt:
+              format === "text"
+                ? "Available body text export"
+                : "Extraction JSON export",
+            mime: format === "text" ? "text/plain" : "application/json",
+            actions: ["download"],
+          });
       if (extracted.document)
         value.document = {
           ...extracted.document,
@@ -411,6 +431,7 @@ export class ExtractionService {
               : null,
           })),
         };
+
       await this.cleanup();
       while (this.results.size >= (this.options.maxResults ?? 100))
         await this.removeResult(this.results.keys().next().value!);
@@ -430,7 +451,7 @@ export class ExtractionService {
           );
         }
       }
-      return this.extractionView(value);
+      return this.extractionView(value, parsed.detail);
     } catch (error) {
       if (controller.signal.aborted)
         throw new ServiceError(
@@ -445,8 +466,47 @@ export class ExtractionService {
       this.extractionControllers.delete(controller);
     }
   }
+  private commentCache = new Map<
+    string,
+    Awaited<ReturnType<NonNullable<PlatformAdapter["comments"]>>>
+  >();
+  async comments(input: unknown) {
+    const { id, start, limit } = commentsInputSchema.parse(input);
+    this.get({ id });
+    const extraction = this.results.get(id)!.value;
+    const adapter = this.adapterFor(extraction.platform);
+    if (!adapter.comments)
+      throw new ServiceError(
+        400,
+        "unsupported_comments",
+        "Comments are unavailable for this platform.",
+      );
+    let result = this.commentCache.get(id);
+    if (!result) {
+      if (this.mediaControllers.size >= 4)
+        throw new ServiceError(429, "busy", "Too many media requests.");
+      const controller = new AbortController();
+      this.mediaControllers.add(controller);
+      try {
+        result = commentCollectionSchema.parse(
+          await adapter.comments(
+            extraction,
+            AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]),
+          ),
+        );
+        if (this.results.has(id)) this.commentCache.set(id, result);
+      } finally {
+        this.mediaControllers.delete(controller);
+      }
+    }
+    return {
+      ...result,
+      items: result.items.slice(start, start + limit),
+      nextStart: start + limit < result.items.length ? start + limit : null,
+    };
+  }
   get(input: GetInput) {
-    const { id, section, start, limit } = getInputSchema.parse(input);
+    const { id, section, start, limit, detail } = getInputSchema.parse(input);
     const stored = this.results.get(id);
     if (!stored || this.now() - stored.touched > this.retentionMs)
       throw new ServiceError(
@@ -454,9 +514,31 @@ export class ExtractionService {
         "not_found",
         "This extraction expired or does not exist. Extract the source again.",
       );
-    const result = this.extractionView(stored.value);
+    const result = this.extractionView(
+      stored.value,
+      ["body", "links", "assets", "segments"].includes(section)
+        ? "full"
+        : detail,
+    );
+    if (section === "media_transcripts")
+      return {
+        id,
+        start,
+        limit,
+        total: stored.value.mediaTranscripts?.length ?? 0,
+        items: (stored.value.mediaTranscripts ?? [])
+          .slice(start, start + limit)
+          .map((job) => ({
+            ...this.transcriptionView(job, { limit: 1 }),
+            text: null,
+            segments: [],
+          })),
+      };
     if (section === "all") return structuredClone(result);
-    if (section === "assets" || section === "media")
+    if (
+      section === "media" ||
+      (section === "assets" && result.platform !== "substack")
+    )
       return {
         id,
         start,
@@ -507,6 +589,38 @@ export class ExtractionService {
         title: result.title,
         description: result.description,
         transcript: result.transcript.text,
+      };
+    if (section === "body")
+      return {
+        id,
+        start,
+        limit,
+        total: result.body?.length ?? 0,
+        text: (result.body ?? result.description ?? "").slice(
+          start,
+          start + limit,
+        ),
+      };
+    if (section === "links" || section === "assets")
+      return {
+        id,
+        start,
+        limit,
+        total: result[section]?.length ?? 0,
+        items: (result[section] ?? [])
+          .slice(start, start + limit)
+          .map((item) =>
+            result.platform === "substack" && detail !== "full"
+              ? section === "assets"
+                ? this.assetSummary(item as Asset)
+                : {
+                    ...item,
+                    description: (
+                      item as { description?: string | null }
+                    ).description?.slice(0, 1000),
+                  }
+              : item,
+          ),
       };
     if (section === "transcript")
       return { id, ...structuredClone(result.transcript) };
@@ -560,12 +674,67 @@ export class ExtractionService {
     }
     return { id, providerData: structuredClone(result.providerData ?? null) };
   }
-  private extractionView(value: Extraction): Extraction {
+  private captionSummary(
+    value: Extraction["transcript"],
+  ): Extraction["transcript"] {
     const result = structuredClone(value);
-    if (result.platform === "tiktok")
+    result.totalSegments = result.segments.length;
+    result.textLength = result.text?.length ?? 0;
+    result.text = result.text?.slice(0, 2000) ?? null;
+    result.segments = result.segments
+      .slice(0, 10)
+      .map((segment) => ({ ...segment, text: segment.text.slice(0, 500) }));
+    result.inlineTruncated =
+      result.totalSegments > 10 ||
+      result.textLength > 2000 ||
+      value.segments.some((segment) => segment.text.length > 500);
+    return result;
+  }
+  private assetSummary(value: Asset): Asset {
+    const asset = structuredClone(value);
+    asset.url = null;
+    asset.alt = asset.alt?.slice(0, 200) ?? null;
+    if (asset.captions) asset.captions = this.captionSummary(asset.captions);
+    return asset;
+  }
+  private transcriptionView(
+    value: Transcription,
+    options: {
+      detail?: "summary" | "full";
+      start?: number;
+      limit?: number;
+    } = {},
+  ): Transcription {
+    if (
+      this.results.get(value.extractionId)?.value.platform !== "substack" ||
+      options.detail === "full"
+    )
+      return value;
+    const result = structuredClone(value),
+      start = options.start ?? 0,
+      limit = options.limit ?? 50;
+    result.totalSegments = result.segments.length;
+    result.textLength = result.text?.length ?? 0;
+    result.text = result.text?.slice(0, 4000) ?? null;
+    result.segments = result.segments
+      .slice(start, start + limit)
+      .map((segment) => ({ ...segment, text: segment.text.slice(0, 500) }));
+    result.inlineTruncated =
+      start > 0 ||
+      result.totalSegments > limit ||
+      result.textLength > 4000 ||
+      value.segments.some((segment) => segment.text.length > 500);
+    return result;
+  }
+  private extractionView(
+    value: Extraction,
+    detail: "summary" | "full" = "summary",
+  ): Extraction {
+    const result = structuredClone(value);
+    if (["substack", "tiktok"].includes(result.platform))
       for (const asset of result.assets) asset.url = null;
-    const videos = result.assets.filter(
-      (a) => a.kind === "video" || a.kind === "audio",
+    const videos = result.assets.filter((a) =>
+      ["video", "audio"].includes(a.kind),
     );
     const video = videos.length === 1 ? videos[0] : undefined;
     if (
@@ -591,8 +760,67 @@ export class ExtractionService {
           label: `${speech.provider} · ${speech.model}`,
         };
     }
+    if (result.platform === "substack" && detail !== "full") {
+      const metadataTruncated =
+        (result.title?.length ?? 0) > 1000 ||
+        (result.subtitle?.length ?? 0) > 1000 ||
+        (result.description?.length ?? 0) > 2000 ||
+        (result.author.name?.length ?? 0) > 500 ||
+        (result.publication?.length ?? 0) > 200 ||
+        (result.siteName?.length ?? 0) > 200 ||
+        result.assets.some(
+          (asset) =>
+            (asset.alt?.length ?? 0) > 200 ||
+            (asset.captions?.text?.length ?? 0) > 2000 ||
+            (asset.captions?.segments.length ?? 0) > 10,
+        ) ||
+        Boolean(
+          result.links?.some(
+            (link) =>
+              (link.title?.length ?? 0) > 200 ||
+              (link.description?.length ?? 0) > 500,
+          ),
+        );
+      result.bodyLength = result.body?.length ?? 0;
+      result.assetCount = result.assets.length;
+      result.linkCount = result.links?.length ?? 0;
+      result.body = result.body?.slice(0, 4000);
+      result.description = result.description?.slice(0, 2000) ?? null;
+      result.title = result.title?.slice(0, 1000) ?? null;
+      result.subtitle = result.subtitle?.slice(0, 1000);
+      result.publication = result.publication?.slice(0, 200);
+      result.siteName = result.siteName?.slice(0, 200);
+      result.author.name = result.author.name?.slice(0, 500) ?? null;
+      const visible = result.assets
+        .filter((a) => a.kind !== "document")
+        .slice(0, 10)
+        .concat(result.assets.filter((a) => a.kind === "document"));
+      result.assets = visible.map((asset) => this.assetSummary(asset));
+      const ids = new Set(result.assets.map((a) => a.id));
+      result.mediaTranscripts = result.mediaTranscripts
+        ?.filter((t) => ids.has(t.assetId))
+        .map((t) => this.transcriptionView(t, { limit: 10 }));
+      result.links = result.links?.slice(0, 5).map((link) => ({
+        ...link,
+        title: link.title?.slice(0, 200) ?? null,
+        description: link.description?.slice(0, 500),
+      }));
+      result.transcript = this.captionSummary(result.transcript);
+      result.inlineTruncated =
+        metadataTruncated ||
+        Boolean(result.transcript.inlineTruncated) ||
+        result.assets.some((asset) => asset.captions?.inlineTruncated) ||
+        result.bodyLength > 4000 ||
+        result.assetCount > visible.length ||
+        result.linkCount > 5 ||
+        Boolean(result.mediaTranscripts?.some((t) => t.inlineTruncated));
+      if (result.inlineTruncated)
+        result.diagnostics.fieldAvailability.inline =
+          "Bounded preview; read body/assets/links sections, per-asset transcripts, or prepare text/JSON export assets for retained content.";
+    }
     if (result.platform === "instagram")
       for (const asset of result.assets) asset.url = null;
+
     return result;
   }
   speechSettings(input?: unknown) {
@@ -623,28 +851,63 @@ export class ExtractionService {
         "Select a source media asset from this extraction.",
       );
     const extraction = this.results.get(extractionId)!.value;
-    return this.speech.start(
+    const value = this.speech.start(
       extraction,
       assetId,
       this.adapterFor(extraction.platform),
       fresh,
       language,
     );
+    return this.transcriptionView(value);
   }
-  getTranscription(id: string): Transcription {
+  getTranscription(
+    id: string,
+    options: {
+      detail?: "summary" | "full";
+      start?: number;
+      limit?: number;
+    } = {},
+  ): Transcription {
     const value = this.speech.get(id);
     this.get({ id: value.extractionId });
-    return value;
+    const parsed = z
+      .object({
+        detail: z.enum(["summary", "full"]).default("summary"),
+        start: z.number().int().nonnegative().default(0),
+        limit: z.number().int().min(1).max(1000).default(50),
+      })
+      .parse(options);
+    return this.transcriptionView(value, parsed);
   }
   cancelTranscription(id: string) {
     this.getTranscription(id);
-    return this.speech.cancel(id);
+    return this.transcriptionView(this.speech.cancel(id));
   }
   exportTranscription(id: string, format: unknown) {
     return exportTranscript(
-      this.getTranscription(id),
+      this.getTranscription(id, { detail: "full" }),
       z.enum(["text", "srt", "vtt"]).parse(format),
     );
+  }
+  transcriptionResource(id: string, format: unknown) {
+    const job = this.getTranscription(id, { detail: "full" });
+    const root = this.results.get(job.extractionId)!;
+    if (root.value.platform !== "substack") return undefined;
+    const file = this.exportTranscription(id, format);
+    return {
+      id,
+      extractionId: job.extractionId,
+      assetId: job.assetId,
+      format: file.format,
+      mime: file.mime,
+      size: Buffer.byteLength(file.text),
+      filename:
+        "transcript-" +
+        id +
+        "." +
+        (file.format === "text" ? "txt" : file.format),
+      expiresAt: new Date(root.touched + this.retentionMs).toISOString(),
+    };
   }
   private asset(id: string): StoredAsset {
     const stored = this.assets.get(id);
@@ -656,6 +919,12 @@ export class ExtractionService {
       );
     this.get({ id: stored.extractionId });
     return stored;
+  }
+  assetExpiry(id: string) {
+    const asset = this.asset(id);
+    return new Date(
+      this.results.get(asset.extractionId)!.touched + this.retentionMs,
+    ).toISOString();
   }
   async readAsset(input: z.input<typeof assetInputSchema>): Promise<AssetData> {
     const { id } = assetInputSchema.parse(input);
@@ -671,7 +940,7 @@ export class ExtractionService {
       throw new ServiceError(
         409,
         "download_required",
-        "Prepare the video download before reading it.",
+        "Prepare the media or export download before reading it.",
       );
     if (this.mediaControllers.size >= 4)
       throw new ServiceError(
@@ -812,6 +1081,7 @@ export class ExtractionService {
     )
       ? budget * 2
       : budget;
+
     let reserved = false;
     let retained = false;
     const timeout = setTimeout(
@@ -877,6 +1147,38 @@ export class ExtractionService {
                   : null;
           },
         });
+      } else if (stored.asset.kind === "document") {
+        const result = this.extractionView(
+          this.results.get(stored.extractionId)!.value,
+          "full",
+        );
+        const json = stored.asset.source?.id === "export-json";
+        if (!json && stored.asset.source?.id !== "export-text")
+          throw new ServiceError(400, "invalid_asset", "Unknown export asset.");
+        const bytes = Buffer.from(
+          json
+            ? JSON.stringify(result, null, 2)
+            : (result.body ?? result.description ?? ""),
+        );
+        if (bytes.length > budget)
+          throw new ServiceError(
+            413,
+            "file_too_large",
+            "The export exceeds the configured file limit.",
+          );
+        const path = resolve(
+          job.directory,
+          json ? "extraction.json" : "body.txt",
+        );
+        await writeFile(path, bytes, { flag: "wx", mode: 0o600 });
+        file = {
+          path,
+          mime: json ? "application/json" : "text/plain",
+          size: bytes.length,
+          width: null,
+          height: null,
+          codecs: null,
+        };
       } else {
         if (!stored.asset.url)
           throw new ServiceError(
@@ -976,6 +1278,7 @@ export class ExtractionService {
     for (const [assetId, asset] of this.assets)
       if (asset.extractionId === id) this.assets.delete(assetId);
     this.results.delete(id);
+    this.commentCache.delete(id);
   }
   async cleanup() {
     await this.ready;

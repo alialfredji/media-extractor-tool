@@ -6,7 +6,13 @@ import {
   acquireAudio as instagramAudio,
   checkDependencies as instagramCheck,
 } from "@extractor/instagram";
-import type { Asset, Extraction } from "@extractor/contracts";
+import * as substack from "@extractor/substack";
+import type {
+  Asset,
+  Extraction,
+  CommentCollection,
+} from "@extractor/contracts";
+
 import {
   identifyXUrl,
   extractX,
@@ -62,6 +68,10 @@ export interface PlatformAdapter {
     input: Parameters<typeof downloadVideo>[0] & { asset: Asset },
   ) => ReturnType<typeof downloadVideo>;
   check: typeof checkDependencies;
+  comments?: (
+    extraction: Extraction,
+    signal?: AbortSignal,
+  ) => Promise<CommentCollection>;
   audio?: (
     input: Parameters<typeof acquireAudio>[0] & { asset: Asset },
   ) => ReturnType<typeof acquireAudio>;
@@ -74,6 +84,16 @@ export const youtubeAdapter: PlatformAdapter = {
   video: downloadVideo,
   check: checkDependencies,
   audio: acquireAudio,
+};
+export const substackAdapter: PlatformAdapter = {
+  id: "substack",
+  identify: substack.identifySubstackUrl,
+  extract: substack.extractSubstack,
+  image: substack.image,
+  video: substack.download,
+  check: substack.checkDependencies,
+  comments: substack.comments,
+  audio: substack.audio,
 };
 export const threadsAdapter: PlatformAdapter = {
   id: "threads",
@@ -128,6 +148,8 @@ export const platformAdapters: readonly PlatformAdapter[] = [
   instagramAdapter,
   xAdapter,
   tiktokAdapter,
+  // Custom Substack domains are candidates; explicit platform hosts take precedence.
+  substackAdapter,
 ];
 export function resolvePlatform(url: string, adapters = platformAdapters) {
   for (const adapter of adapters) {

@@ -119,3 +119,5 @@ No continuous availability guarantee or stable DNS is implied.
 The dedicated legacy controller runtime was retired after maintainer acceptance
 on 12 November 2026. See [verification and recovery](verification/simple-worktree-previews.md).
 Container/egress assets remain under `deploy/` for remote-runtime coverage.
+
+The local preview runtime uses its validated `PREVIEW_PUBLIC_HOST` to issue MCP media and transcript resource links through the HTTPS gateway. It keeps the app bound to loopback and ignores forwarded headers. Resource retrieval needs the same preview authentication; links never include the grant.

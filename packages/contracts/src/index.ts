@@ -47,6 +47,9 @@ export const transcriptionSchema = z.object({
   language: z.string().nullable(),
   text: z.string().nullable(),
   segments: z.array(segmentSchema),
+  inlineTruncated: z.boolean().optional(),
+  totalSegments: z.number().int().nonnegative().optional(),
+  textLength: z.number().int().nonnegative().optional(),
   completedChunks: z.number().int().nonnegative(),
   totalChunks: z.number().int().nonnegative(),
   reason: z.string().nullable(),
@@ -68,6 +71,9 @@ export const speechSettingsSchema = z
   .object({ concurrency: z.number().int().min(1).max(20) })
   .strict();
 const transcriptSchema = z.object({
+  inlineTruncated: z.boolean().optional(),
+  totalSegments: z.number().int().nonnegative().optional(),
+  textLength: z.number().int().nonnegative().optional(),
   state: z.enum(["available", "unavailable", "failed", "not_applicable"]),
   reason: z.string().nullable(),
   language: z.string().nullable(),
@@ -82,10 +88,8 @@ export const captionSchema = transcriptSchema.extend({
 });
 export const assetSchema = z.object({
   id: z.string(),
-  role: z
-    .enum(["original", "thumbnail", "document_page", "document_preview"])
-    .optional(),
-  kind: z.enum(["thumbnail", "image", "video", "audio"]),
+  kind: z.enum(["thumbnail", "image", "video", "audio", "document"]),
+
   source: z
     .object({
       id: z.string().min(1).max(512),
@@ -99,6 +103,18 @@ export const assetSchema = z.object({
   duration: z.number().nonnegative().nullable().optional(),
   thumbnailId: z.string().optional(),
   captions: captionSchema.optional(),
+  role: z
+    .enum([
+      "cover",
+      "inline",
+      "gallery",
+      "original",
+      "poster",
+      "thumbnail",
+      "document_page",
+      "document_preview",
+    ])
+    .optional(),
   captionTracks: z
     .array(z.object({ url: z.string(), language: z.string().nullable() }))
     .max(8)
@@ -116,6 +132,7 @@ export const assetSchema = z.object({
     )
     .max(32)
     .optional(),
+
   url: z.string().nullable(),
   width: z.number().nullable(),
   height: z.number().nullable(),
@@ -174,18 +191,34 @@ export const conversationSchema = z.object({
 
 export const extractionSchema = z.object({
   schemaVersion: z.enum(["1", "2"]),
+  inlineTruncated: z.boolean().optional(),
+  bodyLength: z.number().int().nonnegative().optional(),
+  assetCount: z.number().int().nonnegative().optional(),
+  linkCount: z.number().int().nonnegative().optional(),
+
   id: z.string(),
   extractedAt: z.string(),
   submittedUrl: z.string(),
   canonicalUrl: z.string(),
   platform: z.string().regex(/^[a-z][a-z0-9-]*$/),
   objectId: z.string(),
-  kind: z.enum(["video", "short", "post", "profile", "topic", "feed", "page"]),
+  targetCommentId: z.string().nullable().optional(),
+  kind: z.enum([
+    "video",
+    "short",
+    "post",
+    "note",
+    "article",
+    "chat",
+    "profile",
+    "topic",
+    "feed",
+    "page",
+  ]),
   resolvedUrl: z.string().max(2048).optional(),
   providerId: z.string().nullable().optional(),
   isReply: z.boolean().nullable().optional(),
   replyToAuthor: z.string().nullable().optional(),
-  language: z.string().nullable().optional(),
   conversation: conversationSchema.optional(),
   context: z.array(contextItemSchema).max(50).optional(),
   postTranscript: captionSchema.optional(),
@@ -219,16 +252,44 @@ export const extractionSchema = z.object({
   urn: z.string().max(200).nullable().optional(),
   modifiedAt: z.string().max(200).nullable().optional(),
   keywords: z.array(z.string().max(500)).max(100).optional(),
+
   title: z.string().nullable(),
   titleOrigin: z.enum(["provider", "derived", "unavailable"]),
   description: z.string().nullable(),
+  body: z.string().max(100000).optional(),
+  subtitle: z.string().nullable().optional(),
+  language: z.string().nullable().optional(),
+  publication: z.string().nullable().optional(),
+  siteName: z.string().nullable().optional(),
+  links: z
+    .array(
+      z.object({
+        url: z.string(),
+        title: z.string().nullable(),
+        description: z.string().nullable().optional(),
+        kind: z.enum(["link", "citation"]),
+      }),
+    )
+    .max(100)
+    .optional(),
+  features: z
+    .record(
+      z.string(),
+      z.object({
+        state: z.enum(["available", "partial", "unavailable", "failed"]),
+        reason: z.string().nullable(),
+      }),
+    )
+    .optional(),
   author: z.object({
     id: z.string().nullable().optional(),
     handle: z.string().nullable().optional(),
     verified: z.boolean().nullable().optional(),
     name: z.string().nullable(),
     channelId: z.string().nullable(),
+    avatar: z.string().nullable().optional(),
     providerId: z.string().nullable().optional(),
+
     url: z.string().nullable(),
     followers: z.number().int().nonnegative().nullable().optional(),
   }),
@@ -355,6 +416,17 @@ export const extractionSchema = z.object({
   ),
   diagnostics: z.object({
     extractorVersion: z.string(),
+    issues: z
+      .array(
+        z.object({
+          code: z.string(),
+          message: z.string(),
+          retryable: z.boolean(),
+          stage: z.string(),
+        }),
+      )
+      .max(100)
+      .optional(),
     sources: z.array(z.string()),
     warnings: z.array(z.string()),
     partialFailures: z.array(z.string()),
@@ -365,19 +437,24 @@ export const extractionSchema = z.object({
 export const extractInputSchema = z.object({
   url: z.string().max(2048),
   debug: z.boolean().default(false),
+  detail: z.enum(["summary", "full"]).default("summary"),
 });
 export const getInputSchema = z.object({
+  detail: z.enum(["summary", "full"]).default("summary"),
   id: z.string(),
   section: z
     .enum([
       "all",
       "text",
+      "body",
+      "links",
+      "assets",
+      "media_transcripts",
       "transcript",
       "segments",
       "provider",
       "conversation",
       "context",
-      "assets",
       "media",
       "related",
       "detail",
@@ -433,3 +510,38 @@ export type FileInfo = z.infer<typeof fileInfoSchema>;
 export type ExtractInput = z.input<typeof extractInputSchema>;
 export type GetInput = z.input<typeof getInputSchema>;
 export type DownloadInput = z.input<typeof downloadInputSchema>;
+
+export const commentsInputSchema = z.object({
+  id: z.string(),
+  start: z.number().int().min(0).max(500).default(0),
+  limit: z.number().int().min(1).max(100).default(50),
+});
+export const commentCollectionSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        id: z.string(),
+        objectId: z.string(),
+        parentId: z.string().nullable(),
+        body: z.string().max(10000),
+        author: z.string().nullable(),
+        publishedAt: z.string().nullable(),
+        likes: z.number().nullable(),
+        replies: z.number().nullable(),
+        authorId: z.string().nullable().optional(),
+        authorHandle: z.string().nullable().optional(),
+        permalink: z.string().optional(),
+      }),
+    )
+    .max(500),
+  state: z.string(),
+  reason: z.string(),
+  providerTotal: z.number().nullable(),
+  fetched: z.number().int().nonnegative(),
+  hasMore: z.boolean(),
+  target: z.string().nullable(),
+  order: z.string().optional(),
+  targetFound: z.boolean().nullable().optional(),
+  nextStart: z.number().nullable().optional(),
+});
+export type CommentCollection = z.infer<typeof commentCollectionSchema>;

@@ -1,0 +1,67 @@
+{
+  "date": "2026-11-13T17:26:29.040Z",
+  "checkedProductRevision": "ed2033d890321b21d9f209f2c462ffa67ec51a81",
+  "productTrees": [
+    "2d90cee8bf7b75af058f9fc57713d1a9728579b2",
+    "24a391faa7316da9c32c8101c032d5c22bdae6ce",
+    "fa975f231702a43514ba39fba49e201ee2c79a56",
+    "6a07aec0952c5cfcc427aab9825d2e502cf3ac54"
+  ],
+  "evidenceOnlyChanges": true,
+  "checks": {
+    "command": "PLAYWRIGHT_PORT=59133 npm run check",
+    "node": "24.20.0",
+    "npm": "11.20.0",
+    "typecheck": "passed",
+    "lint": "passed",
+    "format": "passed",
+    "unitIntegration": {
+      "files": 18,
+      "passed": 155
+    },
+    "notificationTests": 8,
+    "egressTests": 3,
+    "browserPassed": 23,
+    "build": "passed",
+    "secrets": "passed"
+  },
+  "preview": {
+    "status": "ready",
+    "mode": "dev",
+    "source": {
+      "branch": "alialfredji/Substack",
+      "head": "ed2033d890321b21d9f209f2c462ffa67ec51a81",
+      "dirty": true
+    },
+    "mutable": true,
+    "origin": "https://institutes-michel-smile-alpha.trycloudflare.com",
+    "expiresAt": "2026-11-14T17:25:51.997Z",
+    "delivery": {
+      "success": true,
+      "stage": "sent",
+      "target": "slack:C0CGY0A8DV3",
+      "message_id": "1794590754.880269"
+    }
+  },
+  "boundary": "boundary-final.json",
+  "liveExtractionPerTransport": {
+    "passed": 18,
+    "partial": 8,
+    "blocked": 0,
+    "failed": 0,
+    "untested": 0,
+    "scope": "26 public inventory URLs; extraction fields only, not full capability acceptance"
+  },
+  "requiredOriginalUrls": 18,
+  "liveCapabilityGates": {
+    "largeArticleVideo": "S10 timed out twice; metadata and authorization verified, full file not acquired",
+    "speech": "Verified: S05 HTTP and S06 MCP completed with Groq speech and nine segments each; protected VTT resources retrieved, anonymous requests denied. See speech-live.json.",
+    "nativeAIClient": "untested; actual SDK bridge with image/audio/video and timed-resource consumption verified",
+    "publicClasses": "genuine group-chat, fresh deleted/private and source-expiry samples missing"
+  },
+  "review": "Author self-review; maintainer authorized merge. GitHub PR records final merge state.",
+  "pr": "https://github.com/alialfredji/media-extractor-tool/pull/33",
+  "previousCheckedProductRevision": "3a3dcc1a92a6eabd32c93f73a73283bb2a0d1336",
+  "resourceLinkCorrection": "Configured preview gateway supplies public HTTPS resources; initial loopback fetches did not prove external-client resource handling. Current protected-client.json checks public origin, anonymous denial and authenticated bytes.",
+  "mergeValidation": "merge-ready.md"
+}

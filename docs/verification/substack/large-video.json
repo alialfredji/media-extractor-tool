@@ -1,0 +1,16 @@
+{
+  "date": "2026-11-13T15:24:50.316Z",
+  "source": "3a3dcc1a92a6eabd32c93f73a73283bb2a0d1336",
+  "dirty": true,
+  "origin": "https://institutes-michel-smile-alpha.trycloudflare.com",
+  "client": "MCP SDK bridge operated by assistant; target native AI-client installation remains untested",
+  "anonymous": {
+    "/": 200,
+    "/api/health": 401,
+    "/mcp": 401,
+    "/api/assets/invalid": 401
+  },
+  "files": [],
+  "status": "failed",
+  "reason": "Error: Selected media failed: {\"id\":\"3a33cf99-8257-4514-a9b9-a8730dbf008c\",\"extractionId\":\"b7997594-49ce-4543-931f-3d8229a1d7e9\",\"assetId\":\"837bfbc9-9791-4a1f-b306-a65859d4d411\",\"quality\":\"best\",\"state\":\"failed\",\"progress\":null,\"error\":\"The download timed out. Try a lower quality.\",\"fileAssetId\":null,\"mime\":null,\"size\":null,\"width\":null,\"height\":null,\"codecs\":null,\"createdAt\":\"2026-11-13T15:24:51.524Z\"}"
+}

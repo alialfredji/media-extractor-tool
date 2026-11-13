@@ -1,0 +1,35 @@
+{
+  "date": "2026-11-13T17:27:06.510Z",
+  "revision": "ed2033d890321b21d9f209f2c462ffa67ec51a81",
+  "origin": "https://institutes-michel-smile-alpha.trycloudflare.com",
+  "statuses": {
+    "/api/health": {
+      "anonymous": 401,
+      "authenticated": 200
+    },
+    "/mcp": {
+      "anonymous": 401,
+      "authenticated": 405
+    },
+    "/api/assets/invalid": {
+      "anonymous": 401,
+      "authenticated": 404
+    }
+  },
+  "tools": [
+    "extract_media",
+    "extract_youtube",
+    "get_extraction",
+    "get_comments",
+    "transcribe_media",
+    "get_transcription",
+    "cancel_transcription",
+    "get_speech_settings",
+    "set_speech_concurrency",
+    "download_asset",
+    "get_download",
+    "cancel_download",
+    "read_asset"
+  ],
+  "providerCalls": 0
+}

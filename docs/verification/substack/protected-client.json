@@ -1,0 +1,70 @@
+{
+  "date": "2026-11-13T17:24:23.285Z",
+  "source": "ed2033d890321b21d9f209f2c462ffa67ec51a81",
+  "dirty": true,
+  "origin": "https://institutes-michel-smile-alpha.trycloudflare.com",
+  "client": "MCP SDK bridge operated by assistant; target native AI-client installation remains untested",
+  "anonymous": {
+    "/": 200,
+    "/api/health": 401,
+    "/mcp": 401,
+    "/api/assets/invalid": 401
+  },
+  "files": [
+    {
+      "kind": "third carousel reference",
+      "size": 134822,
+      "mime": "image/jpeg",
+      "sha256": "3856052421585a8ee7188de313b51a9539eb6f49d5e490e7e634d72fc0cd43ca",
+      "delivery": "MCP image content; decoded for assistant visual inspection"
+    },
+    {
+      "kind": "public podcast audio",
+      "anonymousStatus": 401,
+      "resourceOrigin": "https://institutes-michel-smile-alpha.trycloudflare.com",
+      "size": 58715471,
+      "mime": "audio/mpeg",
+      "sha256": "a15a0464ac44164724b3938a314be4b928f92ffe5717b5b8e3868ca52aa57e43",
+      "expiresAt": "2026-11-13T18:24:25.721Z",
+      "filename": "asset-ef49b3c5-5aa1-44ee-9c1b-30c4ef1c22cd.mp3"
+    },
+    {
+      "kind": "Note video",
+      "anonymousStatus": 401,
+      "resourceOrigin": "https://institutes-michel-smile-alpha.trycloudflare.com",
+      "size": 36291638,
+      "mime": "video/mp4",
+      "sha256": "753f67864300bed6af41baf7f53fcc081482a7bd0a117798ca6f7efd3b22b85c",
+      "expiresAt": "2026-11-13T18:24:43.898Z",
+      "filename": "asset-49b1a3c8-0183-4c3b-9f19-73c2c751e68b.mp4"
+    }
+  ],
+  "carousel": {
+    "count": 7,
+    "order": [
+      "fbaefd38-6f15-49ad-8c11-fb381024e0a5",
+      "8864684b-d32b-496a-b0eb-cdddea490f72",
+      "250aa49e-aec9-411e-b4ba-d5200e90ca14",
+      "f29d5678-8f6d-4417-aa85-2f78d252f061",
+      "6c341551-9d53-4ca7-86d0-b25ee161f03d",
+      "3b278ed6-cf8d-41b7-ae84-9a812866568c",
+      "346f2fc1-234b-4d41-9d24-1a4d8bc659eb"
+    ]
+  },
+  "article": {
+    "objectId": "222791845",
+    "bodyLength": 41296,
+    "links": 72,
+    "summaryBytes": 19473,
+    "inlineTruncated": true
+  },
+  "captions": {
+    "state": "complete",
+    "segments": 940,
+    "exportAnonymousStatus": 401,
+    "retrievedTimingSegments": 940,
+    "method": "captions",
+    "retrieved": true
+  },
+  "status": "passed"
+}

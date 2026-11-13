@@ -245,6 +245,9 @@ function validUrl(value: string) {
           "www.linkedin.com",
           "lnkd.in",
         ].includes(u.hostname) ||
+        ["substack.com", "www.substack.com"].includes(u.hostname) ||
+        u.hostname.endsWith(".substack.com") ||
+        /^\/p\/[a-z0-9-]+\/?$/i.test(u.pathname) ||
         /^(?:(?:www|[a-z]{2})\.)?linkedin\.com$/.test(u.hostname))
     );
   } catch {
@@ -318,6 +321,7 @@ function DownloadControl({
   onJob,
   label,
   sourceQualityOnly = false,
+  sourceQualityHint,
 }: {
   asset: Asset;
   extractionId: string;
@@ -325,6 +329,7 @@ function DownloadControl({
   onJob: (job: Download) => void;
   label?: string;
   sourceQualityOnly?: boolean;
+  sourceQualityHint?: string;
 }) {
   const sourceOnly =
     sourceQualityOnly ||
@@ -334,7 +339,8 @@ function DownloadControl({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const running = job?.state === "queued" || job?.state === "running";
-  const video = asset.kind === "video" || asset.kind === "audio";
+  const video = asset.kind === "video";
+
   const ready =
     job?.state === "completed" &&
     job.fileAssetId &&
@@ -416,11 +422,11 @@ function DownloadControl({
                 : "Save again"
               : job?.state === "failed" || job?.state === "cancelled"
                 ? "Retry download"
-                : video
-                  ? asset.kind === "audio"
-                    ? "Download audio"
-                    : "Download MP4"
-                  : label || "Download"}
+                : asset.kind === "audio"
+                  ? "Download audio"
+                  : video
+                    ? "Download MP4"
+                    : label || "Download"}
         </Button>
         {(busy || running) && (
           <span className="job-state" role="status">
@@ -452,7 +458,8 @@ function DownloadControl({
       )}
       {video && sourceQualityOnly && (
         <p className="quality-hint">
-          Available public embed rendition; uploaded original is unavailable.
+          {sourceQualityHint ??
+            "Available public embed rendition; uploaded original is unavailable."}
         </p>
       )}
       {running && job.progress !== null && (
@@ -471,11 +478,13 @@ function ImageGallery({
   result,
   jobs,
   onJob,
+  startIndex = 0,
 }: {
   assets: Asset[];
   result: Extraction;
   jobs: Record<string, Download>;
   onJob: (job: Download) => void;
+  startIndex?: number;
 }) {
   const [preview, setPreview] = useState<Asset | null>(null);
   const documentPages =
@@ -560,13 +569,37 @@ function ImageGallery({
                     className="image-trigger"
                     disabled={!asset.actions.includes("preview")}
                     onClick={() => setPreview(asset)}
-                    aria-label={"Preview " + asset.kind + " " + (index + 1)}
+                    aria-label={
+                      "Preview " + asset.kind + " " + (index + 1 + startIndex)
+                    }
                   >
                     <img
                       src={assetUrl(asset.id)}
-                      alt={asset.alt || "Image " + (index + 1)}
+                      onLoad={(event) => {
+                        event.currentTarget.hidden = false;
+                        event.currentTarget.parentElement?.removeAttribute(
+                          "data-failed",
+                        );
+                      }}
+                      alt={asset.alt || "Image " + (index + 1 + startIndex)}
                       loading="lazy"
                       onError={(event) => {
+                        const image = event.currentTarget;
+                        const retries = Number(image.dataset.retries ?? 0);
+                        if (retries < 3) {
+                          image.dataset.retries = String(retries + 1);
+                          setTimeout(
+                            () => {
+                              if (image.isConnected)
+                                image.src =
+                                  assetUrl(asset.id) +
+                                  "&retry=" +
+                                  (retries + 1);
+                            },
+                            1000 * (retries + 1),
+                          );
+                          return;
+                        }
                         event.currentTarget.hidden = true;
                         event.currentTarget.parentElement?.setAttribute(
                           "data-failed",
@@ -583,7 +616,9 @@ function ImageGallery({
                         : asset.kind === "thumbnail"
                           ? "Thumbnail"
                           : "Image " +
-                            (otherAssets.indexOf(asset) + 1 || index + 1)}
+                            (otherAssets.indexOf(asset) >= 0
+                              ? otherAssets.indexOf(asset) + 1 + startIndex
+                              : index + 1 + startIndex)}
                     </span>
                     <span>
                       {asset.width && asset.height
@@ -1137,19 +1172,29 @@ function ContentResult({
                       ? "TikTok"
                       : result.platform === "linkedin"
                         ? "LinkedIn"
-                        : "YouTube"}
+                        : result.platform === "substack"
+                          ? "Substack"
+                          : "YouTube"}
               <ArrowUpRight data-icon="inline-end" />
             </Button>
           </div>
           <CardTitle>
-            <h2>{result.title || "Untitled content"}</h2>
+            <h2>
+              {result.title ||
+                (result.kind === "note" ? "Substack Note" : "Untitled content")}
+            </h2>
           </CardTitle>
           <CardDescription>
             <span className="result-meta">
               {result.author.name && <span>{result.author.name}</span>}
+              {result.publication &&
+                result.publication !== result.author.name && (
+                  <span>{result.publication}</span>
+                )}
               {result.author.followers != null && (
                 <span>{result.author.followers} followers</span>
               )}
+
               {date && (
                 <span title={result.publishedAt || undefined}>{date}</span>
               )}
@@ -1170,7 +1215,10 @@ function ContentResult({
                 ["views", result.counts.views],
                 ["likes", result.counts.likes],
                 ["comments", result.counts.comments],
-                ["reposts", result.counts.reposts],
+                [
+                  result.platform === "substack" ? "restacks" : "reposts",
+                  result.counts.reposts,
+                ],
                 ["quotes", result.counts.quotes],
                 ["followers", result.author.followers],
                 ["shares", result.counts.shares ?? null],
@@ -1178,6 +1226,7 @@ function ContentResult({
               ] as const
             )
               .filter(([, value]) => value !== null && value !== undefined)
+
               .map(([label, value]) => (
                 <div key={label}>
                   <dd>
@@ -1196,7 +1245,14 @@ function ContentResult({
               restricted. Comments and replies are not collected.
             </p>
           )}
-          {result.platform === "instagram" ? (
+          {result.platform === "substack" ? (
+            <SubstackContent
+              result={result}
+              jobs={jobs}
+              onJob={onJob}
+              onResult={onResult}
+            />
+          ) : result.platform === "instagram" ? (
             <>
               {carouselAssets.length > 1 && (
                 <div className="action-row" aria-label="Carousel navigation">
@@ -1698,6 +1754,7 @@ function ContentResult({
           {result.assets
             .filter(
               (asset) =>
+                result.platform !== "substack" &&
                 (asset.kind === "video" || asset.kind === "audio") &&
                 (result.platform === "threads"
                   ? asset.source?.owner !== "related"
@@ -1910,7 +1967,9 @@ export function App() {
     const timer = setInterval(() => {
       if (polling) return;
       polling = true;
-      void api(`/api/extractions/${encodeURIComponent(id)}`)
+      void api(
+        `/api/extractions/${encodeURIComponent(id)}${result.platform === "substack" ? "?detail=full" : ""}`,
+      )
         .then((value) => {
           const next = extractionSchema.parse(value);
           if (alive) {
@@ -2006,7 +2065,18 @@ export function App() {
     try {
       setResult(
         extractionSchema.parse(
-          await api("/api/extractions", { url: target.trim(), debug }),
+          await api("/api/extractions", {
+            url: target.trim(),
+            debug,
+            ...([
+              "youtube.com",
+              "www.youtube.com",
+              "m.youtube.com",
+              "youtu.be",
+            ].includes(new URL(target.trim()).hostname)
+              ? {}
+              : { detail: "full" }),
+          }),
         ),
       );
     } catch (err) {
@@ -2072,7 +2142,8 @@ export function App() {
                   id="youtube-url"
                   type="url"
                   autoComplete="url"
-                  placeholder="Paste a YouTube, Instagram, LinkedIn, Threads, X or TikTok link"
+                  placeholder="Paste a public media link"
+
                   value={url}
                   onChange={(event) => {
                     setUrl(event.target.value);
@@ -2090,8 +2161,7 @@ export function App() {
               </div>
               {invalid && (
                 <FieldError id="url-error">
-                  Enter a public HTTPS YouTube, Instagram, LinkedIn, Threads, X
-                  or TikTok link.
+                  Enter a supported HTTPS media link.
                 </FieldError>
               )}
             </Field>
@@ -2165,6 +2235,247 @@ export function App() {
           />
         )}
       </main>
+    </div>
+  );
+}
+
+function SubstackContent({
+  result,
+  jobs,
+  onJob,
+  onResult,
+}: {
+  result: Extraction;
+  jobs: Record<string, Download>;
+  onJob: (job: Download) => void;
+  onResult: (result: Extraction) => void;
+}) {
+  const [comments, setComments] = useState<{
+    items: { id: string; body: string; author: string | null }[];
+    reason: string;
+    nextStart: number | null;
+  } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  async function load() {
+    try {
+      const next = (await api(
+        "/api/extractions/" +
+          result.id +
+          "/comments?start=" +
+          (comments?.nextStart ?? 0),
+      )) as NonNullable<typeof comments>;
+      setComments({
+        ...next,
+        items: [...(comments?.items ?? []), ...next.items],
+      });
+      setError(null);
+    } catch (e) {
+      setError(message(e));
+    }
+  }
+  const orderedImages = result.assets.filter((a) =>
+    ["image", "thumbnail"].includes(a.kind),
+  );
+  const groups: Asset[][] = [];
+  for (const asset of result.assets.filter((a) =>
+    ["image", "thumbnail", "audio", "video"].includes(a.kind),
+  )) {
+    const last = groups.at(-1);
+    if (
+      ["image", "thumbnail"].includes(asset.kind) &&
+      last &&
+      last.every((a) => ["image", "thumbnail"].includes(a.kind))
+    )
+      last.push(asset);
+    else groups.push([asset]);
+  }
+  const notices = [
+    ...new Set(
+      [result.features?.text, result.features?.media, result.features?.links]
+        .map((feature) =>
+          feature && feature.state !== "available" ? feature.reason : null,
+        )
+        .filter(
+          (reason): reason is string =>
+            typeof reason === "string" && reason.length > 0,
+        ),
+    ),
+  ];
+  return (
+    <div>
+      {notices.map((notice) => (
+        <p className="subtle" role="status" key={notice}>
+          {notice}
+        </p>
+      ))}
+      {result.subtitle && <p>{result.subtitle}</p>}
+      {groups.map((group) => {
+        const asset = group[0];
+        if (["image", "thumbnail"].includes(asset.kind))
+          return (
+            <ImageGallery
+              key={asset.id}
+              assets={group}
+              startIndex={orderedImages.findIndex(
+                (image) => image.id === asset.id,
+              )}
+              result={result}
+              jobs={jobs}
+              onJob={onJob}
+            />
+          );
+        const job = jobs[asset.id],
+          transcript = result.mediaTranscripts?.find(
+            (t) => t.assetId === asset.id,
+          );
+        return (
+          <div key={asset.id}>
+            <p>
+              {asset.kind === "audio" ? "Podcast audio" : "Video"}
+              {asset.duration != null
+                ? " · " + Math.round(asset.duration) + "s"
+                : ""}
+            </p>
+            {asset.actions.includes("download") ? (
+              <DownloadControl
+                asset={asset}
+                sourceQualityOnly={true}
+                sourceQualityHint="Best available public MP4 within the download limit."
+                extractionId={result.id}
+                job={job}
+                onJob={onJob}
+              />
+            ) : (
+              <p className="subtle">Public download source unavailable</p>
+            )}
+            {job?.fileAssetId &&
+              (asset.kind === "audio" ? (
+                <audio
+                  controls
+                  style={{ maxWidth: "100%" }}
+                  src={assetUrl(job.fileAssetId)}
+                />
+              ) : (
+                <video
+                  controls
+                  style={{ maxWidth: "100%" }}
+                  src={assetUrl(job.fileAssetId)}
+                />
+              ))}
+            <p className="subtle">
+              Transcript: {transcript?.state ?? "unavailable"}{" "}
+              {transcript?.reason}
+            </p>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                void (async () => {
+                  try {
+                    if (
+                      transcript &&
+                      ["queued", "running"].includes(transcript.state)
+                    )
+                      await api(
+                        "/api/transcriptions/" + transcript.id + "/cancel",
+                        {},
+                      );
+                    else
+                      await api("/api/transcriptions", {
+                        extractionId: result.id,
+                        assetId: asset.id,
+                        fresh: true,
+                      });
+                    onResult(
+                      extractionSchema.parse(
+                        await api(
+                          "/api/extractions/" + result.id + "?detail=full",
+                        ),
+                      ),
+                    );
+                  } catch (e) {
+                    setError(message(e));
+                  }
+                })()
+              }
+            >
+              {transcript && ["queued", "running"].includes(transcript.state)
+                ? "Cancel transcription"
+                : "Retry speech with configured provider"}
+            </Button>
+            {transcript?.text && (
+              <div>
+                {[
+                  "text",
+                  ...(transcript.segments.length ? ["srt", "vtt"] : []),
+                ].map((format) => (
+                  <a
+                    key={format}
+                    href={
+                      "/api/transcriptions/" +
+                      transcript.id +
+                      "/export?format=" +
+                      format
+                    }
+                  >
+                    Download {format.toUpperCase()}{" "}
+                  </a>
+                ))}
+              </div>
+            )}
+            {transcript?.text && (
+              <details>
+                <summary>Transcript</summary>
+                <CopyButton text={transcript.text} label="transcript" />
+                <p className="description-text">{transcript.text}</p>
+              </details>
+            )}
+          </div>
+        );
+      })}
+      {result.assets
+        .filter((a) => a.kind === "document")
+        .map((asset) => (
+          <div key={asset.id}>
+            <p>{asset.alt}</p>
+            <DownloadControl
+              asset={asset}
+              extractionId={result.id}
+              job={jobs[asset.id]}
+              onJob={onJob}
+            />
+          </div>
+        ))}
+      {result.links && result.links.length > 0 && (
+        <details>
+          <summary>Links and citations ({result.links.length})</summary>
+          {result.links.map((link, i) => (
+            <p key={i}>
+              <a href={link.url} target="_blank" rel="noreferrer">
+                {link.title ?? link.url}
+              </a>
+            </p>
+          ))}
+        </details>
+      )}
+      <details>
+        <summary>Public comments</summary>
+        <Button
+          variant="outline"
+          onClick={() => void load()}
+          disabled={comments !== null && comments.nextStart === null}
+        >
+          {comments ? "Load more" : "Load comments"}
+        </Button>
+        {error && <p role="alert">{error}</p>}
+        {comments && <p className="subtle">{comments.reason}</p>}
+        {comments?.items.map((c) => (
+          <blockquote key={c.id}>
+            <strong>{c.author}</strong>
+            <p>{c.body}</p>
+          </blockquote>
+        ))}
+      </details>
     </div>
   );
 }

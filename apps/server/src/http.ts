@@ -162,6 +162,7 @@ export function createHttpApp(
     const input = getInputSchema.parse({
       id: req.params.id,
       section: req.query.section,
+      detail: req.query.detail,
       start:
         req.query.start === undefined ? undefined : Number(req.query.start),
       limit:
@@ -182,7 +183,15 @@ export function createHttpApp(
     res.status(202).json(await service.transcribe(req.body)),
   );
   app.get("/api/transcriptions/:id", (req, res) =>
-    res.json(service.getTranscription(String(req.params.id))),
+    res.json(
+      service.getTranscription(String(req.params.id), {
+        detail: req.query.detail as "summary" | "full" | undefined,
+        start:
+          req.query.start === undefined ? undefined : Number(req.query.start),
+        limit:
+          req.query.limit === undefined ? undefined : Number(req.query.limit),
+      }),
+    ),
   );
   app.get("/api/transcriptions/:id/export", (req, res) => {
     const file = service.exportTranscription(
@@ -205,6 +214,15 @@ export function createHttpApp(
   app.post("/api/downloads/:id/cancel", (req, res) => {
     res.json(service.cancel(String(req.params.id)));
   });
+  app.get("/api/extractions/:id/comments", async (req, res) =>
+    res.json(
+      await service.comments({
+        id: String(req.params.id),
+        start: req.query.start === undefined ? 0 : Number(req.query.start),
+        limit: req.query.limit === undefined ? 50 : Number(req.query.limit),
+      }),
+    ),
+  );
   app.get("/api/assets/:id", async (req, res) => {
     const asset = await service.readAsset({
       id: String(req.params.id),
@@ -223,6 +241,9 @@ export function createHttpApp(
           "audio/mpeg": "mp3",
           "audio/ogg": "ogg",
           "audio/wav": "wav",
+          "text/plain": "txt",
+          "application/json": "json",
+
           "video/webm": "webm",
         } as Record<string, string>
       )[asset.mime] ?? "bin";
