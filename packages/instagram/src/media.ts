@@ -288,9 +288,22 @@ export async function acquireAudio(options: {
   maxBytes: number;
   maxDuration: number;
 }) {
-  const file = await downloadVideo({ ...options, quality: "best" });
+  const maxBytes = Math.min(options.maxBytes, 128 * 1024 * 1024);
+  if (!Number.isSafeInteger(maxBytes) || maxBytes < 1)
+    throw new Error("Invalid byte limit.");
+  const signal = AbortSignal.any([options.signal, AbortSignal.timeout(300000)]);
+  signal.throwIfAborted();
+  await mkdir(options.outputDir, { recursive: true, mode: 0o700 });
+  const root = await realpath(options.outputDir);
+  const temp = await mkdtemp(join(root, ".instagram-audio-"));
   try {
-    const info = await probe(file.path, options.signal);
+    // Speech preparation decodes audio locally. Re-encoding the video first
+    // wastes CPU and delays every captionless extraction.
+    const response = await acquire({ ...options, signal, maxBytes });
+    signal.throwIfAborted();
+    const source = join(temp, "source.mp4");
+    await writeFile(source, response.bytes, { mode: 0o600, flag: "wx" });
+    const info = await probe(source, signal);
     const duration = Number(info.format?.duration);
     if (
       !Number.isFinite(duration) ||
@@ -300,13 +313,12 @@ export async function acquireAudio(options: {
       throw new Error("Audio duration exceeds duration limit.");
     const hasAudio =
       info.streams?.some((s: any) => s.codec_type === "audio") === true;
-    if (!hasAudio) {
-      await rm(file.path, { force: true });
-      return { path: null, duration, hasAudio: false };
-    }
-    return { path: file.path, duration, hasAudio: true };
-  } catch (error) {
-    await rm(file.path, { force: true });
-    throw error;
+    if (!hasAudio) return { path: null, duration, hasAudio: false };
+    const destination = join(root, randomUUID() + ".mp4");
+    signal.throwIfAborted();
+    await rename(source, destination);
+    return { path: destination, duration, hasAudio: true };
+  } finally {
+    await rm(temp, { recursive: true, force: true });
   }
 }

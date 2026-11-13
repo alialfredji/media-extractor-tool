@@ -1,0 +1,142 @@
+{
+  "id": "07d0c6b9-df0d-457b-b392-203105304f13",
+  "extractionId": "35f0252a-14ed-41a3-a71b-2238cb915eb5",
+  "assetId": "1cd3d7dd-9bee-40bd-9e49-3855bbfec2dc",
+  "state": "complete",
+  "phase": "done",
+  "captionState": "unavailable",
+  "audioState": "available",
+  "method": "speech",
+  "provider": "groq",
+  "model": "whisper-large-v3-turbo",
+  "language": "English",
+  "text": "up dinner and I got a text from my mom and my mom said you make my life a lot more peaceful I can enjoy again I love you so much not just because of the money but because of how you grow as a person I'm very very grateful for you the thing that she doesn't fucking realize that the reason why I'm here is because of her but the thing that I want you to understand about this message is is that I woke up this morning with a very, very urgent feeling. And it kind of gave me a feeling of fear of not doing enough every single day the moment you wake up. And you have to understand, there are currently people in your life waiting for you to take responsibility over your own life, not to only benefit for yourself, but also for them to benefit from you. Because these people most likely, like your mom, like your dad, like other people in your life, have taken care of you their entire life. So it's time for you to take ownership. Meaning there is no time to waste every single day doing some bullshit. You don't have time to be fearful. We're all going to die in 70 years from now. When I wake up every single day, I feel urgency to win. Not just because I need to pay the bills. There's a difference between people doing their work to achieve something and the people that genuinely want to win for the game. They wanna play the game so well because they're obsessed with doing this every single fucking day. Because even if you're making $200,000, $300,000 a month, who the fuck told you to be comfortable?",
+  "segments": [
+    {
+      "start": 0.47,
+      "duration": 6.8199997,
+      "text": "up dinner and I got a text from my mom and my mom said you make my life a lot"
+    },
+    {
+      "start": 7.2899997,
+      "duration": 6.620000299999999,
+      "text": "more peaceful I can enjoy again I love you so much not just because of the"
+    },
+    {
+      "start": 13.91,
+      "duration": 4.860000000000001,
+      "text": "money but because of how you grow as a person I'm very very grateful for you"
+    },
+    {
+      "start": 18.77,
+      "duration": 3.3599999999999994,
+      "text": "the thing that she doesn't fucking realize that the reason why I'm here is"
+    },
+    {
+      "start": 22.13,
+      "duration": 3.8999999999999986,
+      "text": "because of her but the thing that I want you to understand about this message is"
+    },
+    {
+      "start": 26.029999999999998,
+      "duration": 4.32,
+      "text": "is that I woke up this morning with a very, very urgent feeling."
+    },
+    {
+      "start": 30.93,
+      "duration": 6.539999999999999,
+      "text": "And it kind of gave me a feeling of fear of not doing enough every single day the moment you wake up."
+    },
+    {
+      "start": 37.949999999999996,
+      "duration": 5.200000000000003,
+      "text": "And you have to understand, there are currently people in your life waiting for you to take responsibility"
+    },
+    {
+      "start": 43.15,
+      "duration": 5.579999999999998,
+      "text": "over your own life, not to only benefit for yourself, but also for them to benefit from you."
+    },
+    {
+      "start": 48.91,
+      "duration": 4.959997999999999,
+      "text": "Because these people most likely, like your mom, like your dad, like other people in your life,"
+    },
+    {
+      "start": 53.869997999999995,
+      "duration": 3.319999000000003,
+      "text": "have taken care of you their entire life."
+    },
+    {
+      "start": 57.489996999999995,
+      "duration": 2.080003000000005,
+      "text": "So it's time for you to take ownership."
+    },
+    {
+      "start": 60.25,
+      "duration": 4.420000000000002,
+      "text": "Meaning there is no time to waste every single day doing some bullshit."
+    },
+    {
+      "start": 65.089995,
+      "duration": 1.4200050000000033,
+      "text": "You don't have time to be fearful."
+    },
+    {
+      "start": 66.83,
+      "duration": 2.019999999999996,
+      "text": "We're all going to die in 70 years from now."
+    },
+    {
+      "start": 69.049994,
+      "duration": 3.3200000000000074,
+      "text": "When I wake up every single day, I feel urgency to win."
+    },
+    {
+      "start": 72.67,
+      "duration": 1.6999940000000038,
+      "text": "Not just because I need to pay the bills."
+    },
+    {
+      "start": 74.369994,
+      "duration": 3.7200009999999963,
+      "text": "There's a difference between people doing their work to achieve something"
+    },
+    {
+      "start": 78.089995,
+      "duration": 3.2799990000000037,
+      "text": "and the people that genuinely want to win for the game."
+    },
+    {
+      "start": 81.37,
+      "duration": 1.8799999999999955,
+      "text": "They wanna play the game so well"
+    },
+    {
+      "start": 83.25,
+      "duration": 1.6599999999999966,
+      "text": "because they're obsessed with doing this"
+    },
+    {
+      "start": 84.91,
+      "duration": 1.2999999999999972,
+      "text": "every single fucking day."
+    },
+    {
+      "start": 86.21,
+      "duration": 3.5799999999999983,
+      "text": "Because even if you're making $200,000, $300,000 a month,"
+    },
+    {
+      "start": 89.78999999999999,
+      "duration": 2.020004,
+      "text": "who the fuck told you to be comfortable?"
+    }
+  ],
+  "completedChunks": 1,
+  "totalChunks": 1,
+  "reason": null,
+  "errorCode": null,
+  "createdAt": "2026-11-13T22:02:46.712Z",
+  "capturedAt": "2026-11-13T22:02:53.427Z"
+}
