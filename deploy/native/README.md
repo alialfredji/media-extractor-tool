@@ -1,8 +1,10 @@
 # Native containment engineering gate
 
-This is a feasibility experiment, not an installer. Production activation remains
-blocked. Local and preview runtime configuration and the existing isolated egress
-requirement are unchanged.
+This directory contains feasibility experiments, read-only inventory and the
+[permanent auth configuration contract](production.env.example), not an installer.
+Production activation remains blocked by the native and external-auth gates.
+Local and preview configuration and the existing isolated egress requirement are
+preserved. See the [production auth evidence](../../docs/verification/mac13-production-auth.md).
 
 Run on macOS with Command Line Tools (`xcrun clang`) and `codesign`:
 

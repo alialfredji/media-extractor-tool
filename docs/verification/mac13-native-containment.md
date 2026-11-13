@@ -71,13 +71,12 @@ design, then prove it with the actual Node/yt-dlp/FFmpeg chain and the full hand
 denial matrix. If it cannot meet the criteria, compare a bounded Linux VM with the
 owner before installing it.
 
-Cloudflare's [Managed OAuth documentation](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/managed-oauth/)
-and [secure MCP guidance](https://developers.cloudflare.com/cloudflare-one/access-controls/ai-controls/secure-mcp-servers/)
-were located; they do not establish this application's interoperability. No
-Cloudflare application, login policy, DNS, tunnel, credentials or endpoint was
-created. Signed origin validation and actual ChatGPT/Claude/CLI OAuth tests remain
-unimplemented. Hostname, exact owner identity and interactive client participation
-are still needed for live tests.
+Independent [permanent authentication support](mac13-production-auth.md) is now
+implemented and fixture-tested while the privileged native gate is pending. This
+is an explicit sequencing adjustment to make useful progress without installing
+the full service or weakening activation requirements. The owner confirmed the
+hostname and exact identity. No Cloudflare application, login policy, DNS, tunnel,
+credentials or endpoint was created; actual client interoperability is unproved.
 
 ## Validation
 
@@ -97,6 +96,6 @@ remains pending local administrator participation. No firewall state was changed
 
 This is the first engineering gate, not completion of production support. The
 handoff explicitly requires resolving native containment before writing the full
-installer. App authentication, packaging, launchd/mac13ctl integration, permanent
-hosting and acceptance tests remain pending. No merge or activation is authorized
-by this record.
+installer. Packaging, launchd/mac13ctl integration, permanent hosting and
+acceptance tests remain pending. Origin-auth code does not resolve those gates.
+No merge or activation is authorized by this record.

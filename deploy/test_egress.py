@@ -9,6 +9,17 @@ spec.loader.exec_module(egress)
 
 
 class EgressTests(unittest.TestCase):
+    def test_access_signing_keys_are_one_explicit_team_not_a_wildcard(self):
+        self.assertIsNone(egress.access_jwks_host(None))
+        self.assertEqual(egress.access_jwks_host("owner-team.cloudflareaccess.com"), "owner-team.cloudflareaccess.com")
+        for value in ["*.cloudflareaccess.com", "https://owner-team.cloudflareaccess.com", "owner-team.cloudflareaccess.com.evil.example", "cloudflareaccess.com", "127.0.0.1"]:
+            with self.assertRaises(ValueError):
+                egress.access_jwks_host(value)
+        with patch.object(egress, "AUTH_JWKS_HOST", "owner-team.cloudflareaccess.com"):
+            self.assertTrue(egress.allowed("owner-team.cloudflareaccess.com"))
+            self.assertFalse(egress.allowed("other-team.cloudflareaccess.com"))
+        with patch.object(egress, "AUTH_JWKS_HOST", None):
+            self.assertFalse(egress.allowed("owner-team.cloudflareaccess.com"))
     def test_matches_the_local_guard_for_transition_and_special_addresses(self):
         for value in ["192.0.0.9", "2002:7f00:1::", "2001::1", "2001:20::1", "::ffff:127.0.0.1"]:
             self.assertFalse(egress.public_address(value))

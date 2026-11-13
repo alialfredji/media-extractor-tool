@@ -11,6 +11,10 @@ import { createMcpServer } from "./mcp";
 import { ExtractionService, ServiceError, publicError } from "./service";
 import { accessScript, previewAccess } from "./access";
 import { validateResourceOrigin } from "./runtime";
+import {
+  cloudflareAccess,
+  type CloudflareAccessConfig,
+} from "./cloudflare-access";
 
 function hostAllowed(req: Request, publicOrigin?: string) {
   try {
@@ -43,6 +47,7 @@ export function createHttpApp(
     publicOrigin?: string;
     resourceOrigin?: string;
     access?: { token: string; expiresAt?: number };
+    cloudflareAccess?: CloudflareAccessConfig;
     deployment?: {
       platform: string;
       label?: string;
@@ -53,6 +58,16 @@ export function createHttpApp(
     };
   } = {},
 ) {
+  if (
+    options.cloudflareAccess &&
+    (options.access ||
+      options.resourceOrigin ||
+      options.allowDevOrigins !== false ||
+      options.publicOrigin !== options.cloudflareAccess.publicOrigin)
+  )
+    throw new Error(
+      "Production authentication requires its canonical origin and disabled development origins, without preview access.",
+    );
   const additionalDevOrigin = options.devUiOrigin
     ? new URL(options.devUiOrigin)
     : undefined;
@@ -133,6 +148,8 @@ export function createHttpApp(
   });
   if (options.access)
     app.use(previewAccess({ ...options.access, origin: options.publicOrigin }));
+  if (options.cloudflareAccess)
+    app.use(cloudflareAccess(options.cloudflareAccess));
   app.use(
     express.json({
       limit: "8kb",

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 import { previewMetadataSchema } from "@extractor/contracts";
+import { validateCloudflareAccess } from "./cloudflare-access";
 export function validateResourceOrigin(value: string) {
   const invalid = () =>
     new Error("PREVIEW_PUBLIC_HOST must define a valid HTTPS resource origin.");
@@ -63,6 +64,38 @@ function previewResourceOrigin(value: string) {
 }
 
 export function runtimeConfig(env: NodeJS.ProcessEnv, root: string) {
+  if (
+    env.EXTRACTOR_AUTH_MODE !== undefined &&
+    env.EXTRACTOR_AUTH_MODE !== "cloudflare"
+  )
+    throw new Error("EXTRACTOR_AUTH_MODE must be cloudflare when provided.");
+  const production = env.EXTRACTOR_AUTH_MODE === "cloudflare";
+  if (
+    !production &&
+    [
+      env.EXTRACTOR_ACCESS_ISSUER,
+      env.EXTRACTOR_ACCESS_AUDIENCE,
+      env.EXTRACTOR_ACCESS_OWNER_EMAIL,
+    ].some((value) => value !== undefined)
+  )
+    throw new Error(
+      "Cloudflare settings require EXTRACTOR_AUTH_MODE=cloudflare.",
+    );
+  if (
+    production &&
+    (env.NODE_ENV !== "production" ||
+      [
+        env.EXTRACTOR_TOKEN_FILE,
+        env.EXTRACTOR_EXPIRES_AT,
+        env.PREVIEW_PUBLIC_HOST,
+        env.EXTRACTOR_PR,
+        env.EXTRACTOR_PR_URL,
+        env.EXTRACTOR_DEV_UI_ORIGIN,
+      ].some((value) => value !== undefined))
+  )
+    throw new Error(
+      "Cloudflare production mode requires NODE_ENV=production without preview or development settings.",
+    );
   const host = env.EXTRACTOR_HOST ?? "127.0.0.1";
   if (!["127.0.0.1", "0.0.0.0"].includes(host))
     throw new Error("EXTRACTOR_HOST must be 127.0.0.1 or 0.0.0.0.");
@@ -132,7 +165,20 @@ export function runtimeConfig(env: NodeJS.ProcessEnv, root: string) {
       expiresAt > Date.now() + 7 * 86400_000)
   )
     throw new Error("Preview expiry must be in the next seven days.");
-  if (publicOrigin || host === "0.0.0.0") {
+  const cloudflare = production
+    ? validateCloudflareAccess({
+        publicOrigin: publicOrigin ?? "",
+        issuer: env.EXTRACTOR_ACCESS_ISSUER ?? "",
+        audience: env.EXTRACTOR_ACCESS_AUDIENCE ?? "",
+        ownerEmail: env.EXTRACTOR_ACCESS_OWNER_EMAIL ?? "",
+        egressProxy: env.EXTRACTOR_EGRESS_PROXY ?? "",
+      })
+    : undefined;
+  if (production && (host !== "127.0.0.1" || !env.EXTRACTOR_DATA_DIR))
+    throw new Error(
+      "Production requires a loopback listener and explicit absolute data directory.",
+    );
+  if (!production && (publicOrigin || host === "0.0.0.0")) {
     if (!publicOrigin || !token || !expiresAt || !env.EXTRACTOR_EGRESS_PROXY)
       throw new Error(
         "Remote operation requires public origin, token file, expiry and isolated egress proxy.",
@@ -149,13 +195,16 @@ export function runtimeConfig(env: NodeJS.ProcessEnv, root: string) {
     "Media Extractor";
   if (
     sha &&
-    (!/^[a-f0-9]{40}$/.test(sha) || !Number.isSafeInteger(pr) || pr < 1)
+    (!/^[a-f0-9]{40}$/.test(sha) ||
+      (!production && (!Number.isSafeInteger(pr) || pr < 1)))
   )
     throw new Error(
       "Preview revision requires a full SHA and positive PR number.",
     );
+  if (production && !sha)
+    throw new Error("Production requires a full EXTRACTOR_REVISION SHA.");
   const metadata =
-    sha && env.EXTRACTOR_PR_URL
+    !production && sha && env.EXTRACTOR_PR_URL
       ? previewMetadataSchema.parse({
           label,
           pr,
@@ -175,8 +224,16 @@ export function runtimeConfig(env: NodeJS.ProcessEnv, root: string) {
     publicOrigin,
     resourceOrigin,
     access: token ? { token, expiresAt } : undefined,
-    deployment: sha
-      ? { platform, pr, sha, expiresAt: env.EXTRACTOR_EXPIRES_AT, ...metadata }
-      : undefined,
+    ...(cloudflare ? { cloudflareAccess: cloudflare } : {}),
+    deployment:
+      sha && !production
+        ? {
+            platform,
+            pr,
+            sha,
+            expiresAt: env.EXTRACTOR_EXPIRES_AT,
+            ...metadata,
+          }
+        : undefined,
   };
 }

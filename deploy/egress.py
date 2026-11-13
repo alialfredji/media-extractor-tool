@@ -1,6 +1,7 @@
 """Bounded HTTPS CONNECT relay. No HTTP proxying, arbitrary ports or private IPs."""
 
 import ipaddress
+import os
 import re
 import select
 import socket
@@ -23,6 +24,17 @@ DENIED = tuple(ipaddress.ip_network(value) for value in (
     "2001::/32", "2001:db8::/32", "2001:10::/28", "2001:20::/28", "2002::/16"))
 
 
+def access_jwks_host(value):
+    if not value:
+        return None
+    if not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.cloudflareaccess\.com", value):
+        raise ValueError("Signing-key host must be one exact Cloudflare team hostname")
+    return value
+
+
+AUTH_JWKS_HOST = access_jwks_host(os.environ.get("EXTRACTOR_ACCESS_JWKS_HOST"))
+
+
 def public_address(value):
     address = ipaddress.ip_address(value)
     if not address.is_global or any(address.version == net.version and address in net for net in DENIED):
@@ -32,7 +44,7 @@ def public_address(value):
 
 def allowed(host):
     # Exact speech API only; no Groq suffix or manifest-controlled policy.
-    return host == "api.groq.com" or host in PAGE or host == "img.youtube.com" or any(
+    return (AUTH_JWKS_HOST is not None and host == AUTH_JWKS_HOST) or host == "api.groq.com" or host in PAGE or host == "img.youtube.com" or any(
         host == base or host.endswith("." + base) for base in SUFFIXES)
 
 
@@ -116,5 +128,8 @@ class Server(socketserver.ThreadingTCPServer):
 
 
 if __name__ == "__main__":
-    with Server(("0.0.0.0", 3128), Relay) as server:
+    host = os.environ.get("EXTRACTOR_EGRESS_HOST", "0.0.0.0")
+    if host not in ("127.0.0.1", "0.0.0.0"):
+        raise ValueError("Egress bind host must be loopback or the isolated container listener")
+    with Server((host, 3128), Relay) as server:
         server.serve_forever()
