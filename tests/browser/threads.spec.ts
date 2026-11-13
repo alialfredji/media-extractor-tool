@@ -155,3 +155,65 @@ test("Threads post uses its native source and preview without a YouTube player",
   });
   expect(consoleErrors).toEqual([]);
 });
+
+test("Threads v2 share URL exposes partial context and exact nested ownership", async ({
+  page,
+}) => {
+  const result = fixture();
+  result.schemaVersion = "2";
+  result.platform = "threads";
+  result.kind = "post";
+  result.canonicalUrl = "https://www.threads.com/@builder/post/Abcdef123";
+  result.assets = [];
+  result.mediaTranscripts = [];
+  result.conversation = {
+    scope: "public_snapshot",
+    state: "partial",
+    reason: "Only public items exposed",
+    capturedCount: 1,
+    reportedReplyCount: 20,
+    truncated: true,
+    items: [
+      {
+        id: "reply",
+        kind: "reply",
+        url: null,
+        parentId: null,
+        text: "Captured reply body",
+        author: "replyauthor",
+        assetIds: [],
+      },
+    ],
+  };
+  result.context = [
+    {
+      id: "quote",
+      kind: "quoted_post",
+      url: null,
+      parentId: null,
+      text: "Distinct quoted body",
+      author: "quoteauthor",
+      assetIds: [],
+    },
+  ];
+  for (const path of ["deployment", "health", "speech/settings"])
+    await page.route("**/api/" + path, (route) =>
+      route.fulfill({
+        json: path === "deployment" ? null : { concurrency: 5 },
+      }),
+    );
+  await page.route("**/api/extractions", (route) =>
+    route.fulfill({ json: result }),
+  );
+  await page.goto("/");
+  await page
+    .getByRole("textbox", { name: "Media URL" })
+    .fill("https://m.threads.net/share/abc123#tracking");
+  await page.getByRole("button", { name: "Extract", exact: true }).click();
+  await page.getByText("Public conversation · partial · 1 captured").click();
+  await expect(page.getByText("Captured reply body")).toBeVisible();
+  await expect(page.getByText(/Snapshot truncated/)).toBeVisible();
+  await page.getByText("Quotes, reposts and links · 1").click();
+  await expect(page.getByText("Distinct quoted body")).toBeVisible();
+  await expect(page.getByTitle("YouTube video preview")).toHaveCount(0);
+});

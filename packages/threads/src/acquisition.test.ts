@@ -215,4 +215,40 @@ describe("Threads selected source acquisition boundary", () => {
       downloadThreadsVideo({ ...input, asset: { ...asset, url: null } }),
     ).rejects.toThrow();
   });
+  it("downloads an explicitly selected audio-only MP4 with audio MIME", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "threads-audio-only-"));
+    try {
+      const bytes = execFileSync("ffmpeg", [
+        "-v",
+        "error",
+        "-f",
+        "lavfi",
+        "-i",
+        "sine=frequency=500:duration=0.2",
+        "-c:a",
+        "aac",
+        "-f",
+        "mp4",
+        "-movflags",
+        "frag_keyframe+empty_moov",
+        "pipe:1",
+      ]);
+      mockedFetch.mockResolvedValue({
+        bytes,
+        mime: "audio/mp4",
+        url: asset.url!,
+      });
+      const result = await downloadThreadsVideo({
+        url: "https://www.threads.com/@alice/post/ABC123",
+        asset: { ...asset, kind: "audio" },
+        outputDir: dir,
+        maxBytes: 2000000,
+      });
+      expect(result.mime).toBe("audio/mp4");
+      expect(result.width).toBeNull();
+      expect(result.size).toBe(bytes.length);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
 });

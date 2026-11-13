@@ -323,6 +323,9 @@ export class ExtractionService {
           "extraction_cancelled",
           "Extraction was cancelled or exceeded its time limit.",
         );
+      const remap = new Map(
+        extracted.assets.map((asset) => [asset.id, randomUUID()]),
+      );
       const value = {
         ...extracted,
         id: randomUUID(),
@@ -330,8 +333,21 @@ export class ExtractionService {
         assets: extracted.assets.map((asset) => ({
           ...asset,
           source: asset.source ?? { id: asset.id, owner: "root" as const },
-          id: randomUUID(),
+          id: remap.get(asset.id)!,
         })),
+        context: extracted.context?.map((item) => ({
+          ...item,
+          assetIds: item.assetIds.map((id) => remap.get(id)!),
+        })),
+        conversation: extracted.conversation
+          ? {
+              ...extracted.conversation,
+              items: extracted.conversation.items.map((item) => ({
+                ...item,
+                assetIds: item.assetIds.map((id) => remap.get(id)!),
+              })),
+            }
+          : undefined,
       };
       await this.cleanup();
       while (this.results.size >= (this.options.maxResults ?? 100))
@@ -341,7 +357,9 @@ export class ExtractionService {
         this.assets.set(asset.id, { asset, extractionId: value.id });
       // Captions complete synchronously; missing captions queue speech without
       // holding the extraction request or linking job life to the open browser.
-      for (const asset of value.assets.filter((a) => a.kind === "video")) {
+      for (const asset of value.assets.filter(
+        (a) => a.kind === "video" || a.kind === "audio",
+      )) {
         try {
           this.speech.start(value, asset.id, adapter);
         } catch {
@@ -376,6 +394,25 @@ export class ExtractionService {
       );
     const result = this.extractionView(stored.value);
     if (section === "all") return structuredClone(result);
+    if (section === "conversation") {
+      const conversation = result.conversation;
+      return {
+        id,
+        ...conversation,
+        start,
+        limit,
+        total: conversation?.items.length ?? 0,
+        items: conversation?.items.slice(start, start + limit) ?? [],
+      };
+    }
+    if (section === "context")
+      return {
+        id,
+        start,
+        limit,
+        total: result.context?.length ?? 0,
+        items: result.context?.slice(start, start + limit) ?? [],
+      };
     if (section === "text")
       return {
         id,
@@ -445,7 +482,7 @@ export class ExtractionService {
     const asset = this.asset(assetId);
     if (
       asset.extractionId !== extractionId ||
-      asset.asset.kind !== "video" ||
+      !["video", "audio"].includes(asset.asset.kind) ||
       asset.file
     )
       throw new ServiceError(
@@ -498,7 +535,7 @@ export class ExtractionService {
         mime: stored.file.mime,
         size: stored.file.size,
       };
-    if (stored.asset.kind === "video" || !stored.asset.url)
+    if (["video", "audio"].includes(stored.asset.kind) || !stored.asset.url)
       throw new ServiceError(
         409,
         "download_required",
@@ -634,10 +671,9 @@ export class ExtractionService {
   private async run(job: Job) {
     job.value.state = "running";
     const stored = this.assets.get(job.value.assetId);
-    const budget =
-      stored?.asset.kind === "video"
-        ? (this.options.maxDownloadBytes ?? 512 * 1024 * 1024)
-        : (this.options.maxImageBytes ?? 16 * 1024 * 1024);
+    const budget = ["video", "audio"].includes(stored?.asset.kind ?? "")
+      ? (this.options.maxDownloadBytes ?? 512 * 1024 * 1024)
+      : (this.options.maxImageBytes ?? 16 * 1024 * 1024);
     // The video provider permits source plus conversion output concurrently.
     const workspaceBudget =
       stored?.asset.kind === "video" ? budget * 2 : budget;

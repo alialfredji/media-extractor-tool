@@ -18,7 +18,6 @@ describe("Threads public post boundary", () => {
       "http://www.threads.com/@zuck/post/DeZtp-TkQHh",
       "https://user:pass@www.threads.com/@zuck/post/DeZtp-TkQHh",
       "https://threads.com.evil.test/@zuck/post/DeZtp-TkQHh",
-      "https://www.threads.com/@zuck",
       "https://www.threads.com/@zuck/post/DeZtp-TkQHh/extra",
       "https://www.threads.com:444/@zuck/post/DeZtp-TkQHh",
       "https://www.threads.com/ajax/private-endpoint",

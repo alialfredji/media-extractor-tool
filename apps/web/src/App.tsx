@@ -182,12 +182,14 @@ function validUrl(value: string) {
         u.hostname,
       ) ||
         ([
+          "m.threads.com",
+          "m.threads.net",
           "threads.com",
           "www.threads.com",
           "threads.net",
           "www.threads.net",
         ].includes(u.hostname) &&
-          /^\/@[A-Za-z0-9._]{1,30}\/post\/[A-Za-z0-9_-]{5,30}\/?$/.test(
+          /^(?:\/@[A-Za-z0-9._]{1,30}(?:\/post\/[A-Za-z0-9_-]{5,30}(?:\/embed)?)?|\/post\/[A-Za-z0-9_-]{5,30}(?:\/embed)?|\/(?:share|t|f)\/[A-Za-z0-9_.-]{1,100}|)\/?$/.test(
             u.pathname,
           )))
     );
@@ -276,7 +278,7 @@ function DownloadControl({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const running = job?.state === "queued" || job?.state === "running";
-  const video = asset.kind === "video";
+  const video = asset.kind === "video" || asset.kind === "audio";
   const ready =
     job?.state === "completed" &&
     job.fileAssetId &&
@@ -359,7 +361,9 @@ function DownloadControl({
               : job?.state === "failed" || job?.state === "cancelled"
                 ? "Retry download"
                 : video
-                  ? "Download MP4"
+                  ? asset.kind === "audio"
+                    ? "Download audio"
+                    : "Download MP4"
                   : label || "Download"}
         </Button>
         {(busy || running) && (
@@ -416,7 +420,7 @@ function ImageGallery({
   const [preview, setPreview] = useState<Asset | null>(null);
   const videoNumbers = new Map(
     assets
-      .filter((asset) => asset.kind === "video")
+      .filter((asset) => asset.kind === "video" || asset.kind === "audio")
       .map((asset, index) => [asset.id, index + 1]),
   );
   return (
@@ -424,20 +428,36 @@ function ImageGallery({
       <div className="image-grid">
         {assets.map((asset, index) => (
           <figure key={asset.id} className="media-figure">
-            {asset.kind === "video" ? (
+            {asset.source?.owner === "related" && (
+              <figcaption>
+                Context media · {asset.source.postId ?? asset.source.id}
+              </figcaption>
+            )}
+            {asset.kind === "video" || asset.kind === "audio" ? (
               <>
                 {jobs[asset.id]?.fileAssetId ? (
-                  <video
-                    controls
-                    src={assetUrl(jobs[asset.id].fileAssetId!)}
-                    aria-label={"Video " + videoNumbers.get(asset.id)}
-                  />
+                  asset.kind === "audio" ? (
+                    <audio
+                      controls
+                      src={assetUrl(jobs[asset.id].fileAssetId!)}
+                      aria-label={"Audio " + (index + 1)}
+                    />
+                  ) : (
+                    <video
+                      controls
+                      src={assetUrl(jobs[asset.id].fileAssetId!)}
+                      aria-label={"Video " + videoNumbers.get(asset.id)}
+                    />
+                  )
                 ) : (
                   <div className="video-poster">
                     Video {videoNumbers.get(asset.id)} · source available
                   </div>
                 )}
-                <figcaption>Video {videoNumbers.get(asset.id)}</figcaption>
+                <figcaption>
+                  {asset.kind === "audio" ? "Audio" : "Video"}{" "}
+                  {videoNumbers.get(asset.id)}
+                </figcaption>
                 <DownloadControl
                   asset={asset}
                   extractionId={result.id}
@@ -618,7 +638,9 @@ function MediaSpeech({
   const [speechBusy, setSpeechBusy] = useState(false);
   const sourceTranscript =
     asset.captions ??
-    (result.assets.filter((item) => item.kind === "video").length === 1
+    (result.assets.filter(
+      (item) => item.kind === "video" || item.kind === "audio",
+    ).length === 1
       ? result.transcript
       : {
           state: "unavailable" as const,
@@ -851,9 +873,13 @@ function ContentResult({
 }) {
   const [embed, setEmbed] = useState(false);
   const video = result.assets.find(
-    (asset) => asset.kind === "video" && asset.actions.includes("download"),
+    (asset) =>
+      (asset.kind === "video" || asset.kind === "audio") &&
+      asset.actions.includes("download"),
   );
-  const images = result.assets.filter((asset) => asset.kind !== "video");
+  const images = result.assets.filter(
+    (asset) => !["video", "audio"].includes(asset.kind),
+  );
   const thumbnail = images.find((asset) => asset.actions.includes("preview"));
   const date = publication(result);
   function exportJson() {
@@ -923,7 +949,7 @@ function ContentResult({
           </dl>
         </CardHeader>
         <CardContent>
-          {result.kind !== "post" ? (
+          {result.platform === "youtube" && result.kind !== "post" ? (
             <div className="primary-media">
               {embed ? (
                 <iframe
@@ -1005,8 +1031,53 @@ function ContentResult({
               </AccordionContent>
             </AccordionItem>
           </Accordion>
+          {result.conversation && (
+            <details className="description-card">
+              <summary>
+                Public conversation · {result.conversation.state} ·{" "}
+                {result.conversation.capturedCount} captured
+              </summary>
+              <p>
+                {result.conversation.reason}{" "}
+                {result.conversation.truncated ? "Snapshot truncated." : ""}
+              </p>
+              {result.conversation.items.map((item) => (
+                <article key={item.id}>
+                  <p>
+                    {item.kind} · {item.author ?? "Unknown author"}
+                  </p>
+                  <p>{item.text}</p>
+                  {item.url && (
+                    <a href={item.url} target="_blank" rel="noreferrer">
+                      Open source
+                    </a>
+                  )}
+                </article>
+              ))}
+            </details>
+          )}
+          {!!result.context?.length && (
+            <details className="description-card">
+              <summary>
+                Quotes, reposts and links · {result.context.length}
+              </summary>
+              {result.context.map((item) => (
+                <article key={item.id}>
+                  <p>
+                    {item.kind} · {item.author}
+                  </p>
+                  <p>{item.text}</p>
+                  {item.url && (
+                    <a href={item.url} target="_blank" rel="noreferrer">
+                      Open source
+                    </a>
+                  )}
+                </article>
+              ))}
+            </details>
+          )}
           {result.assets
-            .filter((asset) => asset.kind === "video")
+            .filter((asset) => asset.kind === "video" || asset.kind === "audio")
             .map((asset, index) => (
               <MediaSpeech
                 key={asset.id}
@@ -1364,7 +1435,7 @@ export function App() {
                   id="youtube-url"
                   type="url"
                   autoComplete="url"
-                  placeholder="Paste a YouTube or Threads post link"
+                  placeholder="Paste a YouTube or Threads link"
                   value={url}
                   onChange={(event) => {
                     setUrl(event.target.value);
@@ -1382,7 +1453,7 @@ export function App() {
               </div>
               {invalid && (
                 <FieldError id="url-error">
-                  Enter a supported HTTPS YouTube or Threads post link.
+                  Enter a supported HTTPS YouTube or Threads link.
                 </FieldError>
               )}
             </Field>

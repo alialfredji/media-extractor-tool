@@ -1,3 +1,4 @@
+import { structuredThreads } from "./structured.js";
 import { fetchBounded } from "@extractor/transport";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
@@ -9,6 +10,8 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 
 const PAGE_HOSTS = new Set([
+  "m.threads.com",
+  "m.threads.net",
   "threads.com",
   "www.threads.com",
   "threads.net",
@@ -21,13 +24,7 @@ export function validateThreadsUrl(
   kind: "page" | "embed" | "image" | "video",
 ): URL {
   const url = new URL(value);
-  if (
-    url.protocol !== "https:" ||
-    url.username ||
-    url.password ||
-    url.port ||
-    url.hash
-  )
+  if (url.protocol !== "https:" || url.username || url.password || url.port)
     throw new Error("Only credential-free Threads HTTPS URLs are allowed.");
   const host = url.hostname.toLowerCase();
   const allowed =
@@ -35,18 +32,11 @@ export function validateThreadsUrl(
       ? PAGE_HOSTS.has(host)
       : IMAGE_HOSTS.some((base) => host === base || host.endsWith(`.${base}`));
   if (!allowed) throw new Error("Unexpected Threads destination host.");
-  if (
-    kind === "page" &&
-    !/^\/@[A-Za-z0-9._]{1,30}\/post\/[A-Za-z0-9_-]{5,30}\/?$/.test(url.pathname)
-  )
-    throw new Error("Unexpected Threads page path.");
-  if (
-    kind === "embed" &&
-    !/^\/@[A-Za-z0-9._]{1,30}\/post\/[A-Za-z0-9_-]{5,30}\/embed\/?$/.test(
-      url.pathname,
-    )
-  )
-    throw new Error("Unexpected Threads embed path.");
+  if (kind === "page" || kind === "embed") {
+    const identity = identifyPath(url);
+    if (kind === "embed" && identity.kind !== "post")
+      throw new Error("Unexpected Threads embed path.");
+  }
   if (kind === "image" && !/^\/v\//.test(url.pathname))
     throw new Error("Unexpected Threads image path.");
   if (kind === "video" && !/^(?:\/o1\/v\/|\/v\/t16\/)/.test(url.pathname))
@@ -54,15 +44,51 @@ export function validateThreadsUrl(
   return url;
 }
 
+function identifyPath(url: URL) {
+  const path = url.pathname.replace(/\/$/, "");
+  const post =
+    /^(?:\/@([A-Za-z0-9._]{1,30}))?\/post\/([A-Za-z0-9_-]{5,30})(?:\/embed)?$/.exec(
+      path,
+    );
+  if (post)
+    return {
+      kind: "post" as const,
+      handle: post[1] ?? "",
+      shortcode: post[2],
+      path: path.replace(/\/embed$/, ""),
+    };
+  const profile = /^\/@([A-Za-z0-9._]{1,30})$/.exec(path);
+  if (profile)
+    return {
+      kind: "profile" as const,
+      handle: profile[1],
+      shortcode: profile[1],
+      path,
+    };
+  const other = /^\/(share|t|f)\/([A-Za-z0-9_.-]{1,100})$/.exec(path);
+  if (other)
+    return {
+      kind:
+        other[1] === "share"
+          ? ("share" as const)
+          : other[1] === "t"
+            ? ("topic" as const)
+            : ("feed" as const),
+      handle: "",
+      shortcode: other[2],
+      path,
+    };
+  if (path === "")
+    return { kind: "page" as const, handle: "", shortcode: "", path: "/" };
+  throw new Error("Unsupported Threads path.");
+}
 export function identifyThreadsUrl(value: string) {
   const url = validateThreadsUrl(value, "page");
-  const match =
-    /^\/@([A-Za-z0-9._]{1,30})\/post\/([A-Za-z0-9_-]{5,30})\/?$/.exec(
-      url.pathname,
-    );
-  if (!match) throw new Error("Unsupported Threads post URL.");
-  const canonicalUrl = `https://www.threads.com/@${match[1]}/post/${match[2]}`;
-  return { canonicalUrl, handle: match[1], shortcode: match[2] };
+  const identity = identifyPath(url);
+  return {
+    ...identity,
+    canonicalUrl: "https://www.threads.com" + identity.path,
+  };
 }
 
 function decodeEntities(value: string): string {
@@ -190,7 +216,11 @@ export function parseThreadsPage(html: string, submittedUrl: string) {
   const actual = canonical ? identifyThreadsUrl(canonical) : identity;
   if (actual.shortcode !== identity.shortcode)
     throw new Error("Threads returned a different post.");
-  if (!title || !text || /^(log in|sign up|threads)(?:\s|$)/i.test(text))
+  if (
+    !title ||
+    !text ||
+    /^(log in|sign up|say more with threads)(?:\s|$)/i.test(text)
+  )
     throw new Error("Public Threads post data unavailable.");
   const candidate = meta(html, "og:image");
   let previewImageUrl: string | null = null;
@@ -208,6 +238,7 @@ export function parseThreadsPage(html: string, submittedUrl: string) {
     previewImageUrl,
     videoUrl: null,
     context: [] as never[],
+    html,
   };
 }
 
@@ -215,17 +246,20 @@ export async function fetchThreadsPage(url: string, signal?: AbortSignal) {
   const identity = identifyThreadsUrl(url);
   const response = await fetchBounded(identity.canonicalUrl, {
     validateUrl: (value) => validateThreadsUrl(value, "page"),
-    maxBytes: 2 * 1024 * 1024,
+    maxBytes: 4 * 1024 * 1024,
     signal,
   });
   if (response.mime !== "text/html")
     throw new Error("Unexpected Threads page response.");
   const finalIdentity = identifyThreadsUrl(response.url);
-  if (finalIdentity.shortcode !== identity.shortcode)
+  if (
+    identity.kind !== "share" &&
+    finalIdentity.shortcode !== identity.shortcode
+  )
     throw new Error("Threads redirected to a different post.");
   const page = parseThreadsPage(
     response.bytes.toString("utf8"),
-    identity.canonicalUrl,
+    finalIdentity.canonicalUrl,
   );
   if (page.handle !== finalIdentity.handle)
     throw new Error("Threads page identity did not match its redirect.");
@@ -249,13 +283,14 @@ export function threadsExtraction(
     canonicalUrl: page.canonicalUrl,
     platform: "threads",
     objectId: page.shortcode,
-    kind: "post",
+    kind: page.kind === "share" ? "post" : page.kind,
     title: page.text.slice(0, 120),
     titleOrigin: "derived",
     description: page.text,
     author: {
       name: authorName,
-      channelId: page.handle,
+      channelId: null,
+      handle: page.handle || null,
       url: `https://www.threads.com/@${page.handle}`,
     },
     publishedAt: null,
@@ -327,16 +362,23 @@ export function threadsExtraction(
       },
     },
   };
-  return extractionSchema.parse(value);
+  return extractionSchema.parse(
+    structuredThreads(page.html, value, validateThreadsUrl),
+  );
 }
 
 export async function extractThreads(
   input: { url: string; debug?: boolean },
   options: { signal?: AbortSignal } = {},
 ) {
+  const signal = options.signal
+    ? AbortSignal.any([options.signal, AbortSignal.timeout(45000)])
+    : AbortSignal.timeout(45000);
+  options = { ...options, signal };
   const page = await fetchThreadsPage(input.url, options.signal);
   let embed: ReturnType<typeof parseThreadsEmbed> | undefined;
   try {
+    if (page.kind !== "post") return threadsExtraction(page, input.url);
     const response = await fetchBounded(`${page.canonicalUrl}/embed`, {
       validateUrl: (value) => validateThreadsUrl(value, "embed"),
       signal: options.signal,
@@ -508,9 +550,13 @@ function selectedVideo(input: { url: string; asset: Asset }) {
   const identity = identifyThreadsUrl(input.url);
   const source = input.asset.source;
   if (
-    input.asset.kind !== "video" ||
-    source?.owner !== "root" ||
-    !new RegExp(`^${identity.shortcode}:[0-9]{1,2}$`).test(source.id) ||
+    !["video", "audio"].includes(input.asset.kind) ||
+    !source ||
+    !/^[A-Za-z0-9_-]{1,30}:[0-9]{1,2}$/.test(source.id) ||
+    (source.owner === "root" &&
+      !source.id.startsWith(identity.shortcode + ":")) ||
+    (source.owner === "related" &&
+      (!source.postId || !source.id.startsWith(source.postId + ":"))) ||
     !input.asset.url
   )
     throw new Error("Selected Threads video source identity is invalid.");
@@ -521,6 +567,7 @@ async function fetchSelectedMp4(
   mediaUrl: string,
   signal: AbortSignal | undefined,
   maxBytes: number,
+  audioOnly = false,
 ) {
   signal?.throwIfAborted();
   const response = await fetchBounded(mediaUrl, {
@@ -528,7 +575,11 @@ async function fetchSelectedMp4(
     signal,
     maxBytes: Math.min(maxBytes, 512 * 1024 * 1024),
   });
-  if (response.mime !== "video/mp4")
+  if (
+    !(audioOnly ? ["audio/mp4", "video/mp4"] : ["video/mp4"]).includes(
+      response.mime,
+    )
+  )
     throw new Error("Threads video response is not MP4.");
   validateMp4Atoms(response.bytes);
   return response.bytes;
@@ -538,6 +589,7 @@ async function probeSelectedMp4(
   file: string,
   signal: AbortSignal | undefined,
   maxDuration: number,
+  audioOnly = false,
 ) {
   const { stdout } = await execFileAsync(
     "ffprobe",
@@ -576,9 +628,8 @@ async function probeSelectedMp4(
     !probe.format?.format_name
       ?.split(",")
       .some((name) => ["mov", "mp4"].includes(name)) ||
-    !video?.codec_name ||
-    !video.width ||
-    !video.height ||
+    (!audioOnly && (!video?.codec_name || !video.width || !video.height)) ||
+    (audioOnly && !streams.some((s) => s.codec_type === "audio")) ||
     streams.some(
       (s) => !["video", "audio"].includes(s.codec_type ?? "") || !s.codec_name,
     ) ||
@@ -613,22 +664,28 @@ export async function downloadThreadsVideo(input: {
     mediaUrl,
     input.signal,
     input.maxBytes ?? 512 * 1024 * 1024,
+    input.asset.kind === "audio",
   );
   const file = resolve(input.outputDir, `threads-${randomUUID()}.mp4`);
   try {
     await writeFile(file, bytes, { flag: "wx", mode: 0o600 });
     input.signal?.throwIfAborted();
-    const probe = await probeSelectedMp4(file, input.signal, 600);
+    const probe = await probeSelectedMp4(
+      file,
+      input.signal,
+      600,
+      input.asset.kind === "audio",
+    );
     const info = await stat(file);
     if (!info.isFile() || info.size !== bytes.length)
       throw new Error("Threads video file was not retained intact.");
     input.onProgress?.(100);
     return {
       path: file,
-      mime: "video/mp4",
+      mime: input.asset.kind === "audio" ? "audio/mp4" : "video/mp4",
       size: info.size,
-      width: probe.video.width ?? null,
-      height: probe.video.height ?? null,
+      width: probe.video?.width ?? null,
+      height: probe.video?.height ?? null,
       codecs:
         probe.streams
           ?.map((s) => s.codec_name)
@@ -653,7 +710,12 @@ export async function acquireThreadsAudio(input: {
   if (input.asset.id !== input.assetId)
     throw new Error("Selected Threads asset ID is invalid.");
   const mediaUrl = selectedVideo(input);
-  const bytes = await fetchSelectedMp4(mediaUrl, input.signal, input.maxBytes);
+  const bytes = await fetchSelectedMp4(
+    mediaUrl,
+    input.signal,
+    input.maxBytes,
+    input.asset.kind === "audio",
+  );
   const file = resolve(input.outputDir, `threads-audio-${randomUUID()}.mp4`);
   const audioFile = resolve(
     input.outputDir,
@@ -666,6 +728,7 @@ export async function acquireThreadsAudio(input: {
       file,
       input.signal,
       Math.min(input.maxDuration, 600),
+      input.asset.kind === "audio",
     );
     const info = await stat(file);
     if (!info.isFile() || info.size !== bytes.length)

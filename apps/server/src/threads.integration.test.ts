@@ -411,3 +411,55 @@ it("keeps Threads source ownership through HTTP and actual local MCP image deliv
     ).isError,
   ).toBe(true);
 });
+
+it("remaps every context asset reference and pages HTTP/MCP service sections", async () => {
+  const directory = await mkdtemp(resolve(tmpdir(), "threads-context-"));
+  const e = threadsExtraction(
+    parseThreadsPage(html, url),
+    url,
+    parseThreadsEmbed(embed),
+  );
+  e.context = [
+    {
+      id: "quote",
+      kind: "quoted_post",
+      url: null,
+      parentId: null,
+      text: "Quote",
+      author: "other",
+      assetIds: [e.assets[0].id],
+    },
+  ];
+  e.conversation = {
+    scope: "public_snapshot",
+    state: "partial",
+    reason: "Fixture",
+    capturedCount: 1,
+    reportedReplyCount: 5,
+    truncated: true,
+    items: [{ ...e.context[0], id: "reply", kind: "reply" }],
+  };
+  const service = new ExtractionService({
+    dataDir: directory,
+    adapters: [{ ...threadsAdapter, extract: async () => e }],
+  });
+  cleanup = async () => {
+    await service.close();
+    await rm(directory, { recursive: true, force: true });
+  };
+  const value = await service.extract({ url });
+  expect(value.context?.[0].assetIds).toEqual([value.assets[0].id]);
+  expect(value.conversation?.items[0].assetIds).toEqual([value.assets[0].id]);
+  expect(value.assets[0].id).not.toBe(e.assets[0].id);
+  expect(
+    service.get({ id: value.id, section: "conversation", limit: 1 }),
+  ).toMatchObject({
+    total: 1,
+    capturedCount: 1,
+    reportedReplyCount: 5,
+    items: [{ id: "reply" }],
+  });
+  expect(
+    service.get({ id: value.id, section: "context", start: 1, limit: 1 }),
+  ).toMatchObject({ total: 1, items: [] });
+});
