@@ -1,0 +1,821 @@
+{
+  "collectedAt": "2026-11-13T12:53:59.276Z",
+  "missingSamples": [
+    "fresh vm/vt/t shortlinks",
+    "accessible carousel",
+    "source-caption video",
+    "comments/replies accessible source",
+    "actual target AI client"
+  ],
+  "links": [
+    {
+      "url": "https://www.tiktok.com/@creator/video/100",
+      "sources": ["save-for-later/api/test/fixtures/legacy-items.json"],
+      "synthetic": true,
+      "http": "unexecuted",
+      "mcp": "unexecuted",
+      "frontend": "unexecuted"
+    },
+    {
+      "url": "https://www.tiktok.com/@butterflymoments.se/video/7672082875675675926",
+      "sources": [
+        "save-for-later/api/test/fixtures/raw-extractions.json",
+        "save-for-later/docs/social-video-transcription-test-results.md",
+        "save-for-later/mobile/scripts/test-raw-extractions-links.mjs",
+        "media-extractor-tool/docs/tiktok-integration-map.md",
+        "media-extractor-tool/docs/tiktok-qa-plan.md"
+      ],
+      "synthetic": false,
+      "http": {
+        "status": 200,
+        "error": null
+      },
+      "mcp": {
+        "error": false
+      },
+      "frontend": {
+        "testedAt": "2026-11-13T14:04:20.078Z",
+        "result": "result rendered",
+        "source": "b278f9e clean protected preview"
+      },
+      "testedAt": "2026-11-13T13:58:26.368Z",
+      "artifacts": [
+        {
+          "transport": "http",
+          "kind": "video",
+          "sourceId": "7672082875675675926:video:7672082875675675926",
+          "download": {
+            "state": "completed",
+            "error": null,
+            "bytes": 2011727,
+            "duration": "13.745000",
+            "streams": [
+              {
+                "type": "audio",
+                "codec": "aac"
+              },
+              {
+                "type": "video",
+                "codec": "h264",
+                "width": 576,
+                "height": 1024
+              }
+            ],
+            "decode": "passed"
+          }
+        },
+        {
+          "transport": "http",
+          "kind": "thumbnail",
+          "sourceId": "7672082875675675926:cover",
+          "bytes": 238256,
+          "width": 1080,
+          "height": 1920,
+          "format": "jpeg"
+        },
+        {
+          "transport": "mcp",
+          "kind": "video",
+          "sourceId": "7672082875675675926:video:7672082875675675926",
+          "download": {
+            "state": "completed",
+            "error": null,
+            "bytes": 2011727,
+            "duration": "13.745000",
+            "streams": [
+              {
+                "type": "audio",
+                "codec": "aac"
+              },
+              {
+                "type": "video",
+                "codec": "h264",
+                "width": 576,
+                "height": 1024
+              }
+            ],
+            "decode": "passed"
+          }
+        },
+        {
+          "transport": "mcp",
+          "kind": "thumbnail",
+          "sourceId": "7672082875675675926:cover",
+          "bytes": 238256,
+          "width": 1080,
+          "height": 1920,
+          "format": "jpeg"
+        }
+      ],
+      "metadata": {
+        "objectId": "7672082875675675926",
+        "kind": "video",
+        "title": "Hasslarpsparken i Helsingborg @Hasslarpsparken 🦋 #butterfly #weddingtok #sweden #bröllop #foryou ",
+        "counts": {
+          "views": 47400,
+          "likes": 2301,
+          "comments": 8,
+          "shares": 384,
+          "saves": 511,
+          "approximate": false
+        },
+        "assetKinds": ["video", "thumbnail"],
+        "transcript": "unavailable",
+        "comments": {
+          "state": "unavailable",
+          "reason": "Comments, replies and pagination are excluded by maintainer decision on 13 November 2026. Comment counts remain provider-reported totals.",
+          "fetched": 0
+        }
+      },
+      "parity": true
+    },
+    {
+      "url": "https://www.tiktok.com/@creator/video/123",
+      "sources": [
+        "save-for-later/api/test/media.test.ts",
+        "save-for-later/mobile/lib/tiktok.test.mjs"
+      ],
+      "synthetic": true,
+      "http": "unexecuted",
+      "mcp": "unexecuted",
+      "frontend": "unexecuted"
+    },
+    {
+      "url": "https://www.tiktok.com/@butterflymoments.se/video/7672082875675675926?is_from_webapp=1&sender_device=pc",
+      "sources": ["save-for-later/docs/links.md"],
+      "synthetic": false,
+      "http": {
+        "status": 200,
+        "error": null
+      },
+      "mcp": {
+        "error": false
+      },
+      "frontend": {
+        "testedAt": "2026-11-13T14:04:21.588Z",
+        "result": "result rendered",
+        "source": "b278f9e clean protected preview"
+      },
+      "testedAt": "2026-11-13T13:58:31.156Z",
+      "artifacts": [
+        {
+          "transport": "http",
+          "kind": "video",
+          "sourceId": "7672082875675675926:video:7672082875675675926",
+          "download": {
+            "state": "completed",
+            "error": null,
+            "bytes": 2011727,
+            "duration": "13.745000",
+            "streams": [
+              {
+                "type": "audio",
+                "codec": "aac"
+              },
+              {
+                "type": "video",
+                "codec": "h264",
+                "width": 576,
+                "height": 1024
+              }
+            ],
+            "decode": "passed"
+          }
+        },
+        {
+          "transport": "http",
+          "kind": "thumbnail",
+          "sourceId": "7672082875675675926:cover",
+          "bytes": 238256,
+          "width": 1080,
+          "height": 1920,
+          "format": "jpeg"
+        },
+        {
+          "transport": "mcp",
+          "kind": "video",
+          "sourceId": "7672082875675675926:video:7672082875675675926",
+          "download": {
+            "state": "completed",
+            "error": null,
+            "bytes": 2011727,
+            "duration": "13.745000",
+            "streams": [
+              {
+                "type": "audio",
+                "codec": "aac"
+              },
+              {
+                "type": "video",
+                "codec": "h264",
+                "width": 576,
+                "height": 1024
+              }
+            ],
+            "decode": "passed"
+          }
+        },
+        {
+          "transport": "mcp",
+          "kind": "thumbnail",
+          "sourceId": "7672082875675675926:cover",
+          "bytes": 238256,
+          "width": 1080,
+          "height": 1920,
+          "format": "jpeg"
+        }
+      ],
+      "metadata": {
+        "objectId": "7672082875675675926",
+        "kind": "video",
+        "title": "Hasslarpsparken i Helsingborg @Hasslarpsparken 🦋 #butterfly #weddingtok #sweden #bröllop #foryou ",
+        "counts": {
+          "views": 47400,
+          "likes": 2301,
+          "comments": 8,
+          "shares": 384,
+          "saves": 511,
+          "approximate": false
+        },
+        "assetKinds": ["video", "thumbnail"],
+        "transcript": "unavailable",
+        "comments": {
+          "state": "unavailable",
+          "reason": "Comments, replies and pagination are excluded by maintainer decision on 13 November 2026. Comment counts remain provider-reported totals.",
+          "fetched": 0
+        }
+      },
+      "parity": true
+    },
+    {
+      "url": "https://www.tiktok.com/@zaylasstore/photo/7653056330592177430?is_from_webapp=1&sender_device=pc",
+      "sources": ["save-for-later/docs/links.md"],
+      "synthetic": false,
+      "http": {
+        "status": 200,
+        "error": null
+      },
+      "mcp": {
+        "error": false
+      },
+      "frontend": {
+        "testedAt": "2026-11-13T14:04:23.178Z",
+        "result": "result rendered",
+        "source": "b278f9e clean protected preview"
+      },
+      "testedAt": "2026-11-13T13:58:35.820Z",
+      "artifacts": [
+        {
+          "transport": "http",
+          "kind": "image",
+          "sourceId": "7653056330592177430:image:2b68cfb39dba1db2e63abf958a2baabafecb32238023b2bfa5c567a61e55a23f",
+          "bytes": 54803,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        },
+        {
+          "transport": "http",
+          "kind": "image",
+          "sourceId": "7653056330592177430:image:3a55be38ba98eac5d06971412070d384eb1b838078429b9386792bfecf285bb4",
+          "bytes": 60729,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        },
+        {
+          "transport": "http",
+          "kind": "thumbnail",
+          "sourceId": "7653056330592177430:cover",
+          "bytes": 54803,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        },
+        {
+          "transport": "mcp",
+          "kind": "image",
+          "sourceId": "7653056330592177430:image:2b68cfb39dba1db2e63abf958a2baabafecb32238023b2bfa5c567a61e55a23f",
+          "bytes": 54803,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        },
+        {
+          "transport": "mcp",
+          "kind": "image",
+          "sourceId": "7653056330592177430:image:3a55be38ba98eac5d06971412070d384eb1b838078429b9386792bfecf285bb4",
+          "bytes": 60729,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        },
+        {
+          "transport": "mcp",
+          "kind": "thumbnail",
+          "sourceId": "7653056330592177430:cover",
+          "bytes": 54803,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        }
+      ],
+      "metadata": {
+        "objectId": "7653056330592177430",
+        "kind": "post",
+        "title": "Nu har vi fått in den i ytterligare en färg. Förbeställ din PÄRLA nu innan den säljer slut igen. Shoppa nu på www.zaylas",
+        "counts": {
+          "views": 40400,
+          "likes": 270,
+          "comments": 5,
+          "shares": 107,
+          "saves": 233,
+          "approximate": false
+        },
+        "assetKinds": ["image", "image", "thumbnail"],
+        "transcript": "not_applicable",
+        "comments": {
+          "state": "unavailable",
+          "reason": "Comments, replies and pagination are excluded by maintainer decision on 13 November 2026. Comment counts remain provider-reported totals.",
+          "fetched": 0
+        }
+      },
+      "parity": true
+    },
+    {
+      "url": "https://www.tiktok.com/@butterflymoments.se",
+      "sources": [
+        "save-for-later/docs/links.md",
+        "media-extractor-tool/docs/tiktok-integration-map.md",
+        "media-extractor-tool/docs/tiktok-qa-plan.md"
+      ],
+      "synthetic": false,
+      "http": {
+        "status": 422,
+        "error": {
+          "error": {
+            "code": "unsupported_tiktok_page",
+            "message": "TikTok profiles, collections and live capture are not supported in this draft. Submit a video or photo post."
+          }
+        }
+      },
+      "mcp": {
+        "error": true,
+        "message": [
+          {
+            "type": "text",
+            "text": "unsupported_tiktok_page: TikTok profiles, collections and live capture are not supported in this draft. Submit a video or photo post."
+          }
+        ]
+      },
+      "frontend": {
+        "testedAt": "2026-11-13T14:04:24.720Z",
+        "result": "unsupported profile rendered",
+        "source": "b278f9e clean protected preview"
+      },
+      "testedAt": "2026-11-13T13:58:37.557Z",
+      "artifacts": []
+    },
+    {
+      "url": "https://www.tiktok.com/embed/v2/7672082875675675926",
+      "sources": [
+        "save-for-later/docs/links.md",
+        "save-for-later/docs/social-video-transcription-test-results.md",
+        "media-extractor-tool/docs/tiktok-integration-map.md",
+        "media-extractor-tool/docs/tiktok-qa-plan.md"
+      ],
+      "synthetic": false,
+      "http": {
+        "status": 200,
+        "error": null
+      },
+      "mcp": {
+        "error": false
+      },
+      "frontend": {
+        "testedAt": "2026-11-13T14:04:26.352Z",
+        "result": "result rendered",
+        "source": "b278f9e clean protected preview"
+      },
+      "testedAt": "2026-11-13T13:58:37.573Z",
+      "artifacts": [
+        {
+          "transport": "http",
+          "kind": "video",
+          "sourceId": "7672082875675675926:video:7672082875675675926",
+          "download": {
+            "state": "completed",
+            "error": null,
+            "bytes": 2011727,
+            "duration": "13.745000",
+            "streams": [
+              {
+                "type": "audio",
+                "codec": "aac"
+              },
+              {
+                "type": "video",
+                "codec": "h264",
+                "width": 576,
+                "height": 1024
+              }
+            ],
+            "decode": "passed"
+          }
+        },
+        {
+          "transport": "http",
+          "kind": "thumbnail",
+          "sourceId": "7672082875675675926:cover",
+          "bytes": 238256,
+          "width": 1080,
+          "height": 1920,
+          "format": "jpeg"
+        },
+        {
+          "transport": "mcp",
+          "kind": "video",
+          "sourceId": "7672082875675675926:video:7672082875675675926",
+          "download": {
+            "state": "completed",
+            "error": null,
+            "bytes": 2011727,
+            "duration": "13.745000",
+            "streams": [
+              {
+                "type": "audio",
+                "codec": "aac"
+              },
+              {
+                "type": "video",
+                "codec": "h264",
+                "width": 576,
+                "height": 1024
+              }
+            ],
+            "decode": "passed"
+          }
+        },
+        {
+          "transport": "mcp",
+          "kind": "thumbnail",
+          "sourceId": "7672082875675675926:cover",
+          "bytes": 238256,
+          "width": 1080,
+          "height": 1920,
+          "format": "jpeg"
+        }
+      ],
+      "metadata": {
+        "objectId": "7672082875675675926",
+        "kind": "video",
+        "title": "Hasslarpsparken i Helsingborg @Hasslarpsparken 🦋 #butterfly #weddingtok #sweden #bröllop #foryou ",
+        "counts": {
+          "views": 47400,
+          "likes": 2301,
+          "comments": 8,
+          "shares": 384,
+          "saves": 511,
+          "approximate": false
+        },
+        "assetKinds": ["video", "thumbnail"],
+        "transcript": "unavailable",
+        "comments": {
+          "state": "unavailable",
+          "reason": "Comments, replies and pagination are excluded by maintainer decision on 13 November 2026. Comment counts remain provider-reported totals.",
+          "fetched": 0
+        }
+      },
+      "parity": true
+    },
+    {
+      "url": "https://www.tiktok.com/embed/v2/7653056330592177430",
+      "sources": [
+        "save-for-later/docs/links.md",
+        "media-extractor-tool/docs/tiktok-integration-map.md",
+        "media-extractor-tool/docs/tiktok-qa-plan.md"
+      ],
+      "synthetic": false,
+      "http": {
+        "status": 200,
+        "error": null
+      },
+      "mcp": {
+        "error": false
+      },
+      "frontend": {
+        "testedAt": "2026-11-13T14:04:32.811Z",
+        "result": "result rendered",
+        "source": "b278f9e clean protected preview"
+      },
+      "testedAt": "2026-11-13T13:58:42.680Z",
+      "artifacts": [
+        {
+          "transport": "http",
+          "kind": "image",
+          "sourceId": "7653056330592177430:image:2b68cfb39dba1db2e63abf958a2baabafecb32238023b2bfa5c567a61e55a23f",
+          "bytes": 54803,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        },
+        {
+          "transport": "http",
+          "kind": "image",
+          "sourceId": "7653056330592177430:image:3a55be38ba98eac5d06971412070d384eb1b838078429b9386792bfecf285bb4",
+          "bytes": 60729,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        },
+        {
+          "transport": "http",
+          "kind": "thumbnail",
+          "sourceId": "7653056330592177430:cover",
+          "bytes": 54803,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        },
+        {
+          "transport": "mcp",
+          "kind": "image",
+          "sourceId": "7653056330592177430:image:2b68cfb39dba1db2e63abf958a2baabafecb32238023b2bfa5c567a61e55a23f",
+          "bytes": 54803,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        },
+        {
+          "transport": "mcp",
+          "kind": "image",
+          "sourceId": "7653056330592177430:image:3a55be38ba98eac5d06971412070d384eb1b838078429b9386792bfecf285bb4",
+          "bytes": 60729,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        },
+        {
+          "transport": "mcp",
+          "kind": "thumbnail",
+          "sourceId": "7653056330592177430:cover",
+          "bytes": 54803,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        }
+      ],
+      "metadata": {
+        "objectId": "7653056330592177430",
+        "kind": "post",
+        "title": "Nu har vi fått in den i ytterligare en färg. Förbeställ din PÄRLA nu innan den säljer slut igen. Shoppa nu på www.zaylas",
+        "counts": {
+          "views": 40400,
+          "likes": 270,
+          "comments": 5,
+          "shares": 107,
+          "saves": 233,
+          "approximate": false
+        },
+        "assetKinds": ["image", "image", "thumbnail"],
+        "transcript": "not_applicable",
+        "comments": {
+          "state": "unavailable",
+          "reason": "Comments, replies and pagination are excluded by maintainer decision on 13 November 2026. Comment counts remain provider-reported totals.",
+          "fetched": 0
+        }
+      },
+      "parity": true
+    },
+    {
+      "url": "https://www.tiktok.com/share/video/7672082875675675926",
+      "sources": [
+        "save-for-later/docs/links.md",
+        "save-for-later/docs/social-video-transcription-test-results.md",
+        "media-extractor-tool/docs/tiktok-integration-map.md",
+        "media-extractor-tool/docs/tiktok-qa-plan.md"
+      ],
+      "synthetic": false,
+      "http": {
+        "status": 200,
+        "error": null
+      },
+      "mcp": {
+        "error": false
+      },
+      "frontend": {
+        "testedAt": "2026-11-13T14:04:34.801Z",
+        "result": "result rendered",
+        "source": "b278f9e clean protected preview"
+      },
+      "testedAt": "2026-11-13T13:58:44.570Z",
+      "artifacts": [
+        {
+          "transport": "http",
+          "kind": "video",
+          "sourceId": "7672082875675675926:video:7672082875675675926",
+          "download": {
+            "state": "completed",
+            "error": null,
+            "bytes": 2011727,
+            "duration": "13.745000",
+            "streams": [
+              {
+                "type": "audio",
+                "codec": "aac"
+              },
+              {
+                "type": "video",
+                "codec": "h264",
+                "width": 576,
+                "height": 1024
+              }
+            ],
+            "decode": "passed"
+          }
+        },
+        {
+          "transport": "http",
+          "kind": "thumbnail",
+          "sourceId": "7672082875675675926:cover",
+          "bytes": 238256,
+          "width": 1080,
+          "height": 1920,
+          "format": "jpeg"
+        },
+        {
+          "transport": "mcp",
+          "kind": "video",
+          "sourceId": "7672082875675675926:video:7672082875675675926",
+          "download": {
+            "state": "completed",
+            "error": null,
+            "bytes": 2011727,
+            "duration": "13.745000",
+            "streams": [
+              {
+                "type": "audio",
+                "codec": "aac"
+              },
+              {
+                "type": "video",
+                "codec": "h264",
+                "width": 576,
+                "height": 1024
+              }
+            ],
+            "decode": "passed"
+          }
+        },
+        {
+          "transport": "mcp",
+          "kind": "thumbnail",
+          "sourceId": "7672082875675675926:cover",
+          "bytes": 238256,
+          "width": 1080,
+          "height": 1920,
+          "format": "jpeg"
+        }
+      ],
+      "metadata": {
+        "objectId": "7672082875675675926",
+        "kind": "video",
+        "title": "Hasslarpsparken i Helsingborg @Hasslarpsparken 🦋 #butterfly #weddingtok #sweden #bröllop #foryou ",
+        "counts": {
+          "views": 47400,
+          "likes": 2301,
+          "comments": 8,
+          "shares": 384,
+          "saves": 511,
+          "approximate": false
+        },
+        "assetKinds": ["video", "thumbnail"],
+        "transcript": "unavailable",
+        "comments": {
+          "state": "unavailable",
+          "reason": "Comments, replies and pagination are excluded by maintainer decision on 13 November 2026. Comment counts remain provider-reported totals.",
+          "fetched": 0
+        }
+      },
+      "parity": true
+    },
+    {
+      "url": "https://www.tiktok.com/@creator/video/123?is_from_webapp=1",
+      "sources": ["save-for-later/mobile/lib/tiktok.test.mjs"],
+      "synthetic": true,
+      "http": "unexecuted",
+      "mcp": "unexecuted",
+      "frontend": "unexecuted"
+    },
+    {
+      "url": "https://vm.tiktok.com/ABC/",
+      "sources": [
+        "save-for-later/mobile/lib/tiktok.test.mjs",
+        "save-for-later/mobile/lib/tiktok.test.mjs",
+        "save-for-later/mobile/lib/tiktok.test.mjs"
+      ],
+      "synthetic": true,
+      "http": "unexecuted",
+      "mcp": "unexecuted",
+      "frontend": "unexecuted"
+    },
+    {
+      "url": "https://www.tiktok.com/@zaylasstore/photo/7653056330592177430",
+      "sources": [
+        "media-extractor-tool/docs/tiktok-integration-map.md",
+        "media-extractor-tool/docs/tiktok-qa-plan.md"
+      ],
+      "synthetic": false,
+      "http": {
+        "status": 200,
+        "error": null
+      },
+      "mcp": {
+        "error": false
+      },
+      "frontend": {
+        "testedAt": "2026-11-13T14:04:36.852Z",
+        "result": "result rendered",
+        "source": "b278f9e clean protected preview"
+      },
+      "testedAt": "2026-11-13T13:58:48.685Z",
+      "artifacts": [
+        {
+          "transport": "http",
+          "kind": "image",
+          "sourceId": "7653056330592177430:image:2b68cfb39dba1db2e63abf958a2baabafecb32238023b2bfa5c567a61e55a23f",
+          "bytes": 54803,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        },
+        {
+          "transport": "http",
+          "kind": "image",
+          "sourceId": "7653056330592177430:image:3a55be38ba98eac5d06971412070d384eb1b838078429b9386792bfecf285bb4",
+          "bytes": 60729,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        },
+        {
+          "transport": "http",
+          "kind": "thumbnail",
+          "sourceId": "7653056330592177430:cover",
+          "bytes": 54803,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        },
+        {
+          "transport": "mcp",
+          "kind": "image",
+          "sourceId": "7653056330592177430:image:2b68cfb39dba1db2e63abf958a2baabafecb32238023b2bfa5c567a61e55a23f",
+          "bytes": 54803,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        },
+        {
+          "transport": "mcp",
+          "kind": "image",
+          "sourceId": "7653056330592177430:image:3a55be38ba98eac5d06971412070d384eb1b838078429b9386792bfecf285bb4",
+          "bytes": 60729,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        },
+        {
+          "transport": "mcp",
+          "kind": "thumbnail",
+          "sourceId": "7653056330592177430:cover",
+          "bytes": 54803,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        }
+      ],
+      "metadata": {
+        "objectId": "7653056330592177430",
+        "kind": "post",
+        "title": "Nu har vi fått in den i ytterligare en färg. Förbeställ din PÄRLA nu innan den säljer slut igen. Shoppa nu på www.zaylas",
+        "counts": {
+          "views": 40400,
+          "likes": 270,
+          "comments": 5,
+          "shares": 107,
+          "saves": 233,
+          "approximate": false
+        },
+        "assetKinds": ["image", "image", "thumbnail"],
+        "transcript": "not_applicable",
+        "comments": {
+          "state": "unavailable",
+          "reason": "Comments, replies and pagination are excluded by maintainer decision on 13 November 2026. Comment counts remain provider-reported totals.",
+          "fetched": 0
+        }
+      },
+      "parity": true
+    }
+  ]
+}

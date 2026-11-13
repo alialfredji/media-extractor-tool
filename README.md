@@ -10,6 +10,14 @@ LinkedIn returns typed metadata, sampled comments (captured versus reported coun
 
 `get_extraction` also accepts `comments`, `documents` and `relations` sections, identically to `GET /api/extractions/:id?section=…&start=…&limit=…`. Array indexes start at zero; responses contain `items`, `total`, `hasMore` and coverage metadata. Limits are 50 comments, 100 document pages or 1,000 relations per call. Documents retain original one-based page positions even when pages fail. Extracted documents have a one-million-character aggregate text budget and 100,000 characters per page. Expired extraction/asset IDs require extracting the link again. Protected artifact URLs require the same Bearer grant or browser access cookie; do not share grants publicly.
 
+The purpose is to give people and external AI tools usable source text, captions/transcripts, images and video. Consuming AI tools can summarize, create action plans, study writing style, repurpose content or use images as references. This tool handles extraction; those AI workflows happen outside it.
+
+Paste a link, then inspect the result card. Description, transcript and technical details expand on demand; the transcript switches between full text and timestamps. Choose 480p, 720p, 1080p or Best and click **Download MP4**: the file saves automatically when ready. **Download thumbnail** saves the source image alongside it. 720p is the browser default. Resolution follows the video's shorter edge, so a portrait 720p Short is up to 720 × 1280; smaller sources are never upscaled. LinkedIn downloads use an exposed MP4 source and reject a quality cap below that source. The monochrome light/dark switch follows your system initially and remembers your choice. YouTube, public X posts/profiles and LinkedIn are supported. X replies are counts only; standalone Articles and Spaces are unsupported. See [X limits](packages/x/README.md).
+
+## TikTok draft
+
+This branch enables TikTok post inspection through the same browser, HTTP and MCP workflow. The collected creator-video/share/embed samples now deliver actual H.264/AAC MP4 files; photo and photo-embed variants deliver both images in order. Anonymous page cookies stay within each operation and are sent only to their TikTok domain. No login or external downloader service is used. Source-caption/speech, full metadata parity, fresh shortlinks and broader quality coverage remain open acceptance items. Comments/replies are excluded by Ali’s decision; reported comment counts remain. Profile/collection/live capture is explicitly unsupported in this draft. See the [verification record](docs/verification/tiktok.md) and [URL manifest](docs/verification/tiktok-links.json).
+
 ## Run
 
 Use Node 24 or 26 and npm 11. The required engine is declared in `package.json`; `.nvmrc` selects Node 24. Install yt-dlp, FFmpeg (including ffprobe), and gitleaks 8.30.1. Metadata extraction can run without video-download binaries; the health endpoint reports availability.
@@ -75,6 +83,6 @@ Source provenance, automated/browser verification, and live provider outcomes ar
 
 ## Add a platform
 
-Start with [CONTRIBUTING.md](CONTRIBUTING.md). Each planned platform has its own GitHub issue; none of those issues imply working support. The registry in `apps/server/src/platforms.ts` enables YouTube and Threads. HTTP and MCP dispatch through the same registry, and media reads/downloads use the adapter that created the extraction. The UI renders platform-specific results and keeps the YouTube player limited to YouTube.
+Start with [CONTRIBUTING.md](CONTRIBUTING.md). Each planned platform has its own GitHub issue; none of those issues imply working support. The registry in `apps/server/src/platforms.ts` enables YouTube, LinkedIn, Threads, X and TikTok (incomplete). HTTP and MCP dispatch through the same registry, and media reads/downloads use the adapter that created the extraction. The UI renders platform-specific results and keeps the YouTube player limited to YouTube.
 
 See [the platform roadmap](docs/platform-roadmap.md) for source research and [the agent review contract](docs/platform-development.md) for ownership and acceptance requirements. The [preview runbook](docs/previews.md) describes on-request previews, authentication and human review gates. `npm start` remains local.

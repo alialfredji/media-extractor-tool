@@ -70,6 +70,30 @@ export function publicError(error: unknown): ServiceError {
       "Threads did not expose this content publicly. It may be unavailable, deleted, private or require sign-in. Public acquisition could not resolve usable content.",
     ],
     [
+      /Unsupported X content/i,
+      422,
+      "unsupported_content",
+      "This X URL family is recognized but has no public extractor. Use a public post or profile URL.",
+    ],
+    [
+      /Public X content unavailable/i,
+      502,
+      "content_unavailable",
+      "The public X providers did not return this content. It may be unavailable or restricted; retry later.",
+    ],
+    [
+      /TikTok profile\/page or live capture is unsupported/,
+      422,
+      "unsupported_tiktok_page",
+      "TikTok profiles, collections and live capture are not supported in this draft. Submit a video or photo post.",
+    ],
+    [
+      /TikTok public post unavailable/,
+      502,
+      "tiktok_unavailable",
+      "TikTok public data is unavailable. Restriction, removal and missing public data cannot be distinguished.",
+    ],
+    [
       /HTTP (?:Error )?403|YouTube denied/i,
       422,
       "media_rejected",
@@ -304,7 +328,7 @@ export class ExtractionService {
       throw new ServiceError(
         400,
         "unsupported_url",
-        "Enter a supported public HTTPS media URL. Currently supported: YouTube, LinkedIn and Threads.",
+        "Enter a supported public HTTPS media URL. Supported: YouTube, LinkedIn, Threads, X and TikTok posts (TikTok integration incomplete).",
       );
     }
     if (this.extractionControllers.size >= 4)
@@ -325,7 +349,10 @@ export class ExtractionService {
     try {
       const extracted = extractionSchema.parse(
         await adapter.extract(
-          { ...parsed, url: identity.canonicalUrl },
+          {
+            ...parsed,
+            url: adapter.id === "x" ? parsed.url : identity.canonicalUrl,
+          },
           { signal: controller.signal },
         ),
       );
@@ -421,6 +448,32 @@ export class ExtractionService {
       );
     const result = this.extractionView(stored.value);
     if (section === "all") return structuredClone(result);
+    if (section === "media")
+      return {
+        id,
+        start,
+        limit,
+        total: result.assets.length,
+        assets: result.assets.slice(start, start + limit),
+      };
+    if (section === "related")
+      return {
+        id,
+        start,
+        limit,
+        total: result.relatedItems?.length ?? 0,
+        items: result.relatedItems?.slice(start, start + limit) ?? [],
+      };
+    if (section === "detail") return { id, rich: result.rich ?? null };
+    if (section === "replies")
+      return {
+        id,
+        coverage: result.replies ?? {
+          state: "unavailable",
+          reason: "Reply acquisition is unavailable.",
+        },
+        items: [],
+      };
     if (section === "conversation") {
       const conversation = result.conversation;
       return {
@@ -501,6 +554,8 @@ export class ExtractionService {
   }
   private extractionView(value: Extraction): Extraction {
     const result = structuredClone(value);
+    if (result.platform === "tiktok")
+      for (const asset of result.assets) asset.url = null;
     const videos = result.assets.filter(
       (a) => a.kind === "video" || a.kind === "audio",
     );
@@ -792,14 +847,10 @@ export class ExtractionService {
           throw new ServiceError(
             503,
             "missing_dependency",
-            result.platform === "youtube"
-              ? "Video downloads require yt-dlp and FFmpeg. Install both and restart the server."
-              : `Video downloads require ${Object.entries(dependencies)
-                  .filter(([, value]) => !value.available)
-                  .map(([name]) => name)
-                  .join(
-                    ", ",
-                  )}. Install the missing tool and restart the server.`,
+            `Missing download dependencies: ${Object.entries(dependencies)
+              .filter(([, dependency]) => !dependency.available)
+              .map(([name]) => name)
+              .join(", ")}. Install them and restart the server.`,
           );
         file = await adapter.video({
           url: result.canonicalUrl,
