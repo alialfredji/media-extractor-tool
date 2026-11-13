@@ -1,6 +1,6 @@
 # Speech and actual Codex follow-up — 13 November 2026
 
-Runtime source remains bb50fc7281ca2f935955687c835068724743c13a; the subsequent commit changes evidence/documentation only. All runtime SHA-256 entries in [the checked-source manifest](checked-source-hashes.json) still match. The complete 142-unit/25-browser gate and hosted push/PR checks passed on that source. After activating speech, npm run check was rerun on isolated port 54981 and again exited 0 (142 unit tests, 25 browser tests, lint/typecheck/format/build/notification/egress/secret checks). [Full follow-up output](npm-check-speech-follow-up.log). A direct check also confirmed the Groq credential was absent from browser build output.
+Runtime source remains bb50fc7281ca2f935955687c835068724743c13a; the subsequent commit changes evidence/documentation only. All runtime SHA-256 entries in [the checked-source manifest](checked-source-hashes.json) still match. The complete 142-unit/25-browser gate and hosted push/PR checks passed on that source. After activating speech, npm run check was rerun on isolated port 54981 and again exited 0 (142 unit tests, 25 browser tests, lint/typecheck/format/build/notification/egress/secret checks). [Full follow-up output](npm-check-speech-follow-up-output.txt). A direct check also confirmed the Groq credential was absent from browser build output.
 
 ## Authorized configuration and decisions
 
