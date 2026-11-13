@@ -31,4 +31,7 @@ adapter. Do not change shared Cloudflare ingress, DNS or Caddy for Quick Tunnels
 
 ## Handoff
 
+Production updates on mac13 use `npm run deploy:mac13`; see the
+[deployment runbook](../deploy/README.md) for the toolchain lock, gates and rollback.
+
 Follow CONTRIBUTING's evidence rules. Record revision, check environment, fixture/live content, local/remote preview, limitations and expiry where applicable. A localhost URL alone is not remotely accessible.
