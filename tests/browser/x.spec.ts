@@ -29,6 +29,11 @@ for (const width of [375, 1440])
             ],
           },
           quote: { id: "456", text: "Separate quoted text" },
+          article: {
+            id: "789",
+            title: "Preview article",
+            preview_text: "Article excerpt",
+          },
         },
       },
       "browser fixture",
@@ -59,6 +64,12 @@ for (const width of [375, 1440])
       page.getByText(/Replies: 0 captured of 5 reported/),
     ).toBeVisible();
     await expect(page.locator("iframe")).toHaveCount(0);
+    await expect(
+      page.getByText("Article excerpt", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Article preview only.", { exact: true }),
+    ).toBeVisible();
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

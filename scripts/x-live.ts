@@ -7,11 +7,16 @@ import sharp from "sharp";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { ExtractionService } from "../apps/server/src/service";
+import { groqProvider } from "../apps/server/src/speech/provider";
 import { createHttpApp } from "../apps/server/src/http";
 import type { Extraction } from "@extractor/contracts";
 import { runMediaCommand } from "@extractor/youtube";
 const directory = await mkdtemp(join(tmpdir(), "x-live-"));
-const service = new ExtractionService({ dataDir: directory });
+const service = new ExtractionService({
+  dataDir: directory,
+  // This metadata/media corpus must never upload audio or spend an inherited key.
+  speech: { provider: groqProvider(undefined) },
+});
 await service.ready;
 const server = createHttpApp(service).listen(0, "127.0.0.1");
 await new Promise<void>((r) => server.once("listening", r));

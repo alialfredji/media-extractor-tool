@@ -267,15 +267,23 @@ export function normalizeX(
         a.content?.text ||
         a.text ||
         a.plain_text;
+      const articleText = body || a.preview_text;
+      const truncated =
+        (typeof articleText === "string" && articleText.length > 100_000) ||
+        (Array.isArray(a.content?.blocks) && a.content.blocks.length > 1000);
       result.relatedItems!.push({
         id,
         kind: "article",
         url: /^\d+$/.test(id) ? `https://x.com/i/article/${id}` : null,
-        text: str(body || a.preview_text),
+        text: str(articleText),
         author: str(obj.author?.name ?? obj.user?.name),
         title: str(a.title),
-        state: body ? "available" : "partial",
-        reason: body ? null : "Article preview only.",
+        state: body && !truncated ? "available" : "partial",
+        reason: truncated
+          ? "Article text truncated to 100000 characters or 1000 blocks."
+          : body
+            ? null
+            : "Article preview only.",
         detail: evidence(a),
       });
       const images = [a.cover_media, ...(a.media_entities ?? [])]

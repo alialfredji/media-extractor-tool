@@ -153,6 +153,20 @@ export async function downloadXVideo(options: {
     await rm(path, { force: true });
     throw new Error("Playable video stream unavailable.");
   }
+  const cap =
+    options.quality && options.quality !== "best"
+      ? Number(options.quality.slice(0, -1))
+      : Infinity;
+  const resolution = Math.min(video.width, video.height);
+  if (
+    cap !== Infinity &&
+    (!Number.isFinite(resolution) || resolution <= 0 || resolution > cap)
+  ) {
+    await rm(path, { force: true });
+    throw new Error(
+      "Video exceeds the requested resolution cap or dimensions are unavailable.",
+    );
+  }
   return {
     path,
     mime: "video/mp4",

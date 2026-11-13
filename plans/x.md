@@ -2,7 +2,7 @@
 
 **Outcome:** preserve every useful X data point Save for Later can extract, add the current YouTube-style media/speech workflow, and deliver usable content and files through browser, HTTP and MCP. Reply-body acquisition is additional required work. New shared features are allowed where needed.
 
-Status: planning only, revised 13 November 2026. Only YouTube is enabled. Existing [issue #5](https://github.com/alialfredji/media-extractor-tool/issues/5) owns implementation; this local revision has not been synchronized to its body. This plan does not start an implementation agent, preview or deployment.
+Status: implemented for review in [PR #35](https://github.com/alialfredji/media-extractor-tool/pull/35), 13 November 2026; [issue #5](https://github.com/alialfredji/media-extractor-tool/issues/5) owns the integration. YouTube and public X posts/profiles are enabled on this branch. Required acceptance remains incomplete; see the [updated review and QA record](../docs/verification/x-review-2026-11-13.md). The requirements below remain the acceptance baseline, subject to the maintainer's public-only access decision.
 
 For Ali: [attention and decision guide](x-decisions.md). For detailed source evidence: [field and URL audit](../docs/x-integration-map.md), pinned to Save for Later revision 04dab650081baed8ae835e2da90c356e2efb1320. This plan replaces the older repeated X/shared-design instructions. Current code and the platform/speech contracts govern implementation.
 

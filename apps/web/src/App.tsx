@@ -762,6 +762,9 @@ function ContentResult({
                   <p style={{ whiteSpace: "pre-wrap" }}>
                     {item.text ?? item.reason}
                   </p>
+                  {item.text && item.reason && (
+                    <p className="subtle">{item.reason}</p>
+                  )}
                   {item.text && (
                     <CopyButton text={item.text} label={item.kind + " text"} />
                   )}

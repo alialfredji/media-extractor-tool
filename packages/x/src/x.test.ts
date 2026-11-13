@@ -173,4 +173,21 @@ describe("X public boundary", () => {
       JSON.stringify(detail({ text: "a".repeat(10000) })).length,
     ).toBeLessThan(4100);
   });
+  it.each([
+    { text: "a".repeat(100001) },
+    {
+      content: {
+        blocks: Array.from({ length: 1001 }, () => ({ text: "Block" })),
+      },
+    },
+  ])("labels bounded article text as partial", (article) => {
+    const r = normalizeX(
+      url,
+      { tweet: { id: "123", article: { id: "789", ...article } } },
+      "fixture",
+    );
+    expect(r.relatedItems?.[0].state).toBe("partial");
+    expect(r.relatedItems?.[0].reason).toMatch(/truncated/);
+    expect(r.relatedItems?.[0].text!.length).toBeLessThanOrEqual(100000);
+  });
 });

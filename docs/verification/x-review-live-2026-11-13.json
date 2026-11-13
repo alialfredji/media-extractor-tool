@@ -1,0 +1,379 @@
+{
+  "at": "2026-11-13T14:26:26.331Z",
+  "inspectedHead": "61d858234079fd39532e847232c1e9139ce3b3a0",
+  "dirty": true,
+  "speechAvailable": false,
+  "targetClient": "not available; SDK evidence only",
+  "entries": [
+    {
+      "url": "https://x.com/NASA/status/2098078917751951729",
+      "httpStatus": 200,
+      "kind": "post",
+      "textCharacters": 267,
+      "sources": ["fxtwitter", "x_syndication"],
+      "partialFailures": [],
+      "assets": [
+        {
+          "kind": "image",
+          "source": {
+            "id": "2098078910550249477",
+            "owner": "root",
+            "objectId": "2098078917751951729"
+          }
+        },
+        {
+          "kind": "image",
+          "source": {
+            "id": "2098078914631385099",
+            "owner": "root",
+            "objectId": "2098078917751951729"
+          }
+        }
+      ],
+      "related": [
+        {
+          "kind": "link",
+          "state": "partial",
+          "textCharacters": 0
+        }
+      ],
+      "sections": {
+        "text": true,
+        "media": true,
+        "related": true,
+        "detail": true,
+        "replies": true
+      },
+      "images": [
+        {
+          "httpStatus": 200,
+          "mime": "image/jpeg",
+          "bytes": 433188,
+          "sha256": "e47cd6667fc18aa389a6192e957f05cbe1adca09ee563a105918f9a2170cdbf2",
+          "mcpSameBytes": true
+        },
+        {
+          "httpStatus": 200,
+          "mime": "image/jpeg",
+          "bytes": 230919,
+          "sha256": "a1e945e2d93d5e3f63572da230f3a3d7254241ab5726765e7bf0ba814f981c73",
+          "mcpSameBytes": true
+        }
+      ]
+    },
+    {
+      "url": "https://x.com/elonmusk/status/2121118775210868871?a=kivs6fH5H3Hjo9eDmXI&s=20",
+      "httpStatus": 200,
+      "kind": "post",
+      "textCharacters": 6,
+      "sources": ["fxtwitter", "x_syndication"],
+      "partialFailures": [],
+      "assets": [
+        {
+          "kind": "video",
+          "source": {
+            "id": "2121018650459316224",
+            "owner": "related",
+            "objectId": "2121018724262293539"
+          }
+        }
+      ],
+      "speech": [
+        {
+          "state": "unavailable",
+          "errorCode": "related_media"
+        }
+      ],
+      "related": [
+        {
+          "kind": "quote",
+          "state": "available",
+          "textCharacters": 70
+        }
+      ],
+      "sections": {
+        "text": true,
+        "media": true,
+        "related": true,
+        "detail": true,
+        "replies": true
+      },
+      "images": []
+    },
+    {
+      "url": "https://x.com/i/web/status/2121018724262293539",
+      "httpStatus": 200,
+      "kind": "post",
+      "textCharacters": 70,
+      "sources": ["fxtwitter", "x_syndication"],
+      "partialFailures": [],
+      "assets": [
+        {
+          "kind": "video",
+          "source": {
+            "id": "2121018650459316224",
+            "owner": "root",
+            "objectId": "2121018724262293539"
+          }
+        }
+      ],
+      "speech": [
+        {
+          "state": "unavailable",
+          "errorCode": "provider_unavailable"
+        }
+      ],
+      "related": [],
+      "sections": {
+        "text": true,
+        "media": true,
+        "related": true,
+        "detail": true,
+        "replies": true
+      },
+      "images": [],
+      "video": {
+        "state": "completed",
+        "error": null,
+        "width": 640,
+        "height": 360,
+        "codecs": "h264,aac",
+        "size": 4722391,
+        "source": {
+          "id": "2121018650459316224",
+          "owner": "root",
+          "objectId": "2121018724262293539"
+        },
+        "decodedFrame": true,
+        "httpStatus": 200,
+        "bytes": 4722391,
+        "sha256": "d0b19329b87e623f691e9811b3d73a26174a55859b3d73fe9c3a3dec3cf2dada",
+        "mcpResource": true
+      }
+    },
+    {
+      "url": "https://x.com/0xCodez/status/2092647745802617186",
+      "httpStatus": 200,
+      "kind": "post",
+      "textCharacters": 43,
+      "sources": ["fxtwitter", "x_syndication"],
+      "partialFailures": [],
+      "assets": [
+        {
+          "kind": "image",
+          "source": {
+            "id": "2092562707622907904",
+            "owner": "related",
+            "objectId": "2092557901680259073"
+          }
+        },
+        {
+          "kind": "image",
+          "source": {
+            "id": "2092561207995572224",
+            "owner": "related",
+            "objectId": "2092557901680259073"
+          }
+        },
+        {
+          "kind": "image",
+          "source": {
+            "id": "2092561483569745920",
+            "owner": "related",
+            "objectId": "2092557901680259073"
+          }
+        },
+        {
+          "kind": "image",
+          "source": {
+            "id": "2092558529085214720",
+            "owner": "related",
+            "objectId": "2092557901680259073"
+          }
+        },
+        {
+          "kind": "image",
+          "source": {
+            "id": "2092561427944923136",
+            "owner": "related",
+            "objectId": "2092557901680259073"
+          }
+        },
+        {
+          "kind": "image",
+          "source": {
+            "id": "2092558130261393408",
+            "owner": "related",
+            "objectId": "2092557901680259073"
+          }
+        },
+        {
+          "kind": "image",
+          "source": {
+            "id": "2092560577235161088",
+            "owner": "related",
+            "objectId": "2092557901680259073"
+          }
+        },
+        {
+          "kind": "image",
+          "source": {
+            "id": "2092559986689708032",
+            "owner": "related",
+            "objectId": "2092557901680259073"
+          }
+        },
+        {
+          "kind": "image",
+          "source": {
+            "id": "2092559462900891648",
+            "owner": "related",
+            "objectId": "2092557901680259073"
+          }
+        },
+        {
+          "kind": "image",
+          "source": {
+            "id": "2092560748538892288",
+            "owner": "related",
+            "objectId": "2092557901680259073"
+          }
+        },
+        {
+          "kind": "image",
+          "source": {
+            "id": "2092559222953168896",
+            "owner": "related",
+            "objectId": "2092557901680259073"
+          }
+        },
+        {
+          "kind": "image",
+          "source": {
+            "id": "2092559787477123072",
+            "owner": "related",
+            "objectId": "2092557901680259073"
+          }
+        },
+        {
+          "kind": "image",
+          "source": {
+            "id": "2092558741212200960",
+            "owner": "related",
+            "objectId": "2092557901680259073"
+          }
+        },
+        {
+          "kind": "image",
+          "source": {
+            "id": "2092560330329063424",
+            "owner": "related",
+            "objectId": "2092557901680259073"
+          }
+        },
+        {
+          "kind": "image",
+          "source": {
+            "id": "2092558689722847232",
+            "owner": "related",
+            "objectId": "2092557901680259073"
+          }
+        },
+        {
+          "kind": "image",
+          "source": {
+            "id": "2092561113233723392",
+            "owner": "related",
+            "objectId": "2092557901680259073"
+          }
+        },
+        {
+          "kind": "image",
+          "source": {
+            "id": "2092560046446067712",
+            "owner": "related",
+            "objectId": "2092557901680259073"
+          }
+        },
+        {
+          "kind": "image",
+          "source": {
+            "id": "2092561373746073600",
+            "owner": "related",
+            "objectId": "2092557901680259073"
+          }
+        }
+      ],
+      "related": [
+        {
+          "kind": "article",
+          "state": "available",
+          "textCharacters": 13157
+        },
+        {
+          "kind": "link",
+          "state": "partial",
+          "textCharacters": 0
+        }
+      ],
+      "sections": {
+        "text": true,
+        "media": true,
+        "related": true,
+        "detail": true,
+        "replies": true
+      },
+      "images": [
+        {
+          "httpStatus": 200,
+          "mime": "image/jpeg",
+          "bytes": 197909,
+          "sha256": "269badff98cf91ee16ac465813289e5737e29559e0b4ab2c2bdc69915a9ebef0",
+          "mcpSameBytes": true
+        },
+        {
+          "httpStatus": 200,
+          "mime": "image/jpeg",
+          "bytes": 214321,
+          "sha256": "a4ee3f2cc719669fe9c98240335bee1622e1f78e253d67c7ea0d0619a42d6489",
+          "mcpSameBytes": true
+        }
+      ]
+    },
+    {
+      "url": "https://x.com/BarackObama",
+      "httpStatus": 200,
+      "kind": "profile",
+      "textCharacters": 33,
+      "sources": ["fxtwitter"],
+      "partialFailures": [],
+      "assets": [
+        {
+          "kind": "image",
+          "source": {
+            "id": "avatar",
+            "owner": "root",
+            "objectId": "BarackObama"
+          }
+        }
+      ],
+      "related": [],
+      "sections": {
+        "text": true,
+        "media": true,
+        "related": true,
+        "detail": true,
+        "replies": true
+      },
+      "images": [
+        {
+          "httpStatus": 200,
+          "mime": "image/jpeg",
+          "bytes": 1883,
+          "sha256": "71ba056ef3aace09fa8a201c9bff7a5ef47776277ed5ac2832eb5516f9564c39",
+          "mcpSameBytes": true
+        }
+      ]
+    }
+  ]
+}

@@ -33,4 +33,4 @@ These defaults preserve existing configuration and resource limits. They do not 
 
 The agent tests every supplied and discovered X example, preserves failed examples, and checks YouTube regressions. A successful metadata response alone does not pass media, transcript or comments QA.
 
-The [source audit](../docs/x-integration-map.md) is reference material; you do not need to read it to review the result. This guide and the execution plan are local planning updates; implementation and full integration QA remain to be done.
+The [source audit](../docs/x-integration-map.md) is reference material; you do not need to read it to review the result. Implementation is available in [PR #35](https://github.com/alialfredji/media-extractor-tool/pull/35). The [updated review and QA record](../docs/verification/x-review-2026-11-13.md) separates completed checks from the remaining acceptance gaps. Public-only access is settled; no paid reply API or logged-in scraping is authorized.
