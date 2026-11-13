@@ -1,0 +1,298 @@
+{
+  "date": "2026-11-13T13:57:36.484Z",
+  "source": "8472849 + provider-error fix; uncommitted runtime hashes recorded separately",
+  "results": [
+    {
+      "kind": "historical-image",
+      "url": "https://lnkd.in/p/gXrvRHKc",
+      "date": "2026-11-13T13:57:27.863Z",
+      "http": 424,
+      "mime": "application/json; charset=utf-8",
+      "error": {
+        "code": "provider_failed",
+        "message": "The provider could not complete this request. Try again or check whether the source is public."
+      },
+      "mcpTransport": "responded",
+      "mcpIsError": true,
+      "mcpError": "provider_failed: The provider could not complete this request. Try again or check whether the source is public.",
+      "errorParity": true
+    },
+    {
+      "kind": "historical-video",
+      "url": "https://lnkd.in/p/grnYjjWg",
+      "date": "2026-11-13T13:57:27.865Z",
+      "http": 424,
+      "mime": "application/json; charset=utf-8",
+      "error": {
+        "code": "provider_failed",
+        "message": "The provider could not complete this request. Try again or check whether the source is public."
+      },
+      "mcpTransport": "responded",
+      "mcpIsError": true,
+      "mcpError": "provider_failed: The provider could not complete this request. Try again or check whether the source is public.",
+      "errorParity": true
+    },
+    {
+      "kind": "historical-document",
+      "url": "https://lnkd.in/p/ghz4V7cy",
+      "date": "2026-11-13T13:57:27.865Z",
+      "http": 424,
+      "mime": "application/json; charset=utf-8",
+      "error": {
+        "code": "provider_failed",
+        "message": "The provider could not complete this request. Try again or check whether the source is public."
+      },
+      "mcpTransport": "responded",
+      "mcpIsError": true,
+      "mcpError": "provider_failed: The provider could not complete this request. Try again or check whether the source is public.",
+      "errorParity": true
+    },
+    {
+      "kind": "profile",
+      "url": "https://www.linkedin.com/in/nguyenvip",
+      "date": "2026-11-13T13:57:27.866Z",
+      "http": 200,
+      "mime": "application/json; charset=utf-8",
+      "error": null,
+      "mcpTransport": "responded",
+      "mcpIsError": false,
+      "parity": true,
+      "assets": 0,
+      "pages": 0,
+      "comments": 0,
+      "captionCharacters": 0,
+      "partialFailures": ["Document iframe is not owned by the root post."],
+      "warnings": ["Provider image URL failed validation."]
+    },
+    {
+      "kind": "organization",
+      "url": "https://www.linkedin.com/company/linkedin",
+      "date": "2026-11-13T13:57:30.459Z",
+      "http": 422,
+      "mime": "application/json; charset=utf-8",
+      "error": {
+        "code": "media_rejected",
+        "message": "The source provider denied public access (403). Try another public link or retry later."
+      },
+      "mcpTransport": "responded",
+      "mcpIsError": true,
+      "mcpError": "media_rejected: The source provider denied public access (403). Try another public link or retry later.",
+      "errorParity": true
+    },
+    {
+      "kind": "job",
+      "url": "https://www.linkedin.com/jobs/view/cyber-full-stack-technical-software-engineer-at-deloitte-4435107488",
+      "date": "2026-11-13T13:57:30.459Z",
+      "http": 424,
+      "mime": "application/json; charset=utf-8",
+      "error": {
+        "code": "provider_failed",
+        "message": "The provider could not complete this request. Try again or check whether the source is public."
+      },
+      "mcpTransport": "responded",
+      "mcpIsError": true,
+      "mcpError": "provider_failed: The provider could not complete this request. Try again or check whether the source is public.",
+      "errorParity": true
+    },
+    {
+      "kind": "newsletter",
+      "url": "https://www.linkedin.com/newsletters/ai-weekly-7360666873824182272",
+      "date": "2026-11-13T13:57:30.460Z",
+      "http": 200,
+      "mime": "application/json; charset=utf-8",
+      "error": null,
+      "mcpTransport": "responded",
+      "mcpIsError": false,
+      "parity": true,
+      "assets": 1,
+      "pages": 0,
+      "comments": 0,
+      "captionCharacters": 0,
+      "partialFailures": [
+        "Public page is incomplete or login restricted; only verified metadata was retained."
+      ],
+      "warnings": []
+    },
+    {
+      "kind": "video-variant",
+      "url": "https://www.linkedin.com/videos/genfurukawa_heres-my-3-minute-method-to-turn-any-video-activity-7255593044358377472-_NSy",
+      "date": "2026-11-13T13:57:30.460Z",
+      "http": 200,
+      "mime": "application/json; charset=utf-8",
+      "error": null,
+      "mcpTransport": "responded",
+      "mcpIsError": false,
+      "parity": true,
+      "assets": 2,
+      "pages": 0,
+      "comments": 4,
+      "captionCharacters": 2321,
+      "partialFailures": [],
+      "warnings": []
+    },
+    {
+      "kind": "image",
+      "url": "https://www.linkedin.com/posts/nguyenvip_linkedin-update-linkedin-is-rolling-activity-7457040107104071680-1VLI",
+      "date": "2026-11-13T13:57:32.104Z",
+      "http": 200,
+      "mime": "application/json; charset=utf-8",
+      "error": null,
+      "mcpTransport": "responded",
+      "mcpIsError": false,
+      "parity": true,
+      "assets": 1,
+      "pages": 0,
+      "comments": 10,
+      "captionCharacters": 0,
+      "partialFailures": [],
+      "warnings": ["Only 10 of 44 comments appears in public JSON-LD."]
+    },
+    {
+      "kind": "article",
+      "url": "https://www.linkedin.com/pulse/how-create-linkedin-carousel-posts-from-technical-articles-honnur-s4s9f",
+      "date": "2026-11-13T13:57:32.104Z",
+      "http": 422,
+      "mime": "application/json; charset=utf-8",
+      "error": {
+        "code": "media_rejected",
+        "message": "The source provider denied public access (403). Try another public link or retry later."
+      },
+      "mcpTransport": "responded",
+      "mcpIsError": true,
+      "mcpError": "media_rejected: The source provider denied public access (403). Try another public link or retry later.",
+      "errorParity": true
+    },
+    {
+      "kind": "document",
+      "url": "https://www.linkedin.com/posts/leslie-hughes_how-to-get-more-views-on-your-linkedin-content-activity-7465744959778779136-nHCE",
+      "date": "2026-11-13T13:57:32.105Z",
+      "http": 200,
+      "mime": "application/json; charset=utf-8",
+      "error": null,
+      "mcpTransport": "responded",
+      "mcpIsError": false,
+      "parity": true,
+      "assets": 10,
+      "pages": 10,
+      "comments": 1,
+      "captionCharacters": 0,
+      "partialFailures": [],
+      "warnings": ["Provider image URL failed validation."]
+    },
+    {
+      "kind": "video",
+      "url": "https://www.linkedin.com/posts/ashley-leeds-15-minute-guy_do-you-do-carousels-on-linkedin-have-you-activity-7479771369203875840-_0Kp",
+      "date": "2026-11-13T13:57:32.105Z",
+      "http": 200,
+      "mime": "application/json; charset=utf-8",
+      "error": null,
+      "mcpTransport": "responded",
+      "mcpIsError": false,
+      "parity": true,
+      "assets": 2,
+      "pages": 0,
+      "comments": 5,
+      "captionCharacters": 2710,
+      "partialFailures": [],
+      "warnings": ["Only 5 of 21 comments appears in public JSON-LD."]
+    },
+    {
+      "kind": "historical-unavailable",
+      "url": "https://www.linkedin.com/posts/nonexistent-activity-1234567890123456789-AAAA",
+      "date": "2026-11-13T13:57:33.678Z",
+      "http": 422,
+      "mime": "application/json; charset=utf-8",
+      "error": {
+        "code": "source_unavailable",
+        "message": "The source provider reports that this content is unavailable or removed."
+      },
+      "mcpTransport": "responded",
+      "mcpIsError": true,
+      "mcpError": "source_unavailable: The source provider reports that this content is unavailable or removed.",
+      "errorParity": true
+    },
+    {
+      "kind": "unsupported",
+      "url": "https://www.linkedin.com/feed/",
+      "date": "2026-11-13T13:57:33.679Z",
+      "http": 400,
+      "mime": "application/json; charset=utf-8",
+      "error": {
+        "code": "unsupported_url",
+        "message": "Enter a supported public HTTPS media URL. Currently supported: YouTube and LinkedIn."
+      },
+      "mcpTransport": "responded",
+      "mcpIsError": true,
+      "mcpError": "unsupported_url: Enter a supported public HTTPS media URL. Currently supported: YouTube and LinkedIn.",
+      "errorParity": true
+    },
+    {
+      "kind": "unavailable",
+      "url": "https://www.linkedin.com/posts/example_activity-0000000000000000000-AbCd",
+      "date": "2026-11-13T13:57:33.680Z",
+      "http": 422,
+      "mime": "application/json; charset=utf-8",
+      "error": {
+        "code": "source_unavailable",
+        "message": "The source provider reports that this content is unavailable or removed."
+      },
+      "mcpTransport": "responded",
+      "mcpIsError": true,
+      "mcpError": "source_unavailable: The source provider reports that this content is unavailable or removed.",
+      "errorParity": true
+    },
+    {
+      "kind": "event",
+      "url": "https://www.linkedin.com/events/7501018877322100737/",
+      "date": "2026-11-13T13:57:33.680Z",
+      "http": 424,
+      "mime": "application/json; charset=utf-8",
+      "error": {
+        "code": "provider_failed",
+        "message": "The provider could not complete this request. Try again or check whether the source is public."
+      },
+      "mcpTransport": "responded",
+      "mcpIsError": true,
+      "mcpError": "provider_failed: The provider could not complete this request. Try again or check whether the source is public.",
+      "errorParity": true
+    },
+    {
+      "kind": "multi-image-candidate",
+      "url": "https://www.linkedin.com/posts/yourivandenhurk_linkedin-what-is-going-on-with-your-image-activity-7473615571507433472-axhN",
+      "date": "2026-11-13T13:57:34.275Z",
+      "http": 200,
+      "mime": "application/json; charset=utf-8",
+      "error": null,
+      "mcpTransport": "responded",
+      "mcpIsError": false,
+      "parity": true,
+      "assets": 1,
+      "pages": 0,
+      "comments": 7,
+      "captionCharacters": 0,
+      "partialFailures": [],
+      "warnings": ["Only 7 of 12 comments appears in public JSON-LD."]
+    },
+    {
+      "kind": "multi-image-candidate-2",
+      "url": "https://www.linkedin.com/posts/micadam_adding-multiple-images-in-a-linkedin-post-activity-7130078917352153088-W_oY",
+      "date": "2026-11-13T13:57:34.275Z",
+      "http": 200,
+      "mime": "application/json; charset=utf-8",
+      "error": null,
+      "mcpTransport": "responded",
+      "mcpIsError": false,
+      "parity": true,
+      "assets": 8,
+      "pages": 8,
+      "comments": 10,
+      "captionCharacters": 0,
+      "partialFailures": [],
+      "warnings": [
+        "Only 10 of 22 comments appears in public JSON-LD.",
+        "Provider image URL failed validation."
+      ]
+    }
+  ],
+  "checkedEquivalentCommit": "40edd459bba5b56429570f437a2110ceb6b17eb5"
+}

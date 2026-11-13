@@ -19,6 +19,7 @@ import { createHttpApp } from "./http";
 import { ExtractionService, publicError, type ServiceOptions } from "./service";
 import { youtubeAdapter } from "./platforms";
 import { runtimeConfig } from "./runtime";
+import { identifyLinkedInUrl } from "@extractor/linkedin";
 import { speechConfig } from "./speech/config";
 
 function previewLimits() {
@@ -40,7 +41,10 @@ const instances: Array<{
 const imageBytes = Buffer.from("bounded fixture image");
 const source = "https://www.youtube.com/watch?v=jNQXAC9IVRw";
 
-async function setup(options: Partial<ServiceOptions> = {}) {
+async function setup(
+  options: Partial<ServiceOptions> = {},
+  httpOptions: Parameters<typeof createHttpApp>[1] = {},
+) {
   const directory = await mkdtemp(resolve(tmpdir(), "youtube-server-test-"));
   const service = new ExtractionService({
     ...options,
@@ -76,7 +80,7 @@ async function setup(options: Partial<ServiceOptions> = {}) {
   await service.ready;
   const instance: (typeof instances)[number] = { service, directory };
   instances.push(instance);
-  const server = createHttpApp(service).listen(0, "127.0.0.1");
+  const server = createHttpApp(service, httpOptions).listen(0, "127.0.0.1");
   await new Promise<void>((resolve, reject) => {
     server.once("listening", resolve);
     server.once("error", reject);
@@ -133,6 +137,127 @@ afterEach(async () => {
 });
 
 describe("shared HTTP and MCP service", () => {
+  it("projects configured preview resource authority through the actual MCP SDK", async () => {
+    const { service, mcp } = await setup(
+      {},
+      {
+        resourceOrigin: "https://preview.example.com",
+      },
+    );
+    const extraction = await service.extract({ url: source });
+    const client = await mcp();
+    const started = await client.callTool({
+      name: "download_asset",
+      arguments: {
+        extractionId: extraction.id,
+        assetId: extraction.assets[1].id,
+      },
+    });
+    const job = await finished(
+      service,
+      (started.structuredContent as Download).id,
+    );
+    const read = await client.callTool({
+      name: "read_asset",
+      arguments: { id: job.fileAssetId },
+    });
+    const resource = (
+      read.content as Array<{ type: string; uri?: string }>
+    ).find((block) => block.type === "resource_link");
+    expect(new URL(resource?.uri ?? "").origin).toBe(
+      "https://preview.example.com",
+    );
+  });
+  it("keeps remapped LinkedIn public identity and document page IDs through HTTP and MCP", async () => {
+    const requested =
+      "https://www.linkedin.com/posts/old_activity-1234567890123456789-AbCd";
+    const remapped =
+      "https://www.linkedin.com/posts/new_activity-1234567890123456789-AbCd";
+    const linked = fixture("post", 2);
+    linked.platform = "linkedin";
+    linked.canonicalUrl = remapped;
+    linked.submittedUrl = requested;
+    linked.modifiedAt = "2026-11-13";
+    linked.comments = {
+      state: "partial",
+      reason: "Public sample",
+      coverage: "sample",
+      reportedCount: 20,
+      capturedCount: 2,
+      limit: 50,
+      truncated: true,
+      items: [1, 2].map((n) => ({
+        id: `comment-${n}`,
+        text: `Comment ${n}`,
+        author: "Writer",
+        publishedAt: null,
+        likes: n,
+      })),
+    };
+    linked.relations = [
+      { kind: "linked_page", url: "https://example.com/", title: null },
+    ];
+    linked.document = {
+      totalPages: 1,
+      capturedPages: 1,
+      truncated: false,
+      reason: null,
+      pages: [
+        { position: 1, text: "Page text", imageAssetId: linked.assets[1].id },
+      ],
+    };
+    const adapter = {
+      id: "linkedin",
+      identify: identifyLinkedInUrl,
+      extract: async () => structuredClone(linked),
+      image: async () => ({
+        bytes: imageBytes,
+        mime: "image/png",
+        width: 8,
+        height: 4,
+      }),
+      check: async () => ({}),
+      video: async () => {
+        throw new Error("No video in fixture");
+      },
+    };
+    const { request, mcp } = await setup({ adapters: [adapter] });
+    const response = await request("/api/extractions", { url: requested });
+    expect(response.status).toBe(200);
+    const http = (await response.json()) as Extraction;
+    const client = await mcp();
+    const sdk = await client.callTool({
+      name: "extract_media",
+      arguments: { url: requested },
+    });
+    const mcpResult = sdk.structuredContent as Extraction;
+    for (const result of [http, mcpResult]) {
+      expect(result.submittedUrl).toBe(requested);
+      expect(result.canonicalUrl).toBe(remapped);
+      expect(result.document?.pages[0].imageAssetId).toBe(result.assets[1].id);
+      expect(result.assets[1].id).not.toBe(linked.assets[1].id);
+      expect(result.document?.pages[0].text).toBe("Page text");
+      expect(result.comments).toEqual(linked.comments);
+      expect(result.modifiedAt).toBe(linked.modifiedAt);
+    }
+    for (const section of ["comments", "documents", "relations"]) {
+      const response = await request(
+        `/api/extractions/${http.id}?section=${section}&start=1&limit=1`,
+      );
+      const expected = await response.json();
+      const tool = await client.callTool({
+        name: "get_extraction",
+        arguments: { id: http.id, section, start: 1, limit: 1 },
+      });
+      expect(tool.structuredContent).toEqual(expected);
+      expect(expected.items.length).toBeLessThanOrEqual(1);
+      if (section === "comments")
+        expect(expected.items[0].text).toBe("Comment 2");
+    }
+    expect(
+      (await request(`/api/extractions/${http.id}?section=unsupported`)).status,
+    ).toBe(400);
+  });
   it.each([1, 128 * 1024 ** 2])(
     "allows sequential preview downloads with %i retained bytes",
     async (size) => {
@@ -508,6 +633,52 @@ describe("shared HTTP and MCP service", () => {
       ).status,
     ).toBe(400);
   });
+  it("keeps the legacy MCP alias YouTube-only before provider dispatch", async () => {
+    const extract = vi.fn(async () => ({
+      ...fixture(),
+      platform: "linkedin" as const,
+    }));
+    const { mcp } = await setup({
+      adapters: [
+        youtubeAdapter,
+        {
+          ...youtubeAdapter,
+          id: "linkedin",
+          identify: (url) => {
+            if (
+              url !==
+              "https://www.linkedin.com/posts/example_activity-1234567890123456789-AbCd"
+            )
+              throw new Error("Unsupported");
+            return { canonicalUrl: url };
+          },
+          extract,
+        },
+      ],
+    });
+    const client = await mcp();
+    const url =
+      "https://www.linkedin.com/posts/example_activity-1234567890123456789-AbCd";
+    const alias = await client.callTool({
+      name: "extract_youtube",
+      arguments: { url },
+    });
+    expect(alias.isError).toBe(true);
+    expect(extract).not.toHaveBeenCalled();
+    const generic = await client.callTool({
+      name: "extract_media",
+      arguments: { url },
+    });
+    expect(generic.isError).not.toBe(true);
+    expect(extract).toHaveBeenCalledOnce();
+    const youtubeAlias = await client.callTool({
+      name: "extract_youtube",
+      arguments: {
+        url: "https://www.youtube-nocookie.com/watch?v=jNQXAC9IVRw",
+      },
+    });
+    expect(youtubeAlias.isError).not.toBe(true);
+  });
 
   it("retains selected video quality through HTTP, MCP and acquisition", async () => {
     const qualities: string[] = [];
@@ -559,6 +730,7 @@ describe("shared HTTP and MCP service", () => {
       ),
     );
     expect(rejected.code).toBe("media_rejected");
+    expect(rejected.status).toBe(422);
     expect(rejected.message).toContain("403");
     expect(rejected.message).not.toMatch(/token|private|example/);
     expect(
@@ -568,6 +740,37 @@ describe("shared HTTP and MCP service", () => {
       "download_timeout",
     );
   });
+  it.each([
+    ["Provider returned HTTP 403.", 422, "media_rejected"],
+    ["Provider returned HTTP 404.", 422, "source_unavailable"],
+    ["Provider returned HTTP 999.", 424, "provider_failed"],
+    ["Provider request timed out.", 424, "download_timeout"],
+  ])(
+    "preserves structured provider errors through HTTP and MCP: %s",
+    async (message, status, code) => {
+      const { request, mcp } = await setup({
+        dependencies: {
+          extract: async () => {
+            throw new Error(String(message));
+          },
+        },
+      });
+      const response = await request("/api/extractions", { url: source });
+      expect(response.status).toBe(status);
+      expect(response.headers.get("content-type")).toContain(
+        "application/json",
+      );
+      const body = await response.json();
+      expect(body.error.code).toBe(code);
+      const client = await mcp();
+      const result = await client.callTool({
+        name: "extract_media",
+        arguments: { url: source },
+      });
+      expect(result.isError).toBe(true);
+      expect(JSON.stringify(result.content)).toContain(body.error.message);
+    },
+  );
   it("uses a real SDK client for legacy and speech tools, extraction/sections and exact image-byte parity", async () => {
     const { request, mcp } = await setup();
     const http = (await (
@@ -631,7 +834,7 @@ describe("shared HTTP and MCP service", () => {
     });
   });
   it("prepares downloads once and exposes job state, local video resource links and byte ranges through both adapters", async () => {
-    const { service, request, mcp } = await setup();
+    const { service, request, mcp, url } = await setup();
     const extraction = await service.extract({ url: source });
     const client = await mcp();
     const started = await client.callTool({
@@ -667,6 +870,36 @@ describe("shared HTTP and MCP service", () => {
         (block) => block.type === "resource_link",
       ),
     ).toBe(true);
+    const resource = (
+      media.content as Array<{ type: string; uri?: string }>
+    ).find((block) => block.type === "resource_link");
+    expect(new URL(resource?.uri ?? "").origin).toBe(url);
+    const spoofedClient = new Client({
+      name: "forwarded-header-resource-test",
+      version: "1",
+    });
+    try {
+      await spoofedClient.connect(
+        new StreamableHTTPClientTransport(new URL(`${url}/mcp`), {
+          requestInit: {
+            headers: {
+              Forwarded: "host=evil.example",
+              "X-Forwarded-Host": "evil.example",
+            },
+          },
+        }),
+      );
+      const spoofed = await spoofedClient.callTool({
+        name: "read_asset",
+        arguments: { id: job.fileAssetId },
+      });
+      const spoofedResource = (
+        spoofed.content as Array<{ type: string; uri?: string }>
+      ).find((block) => block.type === "resource_link");
+      expect(new URL(spoofedResource?.uri ?? "").origin).toBe(url);
+    } finally {
+      await spoofedClient.close();
+    }
     const range = await request(`/api/assets/${job.fileAssetId}`, undefined, {
       Range: "bytes=2-5",
     });

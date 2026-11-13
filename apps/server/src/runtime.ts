@@ -2,6 +2,38 @@ import { readFileSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 import { previewMetadataSchema } from "@extractor/contracts";
 
+function previewResourceOrigin(value: string) {
+  const supplied = value.startsWith("https://") ? value : `https://${value}`;
+  let url: URL;
+  try {
+    url = new URL(supplied);
+  } catch {
+    throw new Error(
+      "PREVIEW_PUBLIC_HOST must be a public HTTPS host or origin.",
+    );
+  }
+  const host = url.hostname;
+  if (
+    url.protocol !== "https:" ||
+    url.username ||
+    url.password ||
+    url.port ||
+    url.pathname !== "/" ||
+    url.search ||
+    url.hash ||
+    !/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i.test(
+      host,
+    ) ||
+    !/\.[a-z]{2,}$/i.test(host) ||
+    /(?:^|\.)(?:localhost|local|internal)$/.test(host) ||
+    /^\d+(?:\.\d+){3}$/.test(host)
+  )
+    throw new Error(
+      "PREVIEW_PUBLIC_HOST must be a public HTTPS host or origin.",
+    );
+  return url.origin;
+}
+
 export function runtimeConfig(env: NodeJS.ProcessEnv, root: string) {
   const host = env.EXTRACTOR_HOST ?? "127.0.0.1";
   if (!["127.0.0.1", "0.0.0.0"].includes(host))
@@ -51,6 +83,10 @@ export function runtimeConfig(env: NodeJS.ProcessEnv, root: string) {
       throw new Error("EXTRACTOR_PUBLIC_ORIGIN must be an HTTPS origin.");
     publicOrigin = url.origin;
   }
+  const resourceOrigin =
+    env.PREVIEW_PUBLIC_HOST !== undefined
+      ? previewResourceOrigin(env.PREVIEW_PUBLIC_HOST)
+      : undefined;
   const token = env.EXTRACTOR_TOKEN_FILE
     ? readFileSync(env.EXTRACTOR_TOKEN_FILE, "utf8").trim()
     : undefined;
@@ -109,6 +145,7 @@ export function runtimeConfig(env: NodeJS.ProcessEnv, root: string) {
     maxArtifactBytes,
     maxDownloadBytes,
     publicOrigin,
+    resourceOrigin,
     access: token ? { token, expiresAt } : undefined,
     deployment: sha
       ? { platform, pr, sha, expiresAt: env.EXTRACTOR_EXPIRES_AT, ...metadata }
