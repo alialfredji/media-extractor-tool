@@ -10,6 +10,9 @@ for (const width of [375, 1440])
     result.kind = "article";
     result.title = "Public article fixture";
     result.subtitle = "Separate subtitle";
+    result.features = {
+      text: { state: "partial", reason: "Public paid preview only" },
+    };
     result.canonicalUrl = "https://writer.example/p/story";
     result.body = "Public article body";
     result.description = result.body;
@@ -34,6 +37,7 @@ for (const width of [375, 1440])
         duration: 60,
       })),
     );
+    result.assets.splice(3, 0, { ...result.assets[0], id: "later-image" });
     await page.route("**/api/deployment", (r) => r.fulfill({ json: null }));
     await page.route("**/api/health", (r) =>
       r.fulfill({ json: { status: "ok", dependencies: {} } }),
@@ -71,10 +75,34 @@ for (const width of [375, 1440])
       page.getByRole("heading", { name: result.title! }),
     ).toBeVisible();
     await expect(page.getByText("Separate subtitle")).toBeVisible();
+    await expect(
+      page.getByText("Public paid preview only", { exact: true }),
+    ).toBeVisible();
     await expect(page.locator("iframe")).toHaveCount(0);
     await expect(page.getByLabel("Video quality")).toHaveCount(0);
     await expect(page.getByText("Podcast audio · 60s")).toBeVisible();
     await expect(page.getByText("Video · 60s")).toBeVisible();
+    expect(
+      await page
+        .locator('button[aria-label^="Preview image"], p')
+        .evaluateAll((nodes) =>
+          nodes
+            .map(
+              (node) =>
+                node.getAttribute("aria-label") ?? node.textContent?.trim(),
+            )
+            .filter(
+              (text) =>
+                text && /^(Preview image|Podcast audio ·|Video ·)/.test(text),
+            ),
+        ),
+    ).toEqual([
+      "Preview image 1",
+      "Preview image 2",
+      "Podcast audio · 60s",
+      "Preview image 3",
+      "Video · 60s",
+    ]);
     await page.getByText("Public comments", { exact: true }).click();
     await page
       .getByRole("button", { name: "Load comments", exact: true })

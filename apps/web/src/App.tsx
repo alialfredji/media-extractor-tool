@@ -397,11 +397,13 @@ function ImageGallery({
   result,
   jobs,
   onJob,
+  startIndex = 0,
 }: {
   assets: Asset[];
   result: Extraction;
   jobs: Record<string, Download>;
   onJob: (job: Download) => void;
+  startIndex?: number;
 }) {
   const [preview, setPreview] = useState<Asset | null>(null);
   return (
@@ -414,7 +416,9 @@ function ImageGallery({
               className="image-trigger"
               disabled={!asset.actions.includes("preview")}
               onClick={() => setPreview(asset)}
-              aria-label={"Preview " + asset.kind + " " + (index + 1)}
+              aria-label={
+                "Preview " + asset.kind + " " + (index + 1 + startIndex)
+              }
             >
               <img
                 src={assetUrl(asset.id)}
@@ -424,7 +428,7 @@ function ImageGallery({
                     "data-failed",
                   );
                 }}
-                alt={asset.alt || "Image " + (index + 1)}
+                alt={asset.alt || "Image " + (index + 1 + startIndex)}
                 loading="lazy"
                 onError={(event) => {
                   const image = event.currentTarget;
@@ -454,7 +458,7 @@ function ImageGallery({
               <span>
                 {asset.kind === "thumbnail"
                   ? "Thumbnail"
-                  : "Image " + (index + 1)}
+                  : "Image " + (index + 1 + startIndex)}
               </span>
               <span>
                 {asset.width && asset.height
@@ -689,6 +693,10 @@ function ContentResult({
           <CardDescription>
             <span className="result-meta">
               {result.author.name && <span>{result.author.name}</span>}
+              {result.publication &&
+                result.publication !== result.author.name && (
+                  <span>{result.publication}</span>
+                )}
               {date && (
                 <span title={result.publishedAt || undefined}>{date}</span>
               )}
@@ -703,9 +711,10 @@ function ContentResult({
                 ["views", result.counts.views],
                 ["likes", result.counts.likes],
                 ["comments", result.counts.comments],
+                ["restacks", result.counts.reposts],
               ] as const
             )
-              .filter(([, value]) => value !== null)
+              .filter(([, value]) => value != null)
               .map(([label, value]) => (
                 <div key={label}>
                   <dd>
@@ -1444,122 +1453,159 @@ function SubstackContent({
       setError(message(e));
     }
   }
+  const orderedImages = result.assets.filter((a) =>
+    ["image", "thumbnail"].includes(a.kind),
+  );
+  const groups: Asset[][] = [];
+  for (const asset of result.assets.filter((a) =>
+    ["image", "thumbnail", "audio", "video"].includes(a.kind),
+  )) {
+    const last = groups.at(-1);
+    if (
+      ["image", "thumbnail"].includes(asset.kind) &&
+      last &&
+      last.every((a) => ["image", "thumbnail"].includes(a.kind))
+    )
+      last.push(asset);
+    else groups.push([asset]);
+  }
+  const notices = [
+    ...new Set(
+      [result.features?.text, result.features?.media]
+        .map((feature) =>
+          feature && feature.state !== "available" ? feature.reason : null,
+        )
+        .filter(
+          (reason): reason is string =>
+            typeof reason === "string" && reason.length > 0,
+        ),
+    ),
+  ];
   return (
     <div>
+      {notices.map((notice) => (
+        <p className="subtle" role="status" key={notice}>
+          {notice}
+        </p>
+      ))}
       {result.subtitle && <p>{result.subtitle}</p>}
-      <ImageGallery
-        assets={result.assets.filter((a) =>
-          ["image", "thumbnail"].includes(a.kind),
-        )}
-        result={result}
-        jobs={jobs}
-        onJob={onJob}
-      />
-      {result.assets
-        .filter((a) => ["audio", "video"].includes(a.kind))
-        .map((asset) => {
-          const job = jobs[asset.id],
-            transcript = result.mediaTranscripts?.find(
-              (t) => t.assetId === asset.id,
-            );
+      {groups.map((group) => {
+        const asset = group[0];
+        if (["image", "thumbnail"].includes(asset.kind))
           return (
-            <div key={asset.id}>
-              <p>
-                {asset.kind === "audio" ? "Podcast audio" : "Video"}
-                {asset.duration != null
-                  ? " · " + Math.round(asset.duration) + "s"
-                  : ""}
-              </p>
-              {asset.actions.includes("download") ? (
-                <DownloadControl
-                  asset={asset}
-                  allowQuality={false}
-                  extractionId={result.id}
-                  job={job}
-                  onJob={onJob}
-                />
-              ) : (
-                <p className="subtle">Public download source unavailable</p>
+            <ImageGallery
+              key={asset.id}
+              assets={group}
+              startIndex={orderedImages.findIndex(
+                (image) => image.id === asset.id,
               )}
-              {job?.fileAssetId &&
-                (asset.kind === "audio" ? (
-                  <audio controls src={assetUrl(job.fileAssetId)} />
-                ) : (
-                  <video
-                    controls
-                    style={{ maxWidth: "100%" }}
-                    src={assetUrl(job.fileAssetId)}
-                  />
-                ))}
-              <p className="subtle">
-                Transcript: {transcript?.state ?? "unavailable"}{" "}
-                {transcript?.reason}
-              </p>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() =>
-                  void (async () => {
-                    try {
-                      if (
-                        transcript &&
-                        ["queued", "running"].includes(transcript.state)
-                      )
-                        await api(
-                          "/api/transcriptions/" + transcript.id + "/cancel",
-                          {},
-                        );
-                      else
-                        await api("/api/transcriptions", {
-                          extractionId: result.id,
-                          assetId: asset.id,
-                          fresh: true,
-                        });
-                      onResult(
-                        extractionSchema.parse(
-                          await api("/api/extractions/" + result.id),
-                        ),
-                      );
-                    } catch (e) {
-                      setError(message(e));
-                    }
-                  })()
-                }
-              >
-                {transcript && ["queued", "running"].includes(transcript.state)
-                  ? "Cancel transcription"
-                  : "Retry speech with configured provider"}
-              </Button>
-              {transcript?.text && (
-                <div>
-                  {[
-                    "text",
-                    ...(transcript.segments.length ? ["srt", "vtt"] : []),
-                  ].map((format) => (
-                    <a
-                      key={format}
-                      href={
-                        "/api/transcriptions/" +
-                        transcript.id +
-                        "/export?format=" +
-                        format
-                      }
-                    >
-                      Download {format.toUpperCase()}{" "}
-                    </a>
-                  ))}
-                </div>
-              )}
-              {transcript?.text && (
-                <details>
-                  <summary>Transcript</summary>
-                  <CopyButton text={transcript.text} label="transcript" />
-                  <p className="description-text">{transcript.text}</p>
-                </details>
-              )}
-            </div>
+              result={result}
+              jobs={jobs}
+              onJob={onJob}
+            />
           );
-        })}
+        const job = jobs[asset.id],
+          transcript = result.mediaTranscripts?.find(
+            (t) => t.assetId === asset.id,
+          );
+        return (
+          <div key={asset.id}>
+            <p>
+              {asset.kind === "audio" ? "Podcast audio" : "Video"}
+              {asset.duration != null
+                ? " · " + Math.round(asset.duration) + "s"
+                : ""}
+            </p>
+            {asset.actions.includes("download") ? (
+              <DownloadControl
+                asset={asset}
+                allowQuality={false}
+                extractionId={result.id}
+                job={job}
+                onJob={onJob}
+              />
+            ) : (
+              <p className="subtle">Public download source unavailable</p>
+            )}
+            {job?.fileAssetId &&
+              (asset.kind === "audio" ? (
+                <audio controls src={assetUrl(job.fileAssetId)} />
+              ) : (
+                <video
+                  controls
+                  style={{ maxWidth: "100%" }}
+                  src={assetUrl(job.fileAssetId)}
+                />
+              ))}
+            <p className="subtle">
+              Transcript: {transcript?.state ?? "unavailable"}{" "}
+              {transcript?.reason}
+            </p>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                void (async () => {
+                  try {
+                    if (
+                      transcript &&
+                      ["queued", "running"].includes(transcript.state)
+                    )
+                      await api(
+                        "/api/transcriptions/" + transcript.id + "/cancel",
+                        {},
+                      );
+                    else
+                      await api("/api/transcriptions", {
+                        extractionId: result.id,
+                        assetId: asset.id,
+                        fresh: true,
+                      });
+                    onResult(
+                      extractionSchema.parse(
+                        await api("/api/extractions/" + result.id),
+                      ),
+                    );
+                  } catch (e) {
+                    setError(message(e));
+                  }
+                })()
+              }
+            >
+              {transcript && ["queued", "running"].includes(transcript.state)
+                ? "Cancel transcription"
+                : "Retry speech with configured provider"}
+            </Button>
+            {transcript?.text && (
+              <div>
+                {[
+                  "text",
+                  ...(transcript.segments.length ? ["srt", "vtt"] : []),
+                ].map((format) => (
+                  <a
+                    key={format}
+                    href={
+                      "/api/transcriptions/" +
+                      transcript.id +
+                      "/export?format=" +
+                      format
+                    }
+                  >
+                    Download {format.toUpperCase()}{" "}
+                  </a>
+                ))}
+              </div>
+            )}
+            {transcript?.text && (
+              <details>
+                <summary>Transcript</summary>
+                <CopyButton text={transcript.text} label="transcript" />
+                <p className="description-text">{transcript.text}</p>
+              </details>
+            )}
+          </div>
+        );
+      })}
       {result.assets
         .filter((a) => a.kind === "document")
         .map((asset) => (
