@@ -1,0 +1,21 @@
+{
+  "at": "2026-11-13T13:05:57.997Z",
+  "implementationRevision": "5cec522b82fb886412c26544295b1650f5387898",
+  "dirtyEvidenceOnly": true,
+  "command": "PATH=$HOME/.local/bin:$PATH PLAYWRIGHT_PORT=56190 npm run check",
+  "outcome": "pass",
+  "unitIntegration": 142,
+  "browser": 24,
+  "previewNotifyPython": 8,
+  "egressPython": 3,
+  "typecheck": "pass",
+  "eslint": "pass",
+  "prettier": "pass",
+  "build": "pass",
+  "gitleaks": "pass",
+  "priorAttempts": "Initial missing FFmpeg/PATH and FFprobe execute permission corrected. Superseded runs reused another worktree server and overlapped Playwright artifact directories, producing failures including trace ENOENT; final run serialized on an isolated port. No source change or weakened assertion to hide those failures.",
+  "limits": [
+    "Fixture media does not prove Instagram provider bytes",
+    "Live Groq/Instagram speech and intended external AI-client artifact handoff unverified"
+  ]
+}
