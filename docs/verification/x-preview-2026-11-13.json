@@ -1,0 +1,57 @@
+{
+  "at": "2026-11-13T13:06:59.781Z",
+  "origin": "https://resist-pee-rocks-theaters.trycloudflare.com",
+  "expiresAt": "2026-11-14T13:06:01.485Z",
+  "source": {
+    "branch": "alialfredji/X",
+    "head": "97479b77634ddb0a82861e872bd8427325e2b185",
+    "dirty": false
+  },
+  "delivery": {
+    "success": true,
+    "stage": "sent",
+    "target": "slack:C0CGY0A8DV3",
+    "message_id": "1794575184.686119"
+  },
+  "checks": [
+    {
+      "path": "/",
+      "status": 200
+    },
+    {
+      "path": "/api/health",
+      "status": 200
+    },
+    {
+      "path": "/api/deployment",
+      "status": 200
+    },
+    {
+      "path": "/mcp",
+      "status": 405
+    }
+  ],
+  "extraction": {
+    "status": 200,
+    "images": 2
+  },
+  "artifact": {
+    "anonymous": 401,
+    "authenticated": 200,
+    "bytes": 433188,
+    "mime": "image/jpeg"
+  },
+  "authenticatedMcp": {
+    "passed": true,
+    "platform": "x",
+    "images": 2,
+    "inlineImage": true,
+    "kind": "SDK client, not target AI client"
+  },
+  "anonymous": {
+    "ui": "200 sign-in bootstrap only; no application UI",
+    "api": 401,
+    "mcp": 401,
+    "artifact": 401
+  }
+}
