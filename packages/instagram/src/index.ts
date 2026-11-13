@@ -69,6 +69,36 @@ export function identifyInstagramUrl(value: string) {
   if (selectedIndex) url.searchParams.set("img_index", String(selectedIndex));
   return { canonicalUrl: url.href, objectType, objectId, selectedIndex };
 }
+/** Parse only JSON object arguments in the public embed's ServerJS wrapper. */
+function serverJsObjects(script: string): unknown[] {
+  const objects: unknown[] = [];
+  let attempts = 0;
+  for (const match of script.matchAll(/\.handle\(\s*(?=\{)/g)) {
+    if (++attempts > 8) break;
+    const start = match.index + match[0].length;
+    let depth = 0,
+      quoted = false,
+      escaped = false;
+    for (let i = start; i < Math.min(script.length, start + 1_000_000); i++) {
+      const c = script[i];
+      if (quoted) {
+        if (escaped) escaped = false;
+        else if (c === "\\") escaped = true;
+        else if (c === '"') quoted = false;
+      } else if (c === '"') quoted = true;
+      else if (c === "{") depth++;
+      else if (c === "}" && --depth === 0) {
+        try {
+          objects.push(JSON.parse(script.slice(start, i + 1)));
+        } catch {
+          /* Executable arguments are never evaluated. */
+        }
+        break;
+      }
+    }
+  }
+  return objects;
+}
 type Json = Record<string, any>;
 const text = (v: unknown): string | null =>
   typeof v === "string" && v.length ? v.slice(0, 100_000) : null;
@@ -181,6 +211,18 @@ export function parseInstagramPage(html: string, input: string): Extraction {
   function walk(v: any, depth = 0) {
     if (!v || typeof v !== "object" || depth > 30 || ++visited > 50000) return;
     if (
+      typeof v.contextJSON === "string" &&
+      v.contextJSON.length <= 1_000_000
+    ) {
+      try {
+        const context = JSON.parse(v.contextJSON);
+        if (context?.context?.shortcode === identity.objectId)
+          walk(context, depth + 1);
+      } catch {
+        /* A context string must be valid, identity-owned JSON. */
+      }
+    }
+    if (
       (v.shortcode === identity.objectId || v.code === identity.objectId) &&
       (v.display_url ||
         v.video_url ||
@@ -218,7 +260,7 @@ export function parseInstagramPage(html: string, input: string): Extraction {
         ),
       );
     } catch {
-      /* Never evaluate scripts. */
+      for (const object of serverJsObjects(m[1])) walk(object);
     }
   }
   const owned = structured.find((v) => {

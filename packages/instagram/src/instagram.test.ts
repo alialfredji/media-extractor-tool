@@ -42,6 +42,36 @@ export const samplePost = {
 export const page = (post: unknown = samplePost, extra: unknown = {}) =>
   `<script type="application/json">${JSON.stringify({ post, extra })}</script>`;
 describe("Instagram anonymous adapter", () => {
+  it("reads identity-owned ServerJS context JSON without executing scripts", () => {
+    const contextJSON = JSON.stringify({
+      context: { type: "GraphVideo", shortcode: "Example123" },
+      graphql: { shortcode_media: samplePost },
+    });
+    const payload = JSON.stringify({
+      require: [["InstagramEmbed", null, null, [{ contextJSON }]]],
+    });
+    const html = `<script>requireLazy(["ServerJS"],function(ServerJS){var s=new ServerJS();s.handle(${payload});throw new Error("must never execute");});</script>`;
+    const result = parseInstagramPage(
+      html,
+      "https://instagram.com/p/Example123/",
+    );
+    expect(
+      result.assets.find((a) => a.source?.id === "video-b")?.position,
+    ).toBe(4);
+    expect(result.description).toContain("Written caption");
+    expect(() =>
+      parseInstagramPage(
+        html.replaceAll("Example123", "Unrelated123"),
+        "https://instagram.com/p/Example123/",
+      ),
+    ).toThrow();
+    expect(() =>
+      parseInstagramPage(
+        '<script>s.handle({value: fetch("https://evil.test")});</script>',
+        "https://instagram.com/p/Example123/",
+      ),
+    ).toThrow();
+  });
   it.each([
     "https://instagram.com/p/Example123/?igsh=secret&img_index=4",
     "https://m.instagram.com/user/p/Example123/?img_index=4",

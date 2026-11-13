@@ -17,6 +17,7 @@ const cases = [
   ["IG07", "https://www.instagram.com/tv/DaMjBWeqGuV/"],
   ["IG08", "https://www.instagram.com/instagram/"],
   ["IG09", "https://www.instagram.com/nasa/"],
+  ["IG10", "https://www.instagram.com/reel/DfhpCg0Jdba/"],
 ];
 const directory = await mkdtemp(join(tmpdir(), "instagram-live-"));
 const service = new ExtractionService({ dataDir: directory });
@@ -86,7 +87,7 @@ try {
 }
 await mkdir("docs/verification", { recursive: true });
 await writeFile(
-  "docs/verification/instagram-live.json",
+  "docs/verification/instagram-live-latest.json",
   JSON.stringify(
     {
       at: new Date().toISOString(),

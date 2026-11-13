@@ -89,6 +89,7 @@ it("Instagram HTTP/MCP parity, sections and actual inline image bytes; safe acce
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ url: blockedUrl }),
     });
+    expect(blocked.status).toBe(422);
     expect((await blocked.json()).error.code).toBe(
       "instagram_public_content_unavailable",
     );

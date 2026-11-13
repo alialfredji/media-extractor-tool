@@ -65,7 +65,9 @@ export function publicError(error: unknown): ServiceError {
   const failures: Array<[RegExp, number, string, string]> = [
     [
       /Instagram public content unavailable/i,
-      502,
+      // Content could not be processed anonymously. A gateway 502 incorrectly
+      // describes an infrastructure failure and Cloudflare replaces its body.
+      422,
       "instagram_public_content_unavailable",
       "Instagram did not expose anonymous public content. The post may be private, deleted, login-only or blocked. No login or bypass is used.",
     ],

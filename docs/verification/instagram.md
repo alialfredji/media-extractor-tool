@@ -2,7 +2,7 @@
 
 This is a **partial implementation review**, not completed platform acceptance. Branch `alialfredji/Instagram` starts from main `3fbc331a8438a06718b2d913b82f37e1b10c6e58`; issue [#1](https://github.com/alialfredji/media-extractor-tool/issues/1). Owner: Codex for Ali. The isolated Orca worktree preserves other platform work. No merge is authorized.
 
-## Feature scorecard
+## Initial feature scorecard (superseded by the IG10 update below)
 
 | Feature                           | Evidence/status                                                                                                                                                                      |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -58,3 +58,13 @@ Final `npm run check` passed on implementation commit `5cec522b82fb886412c265442
 Ali reported every extraction showing `Unexpected token` while parsing an HTML response. Current public cookie and Bearer requests, plus a fresh Orca browser extraction of the zuck profile, returned valid successful JSON; the original HTML response origin/status has not been reproduced. This revision fixes the confirmed client defect: API calls request JSON explicitly, retain same-origin cookies, and safely reject non-JSON responses with HTTP status and recovery guidance. It does not claim the unknown upstream cause is resolved. Existing successful results remain available.
 
 Added browser regressions for HTML responses with both HTTP 200 and 502, followed by a successful retry. Full `npm run check` passed: 142 unit/integration tests, 26 browser tests, build/types/lint/format/secret scanning and notification/relay tests. [Synthetic public-preview UI evidence](instagram-invalid-api-response.png) uses a one-shot mocked HTML response in a separate browser tab; it is not proof of a real provider failure.
+
+## IG10 parser and gateway correction — 13 November 2026
+
+Ali supplied <https://www.instagram.com/reel/DfhpCg0Jdba/>. It exposed two confirmed defects: the public captioned embed uses a ServerJS JSON object argument containing an encoded `contextJSON` payload, which the parser missed; and Cloudflare replaces origin HTTP 502 application errors with its own gateway response (HTML with ordinary Accept, a Cloudflare problem object with Accept JSON). The parser now reads bounded JSON arguments and identity-owned context JSON without executing scripts. Instagram content-unavailable responses use HTTP 422, preserving the safe application error across the public tunnel. YouTube mappings remain unchanged.
+
+**Live IG10 result: pass for metadata, selected original source acquisition, prepared MP4 retrieval and browser playback.** The submitted tracking-query form and clean canonical form identify the same Reel. Through the public protected MCP endpoint: extract → download_asset → get_download → read_asset returned a usable authenticated resource link; a separate HTTP retrieval downloaded 3,453,940 bytes. FFprobe confirmed 112.033 seconds, H.264 video at 720 × 1280 and AAC audio. The browser Download MP4 flow produced a native player with readyState 4, advancing currentTime and no media error. See [media proof](instagram-IG10-media.json) and [actual playback screenshot](instagram-IG10-playback.png). No signed media URL, token or tracking value is committed.
+
+[Current manifest rerun](instagram-live-latest.json) retains the original seven candidates plus profiles and IG10; the initial failed snapshots remain in instagram-live.json. Parser-only/metadata results remain partial until actual bytes are checked for each case. IG10 does not prove every Reel or mixed carousel.
+
+[Revision check record](instagram-embed-checks.json): TypeScript, ESLint, formatting, build, 143 unit/integration tests, 26 browser tests and notification/relay checks passed. The full command stops at secret scanning because a new ignored local `.env` contains runtime credentials; it is untouched and no credential is committed. The app reads `.env.local`, so this file is not active speech configuration. Cloud speech has not been activated or billed by this revision. Source-only staged scanning is recorded separately. Live multi-video carousel, original-image and intended consuming AI-client/speech acceptance remain open.
