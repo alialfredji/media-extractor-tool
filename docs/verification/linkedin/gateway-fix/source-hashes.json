@@ -1,0 +1,9 @@
+{
+  "commit": "40edd459bba5b56429570f437a2110ceb6b17eb5",
+  "files": {
+    "apps/server/src/service.ts": "956cc032a1e0d1f49726cb3bce72ed68d10bc555cdcc863fa21e9bacd89b6b26",
+    "apps/server/src/server.test.ts": "53c1c90099ecc0842492206dc5ab58671da3288fe3d05e966ecfbaa96458daf2",
+    "apps/web/src/App.tsx": "e4d704f4a8eca57fdea72eb1189b4052f9e59a326d12989e7551b3dbf53b98c6",
+    "tests/browser/workspace.spec.ts": "1db1471f11ca378635771a8b9b00a8245dc5094d7febcad2f6ef759f293b5a11"
+  }
+}
