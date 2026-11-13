@@ -28,4 +28,4 @@ Only a necessary new paid service, account/login access, material cost increase,
 
 [Detailed agent plan](../plans/threads.md) · [Source capability map](threads-integration-map.md)
 
-Status: implemented in draft PR #30. See [current verification and remaining live acceptance gates](verification/threads-parity.md).
+Status: implemented in PR #30. See [current verification and remaining live acceptance gates](verification/threads-parity.md).

@@ -11,7 +11,8 @@ import time
 SLOTS = threading.BoundedSemaphore(32)
 PAGE = {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com",
         "youtu.be", "youtube-nocookie.com", "www.youtube-nocookie.com",
-        "threads.com", "www.threads.com", "threads.net", "www.threads.net"}
+        "threads.com", "www.threads.com", "threads.net", "www.threads.net",
+        "www.linkedin.com", "lnkd.in", "media.licdn.com", "dms.licdn.com"}
 SUFFIXES = ("ytimg.com", "ggpht.com", "googleusercontent.com", "googlevideo.com",
             "cdninstagram.com", "fbcdn.net")
 DENIED = tuple(ipaddress.ip_network(value) for value in (

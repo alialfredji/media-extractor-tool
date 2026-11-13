@@ -27,6 +27,12 @@ class EgressTests(unittest.TestCase):
                      "evilfbcdn.net", "cdninstagram.com.evil.example", "localhost"]:
             self.assertFalse(egress.allowed(host), host)
 
+    def test_linkedin_exact_destinations(self):
+        for host in ["www.linkedin.com", "media.licdn.com", "dms.licdn.com"]:
+            self.assertTrue(egress.allowed(host))
+        for host in ["linkedin.com.evil.example", "evilmedia.licdn.com", "licdn.com", "www.linkedin.com:444", "127.0.0.1"]:
+            self.assertFalse(egress.allowed(host))
+
     def test_private_or_mixed_dns_rejected(self):
         for addresses in [["127.0.0.1"], ["10.0.0.1"], ["169.254.169.254"], ["8.8.8.8", "192.168.1.1"], ["100.64.0.1"]]:
             with patch.object(egress.socket, "getaddrinfo", return_value=[(2, 1, 6, "", (ip, 443)) for ip in addresses]):

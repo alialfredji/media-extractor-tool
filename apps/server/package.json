@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@extractor/threads": "0.1.0",
+    "@extractor/linkedin": "0.1.0",
     "sherpa-onnx-node": "2.0.1"
   }
 }
