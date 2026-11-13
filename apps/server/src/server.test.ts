@@ -1126,7 +1126,8 @@ describe("shared HTTP and MCP service", () => {
       assetId: extraction.assets[1].id,
     });
     const done = await finished(service, job.id);
-    expect(done.error).toContain("yt-dlp and FFmpeg");
+    expect(done.error).toContain("ffmpeg");
+    expect(done.error).not.toContain("yt-dlp");
     expect(video).not.toHaveBeenCalled();
   });
   it("cleans abandoned scratch directories on restart without removing unrelated data", async () => {
