@@ -1,0 +1,153 @@
+{
+  "at": "2026-11-13T13:56:49.472Z",
+  "source": "https://www.threads.com/@zuck/post/Ddt7cL5EfUG",
+  "items": [
+    {
+      "kind": "image",
+      "position": 0,
+      "source": "Ddt7cL5EfUG:0",
+      "size": 198442,
+      "sha256": "97809709c4a3e8a3565c8b926fe68ada70fc11c98594a95981ba361aa5a917b5",
+      "status": "pass",
+      "width": 2160,
+      "height": 2700,
+      "format": "webp"
+    },
+    {
+      "kind": "image",
+      "position": 1,
+      "source": "Ddt7cL5EfUG:1",
+      "size": 139364,
+      "sha256": "3594335802444b18e6e59c83759fd00a4bf6babc81c2cadda5621d7fc08c30f2",
+      "status": "pass",
+      "width": 1638,
+      "height": 2048,
+      "format": "webp"
+    },
+    {
+      "kind": "image",
+      "position": 2,
+      "source": "Ddt7cL5EfUG:2",
+      "size": 212302,
+      "sha256": "7f58fd695acaddbdf19f71ee4d2852140ba77d7daf90d6f60fe7bf7b6de0c9f8",
+      "status": "pass",
+      "width": 2160,
+      "height": 2700,
+      "format": "webp"
+    },
+    {
+      "kind": "image",
+      "position": 3,
+      "source": "Ddt7cL5EfUG:3",
+      "size": 171380,
+      "sha256": "cc8ebc461b07d4029fb6f6d7517a86f6e3cdd6cc2c2ef195b48510aad9ffbed3",
+      "status": "pass",
+      "width": 2160,
+      "height": 2700,
+      "format": "webp"
+    },
+    {
+      "kind": "image",
+      "position": 4,
+      "source": "Ddt7cL5EfUG:4",
+      "size": 319458,
+      "sha256": "aa3e5e40bc8ca8767fc8eca2ea97c0a3f0e06b52dd39aa480ca5b6697843ad8e",
+      "status": "pass",
+      "width": 1576,
+      "height": 1969,
+      "format": "webp"
+    },
+    {
+      "kind": "video",
+      "position": 5,
+      "source": "Ddt7cL5EfUG:5",
+      "size": 1235819,
+      "sha256": "ce154ed8c385cfe8f7ce45d1bc75e29be9dfb8977c1ac8462c530336e50fa8f2",
+      "status": "pass",
+      "fullDecode": true
+    },
+    {
+      "kind": "image",
+      "position": 6,
+      "source": "Ddt7cL5EfUG:6",
+      "size": 182540,
+      "sha256": "018ce57f9a0c7b4e6e7fc48db0a3892f2fcae9141feaf5e06805eccbb888c0db",
+      "status": "pass",
+      "width": 2160,
+      "height": 2700,
+      "format": "webp"
+    },
+    {
+      "kind": "image",
+      "position": 7,
+      "source": "Ddt7cL5EfUG:7",
+      "size": 191934,
+      "sha256": "e7e4f823ed7fdb00eb1149bae0e6a6ddab59325a8500fbf465a2186f9d6f2874",
+      "status": "pass",
+      "width": 2160,
+      "height": 2700,
+      "format": "webp"
+    },
+    {
+      "kind": "video",
+      "position": 8,
+      "source": "Ddt7cL5EfUG:8",
+      "size": 1384325,
+      "sha256": "340a59607e91c2ef8b28bffb835de75a2fb1e2e7846f849ad00cf956eca05aa6",
+      "status": "pass",
+      "fullDecode": true
+    }
+  ],
+  "order": [
+    {
+      "kind": "image",
+      "source": "Ddt7cL5EfUG:0",
+      "position": 0
+    },
+    {
+      "kind": "image",
+      "source": "Ddt7cL5EfUG:1",
+      "position": 1
+    },
+    {
+      "kind": "image",
+      "source": "Ddt7cL5EfUG:2",
+      "position": 2
+    },
+    {
+      "kind": "image",
+      "source": "Ddt7cL5EfUG:3",
+      "position": 3
+    },
+    {
+      "kind": "image",
+      "source": "Ddt7cL5EfUG:4",
+      "position": 4
+    },
+    {
+      "kind": "video",
+      "source": "Ddt7cL5EfUG:5",
+      "position": 5
+    },
+    {
+      "kind": "image",
+      "source": "Ddt7cL5EfUG:6",
+      "position": 6
+    },
+    {
+      "kind": "image",
+      "source": "Ddt7cL5EfUG:7",
+      "position": 7
+    },
+    {
+      "kind": "video",
+      "source": "Ddt7cL5EfUG:8",
+      "position": 8
+    }
+  ],
+  "conversation": {
+    "captured": 13,
+    "reported": 599,
+    "state": "partial"
+  }
+}

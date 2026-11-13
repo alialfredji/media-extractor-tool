@@ -1,6 +1,6 @@
 # Media Extractor Tool
 
-A local media extraction tool for public social links. YouTube supports videos, Shorts, and Community posts; Threads accepts public post/embed/share/profile/topic/feed URLs, with ordered exposed images/video and MP4 audio, bounded public context and per-asset captions. This integration remains a draft: current live coverage and open gates are recorded in [Threads verification](docs/verification/threads.md). More platforms will be added individually through isolated GitHub issues and reviewed PRs. Inspect text and media and explicitly prepare downloads. The browser and MCP call the same service.
+A local media extraction tool for public social links. YouTube supports videos, Shorts, and Community posts; Threads accepts public post/embed/share/profile/topic/feed URLs, with ordered exposed images/video/audio, public conversation snapshots, reply metadata and owned media, and per-asset captions. This integration remains a draft: current live coverage and open gates are recorded in [Threads verification](docs/verification/threads-parity.md). More platforms will be added individually through isolated GitHub issues and reviewed PRs. Inspect text and media and explicitly prepare downloads. The browser and MCP call the same service.
 
 The purpose is to give people and external AI tools usable source text, captions/transcripts, images and video. Consuming AI tools can summarize, create action plans, study writing style, repurpose content or use images as references. This tool handles extraction; those AI workflows happen outside it.
 

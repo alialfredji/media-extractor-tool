@@ -1,4 +1,8 @@
-import { structuredThreads } from "./structured.js";
+import { parsePublicEmbed } from "./embed.js";
+import {
+  hasThreadsStructuredContent,
+  structuredThreads,
+} from "./structured.js";
 import { fetchBounded } from "@extractor/transport";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
@@ -21,7 +25,7 @@ const IMAGE_HOSTS = ["cdninstagram.com", "fbcdn.net"];
 
 export function validateThreadsUrl(
   value: string,
-  kind: "page" | "embed" | "image" | "video",
+  kind: "page" | "embed" | "image" | "video" | "audio",
 ): URL {
   const url = new URL(value);
   if (url.protocol !== "https:" || url.username || url.password || url.port)
@@ -41,6 +45,8 @@ export function validateThreadsUrl(
     throw new Error("Unexpected Threads image path.");
   if (kind === "video" && !/^(?:\/o1\/v\/|\/v\/t16\/)/.test(url.pathname))
     throw new Error("Unexpected Threads video path.");
+  if (kind === "audio" && !/^(?:\/o1\/v\/|\/v\/t[0-9]+\/)/.test(url.pathname))
+    throw new Error("Unexpected Threads audio path.");
   return url;
 }
 
@@ -128,98 +134,23 @@ function meta(html: string, property: string): string | null {
 }
 
 export function parseThreadsEmbed(html: string) {
-  const root = html.indexOf("BodyContainerNoThreadLine");
-  const empty = {
-    media: [] as Array<{
-      kind: "image" | "video";
-      url: string;
-      position: number;
-    }>,
-    publishedText: null as string | null,
-    counts: {
-      likes: null as number | null,
-      comments: null as number | null,
-      approximate: false,
-    },
-  };
-  if (root < 0) return empty;
-  const quoteStart = html.indexOf("QuotePostContainer", root);
-  const direct = html.slice(
-    root,
-    quoteStart >= 0 ? quoteStart : Math.min(html.length, root + 200_000),
-  );
-  const publishedText =
-    /PostDateContainer[^>]*>\s*<span[^>]*>([^<]{1,100})<\/span>/i.exec(
-      direct,
-    )?.[1] ?? null;
-  const countTexts = [
-    ...direct.matchAll(/class="ActionBarCount"[^>]*>([^<]{1,20})<\/span>/g),
-  ].map((m) => m[1]);
-  const count = (value?: string) => {
-    if (!value) return null;
-    const match = /^([\d,.]+)([KMB])?$/i.exec(value.trim());
-    if (!match) return null;
-    return Math.round(
-      Number(match[1].replaceAll(",", "")) *
-        ({ K: 1e3, M: 1e6, B: 1e9 }[
-          match[2]?.toUpperCase() as "K" | "M" | "B"
-        ] ?? 1),
-    );
-  };
-  const counts = {
-    likes: count(countTexts[0]),
-    comments: count(countTexts[1]),
-    approximate: countTexts.slice(0, 2).some((v) => /[KMB]/i.test(v)),
-  };
-  const endCandidates = [
-    "QuotePostContainer",
-    "PostDateContainer",
-    "ParentPostContainer",
-  ]
-    .map((x) => html.indexOf(x, root))
-    .filter((x) => x >= 0);
-  const end = endCandidates.length
-    ? Math.min(...endCandidates)
-    : Math.min(html.length, root + 200_000);
-  const body = html.slice(root, end);
-  const mediaStart = [
-    body.indexOf("MediaScrollContainer"),
-    body.indexOf("SoloMediaContainer"),
-  ]
-    .filter((x) => x >= 0)
-    .sort((a, b) => a - b)[0];
-  if (mediaStart === undefined) return { media: [], publishedText, counts };
-  const media = [] as Array<{
-    kind: "image" | "video";
-    url: string;
-    position: number;
-  }>;
-  for (const match of body
-    .slice(mediaStart)
-    .matchAll(/<(img|source)\b[^>]{0,4096}\bsrc="([^"]{1,2048})"[^>]*>/gi)) {
-    const kind = match[1].toLowerCase() === "source" ? "video" : "image";
-    try {
-      const url = validateThreadsUrl(decodeEntities(match[2]), kind).href;
-      if (media.length < 50) media.push({ kind, url, position: media.length });
-    } catch {
-      /* Ignore unsafe provider media. */
-    }
-  }
-  return { media, publishedText, counts };
+  return parsePublicEmbed(html, validateThreadsUrl);
 }
 
 export function parseThreadsPage(html: string, submittedUrl: string) {
   const identity = identifyThreadsUrl(submittedUrl);
-  const title = meta(html, "og:title");
-  const text = meta(html, "og:description");
-  const canonical = meta(html, "og:url");
+  const embedded = parseThreadsEmbed(html);
+  const title = meta(html, "og:title") ?? embedded.authorHandle;
+  const text = meta(html, "og:description") ?? embedded.text;
+  const canonical = meta(html, "og:url") ?? embedded.canonicalUrl;
   const actual = canonical ? identifyThreadsUrl(canonical) : identity;
   if (actual.shortcode !== identity.shortcode)
     throw new Error("Threads returned a different post.");
   if (
-    !title ||
-    !text ||
-    /^(log in|sign up|say more with threads)(?:\s|$)/i.test(text)
+    (!title ||
+      !text ||
+      /^(log in|sign up|say more with threads)(?:\s|$)/i.test(text ?? "")) &&
+    !hasThreadsStructuredContent(html, identity.shortcode, identity.kind)
   )
     throw new Error("Public Threads post data unavailable.");
   const candidate = meta(html, "og:image");
@@ -233,12 +164,17 @@ export function parseThreadsPage(html: string, submittedUrl: string) {
   }
   return {
     ...actual,
-    title,
-    text,
+    title: title ?? "",
+    text: text ?? "",
     previewImageUrl,
     videoUrl: null,
     context: [] as never[],
     html,
+    metadataSource: meta(html, "og:title")
+      ? "public_page_open_graph"
+      : embedded.text !== null
+        ? "public_embed_html"
+        : "structured_page",
   };
 }
 
@@ -248,6 +184,7 @@ export async function fetchThreadsPage(url: string, signal?: AbortSignal) {
     validateUrl: (value) => validateThreadsUrl(value, "page"),
     maxBytes: 4 * 1024 * 1024,
     signal,
+    headers: { Accept: "text/html" },
   });
   if (response.mime !== "text/html")
     throw new Error("Unexpected Threads page response.");
@@ -261,8 +198,6 @@ export async function fetchThreadsPage(url: string, signal?: AbortSignal) {
     response.bytes.toString("utf8"),
     finalIdentity.canonicalUrl,
   );
-  if (page.handle !== finalIdentity.handle)
-    throw new Error("Threads page identity did not match its redirect.");
   return page;
 }
 
@@ -281,6 +216,7 @@ export function threadsExtraction(
     extractedAt: new Date().toISOString(),
     submittedUrl,
     canonicalUrl: page.canonicalUrl,
+    resolvedUrl: page.canonicalUrl,
     platform: "threads",
     objectId: page.shortcode,
     kind: page.kind === "share" ? "post" : page.kind,
@@ -300,6 +236,8 @@ export function threadsExtraction(
       views: null,
       likes: embed?.counts.likes ?? null,
       comments: embed?.counts.comments ?? null,
+      reposts: embed?.counts.reposts ?? null,
+      quotes: embed?.counts.quotes ?? null,
       approximate: embed?.counts.approximate ?? false,
     },
     assets: embed?.media.length
@@ -349,7 +287,7 @@ export function threadsExtraction(
     relations: [],
     diagnostics: {
       extractorVersion: "0.1.0",
-      sources: ["public_page_open_graph"],
+      sources: [page.metadataSource],
       warnings: [
         embed?.media.length
           ? "Public embed media is available; conversation context remains partial or unavailable."
@@ -362,9 +300,17 @@ export function threadsExtraction(
       },
     },
   };
-  return extractionSchema.parse(
-    structuredThreads(page.html, value, validateThreadsUrl),
-  );
+  const normalized = structuredThreads(page.html, value, validateThreadsUrl);
+  if (
+    !normalized.title &&
+    !normalized.description &&
+    !normalized.assets.some((asset) => asset.kind !== "thumbnail") &&
+    !normalized.diagnostics.sources.includes("embedded_public_json")
+  )
+    throw new Error(
+      "Public Threads page contained no useful content for this object.",
+    );
+  return extractionSchema.parse(normalized);
 }
 
 export async function extractThreads(
@@ -374,26 +320,144 @@ export async function extractThreads(
   const signal = options.signal
     ? AbortSignal.any([options.signal, AbortSignal.timeout(45000)])
     : AbortSignal.timeout(45000);
-  options = { ...options, signal };
-  const page = await fetchThreadsPage(input.url, options.signal);
-  let embed: ReturnType<typeof parseThreadsEmbed> | undefined;
-  try {
-    if (page.kind !== "post") return threadsExtraction(page, input.url);
-    const response = await fetchBounded(`${page.canonicalUrl}/embed`, {
-      validateUrl: (value) => validateThreadsUrl(value, "embed"),
-      signal: options.signal,
-      maxBytes: 1024 * 1024,
-    });
+  const requested = identifyThreadsUrl(input.url);
+  let identity = requested;
+  let remaining = 5 * 1024 * 1024;
+  const warnings: string[] = [];
+  const sources: string[] = [];
+  let rateLimited = false;
+  let best: Extraction | undefined;
+  const score = (e: Extraction) =>
+    (e.diagnostics.sources.includes("embedded_public_json") ? 1000000 : 0) +
+    (e.conversation?.capturedCount ?? 0) * 10000 +
+    (e.description?.length ?? 0) +
+    e.assets.filter((a) => a.kind !== "thumbnail").length;
+  const request = async (target: string, embed: boolean) => {
+    signal.throwIfAborted();
+    if (remaining <= 0)
+      throw new Error("Aggregate Threads response budget exhausted.");
+    const allowance = Math.min(remaining, (embed ? 1 : 4) * 1024 * 1024);
+    let response;
+    try {
+      response = await fetchBounded(target, {
+        validateUrl: (v) => {
+          const checked = validateThreadsUrl(v, embed ? "embed" : "page");
+          const candidate = identifyThreadsUrl(checked.href);
+          // Preserve a share's observed post identity even if a later hop goes to
+          // a login shell, so that the exact post embed can still be attempted.
+          if (identity.kind === "share" && candidate.kind === "post")
+            identity = candidate;
+          if (
+            identity.kind === "post" &&
+            candidate.kind === "post" &&
+            identity.shortcode !== candidate.shortcode
+          )
+            throw new Error("Threads redirected to a different object.");
+          return checked;
+        },
+        signal,
+        maxBytes: allowance,
+        headers: { Accept: "text/html" },
+      });
+    } catch (error) {
+      remaining -= allowance;
+      throw error;
+    }
+    remaining -= response.bytes.length;
+    signal.throwIfAborted();
     if (response.mime !== "text/html")
-      throw new Error("Unexpected Threads embed response.");
-    const final = identifyThreadsUrl(response.url.replace(/\/embed\/?$/, ""));
-    if (final.shortcode !== page.shortcode || final.handle !== page.handle)
-      throw new Error("Threads embed identity mismatch.");
-    embed = parseThreadsEmbed(response.bytes.toString("utf8"));
-  } catch {
-    options.signal?.throwIfAborted();
+      throw new Error("Unexpected Threads page response.");
+    const resolved = identifyThreadsUrl(response.url);
+    if (
+      identity.kind !== "share" &&
+      (resolved.shortcode !== identity.shortcode ||
+        resolved.kind !== identity.kind)
+    )
+      throw new Error("Threads redirected to a different object.");
+    if (resolved.kind === "share")
+      throw new Error("Threads share URL did not resolve to public content.");
+    identity = resolved;
+    const html = response.bytes.toString("utf8");
+    const page = parseThreadsPage(html, resolved.canonicalUrl);
+    const result = threadsExtraction(page, input.url, parseThreadsEmbed(html));
+    result.resolvedUrl = resolved.canonicalUrl;
+    result.diagnostics.sources.push(embed ? "public_embed" : "public_page");
+    sources.push(embed ? "public_embed" : "public_page");
+    return result;
+  };
+  const failed = (phase: string, error: unknown) => {
+    signal.throwIfAborted();
+    if (error instanceof Error && /HTTP 429|rate limited/i.test(error.message))
+      rateLimited = true;
+    warnings.push(
+      phase +
+        " did not expose usable public data within the configured limits.",
+    );
+  };
+  try {
+    best = await request(requested.canonicalUrl, false);
+  } catch (error) {
+    failed("Initial page", error);
   }
-  return threadsExtraction(page, input.url, embed);
+  let retried = false;
+  const retryMissingReplies = async () => {
+    if (
+      retried ||
+      !best ||
+      identity.kind !== "post" ||
+      (best.conversation?.capturedCount ?? 0) > 0 ||
+      (best.counts.comments ?? 0) <= 0
+    )
+      return;
+    retried = true;
+    try {
+      const retry = await request(identity.canonicalUrl, false);
+      if (score(retry) > score(best)) best = retry;
+    } catch (error) {
+      failed("Missing-reply retry", error);
+    }
+  };
+  await retryMissingReplies();
+  if (
+    identity.kind === "post" &&
+    (!best || !best.diagnostics.sources.includes("embedded_public_json"))
+  ) {
+    try {
+      const fallback = await request(identity.canonicalUrl + "/embed", true);
+      if (!best || score(fallback) > score(best)) best = fallback;
+    } catch (error) {
+      failed("Embed fallback", error);
+    }
+  }
+  await retryMissingReplies();
+  if (!best)
+    throw new Error(
+      rateLimited
+        ? "Threads rate limited public acquisition."
+        : "Threads content unavailable after bounded public page and exact-post embed acquisition.",
+    );
+  best.diagnostics.sources = [
+    ...new Set([...best.diagnostics.sources, ...sources]),
+  ];
+  best.diagnostics.warnings.push(...warnings);
+  best.diagnostics.fieldAvailability.metadata =
+    best.description || best.title ? "available" : "unavailable";
+  best.diagnostics.fieldAvailability.sourceCaptions = best.assets.some(
+    (a) => a.captions?.state === "available",
+  )
+    ? "available"
+    : best.postTranscript?.text
+      ? "post_scoped"
+      : best.unassignedTranscript
+        ? "unassigned"
+        : "unavailable";
+  best.diagnostics.fieldAvailability.media = best.assets.some(
+    (a) => a.kind !== "thumbnail",
+  )
+    ? "available"
+    : "unavailable";
+  signal.throwIfAborted();
+  return extractionSchema.parse(best);
 }
 
 export async function safeThreadsImageFetch(
@@ -560,7 +624,10 @@ function selectedVideo(input: { url: string; asset: Asset }) {
     !input.asset.url
   )
     throw new Error("Selected Threads video source identity is invalid.");
-  return validateThreadsUrl(input.asset.url, "video").href;
+  return validateThreadsUrl(
+    input.asset.url,
+    input.asset.kind === "audio" ? "audio" : "video",
+  ).href;
 }
 
 async function fetchSelectedMp4(
@@ -571,18 +638,48 @@ async function fetchSelectedMp4(
 ) {
   signal?.throwIfAborted();
   const response = await fetchBounded(mediaUrl, {
-    validateUrl: (value) => validateThreadsUrl(value, "video"),
+    validateUrl: (value) =>
+      validateThreadsUrl(value, audioOnly ? "audio" : "video"),
     signal,
     maxBytes: Math.min(maxBytes, 512 * 1024 * 1024),
   });
+  const formats: Record<string, { format: string; extension: string }> = {
+    "audio/mpeg": { format: "mp3", extension: "mp3" },
+    "audio/ogg": { format: "ogg", extension: "ogg" },
+    "audio/wav": { format: "wav", extension: "wav" },
+    "audio/x-wav": { format: "wav", extension: "wav" },
+  };
+  const other = audioOnly ? formats[response.mime] : undefined;
+  if (other) {
+    const bytes = response.bytes;
+    const valid =
+      other.format === "mp3"
+        ? bytes.subarray(0, 3).toString() === "ID3" ||
+          (bytes.length > 2 && bytes[0] === 255 && (bytes[1] & 224) === 224)
+        : other.format === "ogg"
+          ? bytes.subarray(0, 4).toString() === "OggS"
+          : bytes.subarray(0, 4).toString() === "RIFF" &&
+            bytes.subarray(8, 12).toString() === "WAVE";
+    if (!valid) throw new Error("Threads audio signature does not match MIME.");
+    return {
+      bytes,
+      mime: response.mime === "audio/x-wav" ? "audio/wav" : response.mime,
+      ...other,
+    };
+  }
   if (
     !(audioOnly ? ["audio/mp4", "video/mp4"] : ["video/mp4"]).includes(
       response.mime,
     )
   )
-    throw new Error("Threads video response is not MP4.");
+    throw new Error("Threads media MIME is unsupported.");
   validateMp4Atoms(response.bytes);
-  return response.bytes;
+  return {
+    bytes: response.bytes,
+    mime: audioOnly ? "audio/mp4" : "video/mp4",
+    format: "mov",
+    extension: "mp4",
+  };
 }
 
 async function probeSelectedMp4(
@@ -590,6 +687,7 @@ async function probeSelectedMp4(
   signal: AbortSignal | undefined,
   maxDuration: number,
   audioOnly = false,
+  format = "mov",
 ) {
   const { stdout } = await execFileAsync(
     "ffprobe",
@@ -597,13 +695,12 @@ async function probeSelectedMp4(
       "-v",
       "error",
       "-f",
-      "mov",
+      format,
       "-protocol_whitelist",
       "file",
-      "-enable_drefs",
-      "0",
-      "-use_absolute_path",
-      "0",
+      ...(format === "mov"
+        ? ["-enable_drefs", "0", "-use_absolute_path", "0"]
+        : []),
       "-show_streams",
       "-show_format",
       "-of",
@@ -627,7 +724,9 @@ async function probeSelectedMp4(
   if (
     !probe.format?.format_name
       ?.split(",")
-      .some((name) => ["mov", "mp4"].includes(name)) ||
+      .some((name) =>
+        (format === "mov" ? ["mov", "mp4"] : [format]).includes(name),
+      ) ||
     (!audioOnly && (!video?.codec_name || !video.width || !video.height)) ||
     (audioOnly && !streams.some((s) => s.codec_type === "audio")) ||
     streams.some(
@@ -660,13 +759,17 @@ export async function downloadThreadsVideo(input: {
     throw new Error(
       "Only best is available for the public Threads embed rendition.",
     );
-  const bytes = await fetchSelectedMp4(
+  const media = await fetchSelectedMp4(
     mediaUrl,
     input.signal,
     input.maxBytes ?? 512 * 1024 * 1024,
     input.asset.kind === "audio",
   );
-  const file = resolve(input.outputDir, `threads-${randomUUID()}.mp4`);
+  const bytes = media.bytes;
+  const file = resolve(
+    input.outputDir,
+    `threads-${randomUUID()}.${media.extension}`,
+  );
   try {
     await writeFile(file, bytes, { flag: "wx", mode: 0o600 });
     input.signal?.throwIfAborted();
@@ -675,6 +778,7 @@ export async function downloadThreadsVideo(input: {
       input.signal,
       600,
       input.asset.kind === "audio",
+      media.format,
     );
     const info = await stat(file);
     if (!info.isFile() || info.size !== bytes.length)
@@ -682,7 +786,7 @@ export async function downloadThreadsVideo(input: {
     input.onProgress?.(100);
     return {
       path: file,
-      mime: input.asset.kind === "audio" ? "audio/mp4" : "video/mp4",
+      mime: media.mime,
       size: info.size,
       width: probe.video?.width ?? null,
       height: probe.video?.height ?? null,
@@ -710,13 +814,18 @@ export async function acquireThreadsAudio(input: {
   if (input.asset.id !== input.assetId)
     throw new Error("Selected Threads asset ID is invalid.");
   const mediaUrl = selectedVideo(input);
-  const bytes = await fetchSelectedMp4(
+  const media = await fetchSelectedMp4(
     mediaUrl,
     input.signal,
     input.maxBytes,
     input.asset.kind === "audio",
   );
-  const file = resolve(input.outputDir, `threads-audio-${randomUUID()}.mp4`);
+  const bytes = media.bytes;
+  const format = media.format;
+  const file = resolve(
+    input.outputDir,
+    `threads-audio-${randomUUID()}.${media.extension}`,
+  );
   const audioFile = resolve(
     input.outputDir,
     `threads-audio-${randomUUID()}.wav`,
@@ -729,6 +838,7 @@ export async function acquireThreadsAudio(input: {
       input.signal,
       Math.min(input.maxDuration, 600),
       input.asset.kind === "audio",
+      format,
     );
     const info = await stat(file);
     if (!info.isFile() || info.size !== bytes.length)
@@ -744,13 +854,12 @@ export async function acquireThreadsAudio(input: {
         "-v",
         "error",
         "-f",
-        "mov",
+        format,
         "-protocol_whitelist",
         "file",
-        "-enable_drefs",
-        "0",
-        "-use_absolute_path",
-        "0",
+        ...(format === "mov"
+          ? ["-enable_drefs", "0", "-use_absolute_path", "0"]
+          : []),
         "-i",
         file,
         "-map",

@@ -1012,3 +1012,12 @@ input:disabled {
   --ring: var(--color-focus);
   --radius: var(--radius-md);
 }
+
+.context-item {
+  padding-block: 1rem;
+  border-top: 1px solid var(--border);
+}
+.context-item .section-actions {
+  gap: 1rem;
+  flex-wrap: wrap;
+}

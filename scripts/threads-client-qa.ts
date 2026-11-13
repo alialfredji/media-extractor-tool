@@ -31,6 +31,39 @@ try {
       })
     ).structuredContent,
   );
+  const conversation = await client.callTool({
+    name: "get_extraction",
+    arguments: {
+      id: extraction.id,
+      section: "conversation",
+      start: 0,
+      limit: 2,
+    },
+  });
+  const conversationHttp = await fetch(
+    origin +
+      "/api/extractions/" +
+      extraction.id +
+      "?section=conversation&start=0&limit=2",
+    { headers },
+  );
+  const page = await conversationHttp.json();
+  report.conversation = {
+    captured: extraction.conversation?.capturedCount,
+    reported: extraction.conversation?.reportedReplyCount,
+    state: extraction.conversation?.state,
+    truncated: extraction.conversation?.truncated,
+    pageParity:
+      JSON.stringify(page) === JSON.stringify(conversation.structuredContent),
+    allReferencesValid: extraction.conversation?.items.every((item) =>
+      item.assetIds.every((id) =>
+        extraction.assets.some((asset) => asset.id === id),
+      ),
+    ),
+    replyFields: extraction.conversation?.items[0]
+      ? Object.keys(extraction.conversation.items[0])
+      : [],
+  };
   const asset = extraction.assets.find((a) => a.kind === "image")!;
   const read = await client.callTool({
     name: "read_asset",
@@ -129,7 +162,7 @@ try {
 } finally {
   await client.close();
   await writeFile(
-    "docs/verification/threads-client-live.json",
+    process.argv[3] ?? "docs/verification/threads-client-live.json",
     JSON.stringify(report, null, 2),
   );
   console.log(report);

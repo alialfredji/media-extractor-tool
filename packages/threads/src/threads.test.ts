@@ -176,6 +176,8 @@ describe("Threads public post boundary", () => {
     expect(embed.publishedText).toBe("9:56 AM · Oct 12, 2026");
     expect(embed.counts).toEqual({
       likes: 2300,
+      reposts: null,
+      quotes: null,
       comments: 678,
       approximate: true,
     });

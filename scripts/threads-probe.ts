@@ -49,7 +49,7 @@ for (const url of urls) {
   }
 }
 await writeFile(
-  "docs/verification/threads-live.json",
+  process.argv[3] ?? "docs/verification/threads-live.json",
   JSON.stringify({ at: new Date().toISOString(), rows }, null, 2),
 );
 console.log(

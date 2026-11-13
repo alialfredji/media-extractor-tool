@@ -64,6 +64,12 @@ export function publicError(error: unknown): ServiceError {
   // Only fixed public copy crosses this boundary, never subprocess stderr or URLs.
   const failures: Array<[RegExp, number, string, string]> = [
     [
+      /^Threads content unavailable/i,
+      404,
+      "content_unavailable",
+      "Threads did not expose this content publicly. It may be unavailable, deleted, private or require sign-in. Public acquisition could not resolve usable content.",
+    ],
+    [
       /HTTP (?:Error )?403|YouTube denied/i,
       502,
       "media_rejected",
@@ -334,6 +340,9 @@ export class ExtractionService {
           ...asset,
           source: asset.source ?? { id: asset.id, owner: "root" as const },
           id: remap.get(asset.id)!,
+          ...(asset.thumbnailId
+            ? { thumbnailId: remap.get(asset.thumbnailId) }
+            : {}),
         })),
         context: extracted.context?.map((item) => ({
           ...item,
@@ -436,7 +445,9 @@ export class ExtractionService {
   }
   private extractionView(value: Extraction): Extraction {
     const result = structuredClone(value);
-    const videos = result.assets.filter((a) => a.kind === "video");
+    const videos = result.assets.filter(
+      (a) => a.kind === "video" || a.kind === "audio",
+    );
     const video = videos.length === 1 ? videos[0] : undefined;
     if (
       video?.source?.owner === "root" &&
@@ -675,8 +686,11 @@ export class ExtractionService {
       ? (this.options.maxDownloadBytes ?? 512 * 1024 * 1024)
       : (this.options.maxImageBytes ?? 16 * 1024 * 1024);
     // The video provider permits source plus conversion output concurrently.
-    const workspaceBudget =
-      stored?.asset.kind === "video" ? budget * 2 : budget;
+    const workspaceBudget = ["video", "audio"].includes(
+      stored?.asset.kind ?? "",
+    )
+      ? budget * 2
+      : budget;
     let reserved = false;
     let retained = false;
     const timeout = setTimeout(
@@ -704,7 +718,7 @@ export class ExtractionService {
       job.directory = resolve(this.options.dataDir, `work-${job.value.id}`);
       await mkdir(job.directory, { recursive: true, mode: 0o700 });
       let file: FileInfo;
-      if (stored.asset.kind === "video") {
+      if (["video", "audio"].includes(stored.asset.kind)) {
         const result = this.results.get(stored.extractionId)!.value;
         const adapter = this.adapterFor(result.platform);
         if (!adapter.video)

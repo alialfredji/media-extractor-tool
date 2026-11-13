@@ -1,0 +1,528 @@
+{
+  "at": "2026-11-13T14:15:59.707Z",
+  "rows": [
+    {
+      "url": "https://www.threads.com/share/EsGSm5HIk/",
+      "status": "blocked",
+      "error": "Error: Threads content unavailable after bounded public page and exact-post embed acquisition."
+    },
+    {
+      "url": "https://www.threads.com/share/FHnK37wq5/",
+      "status": "extracted",
+      "kind": "post",
+      "textLength": 45,
+      "assets": [
+        {
+          "kind": "image",
+          "source": {
+            "id": "DdENilsDJJq:0",
+            "owner": "root",
+            "postId": "DdENilsDJJq",
+            "mediaId": "3982367522036683370"
+          }
+        }
+      ],
+      "conversation": {
+        "scope": "public_snapshot",
+        "state": "partial",
+        "capturedCount": 11,
+        "reportedReplyCount": 36,
+        "truncated": true,
+        "items": [
+          {
+            "id": "DdENjiwDM1y",
+            "kind": "continuation",
+            "textCharacters": 66,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 1
+          },
+          {
+            "id": "DdERKcHF8Kc",
+            "kind": "reply",
+            "textCharacters": 174,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 4
+          },
+          {
+            "id": "DdEeZskCKUi",
+            "kind": "reply",
+            "textCharacters": 61,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 0
+          },
+          {
+            "id": "DdFbp0ZH4dq",
+            "kind": "reply",
+            "textCharacters": 0,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 0
+          },
+          {
+            "id": "DdEjWHsgrin",
+            "kind": "reply",
+            "textCharacters": 43,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 0
+          },
+          {
+            "id": "DdExTo7EqDN",
+            "kind": "reply",
+            "textCharacters": 74,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 1
+          },
+          {
+            "id": "DdFGQS8EUIT",
+            "kind": "reply",
+            "textCharacters": 105,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 0
+          },
+          {
+            "id": "DdFGvevkR6i",
+            "kind": "reply",
+            "textCharacters": 59,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 1
+          },
+          {
+            "id": "DdFTRQxjlM7",
+            "kind": "reply",
+            "textCharacters": 12,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 3
+          },
+          {
+            "id": "DdFjeNlknb5",
+            "kind": "reply",
+            "textCharacters": 107,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 32
+          },
+          {
+            "id": "DdFj3rHAZy8",
+            "kind": "reply",
+            "textCharacters": 242,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 0
+          }
+        ]
+      },
+      "image": {
+        "size": 80082,
+        "mime": "image/jpeg",
+        "width": 1214,
+        "height": 246
+      }
+    },
+    {
+      "url": "https://www.threads.com/share/Gl0-EkEWT/",
+      "status": "extracted",
+      "kind": "post",
+      "textLength": 96,
+      "assets": [
+        {
+          "kind": "video",
+          "source": {
+            "id": "DdDd_qmDChI:0",
+            "owner": "root",
+            "postId": "DdDd_qmDChI",
+            "mediaId": "3982158413936994376"
+          }
+        },
+        {
+          "kind": "thumbnail",
+          "source": {
+            "id": "DdDd_qmDChI:0:thumbnail",
+            "owner": "root",
+            "postId": "DdDd_qmDChI",
+            "mediaId": "3982158413936994376"
+          }
+        }
+      ],
+      "conversation": {
+        "scope": "public_snapshot",
+        "state": "partial",
+        "capturedCount": 10,
+        "reportedReplyCount": 55,
+        "truncated": true,
+        "items": [
+          {
+            "id": "DdEGpZ2D84C",
+            "kind": "reply",
+            "textCharacters": 34,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 0
+          },
+          {
+            "id": "DdEG0WyApV6",
+            "kind": "reply",
+            "textCharacters": 18,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 0
+          },
+          {
+            "id": "DdEL2esID33",
+            "kind": "reply",
+            "textCharacters": 94,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 2
+          },
+          {
+            "id": "DdENHxfFeep",
+            "kind": "reply",
+            "textCharacters": 233,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 85
+          },
+          {
+            "id": "DdEOHUiINYl",
+            "kind": "reply",
+            "textCharacters": 16,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 0
+          },
+          {
+            "id": "DdEPSujjx1D",
+            "kind": "reply",
+            "textCharacters": 15,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 0
+          },
+          {
+            "id": "DdESA7WFOK3",
+            "kind": "reply",
+            "textCharacters": 64,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 248
+          },
+          {
+            "id": "DdEWhShk30_",
+            "kind": "reply",
+            "textCharacters": 5,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 0
+          },
+          {
+            "id": "DdEbNbkiMJe",
+            "kind": "reply",
+            "textCharacters": 21,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 1
+          },
+          {
+            "id": "DdEbs0IG7US",
+            "kind": "reply",
+            "textCharacters": 44,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 0
+          }
+        ]
+      },
+      "image": null
+    },
+    {
+      "url": "https://www.threads.com/share/H2PDkq7BZ/",
+      "status": "extracted",
+      "kind": "post",
+      "textLength": 98,
+      "assets": [],
+      "conversation": {
+        "scope": "public_snapshot",
+        "state": "partial",
+        "capturedCount": 8,
+        "reportedReplyCount": 18,
+        "truncated": true,
+        "items": [
+          {
+            "id": "DdDyDjOjDBu",
+            "kind": "reply",
+            "textCharacters": 19,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 1
+          },
+          {
+            "id": "DdDzHrJju2M",
+            "kind": "reply",
+            "textCharacters": 98,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 2
+          },
+          {
+            "id": "DdEQWZrEkxY",
+            "kind": "reply",
+            "textCharacters": 84,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 0
+          },
+          {
+            "id": "DdESf8KiOo8",
+            "kind": "reply",
+            "textCharacters": 107,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 3
+          },
+          {
+            "id": "DdES5RmFuFq",
+            "kind": "reply",
+            "textCharacters": 104,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 0
+          },
+          {
+            "id": "DdEblunjmQE",
+            "kind": "reply",
+            "textCharacters": 44,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 1
+          },
+          {
+            "id": "DdErRvPiOsI",
+            "kind": "reply",
+            "textCharacters": 51,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 0
+          },
+          {
+            "id": "DdEucsBn616",
+            "kind": "reply",
+            "textCharacters": 83,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 1
+          }
+        ]
+      },
+      "image": null
+    },
+    {
+      "url": "https://www.threads.com/@audienceassetlab/post/DdFIUQ1Act4",
+      "status": "blocked",
+      "error": "Error: Threads content unavailable after bounded public page and exact-post embed acquisition."
+    },
+    {
+      "url": "https://www.threads.com/@jpbuilds.dev/post/DdDd_qmDChI",
+      "status": "extracted",
+      "kind": "post",
+      "textLength": 96,
+      "assets": [
+        {
+          "kind": "video",
+          "source": {
+            "id": "DdDd_qmDChI:0",
+            "owner": "root",
+            "postId": "DdDd_qmDChI",
+            "mediaId": "3982158413936994376"
+          }
+        },
+        {
+          "kind": "thumbnail",
+          "source": {
+            "id": "DdDd_qmDChI:0:thumbnail",
+            "owner": "root",
+            "postId": "DdDd_qmDChI",
+            "mediaId": "3982158413936994376"
+          }
+        }
+      ],
+      "conversation": {
+        "scope": "public_snapshot",
+        "state": "partial",
+        "capturedCount": 10,
+        "reportedReplyCount": 55,
+        "truncated": true,
+        "items": [
+          {
+            "id": "DdEGpZ2D84C",
+            "kind": "reply",
+            "textCharacters": 34,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 0
+          },
+          {
+            "id": "DdEG0WyApV6",
+            "kind": "reply",
+            "textCharacters": 18,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 0
+          },
+          {
+            "id": "DdEL2esID33",
+            "kind": "reply",
+            "textCharacters": 94,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 2
+          },
+          {
+            "id": "DdENHxfFeep",
+            "kind": "reply",
+            "textCharacters": 233,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 85
+          },
+          {
+            "id": "DdEOHUiINYl",
+            "kind": "reply",
+            "textCharacters": 16,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 0
+          },
+          {
+            "id": "DdEPSujjx1D",
+            "kind": "reply",
+            "textCharacters": 15,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 0
+          },
+          {
+            "id": "DdESA7WFOK3",
+            "kind": "reply",
+            "textCharacters": 64,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 248
+          },
+          {
+            "id": "DdEWhShk30_",
+            "kind": "reply",
+            "textCharacters": 5,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 0
+          },
+          {
+            "id": "DdEbNbkiMJe",
+            "kind": "reply",
+            "textCharacters": 21,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 1
+          },
+          {
+            "id": "DdEbs0IG7US",
+            "kind": "reply",
+            "textCharacters": 44,
+            "mediaCount": 0,
+            "hasAuthor": true,
+            "hasPublishedAt": true,
+            "likes": 0
+          }
+        ]
+      },
+      "image": null
+    },
+    {
+      "url": "https://www.threads.com/@jpbuilds.dev",
+      "status": "extracted",
+      "kind": "profile",
+      "textLength": 16,
+      "assets": [
+        {
+          "kind": "thumbnail",
+          "source": {
+            "id": "jpbuilds.dev:profile",
+            "owner": "root",
+            "postId": "jpbuilds.dev"
+          }
+        }
+      ],
+      "conversation": {
+        "scope": "public_snapshot",
+        "state": "not_applicable",
+        "capturedCount": 0,
+        "reportedReplyCount": null,
+        "truncated": false,
+        "items": []
+      },
+      "image": null
+    },
+    {
+      "url": "https://www.threads.com/@habitblueprint09/post/DdENjiwDM1y",
+      "status": "extracted",
+      "kind": "post",
+      "textLength": 66,
+      "assets": [],
+      "conversation": {
+        "scope": "public_snapshot",
+        "state": "partial",
+        "capturedCount": 0,
+        "reportedReplyCount": 0,
+        "truncated": false,
+        "items": []
+      },
+      "image": null
+    }
+  ]
+}

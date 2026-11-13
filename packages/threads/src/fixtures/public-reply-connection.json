@@ -1,0 +1,104 @@
+{
+  "root": {
+    "code": "DdDd_qmDChI",
+    "pk": "3982158413936994376",
+    "id": "3982158413936994376_39571831812",
+    "user": {
+      "username": "jpbuilds.dev",
+      "full_name": "JP",
+      "pk": "39571831812"
+    },
+    "caption": {
+      "text": "Ladies and Gentleman: GPT 6 Astra will now change the medical educational sector.\n\nOne shot btw."
+    },
+    "taken_at": 1788930326,
+    "like_count": 1701,
+    "text_post_app_info": {
+      "is_reply": false,
+      "direct_reply_count": 55,
+      "reply_to_author": null
+    }
+  },
+  "modern": {
+    "id": "3982158413936994376_39571831812",
+    "text_post_app_info": {
+      "direct_replies": {
+        "edges": [
+          {
+            "node": {
+              "posts": {
+                "edges": [
+                  {
+                    "node": {
+                      "code": "DdEGpZ2D84C",
+                      "pk": "3982337204030524930",
+                      "id": "3982337204030524930_75003024497",
+                      "user": {
+                        "username": "dokter.metz",
+                        "full_name": "dr. M Rahmatullah M.Biomed AAM",
+                        "pk": "75003024497"
+                      },
+                      "caption": {
+                        "text": "What is the prompt because i can’t"
+                      },
+                      "taken_at": 1788951610,
+                      "like_count": 0,
+                      "text_post_app_info": {
+                        "is_reply": true,
+                        "direct_reply_count": 0,
+                        "reply_to_author": {
+                          "username": "jpbuilds.dev"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "page_info": {
+                  "has_next_page": false
+                }
+              }
+            }
+          },
+          {
+            "node": {
+              "posts": {
+                "edges": [
+                  {
+                    "node": {
+                      "code": "DdEG0WyApV6",
+                      "pk": "3982337956655568250",
+                      "id": "3982337956655568250_68046338525",
+                      "user": {
+                        "username": "zakoooev",
+                        "full_name": "Zakoooev™",
+                        "pk": "68046338525"
+                      },
+                      "caption": {
+                        "text": "Useful for doctors"
+                      },
+                      "taken_at": 1788951700,
+                      "like_count": 0,
+                      "text_post_app_info": {
+                        "is_reply": true,
+                        "direct_reply_count": 0,
+                        "reply_to_author": {
+                          "username": "jpbuilds.dev"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "page_info": {
+                  "has_next_page": false
+                }
+              }
+            }
+          }
+        ],
+        "page_info": {
+          "has_next_page": true
+        }
+      }
+    }
+  }
+}

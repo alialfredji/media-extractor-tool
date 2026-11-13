@@ -426,93 +426,99 @@ function ImageGallery({
   return (
     <>
       <div className="image-grid">
-        {assets.map((asset, index) => (
-          <figure key={asset.id} className="media-figure">
-            {asset.source?.owner === "related" && (
-              <figcaption>
-                Context media · {asset.source.postId ?? asset.source.id}
-              </figcaption>
-            )}
-            {asset.kind === "video" || asset.kind === "audio" ? (
-              <>
-                {jobs[asset.id]?.fileAssetId ? (
-                  asset.kind === "audio" ? (
-                    <audio
-                      controls
-                      src={assetUrl(jobs[asset.id].fileAssetId!)}
-                      aria-label={"Audio " + (index + 1)}
-                    />
+        {assets
+          .filter(
+            (asset) => !assets.some((other) => other.thumbnailId === asset.id),
+          )
+          .map((asset, index) => (
+            <figure key={asset.id} className="media-figure">
+              {asset.kind === "video" || asset.kind === "audio" ? (
+                <>
+                  {jobs[asset.id]?.fileAssetId ? (
+                    asset.kind === "audio" ? (
+                      <audio
+                        controls
+                        src={assetUrl(jobs[asset.id].fileAssetId!)}
+                        aria-label={"Audio " + (index + 1)}
+                      />
+                    ) : (
+                      <video
+                        controls
+                        src={assetUrl(jobs[asset.id].fileAssetId!)}
+                        aria-label={"Video " + videoNumbers.get(asset.id)}
+                      />
+                    )
                   ) : (
-                    <video
-                      controls
-                      src={assetUrl(jobs[asset.id].fileAssetId!)}
-                      aria-label={"Video " + videoNumbers.get(asset.id)}
-                    />
-                  )
-                ) : (
-                  <div className="video-poster">
-                    Video {videoNumbers.get(asset.id)} · source available
-                  </div>
-                )}
-                <figcaption>
-                  {asset.kind === "audio" ? "Audio" : "Video"}{" "}
-                  {videoNumbers.get(asset.id)}
-                </figcaption>
-                <DownloadControl
-                  asset={asset}
-                  extractionId={result.id}
-                  job={jobs[asset.id]}
-                  onJob={onJob}
-                  sourceQualityOnly={result.platform === "threads"}
-                />
-              </>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  className="image-trigger"
-                  disabled={!asset.actions.includes("preview")}
-                  onClick={() => setPreview(asset)}
-                  aria-label={"Preview " + asset.kind + " " + (index + 1)}
-                >
-                  <img
-                    src={assetUrl(asset.id)}
-                    alt={asset.alt || "Image " + (index + 1)}
-                    loading="lazy"
-                    onError={(event) => {
-                      event.currentTarget.hidden = true;
-                      event.currentTarget.parentElement?.setAttribute(
-                        "data-failed",
-                        "true",
-                      );
-                    }}
-                  />
-                  <span className="image-fallback">Preview unavailable</span>
-                </button>
-                <figcaption>
-                  <span>
-                    {asset.kind === "thumbnail"
-                      ? "Thumbnail"
-                      : "Image " + (index + 1)}
-                  </span>
-                  <span>
-                    {asset.width && asset.height
-                      ? asset.width + " × " + asset.height
-                      : ""}
-                  </span>
-                </figcaption>
-                {asset.actions.includes("download") && (
+                    <div className="video-poster">
+                      {asset.thumbnailId && (
+                        <img
+                          src={assetUrl(asset.thumbnailId)}
+                          alt={asset.alt ?? "Video preview"}
+                        />
+                      )}
+                      {asset.kind === "audio" ? "Audio" : "Video"}{" "}
+                      {videoNumbers.get(asset.id)} · source available
+                    </div>
+                  )}
+                  <figcaption>
+                    {asset.kind === "audio" ? "Audio" : "Video"}{" "}
+                    {videoNumbers.get(asset.id)}
+                  </figcaption>
                   <DownloadControl
                     asset={asset}
                     extractionId={result.id}
                     job={jobs[asset.id]}
                     onJob={onJob}
+                    sourceQualityOnly={result.platform === "threads"}
                   />
-                )}
-              </>
-            )}
-          </figure>
-        ))}
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className="image-trigger"
+                    disabled={!asset.actions.includes("preview")}
+                    onClick={() => setPreview(asset)}
+                    aria-label={"Preview " + asset.kind + " " + (index + 1)}
+                  >
+                    <img
+                      src={assetUrl(asset.id)}
+                      alt={asset.alt || "Image " + (index + 1)}
+                      loading="lazy"
+                      onError={(event) => {
+                        event.currentTarget.hidden = true;
+                        event.currentTarget.parentElement?.setAttribute(
+                          "data-failed",
+                          "true",
+                        );
+                      }}
+                    />
+                    <span className="image-fallback">Preview unavailable</span>
+                  </button>
+                  <figcaption>
+                    <span>
+                      {asset.kind === "thumbnail"
+                        ? "Thumbnail"
+                        : "Image " + (index + 1)}
+                    </span>
+                    <span>
+                      {asset.width && asset.height
+                        ? asset.width + " × " + asset.height
+                        : ""}
+                    </span>
+                  </figcaption>
+                  {asset.actions.includes("download") && (
+                    <DownloadControl
+                      asset={asset}
+                      extractionId={result.id}
+                      job={jobs[asset.id]}
+                      onJob={onJob}
+                    />
+                  )}
+                </>
+              )}
+            </figure>
+          ))}
       </div>
       <Dialog
         open={preview !== null}
@@ -638,7 +644,8 @@ function MediaSpeech({
   const [speechBusy, setSpeechBusy] = useState(false);
   const sourceTranscript =
     asset.captions ??
-    (result.assets.filter(
+    (asset.source?.owner !== "related" &&
+    result.assets.filter(
       (item) => item.kind === "video" || item.kind === "audio",
     ).length === 1
       ? result.transcript
@@ -693,9 +700,15 @@ function MediaSpeech({
   return (
     <section
       className="media-speech"
-      aria-label={"Video " + (index + 1) + " transcript"}
+      aria-label={
+        (asset.kind === "audio" ? "Audio " : "Video ") +
+        (index + 1) +
+        " transcript"
+      }
     >
-      <h3>Video {index + 1}</h3>
+      <h3>
+        {asset.kind === "audio" ? "Audio" : "Video"} {index + 1}
+      </h3>
       <p className="subtle">
         Source {asset.source?.id ?? asset.id} ·{" "}
         {transcript.label ?? "No caption source"}
@@ -856,6 +869,84 @@ function MediaSpeech({
     </section>
   );
 }
+function ContextContent({
+  item,
+  result,
+  jobs,
+  onJob,
+  onResult,
+}: {
+  item: NonNullable<Extraction["context"]>[number];
+  result: Extraction;
+  jobs: Record<string, Download>;
+  onJob: (job: Download) => void;
+  onResult: (value: Extraction) => void;
+}) {
+  const assets = result.assets.filter((asset) =>
+    item.assetIds.includes(asset.id),
+  );
+  return (
+    <article className="context-item">
+      <p>
+        {item.kind.replaceAll("_", " ")} ·{" "}
+        {item.authorName ?? item.author ?? "Unknown author"}
+        {item.authorName && item.author ? " (@" + item.author + ")" : ""}
+      </p>
+      {item.publishedAt && (
+        <p className="subtle">{new Date(item.publishedAt).toLocaleString()}</p>
+      )}
+      <div className="description-text">{item.text}</div>
+      {item.description && <p>{item.description}</p>}
+      <p className="subtle">
+        {[
+          ["likes", item.likes],
+          ["replies", item.reportedReplyCount],
+          ["reposts", item.reposts],
+          ["quotes", item.quotes],
+          ["views", item.views],
+        ]
+          .filter(([, v]) => typeof v === "number")
+          .map(([label, value]) => String(value) + " " + label)
+          .join(" · ")}
+      </p>
+      <div className="section-actions">
+        {item.text && <CopyButton text={item.text} label="context text" />}
+        {item.url && (
+          <a href={item.url} target="_blank" rel="noreferrer">
+            Open source
+          </a>
+        )}
+      </div>
+      {assets.length > 0 && (
+        <ImageGallery
+          assets={assets}
+          result={result}
+          jobs={jobs}
+          onJob={onJob}
+        />
+      )}
+      {assets
+        .filter((a) => a.kind === "video" || a.kind === "audio")
+        .map((asset, index) => (
+          <MediaSpeech
+            key={asset.id}
+            result={result}
+            asset={asset}
+            index={index}
+            onResult={onResult}
+          />
+        ))}
+      {item.transcript?.text && (
+        <details>
+          <summary>Post-scoped source transcript</summary>
+          <p>{item.transcript.text}</p>
+          <CopyButton text={item.transcript.text} label="source transcript" />
+        </details>
+      )}
+    </article>
+  );
+}
+
 function ContentResult({
   result,
   jobs,
@@ -934,9 +1025,12 @@ function ContentResult({
                 ["views", result.counts.views],
                 ["likes", result.counts.likes],
                 ["comments", result.counts.comments],
+                ["reposts", result.counts.reposts],
+                ["quotes", result.counts.quotes],
+                ["followers", result.author.followers],
               ] as const
             )
-              .filter(([, value]) => value !== null)
+              .filter(([, value]) => value !== null && value !== undefined)
               .map(([label, value]) => (
                 <div key={label}>
                   <dd>
@@ -1001,7 +1095,9 @@ function ContentResult({
             </div>
           ) : (
             <ImageGallery
-              assets={result.assets}
+              assets={result.assets.filter(
+                (asset) => asset.source?.owner !== "related",
+              )}
               result={result}
               jobs={jobs}
               onJob={onJob}
@@ -1031,6 +1127,23 @@ function ContentResult({
               </AccordionContent>
             </AccordionItem>
           </Accordion>
+          {result.postTranscript?.text && (
+            <details>
+              <summary>Post-scoped source transcript</summary>
+              <p>{result.postTranscript.text}</p>
+              <CopyButton
+                text={result.postTranscript.text}
+                label="post transcript"
+              />
+            </details>
+          )}
+          {result.unassignedTranscript && (
+            <details>
+              <summary>Unassigned provider transcript</summary>
+              <p>{result.unassignedTranscript.reason}</p>
+              <p>{result.unassignedTranscript.text}</p>
+            </details>
+          )}
           {result.conversation && (
             <details className="description-card">
               <summary>
@@ -1039,20 +1152,28 @@ function ContentResult({
               </summary>
               <p>
                 {result.conversation.reason}{" "}
+                {result.conversation.reportedReplyCount !== null &&
+                  `Threads reports ${result.conversation.reportedReplyCount} direct replies. `}
                 {result.conversation.truncated ? "Snapshot truncated." : ""}
               </p>
+              <CopyButton
+                text={result.conversation.items
+                  .map(
+                    (item) =>
+                      `${item.author ?? "Unknown author"}: ${item.text ?? ""}`,
+                  )
+                  .join("\n\n")}
+                label="captured conversation"
+              />
               {result.conversation.items.map((item) => (
-                <article key={item.id}>
-                  <p>
-                    {item.kind} · {item.author ?? "Unknown author"}
-                  </p>
-                  <p>{item.text}</p>
-                  {item.url && (
-                    <a href={item.url} target="_blank" rel="noreferrer">
-                      Open source
-                    </a>
-                  )}
-                </article>
+                <ContextContent
+                  key={item.id}
+                  item={item}
+                  result={result}
+                  jobs={jobs}
+                  onJob={onJob}
+                  onResult={onResult}
+                />
               ))}
             </details>
           )}
@@ -1062,22 +1183,23 @@ function ContentResult({
                 Quotes, reposts and links · {result.context.length}
               </summary>
               {result.context.map((item) => (
-                <article key={item.id}>
-                  <p>
-                    {item.kind} · {item.author}
-                  </p>
-                  <p>{item.text}</p>
-                  {item.url && (
-                    <a href={item.url} target="_blank" rel="noreferrer">
-                      Open source
-                    </a>
-                  )}
-                </article>
+                <ContextContent
+                  key={item.id}
+                  item={item}
+                  result={result}
+                  jobs={jobs}
+                  onJob={onJob}
+                  onResult={onResult}
+                />
               ))}
             </details>
           )}
           {result.assets
-            .filter((asset) => asset.kind === "video" || asset.kind === "audio")
+            .filter(
+              (asset) =>
+                asset.source?.owner !== "related" &&
+                (asset.kind === "video" || asset.kind === "audio"),
+            )
             .map((asset, index) => (
               <MediaSpeech
                 key={asset.id}
@@ -1100,7 +1222,7 @@ function ContentResult({
                     Download JSON
                   </Button>
                 </div>
-                {result.kind !== "post" && (
+                {result.platform === "youtube" && result.kind !== "post" && (
                   <ImageGallery
                     assets={images}
                     result={result}

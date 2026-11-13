@@ -217,3 +217,98 @@ test("Threads v2 share URL exposes partial context and exact nested ownership", 
   await expect(page.getByText("Distinct quoted body")).toBeVisible();
   await expect(page.getByTitle("YouTube video preview")).toHaveCount(0);
 });
+
+test("reply media, metadata and audio actions belong to the expanded reply", async ({
+  page,
+}) => {
+  const result = fixture();
+  result.platform = "threads";
+  result.schemaVersion = "2";
+  result.kind = "post";
+  result.canonicalUrl = "https://www.threads.com/@builder/post/ROOT123";
+  result.mediaTranscripts = [];
+  result.assets = [
+    {
+      id: "reply-image",
+      kind: "image",
+      source: { id: "REPLY123:0", postId: "REPLY123", owner: "related" },
+      url: null,
+      width: 1,
+      height: 1,
+      alt: "Reply image",
+      mime: "image/png",
+      actions: ["preview", "download"],
+    },
+    {
+      id: "reply-audio",
+      kind: "audio",
+      source: { id: "REPLY123:1", postId: "REPLY123", owner: "related" },
+      url: null,
+      width: null,
+      height: null,
+      alt: null,
+      mime: "audio/mpeg",
+      actions: ["download"],
+    },
+  ];
+  result.conversation = {
+    scope: "public_snapshot",
+    state: "partial",
+    reason: "Public snapshot",
+    capturedCount: 1,
+    reportedReplyCount: 7,
+    truncated: true,
+    items: [
+      {
+        id: "REPLY123",
+        kind: "reply",
+        url: null,
+        parentId: "ROOT123",
+        text: "Reply with media",
+        author: "reader",
+        authorName: "Reader",
+        likes: 0,
+        publishedAt: "2026-11-13T12:00:00Z",
+        assetIds: ["reply-image", "reply-audio"],
+      },
+    ],
+  };
+  for (const path of ["deployment", "health", "speech/settings"])
+    await page.route("**/api/" + path, (route) =>
+      route.fulfill({
+        json: path === "deployment" ? null : { concurrency: 5 },
+      }),
+    );
+  await page.route("**/api/extractions", (route) =>
+    route.fulfill({ json: result }),
+  );
+  await page.route("**/api/assets/**", (route) =>
+    route.fulfill({
+      contentType: "image/png",
+      body: Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a/l8=",
+        "base64",
+      ),
+    }),
+  );
+  await page.goto("/");
+  await page
+    .getByRole("textbox", { name: "Media URL" })
+    .fill(result.canonicalUrl);
+  await page.getByRole("button", { name: "Extract", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Download audio", exact: true }),
+  ).not.toBeVisible();
+  await page.getByText("Public conversation · partial · 1 captured").click();
+  await expect(page.getByText("Reply with media")).toBeVisible();
+  await expect(page.getByText("0 likes", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Download audio", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Preview image 1", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Copy complete captured conversation" }),
+  ).toBeVisible();
+});

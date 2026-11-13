@@ -213,6 +213,10 @@ export function createHttpApp(
           "image/webp": "webp",
           "image/gif": "gif",
           "video/mp4": "mp4",
+          "audio/mp4": "m4a",
+          "audio/mpeg": "mp3",
+          "audio/ogg": "ogg",
+          "audio/wav": "wav",
           "video/webm": "webm",
         } as Record<string, string>
       )[asset.mime] ?? "bin";

@@ -338,6 +338,7 @@ it("keeps Threads source ownership through HTTP and actual local MCP image deliv
       })
     ).isError,
   ).toBe(true);
+  let acquisitionStarted = false;
   adapter.video.mockImplementationOnce(
     async ({
       signal,
@@ -345,14 +346,17 @@ it("keeps Threads source ownership through HTTP and actual local MCP image deliv
       asset: { source?: { id: string } };
       outputDir: string;
       signal?: AbortSignal;
-    }) =>
-      new Promise((_resolve, reject) =>
+    }) => {
+      signal?.throwIfAborted();
+      acquisitionStarted = true;
+      return new Promise((_resolve, reject) =>
         signal?.addEventListener(
           "abort",
           () => reject(new Error("cancelled")),
           { once: true },
         ),
-      ),
+      );
+    },
   );
   const pendingResponse = await fetch(`${origin}/api/downloads`, {
     method: "POST",
@@ -364,9 +368,7 @@ it("keeps Threads source ownership through HTTP and actual local MCP image deliv
     }),
   });
   const pending = await pendingResponse.json();
-  await vi.waitFor(() =>
-    expect(service.getDownload(pending.id).state).toBe("running"),
-  );
+  await vi.waitFor(() => expect(acquisitionStarted).toBe(true));
   const cancelled = await client.callTool({
     name: "cancel_download",
     arguments: { id: pending.id },
@@ -419,6 +421,12 @@ it("remaps every context asset reference and pages HTTP/MCP service sections", a
     url,
     parseThreadsEmbed(embed),
   );
+  e.assets.push({
+    ...e.assets[0],
+    id: "provider-thumbnail",
+    kind: "thumbnail",
+  });
+  e.assets[1].thumbnailId = "provider-thumbnail";
   e.context = [
     {
       id: "quote",
@@ -451,6 +459,7 @@ it("remaps every context asset reference and pages HTTP/MCP service sections", a
   expect(value.context?.[0].assetIds).toEqual([value.assets[0].id]);
   expect(value.conversation?.items[0].assetIds).toEqual([value.assets[0].id]);
   expect(value.assets[0].id).not.toBe(e.assets[0].id);
+  expect(value.assets[1].thumbnailId).toBe(value.assets.at(-1)?.id);
   expect(
     service.get({ id: value.id, section: "conversation", limit: 1 }),
   ).toMatchObject({
@@ -462,4 +471,81 @@ it("remaps every context asset reference and pages HTTP/MCP service sections", a
   expect(
     service.get({ id: value.id, section: "context", start: 1, limit: 1 }),
   ).toMatchObject({ total: 1, items: [] });
+});
+
+it("delivers selected audio through real HTTP and MCP with a usable filename", async () => {
+  const directory = await mkdtemp(resolve(tmpdir(), "threads-audio-http-"));
+  const bytes = execFileSync("ffmpeg", [
+    "-v",
+    "error",
+    "-f",
+    "lavfi",
+    "-i",
+    "sine=frequency=500:duration=0.5",
+    "-c:a",
+    "pcm_s16le",
+    "-f",
+    "wav",
+    "pipe:1",
+  ]);
+  const extraction = threadsExtraction(parseThreadsPage(html, url), url);
+  extraction.assets = [
+    {
+      id: "source-audio",
+      kind: "audio",
+      source: { id: "ABC123:0", owner: "root", postId: "ABC123" },
+      url: "https://instagram.fbcdn.net/v/t39/audio.wav",
+      width: null,
+      height: null,
+      alt: null,
+      mime: null,
+      actions: ["download"],
+    },
+  ];
+  mockedFetch.mockResolvedValue({
+    bytes,
+    mime: "audio/wav",
+    url: extraction.assets[0].url!,
+  });
+  const service = new ExtractionService({
+    dataDir: directory,
+    adapters: [{ ...threadsAdapter, extract: async () => extraction }],
+  });
+  await service.ready;
+  const server: Server = createHttpApp(service).listen(0, "127.0.0.1");
+  await new Promise<void>((done) => server.once("listening", done));
+  const origin =
+    "http://127.0.0.1:" + (server.address() as { port: number }).port;
+  const client = new Client({ name: "audio-delivery", version: "1" });
+  await client.connect(
+    new StreamableHTTPClientTransport(new URL(origin + "/mcp")),
+  );
+  cleanup = async () => {
+    await client.close();
+    server.closeAllConnections();
+    await new Promise<void>((done) => server.close(() => done()));
+    await service.close();
+    await rm(directory, { recursive: true, force: true });
+  };
+  const e = await service.extract({ url });
+  const job = await service.download({
+    extractionId: e.id,
+    assetId: e.assets[0].id,
+  });
+  await vi.waitFor(() =>
+    expect(
+      service.getDownload(job.id).state,
+      service.getDownload(job.id).error ?? "",
+    ).toBe("completed"),
+  );
+  const completed = service.getDownload(job.id);
+  expect(completed.mime).toBe("audio/wav");
+  const result = await client.callTool({
+    name: "read_asset",
+    arguments: { id: completed.fileAssetId!, mode: "download" },
+  });
+  expect(result.isError).not.toBe(true);
+  const res = await fetch((result.structuredContent as { url: string }).url);
+  expect(res.headers.get("content-disposition")).toMatch(/\.wav"$/);
+  expect(Buffer.from(await res.arrayBuffer())).toEqual(bytes);
 });

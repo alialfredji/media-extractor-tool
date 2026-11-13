@@ -252,3 +252,49 @@ describe("Threads selected source acquisition boundary", () => {
     }
   });
 });
+
+it.each([
+  ["mp3", "libmp3lame", "audio/mpeg"],
+  ["ogg", "libvorbis", "audio/ogg"],
+  ["wav", "pcm_s16le", "audio/wav"],
+])("retrieves and decodes selected %s audio", async (format, codec, mime) => {
+  const directory = await mkdtemp(join(tmpdir(), "threads-audio-format-"));
+  try {
+    const bytes = execFileSync("ffmpeg", [
+      "-v",
+      "error",
+      "-f",
+      "lavfi",
+      "-i",
+      "sine=frequency=500:duration=0.5",
+      "-c:a",
+      codec,
+      "-f",
+      format,
+      "pipe:1",
+    ]);
+    mockedFetch.mockResolvedValue({ bytes, mime, url: asset.url! });
+    const selected = { ...asset, kind: "audio" as const };
+    const downloaded = await downloadThreadsVideo({
+      url: "https://www.threads.com/@alice/post/ABC123",
+      asset: selected,
+      outputDir: directory,
+      maxBytes: 2000000,
+    });
+    expect(downloaded.mime).toBe(mime);
+    expect(downloaded.size).toBe(bytes.length);
+    const audio = await acquireThreadsAudio({
+      url: "https://www.threads.com/@alice/post/ABC123",
+      asset: selected,
+      assetId: selected.id,
+      outputDir: directory,
+      signal: new AbortController().signal,
+      maxBytes: 2000000,
+      maxDuration: 10,
+    });
+    expect(audio.hasAudio).toBe(true);
+    expect(audio.duration).toBeGreaterThan(0);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});

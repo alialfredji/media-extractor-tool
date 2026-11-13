@@ -1,5 +1,7 @@
 # Threads verification — 13 November 2026
 
+Historical initial partial result. See the [Save for Later parity revision](threads-parity.md) for the current implementation and fresh comment/media proof.
+
 **Reviewable partial; full acceptance remains open.** Continues issue #4 and draft PR #30. No merge.
 
 ## Source and decisions
