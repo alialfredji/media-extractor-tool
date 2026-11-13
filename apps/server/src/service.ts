@@ -290,7 +290,7 @@ export class ExtractionService {
       throw new ServiceError(
         400,
         "unsupported_url",
-        "Enter a supported public HTTPS media URL. Currently supported: YouTube.",
+        "Enter a supported public HTTPS media URL. Currently supported: YouTube and Substack.",
       );
     }
     if (this.extractionControllers.size >= 4)
@@ -341,7 +341,9 @@ export class ExtractionService {
         this.assets.set(asset.id, { asset, extractionId: value.id });
       // Captions complete synchronously; missing captions queue speech without
       // holding the extraction request or linking job life to the open browser.
-      for (const asset of value.assets.filter((a) => a.kind === "video")) {
+      for (const asset of value.assets.filter((a) =>
+        ["video", "audio"].includes(a.kind),
+      )) {
         try {
           this.speech.start(value, asset.id, adapter);
         } catch {
@@ -365,6 +367,49 @@ export class ExtractionService {
       this.extractionControllers.delete(controller);
     }
   }
+  private commentCache = new Map<
+    string,
+    Awaited<ReturnType<NonNullable<PlatformAdapter["comments"]>>>
+  >();
+  async comments(input: unknown) {
+    const { id, start, limit } = z
+      .object({
+        id: z.string(),
+        start: z.number().int().min(0).max(500).default(0),
+        limit: z.number().int().min(1).max(100).default(50),
+      })
+      .parse(input);
+    this.get({ id });
+    const extraction = this.results.get(id)!.value;
+    const adapter = this.adapterFor(extraction.platform);
+    if (!adapter.comments)
+      throw new ServiceError(
+        400,
+        "unsupported_comments",
+        "Comments are unavailable for this platform.",
+      );
+    let result = this.commentCache.get(id);
+    if (!result) {
+      if (this.mediaControllers.size >= 4)
+        throw new ServiceError(429, "busy", "Too many media requests.");
+      const controller = new AbortController();
+      this.mediaControllers.add(controller);
+      try {
+        result = await adapter.comments(
+          extraction,
+          AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]),
+        );
+        if (this.results.has(id)) this.commentCache.set(id, result);
+      } finally {
+        this.mediaControllers.delete(controller);
+      }
+    }
+    return {
+      ...result,
+      items: result.items.slice(start, start + limit),
+      nextStart: start + limit < result.items.length ? start + limit : null,
+    };
+  }
   get(input: GetInput) {
     const { id, section, start, limit } = getInputSchema.parse(input);
     const stored = this.results.get(id);
@@ -383,6 +428,25 @@ export class ExtractionService {
         description: result.description,
         transcript: result.transcript.text,
       };
+    if (section === "body")
+      return {
+        id,
+        start,
+        limit,
+        total: result.body?.length ?? 0,
+        text: (result.body ?? result.description ?? "").slice(
+          start,
+          start + limit,
+        ),
+      };
+    if (section === "links" || section === "assets")
+      return {
+        id,
+        start,
+        limit,
+        total: result[section]?.length ?? 0,
+        items: (result[section] ?? []).slice(start, start + limit),
+      };
     if (section === "transcript")
       return { id, ...structuredClone(result.transcript) };
     if (section === "segments")
@@ -399,7 +463,11 @@ export class ExtractionService {
   }
   private extractionView(value: Extraction): Extraction {
     const result = structuredClone(value);
-    const videos = result.assets.filter((a) => a.kind === "video");
+    if (result.platform === "substack")
+      for (const asset of result.assets) asset.url = null;
+    const videos = result.assets.filter((a) =>
+      ["video", "audio"].includes(a.kind),
+    );
     const video = videos.length === 1 ? videos[0] : undefined;
     if (
       video?.source?.owner === "root" &&
@@ -445,7 +513,7 @@ export class ExtractionService {
     const asset = this.asset(assetId);
     if (
       asset.extractionId !== extractionId ||
-      asset.asset.kind !== "video" ||
+      !["video", "audio"].includes(asset.asset.kind) ||
       asset.file
     )
       throw new ServiceError(
@@ -498,7 +566,7 @@ export class ExtractionService {
         mime: stored.file.mime,
         size: stored.file.size,
       };
-    if (stored.asset.kind === "video" || !stored.asset.url)
+    if (["video", "audio"].includes(stored.asset.kind) || !stored.asset.url)
       throw new ServiceError(
         409,
         "download_required",
@@ -576,7 +644,9 @@ export class ExtractionService {
       id: randomUUID(),
       extractionId,
       assetId,
-      quality: stored.asset.kind === "video" ? quality : "best",
+      quality: ["video", "audio"].includes(stored.asset.kind)
+        ? quality
+        : "best",
       state: "queued",
       progress: null,
       error: null,
@@ -635,12 +705,14 @@ export class ExtractionService {
     job.value.state = "running";
     const stored = this.assets.get(job.value.assetId);
     const budget =
-      stored?.asset.kind === "video"
+      stored && ["video", "audio"].includes(stored.asset.kind)
         ? (this.options.maxDownloadBytes ?? 512 * 1024 * 1024)
         : (this.options.maxImageBytes ?? 16 * 1024 * 1024);
     // The video provider permits source plus conversion output concurrently.
     const workspaceBudget =
-      stored?.asset.kind === "video" ? budget * 2 : budget;
+      stored && ["video", "audio"].includes(stored.asset.kind)
+        ? budget * 2
+        : budget;
     let reserved = false;
     let retained = false;
     const timeout = setTimeout(
@@ -668,7 +740,7 @@ export class ExtractionService {
       job.directory = resolve(this.options.dataDir, `work-${job.value.id}`);
       await mkdir(job.directory, { recursive: true, mode: 0o700 });
       let file: FileInfo;
-      if (stored.asset.kind === "video") {
+      if (["video", "audio"].includes(stored.asset.kind)) {
         const result = this.results.get(stored.extractionId)!.value;
         const adapter = this.adapterFor(result.platform);
         const dependencies = await adapter.check();
@@ -796,6 +868,7 @@ export class ExtractionService {
     for (const [assetId, asset] of this.assets)
       if (asset.extractionId === id) this.assets.delete(assetId);
     this.results.delete(id);
+    this.commentCache.delete(id);
   }
   async cleanup() {
     await this.ready;

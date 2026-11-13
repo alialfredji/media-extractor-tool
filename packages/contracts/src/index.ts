@@ -82,7 +82,7 @@ export const captionSchema = transcriptSchema.extend({
 });
 export const assetSchema = z.object({
   id: z.string(),
-  kind: z.enum(["thumbnail", "image", "video"]),
+  kind: z.enum(["thumbnail", "image", "video", "audio"]),
   source: z
     .object({
       id: z.string().min(1).max(512),
@@ -90,6 +90,9 @@ export const assetSchema = z.object({
     })
     .optional(),
   captions: captionSchema.optional(),
+  position: z.number().int().nonnegative().optional(),
+  role: z.enum(["cover", "inline", "gallery", "original", "poster"]).optional(),
+  duration: z.number().nullable().optional(),
   url: z.string().nullable(),
   width: z.number().nullable(),
   height: z.number().nullable(),
@@ -105,13 +108,39 @@ export const extractionSchema = z.object({
   canonicalUrl: z.string(),
   platform: z.string().regex(/^[a-z][a-z0-9-]*$/),
   objectId: z.string(),
-  kind: z.enum(["video", "short", "post"]),
+  kind: z.enum(["video", "short", "post", "note", "article", "chat", "page"]),
   title: z.string().nullable(),
   titleOrigin: z.enum(["provider", "derived", "unavailable"]),
   description: z.string().nullable(),
+  body: z.string().max(100000).optional(),
+  subtitle: z.string().nullable().optional(),
+  language: z.string().nullable().optional(),
+  publication: z.string().nullable().optional(),
+  links: z
+    .array(
+      z.object({
+        url: z.string(),
+        title: z.string().nullable(),
+        kind: z.enum(["link", "citation"]),
+      }),
+    )
+    .max(100)
+    .optional(),
+  features: z
+    .record(
+      z.string(),
+      z.object({
+        state: z.enum(["available", "partial", "unavailable", "failed"]),
+        reason: z.string().nullable(),
+      }),
+    )
+    .optional(),
   author: z.object({
     name: z.string().nullable(),
     channelId: z.string().nullable(),
+    id: z.string().nullable().optional(),
+    handle: z.string().nullable().optional(),
+    avatar: z.string().nullable().optional(),
     url: z.string().nullable(),
   }),
   publishedAt: z.string().nullable(),
@@ -122,6 +151,7 @@ export const extractionSchema = z.object({
     likes: z.number().nullable(),
     comments: z.number().nullable(),
     approximate: z.boolean(),
+    reposts: z.number().nullable().optional(),
   }),
   assets: z.array(assetSchema),
   transcript: transcriptSchema,
@@ -152,7 +182,16 @@ export const extractInputSchema = z.object({
 export const getInputSchema = z.object({
   id: z.string(),
   section: z
-    .enum(["all", "text", "transcript", "segments", "provider"])
+    .enum([
+      "all",
+      "text",
+      "body",
+      "links",
+      "assets",
+      "transcript",
+      "segments",
+      "provider",
+    ])
     .default("all"),
   start: z.number().int().nonnegative().default(0),
   limit: z.number().int().min(1).max(1000).default(200),

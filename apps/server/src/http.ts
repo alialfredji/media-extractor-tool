@@ -177,6 +177,15 @@ export function createHttpApp(
   app.post("/api/downloads/:id/cancel", (req, res) => {
     res.json(service.cancel(String(req.params.id)));
   });
+  app.get("/api/extractions/:id/comments", async (req, res) =>
+    res.json(
+      await service.comments({
+        id: String(req.params.id),
+        start: req.query.start === undefined ? 0 : Number(req.query.start),
+        limit: req.query.limit === undefined ? 50 : Number(req.query.limit),
+      }),
+    ),
+  );
   app.get("/api/assets/:id", async (req, res) => {
     const asset = await service.readAsset({
       id: String(req.params.id),
@@ -191,6 +200,8 @@ export function createHttpApp(
           "image/webp": "webp",
           "image/gif": "gif",
           "video/mp4": "mp4",
+          "audio/mpeg": "mp3",
+          "audio/mp4": "m4a",
           "video/webm": "webm",
         } as Record<string, string>
       )[asset.mime] ?? "bin";

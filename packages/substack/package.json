@@ -1,0 +1,11 @@
+{
+  "name": "@extractor/substack",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@extractor/transport": "0.1.0",
+    "@extractor/contracts": "0.1.0"
+  }
+}

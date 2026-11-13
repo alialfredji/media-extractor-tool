@@ -615,7 +615,9 @@ function ContentResult({
       setSpeechBusy(false);
     }
   }
-  const images = result.assets.filter((asset) => asset.kind !== "video");
+  const images = result.assets.filter((asset) =>
+    ["image", "thumbnail"].includes(asset.kind),
+  );
   const thumbnail = images.find((asset) => asset.actions.includes("preview"));
   const date = publication(result);
   function exportJson() {
@@ -646,12 +648,12 @@ function ContentResult({
                 />
               }
             >
-              Open on YouTube
+              Open on {result.platform === "youtube" ? "YouTube" : "Substack"}
               <ArrowUpRight data-icon="inline-end" />
             </Button>
           </div>
           <CardTitle>
-            <h2>{result.title || "Untitled YouTube content"}</h2>
+            <h2>{result.title || "Untitled content"}</h2>
           </CardTitle>
           <CardDescription>
             <span className="result-meta">
@@ -685,7 +687,9 @@ function ContentResult({
           </dl>
         </CardHeader>
         <CardContent>
-          {result.kind !== "post" ? (
+          {result.platform === "substack" ? (
+            <SubstackContent result={result} jobs={jobs} onJob={onJob} />
+          ) : result.kind !== "post" ? (
             <div className="primary-media">
               {embed ? (
                 <iframe
@@ -1274,7 +1278,7 @@ export function App() {
                   id="youtube-url"
                   type="url"
                   autoComplete="url"
-                  placeholder="Paste a media link (YouTube supported)"
+                  placeholder="Paste a YouTube or Substack link"
                   value={url}
                   onChange={(event) => {
                     setUrl(event.target.value);
@@ -1292,7 +1296,7 @@ export function App() {
               </div>
               {invalid && (
                 <FieldError id="url-error">
-                  Enter an HTTPS YouTube link.
+                  Enter a supported HTTPS media link.
                 </FieldError>
               )}
             </Field>
@@ -1366,6 +1370,128 @@ export function App() {
           />
         )}
       </main>
+    </div>
+  );
+}
+
+function SubstackContent({
+  result,
+  jobs,
+  onJob,
+}: {
+  result: Extraction;
+  jobs: Record<string, Download>;
+  onJob: (job: Download) => void;
+}) {
+  const [comments, setComments] = useState<{
+    items: { id: string; body: string; author: string | null }[];
+    reason: string;
+    nextStart: number | null;
+  } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  async function load() {
+    try {
+      const next = (await api(
+        "/api/extractions/" +
+          result.id +
+          "/comments?start=" +
+          (comments?.nextStart ?? 0),
+      )) as NonNullable<typeof comments>;
+      setComments({
+        ...next,
+        items: [...(comments?.items ?? []), ...next.items],
+      });
+      setError(null);
+    } catch (e) {
+      setError(message(e));
+    }
+  }
+  return (
+    <div>
+      {result.subtitle && <p>{result.subtitle}</p>}
+      <ImageGallery
+        assets={result.assets.filter((a) =>
+          ["image", "thumbnail"].includes(a.kind),
+        )}
+        result={result}
+        jobs={jobs}
+        onJob={onJob}
+      />
+      {result.assets
+        .filter((a) => ["audio", "video"].includes(a.kind))
+        .map((asset) => {
+          const job = jobs[asset.id],
+            transcript = result.mediaTranscripts?.find(
+              (t) => t.assetId === asset.id,
+            );
+          return (
+            <div key={asset.id}>
+              <p>
+                {asset.kind === "audio" ? "Podcast audio" : "Video"}
+                {asset.duration != null
+                  ? " · " + Math.round(asset.duration) + "s"
+                  : ""}
+              </p>
+              <DownloadControl
+                asset={asset}
+                extractionId={result.id}
+                job={job}
+                onJob={onJob}
+              />
+              {job?.fileAssetId &&
+                (asset.kind === "audio" ? (
+                  <audio controls src={assetUrl(job.fileAssetId)} />
+                ) : (
+                  <video
+                    controls
+                    style={{ maxWidth: "100%" }}
+                    src={assetUrl(job.fileAssetId)}
+                  />
+                ))}
+              <p className="subtle">
+                Transcript: {transcript?.state ?? "unavailable"}{" "}
+                {transcript?.reason}
+              </p>
+              {transcript?.text && (
+                <details>
+                  <summary>Transcript</summary>
+                  <CopyButton text={transcript.text} label="transcript" />
+                  <p className="description-text">{transcript.text}</p>
+                </details>
+              )}
+            </div>
+          );
+        })}
+      {result.links && result.links.length > 0 && (
+        <details>
+          <summary>Links and citations ({result.links.length})</summary>
+          {result.links.map((link, i) => (
+            <p key={i}>
+              <a href={link.url} target="_blank" rel="noreferrer">
+                {link.title ?? link.url}
+              </a>
+            </p>
+          ))}
+        </details>
+      )}
+      <details>
+        <summary>Public comments</summary>
+        <Button
+          variant="outline"
+          onClick={() => void load()}
+          disabled={comments !== null && comments.nextStart === null}
+        >
+          {comments ? "Load more" : "Load comments"}
+        </Button>
+        {error && <p role="alert">{error}</p>}
+        {comments && <p className="subtle">{comments.reason}</p>}
+        {comments?.items.map((c) => (
+          <blockquote key={c.id}>
+            <strong>{c.author}</strong>
+            <p>{c.body}</p>
+          </blockquote>
+        ))}
+      </details>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import * as substack from "@extractor/substack";
 import type { Asset, Extraction } from "@extractor/contracts";
 import {
   extractYoutube,
@@ -21,6 +22,7 @@ export interface PlatformAdapter {
     input: Parameters<typeof downloadVideo>[0] & { asset: Asset },
   ) => ReturnType<typeof downloadVideo>;
   check: typeof checkDependencies;
+  comments?: typeof substack.comments;
   audio?: (
     input: Parameters<typeof acquireAudio>[0] & { asset: Asset },
   ) => ReturnType<typeof acquireAudio>;
@@ -34,8 +36,21 @@ export const youtubeAdapter: PlatformAdapter = {
   check: checkDependencies,
   audio: acquireAudio,
 };
+export const substackAdapter: PlatformAdapter = {
+  id: "substack",
+  identify: substack.identifySubstackUrl,
+  extract: substack.extractSubstack,
+  image: substack.image,
+  video: substack.download,
+  check: async () => ({}),
+  comments: substack.comments,
+  audio: substack.audio,
+};
 // Add a platform here only when its bounded integration is implemented and tested.
-export const platformAdapters: readonly PlatformAdapter[] = [youtubeAdapter];
+export const platformAdapters: readonly PlatformAdapter[] = [
+  youtubeAdapter,
+  substackAdapter,
+];
 export function resolvePlatform(url: string, adapters = platformAdapters) {
   for (const adapter of adapters) {
     try {
