@@ -1,0 +1,56 @@
+{
+  "date": "2026-11-13T13:14:13.711Z",
+  "client": "Protected HTTPS MCP SDK; live provider regression, distinct from fixtures",
+  "results": [
+    {
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+      "date": "2026-11-13T13:13:56.861Z",
+      "http": 200,
+      "mcp": "pass",
+      "parity": true,
+      "platform": "youtube",
+      "assets": 2,
+      "imageBytes": 20969,
+      "imageStatus": 200,
+      "download": "completed",
+      "videoBytes": 745890
+    },
+    {
+      "kind": "short",
+      "url": "https://www.youtube.com/shorts/9ltVH8RQYFk",
+      "date": "2026-11-13T13:14:06.318Z",
+      "http": 200,
+      "mcp": "pass",
+      "parity": true,
+      "platform": "youtube",
+      "assets": 2,
+      "imageBytes": 18479,
+      "imageStatus": 200
+    },
+    {
+      "kind": "community",
+      "url": "https://www.youtube.com/post/Ugkxa-p54YTQ_wRftrCOOUSYSMwGjwElnXi1",
+      "date": "2026-11-13T13:14:09.964Z",
+      "http": 200,
+      "mcp": "pass",
+      "parity": true,
+      "platform": "youtube",
+      "assets": 7,
+      "imageBytes": 1009016,
+      "imageStatus": 200
+    },
+    {
+      "kind": "community-carousel",
+      "url": "https://www.youtube.com/post/Ugkxx4vJhYTliHKiz3XG2JAqfixLxOnqVIa6",
+      "date": "2026-11-13T13:14:11.931Z",
+      "http": 200,
+      "mcp": "pass",
+      "parity": true,
+      "platform": "youtube",
+      "assets": 1,
+      "imageBytes": 1283820,
+      "imageStatus": 200
+    }
+  ]
+}

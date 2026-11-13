@@ -1,0 +1,219 @@
+{
+  "date": "2026-11-13T13:11:04.930Z",
+  "client": "MCP SDK 1.32.1 over protected HTTPS; not user AI-client UI",
+  "results": [
+    {
+      "kind": "profile",
+      "url": "https://www.linkedin.com/in/nguyenvip",
+      "date": "2026-11-13T13:10:52.172Z",
+      "httpStatus": 200,
+      "httpError": null,
+      "mcp": "pass",
+      "textLength": 88,
+      "assets": 0,
+      "comments": 0,
+      "transcriptLength": 0,
+      "partialFailures": ["Document iframe is not owned by the root post."],
+      "parity": true,
+      "sectionsParity": [true, true, true],
+      "files": [],
+      "outcome": "extracted"
+    },
+    {
+      "kind": "newsletter",
+      "url": "https://www.linkedin.com/newsletters/ai-weekly-7360666873824182272",
+      "date": "2026-11-13T13:10:52.178Z",
+      "httpStatus": 200,
+      "httpError": null,
+      "mcp": "pass",
+      "textLength": 45,
+      "assets": 1,
+      "comments": 0,
+      "transcriptLength": 0,
+      "partialFailures": [
+        "Public page is incomplete or login restricted; only verified metadata was retained."
+      ],
+      "parity": true,
+      "sectionsParity": [true, true, true],
+      "files": [
+        {
+          "kind": "thumbnail",
+          "bytes": 4447,
+          "mime": "image/png",
+          "sha256": "85722fa0c38f490c1043df5a18025dc948b5b7f3f746766a68de7ef03b3d180f"
+        }
+      ],
+      "anonymousArtifactStatus": 401,
+      "outcome": "extracted"
+    },
+    {
+      "kind": "video-variant",
+      "url": "https://www.linkedin.com/videos/genfurukawa_heres-my-3-minute-method-to-turn-any-video-activity-7255593044358377472-_NSy",
+      "date": "2026-11-13T13:10:52.179Z",
+      "httpStatus": 200,
+      "httpError": null,
+      "mcp": "pass",
+      "textLength": 841,
+      "assets": 2,
+      "comments": 4,
+      "transcriptLength": 2321,
+      "partialFailures": [],
+      "parity": true,
+      "sectionsParity": [true, true, true],
+      "files": [
+        {
+          "kind": "thumbnail",
+          "bytes": 22646,
+          "mime": "image/jpeg",
+          "sha256": "59ea0f36636e35911458c419649eca65048eb10cc830a5c8a0a518c62dbabade"
+        },
+        {
+          "kind": "video",
+          "bytes": 9791898,
+          "mime": "video/mp4",
+          "sha256": "31cf59702351fb63ddbe5e1ab7aaca674b2562a87570fc4f22ed93f421e1342f"
+        }
+      ],
+      "anonymousArtifactStatus": 401,
+      "videoState": "completed",
+      "outcome": "extracted"
+    },
+    {
+      "kind": "image",
+      "url": "https://www.linkedin.com/posts/nguyenvip_linkedin-update-linkedin-is-rolling-activity-7457040107104071680-1VLI",
+      "date": "2026-11-13T13:10:52.180Z",
+      "httpStatus": 200,
+      "httpError": null,
+      "mcp": "pass",
+      "textLength": 860,
+      "assets": 1,
+      "comments": 10,
+      "transcriptLength": 0,
+      "partialFailures": [],
+      "parity": true,
+      "sectionsParity": [true, true, true],
+      "files": [
+        {
+          "kind": "image",
+          "bytes": 69749,
+          "mime": "image/jpeg",
+          "sha256": "8d8def5ec89947266ffb2a50169e626ce8563f697797cc06e20825e9629356ea"
+        }
+      ],
+      "anonymousArtifactStatus": 401,
+      "outcome": "extracted"
+    },
+    {
+      "kind": "document",
+      "url": "https://www.linkedin.com/posts/leslie-hughes_how-to-get-more-views-on-your-linkedin-content-activity-7465744959778779136-nHCE",
+      "date": "2026-11-13T13:10:59.506Z",
+      "httpStatus": 200,
+      "httpError": null,
+      "mcp": "pass",
+      "textLength": 1152,
+      "assets": 10,
+      "comments": 1,
+      "pages": 10,
+      "transcriptLength": 0,
+      "partialFailures": [],
+      "parity": true,
+      "sectionsParity": [true, true, true],
+      "files": [
+        {
+          "kind": "image",
+          "bytes": 126503,
+          "mime": "image/jpeg",
+          "sha256": "f401e74d9fcfcf19eb6d6a55c73e350af480522b68cf5cb00835cc697dbe7909"
+        },
+        {
+          "kind": "image",
+          "bytes": 100779,
+          "mime": "image/jpeg",
+          "sha256": "f1bdedc04d0c0113c3d3dd9262897e7e8e2670e5ddef5b99ee1fcb19229666e7"
+        },
+        {
+          "kind": "image",
+          "bytes": 106233,
+          "mime": "image/jpeg",
+          "sha256": "17ed6dca218a51668ce2731d4a090ddc5e1da080ba3a41c7b32bbc9cf6ef9355"
+        },
+        {
+          "kind": "image",
+          "bytes": 103435,
+          "mime": "image/jpeg",
+          "sha256": "11312607c9f0587ebe625e170d63775b548a97190e1c903e558c59a6c0c36ee0"
+        },
+        {
+          "kind": "image",
+          "bytes": 119087,
+          "mime": "image/jpeg",
+          "sha256": "4b8322d1aca501c696ba42daaa931e17cf733d4666c38ee153739dd7463bf515"
+        },
+        {
+          "kind": "image",
+          "bytes": 101454,
+          "mime": "image/jpeg",
+          "sha256": "ce1c10746f58e8c43f1b6484f14c87b0891b2e1a25d0d5b25729bd1e800648f1"
+        },
+        {
+          "kind": "image",
+          "bytes": 132280,
+          "mime": "image/jpeg",
+          "sha256": "145987a45b885702d71bc2ad51ffb5673481eeb6e7e88e24bc8ad5b92220e2b0"
+        },
+        {
+          "kind": "image",
+          "bytes": 66955,
+          "mime": "image/jpeg",
+          "sha256": "647412e84849a8e7575a2edb978426427412055366447101ca4fecd08099fa79"
+        },
+        {
+          "kind": "image",
+          "bytes": 86684,
+          "mime": "image/jpeg",
+          "sha256": "668e3a6463b1b9bc209b735b8df261d7ffa62d600bdff381cee028a28d8c74f9"
+        },
+        {
+          "kind": "image",
+          "bytes": 141600,
+          "mime": "image/jpeg",
+          "sha256": "34e08dbf798689186b94ee303f2d9c51cc9e2bf32de8c501df3f8f831d920b71"
+        }
+      ],
+      "anonymousArtifactStatus": 401,
+      "outcome": "extracted"
+    },
+    {
+      "kind": "video",
+      "url": "https://www.linkedin.com/posts/ashley-leeds-15-minute-guy_do-you-do-carousels-on-linkedin-have-you-activity-7479771369203875840-_0Kp",
+      "date": "2026-11-13T13:10:59.507Z",
+      "httpStatus": 200,
+      "httpError": null,
+      "mcp": "pass",
+      "textLength": 674,
+      "assets": 2,
+      "comments": 5,
+      "transcriptLength": 2710,
+      "partialFailures": [],
+      "parity": true,
+      "sectionsParity": [true, true, true],
+      "files": [
+        {
+          "kind": "thumbnail",
+          "bytes": 48547,
+          "mime": "image/jpeg",
+          "sha256": "05af839a6713b3a7520f4d40ba695301b3b7d81b9122123da63f80d9c5cc85f8"
+        },
+        {
+          "kind": "video",
+          "bytes": 13402815,
+          "mime": "video/mp4",
+          "sha256": "406d4dec40ac49b4d052badee9755880b0e19603441519e0975980cd40a5812b"
+        }
+      ],
+      "anonymousArtifactStatus": 401,
+      "videoState": "completed",
+      "outcome": "extracted"
+    }
+  ]
+}

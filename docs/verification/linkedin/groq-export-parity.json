@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-13T13:35:04.846Z",
+  "jobId": "3fd5d102-e7b4-4951-b77c-5a848995e66e",
+  "formats": [
+    {
+      "format": "text",
+      "httpStatus": 200,
+      "parity": true,
+      "characters": 2666,
+      "sha256": "c93b0927497b926574c529f28b7e9725731eefd891f6445d36c49a47b4ad17d1"
+    },
+    {
+      "format": "srt",
+      "httpStatus": 200,
+      "parity": true,
+      "characters": 3609,
+      "sha256": "0ab4be4ce3dbee61cdc83c4f1240449fcddb48da7eae7e4cc94cbe775d55b302"
+    },
+    {
+      "format": "vtt",
+      "httpStatus": 200,
+      "parity": true,
+      "characters": 3617,
+      "sha256": "179a462c9e0df71deec5665532b304c229246b4027d9f44ebd89663cd85101a6"
+    }
+  ],
+  "timing": {
+    "segments": 28,
+    "firstStart": 1.494,
+    "lastEnd": 160.714,
+    "nonnegative": true,
+    "ordered": true
+  }
+}

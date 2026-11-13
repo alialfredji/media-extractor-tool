@@ -98,9 +98,9 @@ async function api(path: string, body?: unknown): Promise<unknown> {
           body: JSON.stringify(body),
         },
   );
-  const data: unknown = await response.json();
+  const data: unknown = await response.json().catch(() => null);
   if (!response.ok) {
-    const failure = data as {
+    const failure = (data ?? {}) as {
       error?: string | { message?: string };
       message?: string;
     };
@@ -109,10 +109,19 @@ async function api(path: string, body?: unknown): Promise<unknown> {
         ? failure.error
         : failure.error?.message ||
             failure.message ||
-            "Request failed. Try again.",
+            (response.status === 401
+              ? "Preview access is missing or expired. Reopen the protected preview link."
+              : response.status === 502 || response.status === 504
+                ? "The preview server could not be reached. Retry shortly or reopen the preview."
+                : "Request failed. Try again."),
       response.status,
     );
   }
+  if (data === null)
+    throw new ApiError(
+      "The server returned an invalid response. Try again.",
+      502,
+    );
   return data;
 }
 function message(error: unknown) {
@@ -178,7 +187,7 @@ function validUrl(value: string) {
       !u.username &&
       !u.password &&
       !u.port &&
-      [
+      ([
         "youtube.com",
         "www.youtube.com",
         "m.youtube.com",
@@ -188,7 +197,10 @@ function validUrl(value: string) {
         "m.tiktok.com",
         "vm.tiktok.com",
         "vt.tiktok.com",
-      ].includes(u.hostname)
+        "www.linkedin.com",
+        "lnkd.in",
+      ].includes(u.hostname) ||
+        /^(?:(?:www|[a-z]{2})\.)?linkedin\.com$/.test(u.hostname))
     );
   } catch {
     return false;
@@ -267,7 +279,10 @@ function DownloadControl({
   onJob: (job: Download) => void;
   label?: string;
 }) {
-  const [quality, setQuality] = useState<Quality>("720p");
+  const sourceOnly =
+    asset.source?.id.startsWith("https://dms.licdn.com/") ?? false;
+  const [quality, setQuality] = useState<Quality>(sourceOnly ? "best" : "720p");
+  const availableQualities = sourceOnly ? qualities.slice(0, 1) : qualities;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const running = job?.state === "queued" || job?.state === "running";
@@ -311,7 +326,7 @@ function DownloadControl({
       <div className="action-row">
         {video && (
           <Select
-            items={qualities}
+            items={availableQualities}
             value={quality}
             onValueChange={(value) => {
               if (value) setQuality(value as Quality);
@@ -323,7 +338,7 @@ function DownloadControl({
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                {qualities.map((item) => (
+                {availableQualities.map((item) => (
                   <SelectItem key={item.value} value={item.value}>
                     {item.label}
                   </SelectItem>
@@ -379,7 +394,11 @@ function DownloadControl({
         )}
       </div>
       {video && !running && (
-        <p className="quality-hint">Up to the selected resolution.</p>
+        <p className="quality-hint">
+          {sourceOnly
+            ? "Downloads the exposed source at its original resolution."
+            : "Up to the selected resolution."}
+        </p>
       )}
       {running && job.progress !== null && (
         <Progress value={job.progress} aria-label="Download progress" />
@@ -404,10 +423,31 @@ function ImageGallery({
   onJob: (job: Download) => void;
 }) {
   const [preview, setPreview] = useState<Asset | null>(null);
+  const documentPages =
+    result.platform === "linkedin" && result.document
+      ? result.document.pages.filter((page) => page.imageAssetId)
+      : null;
+  const pagePositions = new Map(
+    documentPages?.map((page) => [page.imageAssetId, page.position]) ?? [],
+  );
+  const pageAssets = documentPages
+    ? documentPages
+        .map((page) => assets.find((asset) => asset.id === page.imageAssetId))
+        .filter((asset): asset is Asset => Boolean(asset))
+    : [];
+  const otherAssets = documentPages
+    ? assets.filter((asset) => !pagePositions.has(asset.id))
+    : [];
+  const [visibleCount, setVisibleCount] = useState(
+    documentPages ? 1 : assets.length,
+  );
+  const visibleAssets = documentPages
+    ? [...pageAssets.slice(0, visibleCount), ...otherAssets]
+    : assets;
   return (
     <>
       <div className="image-grid">
-        {assets.map((asset, index) => (
+        {visibleAssets.map((asset, index) => (
           <figure key={asset.id} className="media-figure">
             <button
               type="button"
@@ -432,9 +472,11 @@ function ImageGallery({
             </button>
             <figcaption>
               <span>
-                {asset.kind === "thumbnail"
-                  ? "Thumbnail"
-                  : "Image " + (index + 1)}
+                {pagePositions.has(asset.id)
+                  ? `Page ${pagePositions.get(asset.id)}`
+                  : asset.kind === "thumbnail"
+                    ? "Thumbnail"
+                    : "Image " + (otherAssets.indexOf(asset) + 1 || index + 1)}
               </span>
               <span>
                 {asset.width && asset.height
@@ -453,6 +495,15 @@ function ImageGallery({
           </figure>
         ))}
       </div>
+      {documentPages && visibleCount < pageAssets.length && (
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => setVisibleCount((count) => count + 1)}
+        >
+          Show next page
+        </Button>
+      )}
       <Dialog
         open={preview !== null}
         onOpenChange={(open) => {
@@ -576,9 +627,11 @@ function ContentResult({
 }) {
   const [embed, setEmbed] = useState(false);
   const [view, setView] = useState("full");
-  const video = result.assets.find(
+  const [selectedVideo, setSelectedVideo] = useState<string | null>(null);
+  const videos = result.assets.filter(
     (asset) => asset.kind === "video" && asset.actions.includes("download"),
   );
+  const video = videos.find((asset) => asset.id === selectedVideo) ?? videos[0];
   const speech = result.mediaTranscripts?.find((t) => t.assetId === video?.id);
   const speechRunning = speech && ["queued", "running"].includes(speech.state);
   const [speechError, setSpeechError] = useState<string | null>(null);
@@ -595,7 +648,18 @@ function ContentResult({
             ? `${speech.provider} · ${speech.model}`
             : result.transcript.label,
       }
-    : result.transcript;
+    : (video?.captions ??
+      (videos.length <= 1
+        ? result.transcript
+        : {
+            state: "unavailable",
+            reason: "No source captions for this video.",
+            text: null,
+            segments: [],
+            language: null,
+            label: null,
+            autogenerated: null,
+          }));
   async function speechAction(cancel: boolean) {
     if (!video) return;
     setSpeechBusy(true);
@@ -654,7 +718,12 @@ function ContentResult({
                 />
               }
             >
-              Open on {result.platform === "tiktok" ? "TikTok" : "YouTube"}
+              Open on{" "}
+              {result.platform === "tiktok"
+                ? "TikTok"
+                : result.platform === "linkedin"
+                  ? "LinkedIn"
+                  : "YouTube"}
               <ArrowUpRight data-icon="inline-end" />
             </Button>
           </div>
@@ -664,6 +733,9 @@ function ContentResult({
           <CardDescription>
             <span className="result-meta">
               {result.author.name && <span>{result.author.name}</span>}
+              {result.author.followers != null && (
+                <span>{result.author.followers} followers</span>
+              )}
               {date && (
                 <span title={result.publishedAt || undefined}>{date}</span>
               )}
@@ -672,6 +744,12 @@ function ContentResult({
               )}
             </span>
           </CardDescription>
+          {result.modifiedAt && (
+            <p className="subtle">Updated {result.modifiedAt}</p>
+          )}
+          {!!result.keywords?.length && (
+            <p className="subtle">{result.keywords.join(", ")}</p>
+          )}
           <dl className="content-counts">
             {(
               [
@@ -701,7 +779,7 @@ function ContentResult({
               restricted. Comments and replies are not collected.
             </p>
           )}
-          {result.kind !== "post" ? (
+          {video ? (
             <div className="primary-media">
               {result.platform === "tiktok" ? (
                 thumbnail ? (
@@ -716,7 +794,7 @@ function ContentResult({
                     alt="TikTok cover — download video to play"
                   />
                 ) : null
-              ) : embed ? (
+              ) : result.platform === "youtube" && embed ? (
                 <iframe
                   className="video-player"
                   src={
@@ -730,7 +808,7 @@ function ContentResult({
                   allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                 />
-              ) : (
+              ) : result.platform === "youtube" ? (
                 <button
                   className="video-poster"
                   type="button"
@@ -743,6 +821,11 @@ function ContentResult({
                     Play video
                   </span>
                 </button>
+              ) : (
+                <div className="video-poster">
+                  {thumbnail && <img src={assetUrl(thumbnail.id)} alt="" />}
+                  <span>LinkedIn video</span>
+                </div>
               )}
               <div className="media-downloads">
                 {video && (
@@ -766,6 +849,7 @@ function ContentResult({
             </div>
           ) : (
             <ImageGallery
+              key={result.id}
               assets={
                 result.platform === "tiktok"
                   ? images.filter((asset) => asset.kind === "image")
@@ -775,6 +859,102 @@ function ContentResult({
               jobs={jobs}
               onJob={onJob}
             />
+          )}
+          {videos.length > 1 && (
+            <div className="section-actions" aria-label="Select video">
+              {videos.map((asset, index) => (
+                <Button
+                  key={asset.id}
+                  variant={video?.id === asset.id ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => {
+                    setSelectedVideo(asset.id);
+                    setSpeechError(null);
+                  }}
+                >
+                  Video {index + 1}
+                </Button>
+              ))}
+            </div>
+          )}
+          {result.document && (
+            <Accordion>
+              <AccordionItem value="document-pages">
+                <AccordionTrigger>
+                  Document pages ({result.document.capturedPages} of{" "}
+                  {result.document.totalPages})
+                </AccordionTrigger>
+                <AccordionContent>
+                  {result.document.truncated && (
+                    <p>Some pages are unavailable. {result.document.reason}</p>
+                  )}
+                  {result.document.pages.map((page) => (
+                    <div key={page.position}>
+                      <h3>Page {page.position}</h3>
+                      {page.text && (
+                        <CopyButton
+                          text={page.text}
+                          label={`page ${page.position} text`}
+                        />
+                      )}
+                      {page.text && (
+                        <p className="whitespace-pre-wrap">{page.text}</p>
+                      )}
+                      {!page.text && (
+                        <p className="subtle">
+                          {page.textState === "empty"
+                            ? "This page contains no public text."
+                            : "Page text unavailable."}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
+          )}
+          {result.comments && (
+            <Accordion>
+              <AccordionItem value="comments">
+                <AccordionTrigger>
+                  Comments ({result.comments.capturedCount} captured
+                  {result.comments.reportedCount !== null
+                    ? ` of ${result.comments.reportedCount} reported`
+                    : ""}
+                  )
+                </AccordionTrigger>
+                <AccordionContent>
+                  <p className="subtle">{result.comments.reason}</p>
+                  {result.comments.items.length > 0 && (
+                    <CopyButton
+                      text={result.comments.items
+                        .map(
+                          (comment) =>
+                            `${comment.author ?? "Unknown author"}: ${comment.text ?? ""}`,
+                        )
+                        .join("\n\n")}
+                      label="comment sample"
+                    />
+                  )}
+                  {result.comments.items.map((comment) => (
+                    <div key={comment.id} className="my-4">
+                      <p>
+                        {comment.author ?? "Unknown author"}
+                        {comment.likes !== null
+                          ? ` · ${comment.likes} likes`
+                          : ""}
+                      </p>
+                      {comment.publishedAt && (
+                        <p className="subtle">{comment.publishedAt}</p>
+                      )}
+                      <p className="whitespace-pre-wrap">
+                        {comment.text ?? "Comment text unavailable."}
+                      </p>
+                    </div>
+                  ))}
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
           )}
           <Accordion multiple>
             <AccordionItem value="description">
@@ -1067,18 +1247,28 @@ function ContentResult({
                 </Accordion>
                 {result.relations.length > 0 && (
                   <div className="relations">
-                    <h3>Referenced videos</h3>
+                    <h3>Referenced links</h3>
                     {result.relations.map((relation, index) => (
                       <div key={index}>
                         <p>{relation.title || relation.url}</p>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={pending}
-                          onClick={() => void extract(relation.url)}
-                        >
-                          Extract video
-                        </Button>
+                        {relation.kind === "linked_page" ? (
+                          <a
+                            href={relation.url}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            Open linked page
+                          </a>
+                        ) : (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={pending}
+                            onClick={() => void extract(relation.url)}
+                          >
+                            Extract video
+                          </Button>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -1307,7 +1497,7 @@ export function App() {
                   id="youtube-url"
                   type="url"
                   autoComplete="url"
-                  placeholder="Paste a YouTube or TikTok post link"
+                  placeholder="Paste a YouTube, LinkedIn or TikTok post link"
                   value={url}
                   onChange={(event) => {
                     setUrl(event.target.value);
@@ -1325,7 +1515,7 @@ export function App() {
               </div>
               {invalid && (
                 <FieldError id="url-error">
-                  Enter an HTTPS YouTube or TikTok post link.
+                  Enter an HTTPS YouTube, LinkedIn or TikTok post link.
                 </FieldError>
               )}
             </Field>

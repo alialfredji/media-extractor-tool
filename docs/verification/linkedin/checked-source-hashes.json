@@ -1,0 +1,12 @@
+{
+  "apps/server/src/mcp.ts": "d2cf55dae3702dad9eb5c7a46d6735ac60176421db661ecf351aee0d4efd5821",
+  "apps/server/src/server.test.ts": "2a581f7a31e814345eeeeab0ce8eb936a43b725275136de55d25abcdbb9f8c83",
+  "apps/server/src/service.ts": "a06502c5e6e0b151518ebfc102645028d807c021a80a59f8ef601997a6d93153",
+  "apps/web/src/App.tsx": "9652cb13b265593725c3bfdb071c5109a9af11cbf4a1ee2c8ae5690aefc3c8dd",
+  "deploy/egress.py": "b8eac373d47c616e43b57a765ff5ca804417267b34e0a2c9b4c6e2da6403d389",
+  "packages/contracts/src/index.ts": "3a46999ec04f1dc8ac87fd0d0a7ebaf79640db2b8ba84f10b15ca6397f693a9b",
+  "packages/linkedin/src/index.ts": "c4b977ab7efe216b7e72599894f0b696b1877bc7e865dcd75a059a03f9013a3e",
+  "packages/linkedin/src/linkedin.integration.test.ts": "1582ed75d084aa90602885005328dedb60c5ca66533be423f06c7f07d7e178b0",
+  "packages/linkedin/src/linkedin.test.ts": "4edf2d8f474b3a8a281ca9a9942ff63152f86ae8de524cdc086fee3d0f40393c",
+  "tests/browser/workspace.spec.ts": "26b0daedf5afe50867468c2e116b05fdba431cd640fb71acc8eb263e2db672a9"
+}

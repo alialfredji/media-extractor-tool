@@ -294,6 +294,12 @@ export async function extractTikTok(
       reason:
         "Comments, replies and pagination are excluded by maintainer decision on 13 November 2026. Comment counts remain provider-reported totals.",
       fetched: 0,
+      coverage: "sample",
+      reportedCount: number(stats.commentCount ?? stats.comments),
+      capturedCount: 0,
+      limit: 50,
+      truncated: false,
+      items: [],
     },
     diagnostics: {
       extractorVersion: "tiktok-0.1",

@@ -1,0 +1,184 @@
+{
+  "date": "2026-11-13T13:37:52.906Z",
+  "client": "codex-cli 0.167.2; inherited user model configuration; isolated per-invocation MCP config",
+  "exitCode": 0,
+  "stderrBytes": 0,
+  "events": [
+    {
+      "event": "item.started",
+      "type": "mcp_tool_call",
+      "server": "context-mode",
+      "tool": "ctx_resume",
+      "status": "in_progress",
+      "error": false
+    },
+    {
+      "event": "item.completed",
+      "type": "mcp_tool_call",
+      "server": "context-mode",
+      "tool": "ctx_resume",
+      "status": "completed",
+      "error": false
+    },
+    {
+      "event": "item.started",
+      "type": "mcp_tool_call",
+      "server": "context-mode",
+      "tool": "ctx_execute",
+      "status": "in_progress",
+      "error": false
+    },
+    {
+      "event": "item.completed",
+      "type": "mcp_tool_call",
+      "server": "context-mode",
+      "tool": "ctx_execute",
+      "status": "completed",
+      "error": false
+    },
+    {
+      "event": "item.started",
+      "type": "mcp_tool_call",
+      "server": "linkedin_qa",
+      "tool": "get_extraction",
+      "status": "in_progress",
+      "error": false
+    },
+    {
+      "event": "item.completed",
+      "type": "mcp_tool_call",
+      "server": "linkedin_qa",
+      "tool": "get_extraction",
+      "status": "completed",
+      "error": false
+    },
+    {
+      "event": "item.started",
+      "type": "mcp_tool_call",
+      "server": "context-mode",
+      "tool": "ctx_execute",
+      "status": "in_progress",
+      "error": false
+    },
+    {
+      "event": "item.completed",
+      "type": "mcp_tool_call",
+      "server": "context-mode",
+      "tool": "ctx_execute",
+      "status": "completed",
+      "error": false
+    },
+    {
+      "event": "item.started",
+      "type": "mcp_tool_call",
+      "server": "linkedin_qa",
+      "tool": "get_transcription",
+      "status": "in_progress",
+      "error": false
+    },
+    {
+      "event": "item.completed",
+      "type": "mcp_tool_call",
+      "server": "linkedin_qa",
+      "tool": "get_transcription",
+      "status": "completed",
+      "error": false
+    },
+    {
+      "event": "item.started",
+      "type": "mcp_tool_call",
+      "server": "context-mode",
+      "tool": "ctx_execute",
+      "status": "in_progress",
+      "error": false
+    },
+    {
+      "event": "item.completed",
+      "type": "mcp_tool_call",
+      "server": "context-mode",
+      "tool": "ctx_execute",
+      "status": "completed",
+      "error": false
+    },
+    {
+      "event": "item.started",
+      "type": "mcp_tool_call",
+      "server": "linkedin_qa",
+      "tool": "get_transcription",
+      "status": "in_progress",
+      "error": false
+    },
+    {
+      "event": "item.completed",
+      "type": "mcp_tool_call",
+      "server": "linkedin_qa",
+      "tool": "get_transcription",
+      "status": "completed",
+      "error": false
+    },
+    {
+      "event": "item.started",
+      "type": "mcp_tool_call",
+      "server": "linkedin_qa",
+      "tool": "get_transcription",
+      "status": "in_progress",
+      "error": false
+    },
+    {
+      "event": "item.completed",
+      "type": "mcp_tool_call",
+      "server": "linkedin_qa",
+      "tool": "get_transcription",
+      "status": "completed",
+      "error": false
+    },
+    {
+      "event": "item.started",
+      "type": "mcp_tool_call",
+      "server": "linkedin_qa",
+      "tool": "get_transcription",
+      "status": "in_progress",
+      "error": false
+    },
+    {
+      "event": "item.completed",
+      "type": "mcp_tool_call",
+      "server": "linkedin_qa",
+      "tool": "get_transcription",
+      "status": "completed",
+      "error": false
+    },
+    {
+      "event": "item.started",
+      "type": "mcp_tool_call",
+      "server": "context-mode",
+      "tool": "ctx_execute",
+      "status": "in_progress",
+      "error": false
+    },
+    {
+      "event": "item.completed",
+      "type": "mcp_tool_call",
+      "server": "context-mode",
+      "tool": "ctx_execute",
+      "status": "completed",
+      "error": false
+    },
+    {
+      "event": "item.started",
+      "type": "mcp_tool_call",
+      "server": "context-mode",
+      "tool": "ctx_execute",
+      "status": "in_progress",
+      "error": false
+    },
+    {
+      "event": "item.completed",
+      "type": "mcp_tool_call",
+      "server": "context-mode",
+      "tool": "ctx_execute",
+      "status": "completed",
+      "error": false
+    }
+  ]
+}

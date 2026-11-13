@@ -2,6 +2,25 @@ import { describe, it, expect } from "vitest";
 import { extractionSchema, downloadInputSchema, assetSchema } from "./index";
 import { fixtures } from "./fixtures";
 describe("v1 contracts", () => {
+  it("retains a bounded ordered document manifest without changing legacy extractions", () => {
+    const value = {
+      ...structuredClone(fixtures[0]),
+      document: {
+        totalPages: 2,
+        capturedPages: 1,
+        truncated: true,
+        reason: "capture_limit",
+        pages: [{ position: 1, text: "page", imageAssetId: "image-0" }],
+      },
+    };
+    expect(extractionSchema.parse(value).document?.pages[0].position).toBe(1);
+    expect(
+      extractionSchema.safeParse({
+        ...value,
+        document: { ...value.document, totalPages: 10001 },
+      }).success,
+    ).toBe(false);
+  });
   it("retains legacy root caption acceptance while bounding new per-media captions", () => {
     const value = structuredClone(fixtures[0]);
     value.transcript.text = "a".repeat(1_000_001);
