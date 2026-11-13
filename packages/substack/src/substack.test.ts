@@ -165,6 +165,7 @@ describe("Substack identity and normalization", () => {
       identifySubstackUrl(url),
     );
     expect(r.body?.length).toBe(100000);
+    expect(r.transcript.state).toBe("not_applicable");
     expect(r.features?.text.state).toBe("partial");
     expect(r.assets).toEqual([]);
     expect(plain("<script>attack</script><p>Text</p>")).toBe("Text");
