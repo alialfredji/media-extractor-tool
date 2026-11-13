@@ -22,7 +22,7 @@ The current extraction shape carries YouTube-era fields (`channelId`, chapters, 
 - Prove HTTP/MCP parity, image bytes and actual playable downloads. Fixture checks and current public-provider outcomes must be reported separately.
 - Run `npm run check` and preserve YouTube regression coverage after every integration.
 - PR body: link the issue, explain the scope, and include 3–5 public sample URLs, manual steps, known feature limits and the preview URL. Follow the [PR writing guidance](review.md#pr-descriptions); omit hashes and routine test-run details.
-- Record check results and the deployed commit matching PR head in CI, deployment metadata, verification records or the handoff. Keep fixture and live-provider evidence separate.
-- A PR without a working preview is not ready for product review. Follow the [repository delivery skill](../.agents/skills/media-extractor-review/SKILL.md): the agent owns enrollment, deployment verification and delivery using the reviewed trusted controller. Deployment is a separately authorized prerequisite, not activated by a clone. Keep preview process, storage and ports isolated. Keep the same PR and preview for revisions, rerun checks, and wait for maintainer approval before merge.
+- Record check results and the preview worktree HEAD, dirty status, mode and expiry in CI, deployment metadata, verification records or the handoff. Keep fixture and live-provider evidence separate.
+- A PR without a working preview is not ready for product review. Follow the [repository delivery skill](../.agents/skills/media-extractor-review/SKILL.md): the agent owns requested startup, public verification and private delivery using [the preview command](previews.md). Dev previews are mutable worktrees; pushes, PR events and clones do not start them. Keep preview process, storage and ports isolated. Keep the same PR and preview for revisions, rerun checks, and wait for maintainer approval before merge.
 
-No platform workers or notification controller are started by creating these issues.
+Creating an issue does not start a worker or preview.

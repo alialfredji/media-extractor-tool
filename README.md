@@ -53,21 +53,19 @@ The root `tokens.css` and web semantic theme implement Hallmark's utilitarian Wo
 
 ## Temporary private preview
 
-`scripts/preview.ts` supplies an optional loopback gateway on port 4311 for the requested Cloudflare preview. It serves the production app from port 4310 behind an expiring, cryptographically random sign-in link and an HttpOnly/Secure/SameSite cookie. Unauthenticated API calls are rejected; the MCP endpoint remains local. The private link is stored only in ignored `data/preview-access.json`, never in source or normal console output. The gateway expires after 75 minutes, allowing a one-hour tunnel to start after local checks. It is not a replacement for durable multi-user authentication.
+Run `npm run preview -- up` when a preview is requested. It starts this worktree
+in development mode behind an authenticated Cloudflare Quick Tunnel, with its own
+ports and data and a 3-hour default expiry. Use `--mode build` explicitly for a
+production build. Repository notification helpers pin Hermes delivery of the
+protected fragment access link and review request to the exact approved channel
+`slack:C0CGY0A8DV3`; this grants no permission for other channels. The old exact DM
+is retained only for backwards-compatible explicit calls. Ordinary output and PRs
+contain only the plain URL. HTTP, MCP, assets and HMR
+share the gateway protection. Never tunnel the API or Vite directly.
 
-For mac13 PR previews, the private ready notification supplies a direct access
-link. The browser removes its fragment and exchanges it for a Secure HttpOnly
-cookie; no password is required. Normal rebuilds preserve access until the
-existing absolute expiry; an agent renews the review window when needed.
-MCP clients retain Bearer authentication. PR comments contain only the plain URL.
-See [the runbook](docs/preview-review-loop.md) for the security and renewal details.
-Public comments and private ready delivery each default off until verified. Access
-links go only to the approved private Slack DM through the trusted redacting
-adapter; shared channels fail closed. Worker board completion is local transport
-only: trusted durable feedback verifies the exact checked PR SHA, and controller
-readiness separately verifies the public deployed SHA.
-
-The machine-specific Cloudflare controller handles DNS, connector verification, and the one-hour expiry. Do not tunnel ports 4310 or 5173 directly. A preview and Apple Reminder are delivery operations, not automatic actions performed by `npm start`.
+See [the preview runbook](docs/previews.md) for prerequisites, lifecycle commands,
+approved delivery, message format, multiple worktrees and recovery. Previews describe mutable
+worktrees; they are started on request, not by pushes, PR events or CI.
 
 Source provenance, automated/browser verification, and live provider outcomes are recorded in `docs/VERIFICATION.md` and the YouTube package notes. Results and jobs are ephemeral; see the server notes for retention and limits. Restarting loses in-memory records, and runtime files are not committed.
 
@@ -75,4 +73,4 @@ Source provenance, automated/browser verification, and live provider outcomes ar
 
 Start with [CONTRIBUTING.md](CONTRIBUTING.md). Each planned platform has its own GitHub issue; none of those issues imply working support. The registry in `apps/server/src/platforms.ts` currently enables only YouTube. HTTP and MCP dispatch through the same registry, and media reads/downloads use the adapter that created the extraction. The UI still includes YouTube-specific player behavior; a platform PR must adapt the result view where needed.
 
-See [the platform roadmap](docs/platform-roadmap.md) for source research and [the agent review contract](docs/platform-development.md) for ownership and acceptance requirements. The [private preview runbook](docs/preview-review-loop.md) describes the optional mac13 controller, authentication and human review gates. Deployment and notifications require explicit installation; `npm start` remains local.
+See [the platform roadmap](docs/platform-roadmap.md) for source research and [the agent review contract](docs/platform-development.md) for ownership and acceptance requirements. The [preview runbook](docs/previews.md) describes on-request previews, authentication and human review gates. `npm start` remains local.

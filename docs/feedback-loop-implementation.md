@@ -1,3 +1,8 @@
+# Historical — superseded
+
+This document records the retired controller workflow. Do not execute its commands.
+Use [on-request worktree previews](previews.md). Historical results are not current proof.
+
 # PR 13 feedback-loop implementation evidence
 
 Implementation worktree: shared/preview-review-loop, starting commit f3852b3216c4033be4fe402063a7f5833914d21b. GitHub metadata was refreshed: PR 13 remains draft at the unchanged starting head, with no submitted reviews. Changes remain uncommitted for independent review. No commit, push, merge, trusted installation, live configuration/schedule/service change, notification or production deployment was performed. The existing review window was preserved.

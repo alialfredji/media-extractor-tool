@@ -1,32 +1,49 @@
 ---
 name: media-extractor-review
-description: Deliver checked Media Extractor changes for maintainer review, using the same PR and protected preview for revisions. This is a delivery skill; review-pr owns code review.
+description: Deliver checked Media Extractor changes through the same PR and requested protected worktree preview.
 ---
 
 # Media Extractor delivery
 
-The maintainer owns scope, product feedback and merge/release approval. The developer owns preparation, checks and review evidence. This skill does not start hosting or authorize installation of changing PR code into trusted services.
+The maintainer owns scope, feedback and merge approval. The implementing agent
+owns preparation, checks and review evidence. Read AGENTS.md, CONTRIBUTING.md,
+README.md and applicable area instructions. Use an assigned issue and isolated
+worktree for larger changes. Preserve YouTube and legacy MCP behavior.
 
-## Prepare
+Use Node 24/26 and npm 11; inspect installed versions. Run `npm run check` and
+record automated results separately from live provider results. UI changes need
+visual evidence; acquisition changes need actual media proof.
 
-Read AGENTS.md, README.md, CONTRIBUTING.md and docs/platform-development.md; read DESIGN.md before UI edits. Use the assigned issue and isolated branch/worktree. Preserve other work, YouTube and the legacy MCP tool. Keep provider policy in its package and coordinate shared contracts/network/dependencies.
+When a preview is requested, follow [the runbook](../../../docs/previews.md):
+`npm run preview -- up` starts dev mode for 3 hours. Build mode is explicit.
+The command verifies protected public access and sends the protected link through
+configured Hermes to `slack:C0CGY0A8DV3`. Ali authorized only this exact channel for
+protected preview links and human-review requests; this does not authorize other
+channels. Repository helpers enforce this policy: `configure_notify.py` pins the
+channel and `notify.py` checks exact targets before loading Hermes. The previous
+exact DM remains available only for backwards-compatible explicit calls; an
+approval override cannot widen the allowlist. Keep messages on stdin, suppress
+raw errors and preserve redacted transcript mirrors.
 
-Use the installed Node 24/26 and npm 11. Inspect actual executable versions. Follow explicit task scope: local implementation requests do not authorize live controller installation, notifications or production changes. The host-based worker is an accepted development trust model, not a container sandbox.
+Keep review posts short and in English. Use bullets, labeled preview/PR/sample
+links, and an expiry such as `13 Nov 2026 at 08:32 CET (Europe/Stockholm)` with the
+correct CET/CEST offset and no seconds. Omit local worktree paths. Give concise
+multiline notes: what changed, known limits, and a specific test request with an
+expected result. Preserve blockers and distinguish fixture checks from live proof.
 
-## Verify
+Inspect serving and delivery independently. Missing transport or unknown delivery
+is not success. No PR enrollment, controller, durable feedback event, build queue
+or deployment polling is required.
 
-Run npm run check. Record fixture checks separately from current live-provider results in a verification record. Select evidence by the change: documentation needs no provider call; general UI changes need the affected browser flow; acquisition/network changes need actual media; new providers need verified public samples and reviewed relay destinations. A fixture never proves a working provider or installation.
+Keep requested revisions in the same PR/worktree. Run appropriate checks, then
+`npm run preview -- refresh --note "What changed and what to try"`. This briefly
+restarts the app, preserves the tunnel where possible and sends the current link.
+Record source HEAD, dirty status, mode, plain URL, expiry and delivery receipt.
+Dev is a mutable worktree, not an immutable deployed SHA.
 
-## Deliver
-
-Use a short PR body: Change, optional Risks and limits, and Review. Link the issue and detailed verification record. Revision IDs, sample lists and operational history belong in that record and the controller comment. Keep the PR draft until its revision-matched protected preview and delivery gates are proven.
-
-For authorized machine operations, read docs/preview-review-loop.md and the applicable host skill first. Use only the exact reviewed trusted controller and its validated operator configuration. Never install a moving PR controller, widen relay permissions from a manifest, expose unauthenticated remote access, or publish a private capability. The developer owns enrollment and preview verification; the reviewer only tests and supplies feedback.
-
-Every PR must include concrete runnable review steps: setup, sample input, manual action and observable expected result, plus relevant negative cases and blocked tests/feedback instructions. Docs-only PRs can use formatting and link checks. Keep a compact checklist in the body even when linking a longer tester guide; concision must not remove the steps. Distinguish fixtures from live acceptance and never invent a preview or include private URLs/credentials.
-
-## Revise
-
-Consume only the durable authorized feedback ID. Reassess it against the latest same-PR head. Preserve the checked-out branch and dirty/diverged work; block with an actionable reason rather than reset or force-push. Use the configured worker profile, same remote branch and fresh checks. Complete durable feedback with the new exact checked SHA before marking the board task done. Worker completion is not deployment proof.
-
-The trusted controller handles checks, candidate build, activation, public verification, rollback and private delivery separately. Do not fabricate a feedback event or delivery receipt. Report outstanding live gates honestly. Ready previews never authorize merge or production promotion; both require explicit maintainer approval.
+Use a concise PR body: Change, optional Risks and limits, Review. Link the issue
+and verification record. Never put capability links in PRs or logs. Give the
+maintainer the working preview promptly and state pending gates. Receipt evidence
+does not prove the maintainer opened the link; ask for that confirmation and a real
+revision. Never invent feedback or auto-merge. Retiring legacy machine resources
+requires the plan's acceptance gate and exact ownership/backup evidence.

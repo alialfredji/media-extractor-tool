@@ -1,3 +1,5 @@
+> Historical preview workflow: controller/enrollment instructions in this plan are superseded by [simple worktree previews](simple-worktree-previews.md). Other product scope remains historical planning, not implemented behavior.
+
 # Prove protected mac13 previews and the Hermes PR feedback loop
 
 Historical planning reference. Current delivery and PR-body requirements are in [the operator runbook](../docs/preview-review-loop.md). Production remains a separately approved milestone.

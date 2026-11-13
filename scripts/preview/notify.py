@@ -1,6 +1,6 @@
 """Trusted single-process private delivery adapter; never install into Hermes.
 
-Launch via controller.private_notify_command: dynamically resolve the Hermes
+Launch via configure_notify.py: dynamically resolve the Hermes
 runtime owner and use hermes_cli._launchers.runtime_command for this exact helper.
 The bridge uses isolated Python and the fixed existing Hermes installation.
 The full message arrives on stdin, never argv or a persistent message file.
@@ -14,13 +14,17 @@ import re
 import sys
 
 APPROVED_PRIVATE_DM = "slack:D0CB18KLQJ2"
+APPROVED_PREVIEW_CHANNEL = "slack:C0CGY0A8DV3"
+APPROVED_TARGETS = (APPROVED_PREVIEW_CHANNEL, APPROVED_PRIVATE_DM)
 
 
-def private_target(target, approved=APPROVED_PRIVATE_DM):
-    return isinstance(target, str) and bool(re.fullmatch(r"slack:D[A-Z0-9]{8,}", target)) and target == approved
+def private_target(target, approved=None):
+    # An argv override may narrow the policy, never authorize another target.
+    # Keep the previously approved DM for installed helper invocations.
+    return isinstance(target, str) and target in APPROVED_TARGETS and (approved is None or target == approved)
 
 
-def send_private(target, message, tool=None, approved=APPROVED_PRIVATE_DM):
+def send_private(target, message, tool=None, approved=None):
     failure = {"success": False, "stage": "private_delivery"}
     if not private_target(target, approved) or not isinstance(message, str) or not message or len(message.encode("utf-8")) > 16384:
         return failure
@@ -66,7 +70,7 @@ def send_private(target, message, tool=None, approved=APPROVED_PRIVATE_DM):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", required=True)
-    parser.add_argument("--approved-target", default=APPROVED_PRIVATE_DM)
+    parser.add_argument("--approved-target")
     args = parser.parse_args()
     if not private_target(args.target, args.approved_target):
         print(json.dumps({"success": False, "stage": "private_delivery"}))
