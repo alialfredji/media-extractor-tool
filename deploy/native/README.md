@@ -59,3 +59,34 @@ proxy bypass, resource limits or cancellation. Those remain deployment gates.
 Do not build the full installer, remove remote egress validation, activate a
 public route, or substitute an unapproved VM based on a green experiment.
 Continue with the [verification record](../../docs/verification/mac13-native-containment.md).
+
+## Read-only privileged inventory
+
+The owner confirmed this computer is mac13. PF kernel inspection requires root;
+the agent's `sudo -n` currently requires a local password. The preflight below
+only invokes `/sbin/pfctl -s info`, `-s rules`, and `-s Interfaces -v`. It never
+loads rules, enables/disables PF, flushes state, installs services, or changes
+shared routing. It exports booleans and counts, omitting raw firewall rules and
+private addresses. The report is exclusively created with mode 0600; a failed
+kernel read exits 2 and leaves unknown fields null.
+
+```sh
+sudo /Users/admin/.nvm/versions/node/v24.20.0/bin/node /Users/admin/orca/workspaces/media-extractor-tool/mac13-native-production/deploy/native/preflight.mjs /tmp/media-extractor-pf-preflight.json
+```
+
+Enter any sudo password only in the local terminal. The new report is handed back
+to the invoking sudo user's UID/GID using its open file handle, so the agent can
+read it without additional privileges. Its structured output contains no
+credentials or raw rules. This command is an inspection step,
+not authorization to change PF. Do not grant passwordless sudo to the application.
+
+Apple's [TN3165](https://developer.apple.com/documentation/technotes/tn3165-packet-filter-is-not-api)
+describes PF as a site-admin facility, not a supported software product API, and
+warns about conflicts with macOS and third-party services. A per-user PF anchor
+is only a design candidate for this single-server installation. Root-rule/skip
+behavior, IPv6, state lifetime, reboot/network-change persistence, safe startup
+ordering and fail-closed operation must be reviewed and proved before adoption.
+The supported Network Extension path separately requires appropriate signing,
+entitlements and system-extension approval. No valid code-signing identities
+are currently available to the invoking account. Neither path is proved by the
+preflight report.

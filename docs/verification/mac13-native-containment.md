@@ -16,7 +16,7 @@ this implementation branch and are not an implicit production release.
 
 ## Actual experiment
 
-Ran `deploy/native/containment-prototype.mjs` on the development computer, macOS
+Ran `deploy/native/containment-prototype.mjs` locally on mac13, macOS
 26.6.1 x64, Node 24.20.0. The [synthetic observations](mac13-native-containment.json)
 record all 18 parent/exec-child results. The unconfined control reached each live
 fixture; policy denials use EPERM, not refusal or timeout. Both signed application
@@ -36,21 +36,40 @@ README for names and side effects.
 
 ## Target access and unresolved gates
 
-The installed `mac13ctl where` reports local mode because a platform Compose file
-exists here. Its read-only `status --json` fails because the OrbStack Docker socket
-is absent. No Docker service was started. An independent batch-mode SSH probe of
-`mac13` fails hostname resolution. Asked the owner for the actual target alias or
-address after these checks. No SSH credentials were requested or exposed.
+The owner confirmed that the agent is running directly on mac13. No SSH connection
+is needed. The installed `mac13ctl where` correctly selects local mode. Its
+read-only `status --json` fails because the OrbStack Docker socket is absent; this
+does not invalidate native target access. No Docker service was started.
 
-The local hardware reports MacBookPro16,2 and a generic MacBook hostname; that is
-not enough to distinguish the intended server from a development copy of its
-platform folder. Target identity must be established before privileged changes.
-No target inventory, route ownership, runtime account, supported native network
-boundary or mac13 containment proof is available. Do not infer target architecture
-or power settings from this development machine. Next: establish target access,
-review a maintainable native enforcement design, and prove it using the actual
-Node/yt-dlp/FFmpeg chain and the full handoff denial matrix. If that cannot meet
-the criteria, compare a bounded Linux VM with the owner before installing it.
+Read-only target inventory: MacBookPro16,2, x64, macOS 26.6.1, approximately 245 GiB
+available on the data filesystem. AC power has sleep disabled; battery power has
+sleep enabled. Node is currently supplied by the admin user's NVM installation,
+which must not become a launchd dependency. yt-dlp 2026.10.26, FFmpeg
+N-92718-g092cb17983 (2018 build) and ffprobe N-109856-gf8d6d0fbf1 (2023 build) run
+from the admin user's local bin directory. Native cloudflared 2026.10.3 runs at
+`/usr/local/bin/cloudflared`. The old, mismatched media binaries need an app-owned,
+validated tool set; shared binaries were not changed. Version output does not
+prove actual media compatibility. The
+proposed app root does not exist and no extractor-named Caddy route file exists.
+DNS ownership and live routes remain unverified.
+
+`sudo -n true` reports that a password is required. Reading `/dev/pf` as the current
+user is denied. No active PF state has been inspected or changed. The on-disk
+`/etc/pf.conf` contains Apple's wildcard anchors, but that does not establish the
+active rules. The signing keychain reports zero valid code-signing identities.
+The read-only [PF preflight](../../deploy/native/README.md#read-only-privileged-inventory)
+is prepared for local administrator execution; it exports no raw rules.
+
+Apple's [TN3165](https://developer.apple.com/documentation/technotes/tn3165-packet-filter-is-not-api)
+allows PF as a site-admin feature but warns that it is not a supported product API
+and can conflict with system/third-party rules. A scoped PF design is a candidate,
+not accepted enforcement. Its persistence, skip/state handling and fail-closed
+lifecycle still need proof. A supported Network Extension design requires signing
+and entitlements that are not currently available. No full native boundary is
+established. Next: inspect active state locally, review the maintainable native
+design, then prove it with the actual Node/yt-dlp/FFmpeg chain and the full handoff
+denial matrix. If it cannot meet the criteria, compare a bounded Linux VM with the
+owner before installing it.
 
 Cloudflare's [Managed OAuth documentation](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/managed-oauth/)
 and [secure MCP guidance](https://developers.cloudflare.com/cloudflare-one/access-controls/ai-controls/secure-mcp-servers/)
@@ -63,7 +82,7 @@ are still needed for live tests.
 ## Validation
 
 Installed the refreshed lockfile with npm 11.20.0 under Node 24.20.0. The opt-in
-signed experiment and parser regression tests passed (3 tests). The full
+signed experiment, parser and read-only preflight regression tests passed (6 tests). The full
 `npm run check` passed: typecheck, lint, formatting, 261 Vitest tests across 31
 files, 8 preview-notification tests, 5 egress tests, native parser tests,
 browser build, 40 Playwright tests and gitleaks 8.30.1. The signed integration
@@ -71,6 +90,10 @@ experiment is opt-in and was run separately. Routine build-size and test-server
 shutdown warnings did not fail the checks. All native
 results are synthetic local evidence. No live YouTube, AI client, reboot/wake,
 server deployment or production acceptance check has passed in this task.
+
+The new preflight was also run unprivileged on mac13: it exited 2, recorded failed
+read-only commands and preserved kernel state as unknown. Privileged execution
+remains pending local administrator participation. No firewall state was changed.
 
 This is the first engineering gate, not completion of production support. The
 handoff explicitly requires resolving native containment before writing the full
