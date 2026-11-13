@@ -178,9 +178,15 @@ function validUrl(value: string) {
       !u.username &&
       !u.password &&
       !u.port &&
-      ["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"].includes(
-        u.hostname,
-      )
+      ([
+        "youtube.com",
+        "www.youtube.com",
+        "m.youtube.com",
+        "youtu.be",
+        "substack.com",
+      ].includes(u.hostname) ||
+        u.hostname.endsWith(".substack.com") ||
+        /^\/p\/[a-z0-9-]+\/?$/i.test(u.pathname))
     );
   } catch {
     return false;
@@ -252,18 +258,20 @@ function DownloadControl({
   job,
   onJob,
   label,
+  allowQuality = true,
 }: {
   asset: Asset;
   extractionId: string;
   job?: Download;
   onJob: (job: Download) => void;
   label?: string;
+  allowQuality?: boolean;
 }) {
   const [quality, setQuality] = useState<Quality>("720p");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const running = job?.state === "queued" || job?.state === "running";
-  const video = asset.kind === "video";
+  const video = asset.kind === "video" && allowQuality;
   const ready =
     job?.state === "completed" &&
     job.fileAssetId &&
@@ -410,9 +418,29 @@ function ImageGallery({
             >
               <img
                 src={assetUrl(asset.id)}
+                onLoad={(event) => {
+                  event.currentTarget.hidden = false;
+                  event.currentTarget.parentElement?.removeAttribute(
+                    "data-failed",
+                  );
+                }}
                 alt={asset.alt || "Image " + (index + 1)}
                 loading="lazy"
                 onError={(event) => {
+                  const image = event.currentTarget;
+                  const retries = Number(image.dataset.retries ?? 0);
+                  if (retries < 3) {
+                    image.dataset.retries = String(retries + 1);
+                    setTimeout(
+                      () => {
+                        if (image.isConnected)
+                          image.src =
+                            assetUrl(asset.id) + "&retry=" + (retries + 1);
+                      },
+                      1000 * (retries + 1),
+                    );
+                    return;
+                  }
                   event.currentTarget.hidden = true;
                   event.currentTarget.parentElement?.setAttribute(
                     "data-failed",
@@ -653,7 +681,10 @@ function ContentResult({
             </Button>
           </div>
           <CardTitle>
-            <h2>{result.title || "Untitled content"}</h2>
+            <h2>
+              {result.title ||
+                (result.kind === "note" ? "Substack Note" : "Untitled content")}
+            </h2>
           </CardTitle>
           <CardDescription>
             <span className="result-meta">
@@ -688,7 +719,12 @@ function ContentResult({
         </CardHeader>
         <CardContent>
           {result.platform === "substack" ? (
-            <SubstackContent result={result} jobs={jobs} onJob={onJob} />
+            <SubstackContent
+              result={result}
+              jobs={jobs}
+              onJob={onJob}
+              onResult={onResult}
+            />
           ) : result.kind !== "post" ? (
             <div className="primary-media">
               {embed ? (
@@ -1378,10 +1414,12 @@ function SubstackContent({
   result,
   jobs,
   onJob,
+  onResult,
 }: {
   result: Extraction;
   jobs: Record<string, Download>;
   onJob: (job: Download) => void;
+  onResult: (result: Extraction) => void;
 }) {
   const [comments, setComments] = useState<{
     items: { id: string; body: string; author: string | null }[];
@@ -1434,6 +1472,7 @@ function SubstackContent({
               </p>
               <DownloadControl
                 asset={asset}
+                allowQuality={false}
                 extractionId={result.id}
                 job={job}
                 onJob={onJob}
@@ -1452,6 +1491,61 @@ function SubstackContent({
                 Transcript: {transcript?.state ?? "unavailable"}{" "}
                 {transcript?.reason}
               </p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  void (async () => {
+                    try {
+                      if (
+                        transcript &&
+                        ["queued", "running"].includes(transcript.state)
+                      )
+                        await api(
+                          "/api/transcriptions/" + transcript.id + "/cancel",
+                          {},
+                        );
+                      else
+                        await api("/api/transcriptions", {
+                          extractionId: result.id,
+                          assetId: asset.id,
+                          fresh: true,
+                        });
+                      onResult(
+                        extractionSchema.parse(
+                          await api("/api/extractions/" + result.id),
+                        ),
+                      );
+                    } catch (e) {
+                      setError(message(e));
+                    }
+                  })()
+                }
+              >
+                {transcript && ["queued", "running"].includes(transcript.state)
+                  ? "Cancel transcription"
+                  : "Retry speech with configured provider"}
+              </Button>
+              {transcript?.text && (
+                <div>
+                  {[
+                    "text",
+                    ...(transcript.segments.length ? ["srt", "vtt"] : []),
+                  ].map((format) => (
+                    <a
+                      key={format}
+                      href={
+                        "/api/transcriptions/" +
+                        transcript.id +
+                        "/export?format=" +
+                        format
+                      }
+                    >
+                      Download {format.toUpperCase()}{" "}
+                    </a>
+                  ))}
+                </div>
+              )}
               {transcript?.text && (
                 <details>
                   <summary>Transcript</summary>

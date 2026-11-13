@@ -1,6 +1,6 @@
 # Integrate Substack into Media Extractor
 
-Updated 13 November 2026. **Status: planned; Substack is not enabled.** This is the current local execution plan for [issue #7](https://github.com/alialfredji/media-extractor-tool/issues/7); it replaces the earlier repetitive plan. The revised issue body has not been synchronized to GitHub.
+Updated 13 November 2026. **Status: implemented for draft PR #33; live speech and native AI-client acceptance remain blocked/untested.** This is the current local execution plan for [issue #7](https://github.com/alialfredji/media-extractor-tool/issues/7); it replaces the earlier repetitive plan. The refined issue body was synchronized to GitHub on 13 November 2026. See [review evidence](../docs/verification/substack/README.md) for actual outcomes; unchecked items below retain the full acceptance target.
 
 Ali’s requirements are settled: preserve every public field/function the Save for Later Substack adapter supplies, add actual media delivery and per-asset captions/speech/comments, and expose equivalent behavior through HTTP, MCP and the frontend. Routine shared feature additions are authorized.
 

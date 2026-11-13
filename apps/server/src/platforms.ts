@@ -1,5 +1,9 @@
 import * as substack from "@extractor/substack";
-import type { Asset, Extraction } from "@extractor/contracts";
+import type {
+  Asset,
+  Extraction,
+  CommentCollection,
+} from "@extractor/contracts";
 import {
   extractYoutube,
   identifyYouTubeUrl,
@@ -22,7 +26,10 @@ export interface PlatformAdapter {
     input: Parameters<typeof downloadVideo>[0] & { asset: Asset },
   ) => ReturnType<typeof downloadVideo>;
   check: typeof checkDependencies;
-  comments?: typeof substack.comments;
+  comments?: (
+    extraction: Extraction,
+    signal?: AbortSignal,
+  ) => Promise<CommentCollection>;
   audio?: (
     input: Parameters<typeof acquireAudio>[0] & { asset: Asset },
   ) => ReturnType<typeof acquireAudio>;
@@ -42,7 +49,7 @@ export const substackAdapter: PlatformAdapter = {
   extract: substack.extractSubstack,
   image: substack.image,
   video: substack.download,
-  check: async () => ({}),
+  check: substack.checkDependencies,
   comments: substack.comments,
   audio: substack.audio,
 };

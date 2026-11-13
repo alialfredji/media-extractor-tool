@@ -175,7 +175,8 @@ export class SpeechJobs {
         asset.source?.owner === "related" ||
         !adapter.audio ||
         !availability.available ||
-        (extraction.duration !== null && extraction.duration > this.maxDuration)
+        ((asset.duration ?? extraction.duration) !== null &&
+          (asset.duration ?? extraction.duration)! > this.maxDuration)
       )
         Object.assign(value, {
           state: "unavailable",

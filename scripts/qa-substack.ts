@@ -1,10 +1,11 @@
+import { execFileSync } from "node:child_process";
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { ExtractionService } from "../apps/server/src/service";
 import { createHttpApp } from "../apps/server/src/http";
-import type { Extraction } from "@extractor/contracts";
+import type { Extraction, Download } from "@extractor/contracts";
 const dir = "docs/verification/substack";
 mkdirSync(dir, { recursive: true });
 const inventory = [
@@ -30,10 +31,55 @@ inventory.push(
   },
   {
     id: "S22",
-    label: "Unavailable object",
+    label: "Originally unavailable candidate; public object observed",
     url: "https://substack.com/@hamadakram/note/c-1",
   },
 );
+inventory.push({
+  id: "S23",
+  label: "Public podcast with source captions",
+  url: "https://dwarkesh.substack.com/p/robert-caro",
+});
+inventory.push(
+  {
+    id: "S24",
+    label: "Observed public Note reply target",
+    url: "https://substack.com/@hamadakram/note/c-334810553?commentId=355430281",
+  },
+  {
+    id: "S25",
+    label: "Publication directory scope",
+    url: "https://learngrowmonetize.substack.com/",
+  },
+  {
+    id: "S26",
+    label: "Archive scope",
+    url: "https://learngrowmonetize.substack.com/archive",
+  },
+);
+inventory.push(
+  {
+    id: "YT01",
+    label: "YouTube video regression",
+    url: "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+  },
+  {
+    id: "YT02",
+    label: "YouTube Short regression",
+    url: "https://www.youtube.com/shorts/GolBkTYpHJo",
+  },
+  {
+    id: "YT03",
+    label: "YouTube Community regression",
+    url: "https://www.youtube.com/post/Ugkxa-p54YTQ_wRftrCOOUSYSMwGjwElnXi1",
+  },
+);
+const revision = execFileSync("git", ["rev-parse", "HEAD"], {
+  encoding: "utf8",
+}).trim();
+const dirty = !!execFileSync("git", ["status", "--porcelain"], {
+  encoding: "utf8",
+}).trim();
 const service = new ExtractionService({
   dataDir: "/tmp/substack-qa-artifacts",
 });
@@ -82,8 +128,14 @@ try {
             position: a.position,
           })),
           warnings: extraction.diagnostics.warnings,
+          transcripts: extraction.mediaTranscripts?.map((t) => ({
+            state: t.state,
+            method: t.method,
+            segments: t.segments.length,
+            reason: t.reason,
+          })),
         };
-        if (item.id === "S03") {
+        if (["S03", "S08", "S23", "S24"].includes(item.id)) {
           try {
             const r =
               transport === "http"
@@ -102,36 +154,68 @@ try {
           }
         }
         for (const asset of extraction.assets) {
-          const key = transport + ":" + asset.kind;
+          const key =
+            transport +
+            ":" +
+            asset.kind +
+            (item.id === "S07" ||
+            item.id === "S06" ||
+            (item.id === "S23" && asset.kind === "audio")
+              ? ":" + item.id + ":" + asset.source?.id
+              : "");
           if (retrieved.has(key)) continue;
           if (asset.kind === "thumbnail") continue;
           retrieved.add(key);
           try {
             let id = asset.id;
             if (asset.kind === "video" || asset.kind === "audio") {
-              let job = await service.download({
-                extractionId: extraction.id,
-                assetId: id,
-              });
+              const args = { extractionId: extraction.id, assetId: id };
+              let job: Download =
+                transport === "http"
+                  ? await (
+                      await fetch(origin + "/api/downloads", {
+                        method: "POST",
+                        headers: { "content-type": "application/json" },
+                        body: JSON.stringify(args),
+                      })
+                    ).json()
+                  : ((
+                      await client.callTool({
+                        name: "download_asset",
+                        arguments: args,
+                      })
+                    ).structuredContent as unknown as Download);
               for (
                 let n = 0;
                 n < 600 && ["queued", "running"].includes(job.state);
                 n++
               ) {
                 await new Promise((r) => setTimeout(r, 250));
-                job = service.getDownload(job.id);
+                job =
+                  transport === "http"
+                    ? await (
+                        await fetch(origin + "/api/downloads/" + job.id)
+                      ).json()
+                    : ((
+                        await client.callTool({
+                          name: "get_download",
+                          arguments: { id: job.id },
+                        })
+                      ).structuredContent as unknown as Download);
               }
               if (!job.fileAssetId) throw new Error(job.error ?? job.state);
               id = job.fileAssetId;
             }
+            let fileUrl = origin + `/api/assets/${id}`;
             if (transport === "mcp") {
               const r = await client.callTool({
                 name: "read_asset",
                 arguments: { id },
               });
               if (r.isError) throw new Error(JSON.stringify(r.content));
+              fileUrl = (r.structuredContent as { url: string }).url;
             }
-            const r = await fetch(origin + `/api/assets/${id}`);
+            const r = await fetch(fileUrl);
             if (!r.ok) throw new Error("File HTTP " + r.status);
             const bytes = Buffer.from(await r.arrayBuffer());
             files.push({
@@ -168,6 +252,14 @@ try {
       JSON.stringify(
         {
           date: new Date().toISOString(),
+          revision,
+          dirty,
+          limits: {
+            retentionSeconds: 3600,
+            maxImageBytes: 16777216,
+            maxDownloadBytes: 536870912,
+            speech: "not configured",
+          },
           kind: "live-provider HTTP/MCP SDK; not actual AI-client acceptance",
           records,
           files,

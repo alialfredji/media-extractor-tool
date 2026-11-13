@@ -133,6 +133,113 @@ afterEach(async () => {
 });
 
 describe("shared HTTP and MCP service", () => {
+  it("delivers selected podcast bytes, exact captions and paged comments through HTTP and MCP", async () => {
+    const value = fixture();
+    value.platform = "substack";
+    value.kind = "article";
+    value.canonicalUrl = "https://example.substack.com/p/podcast";
+    value.body = "Public body";
+    value.assets = [
+      {
+        ...value.assets.find((a) => a.kind === "video")!,
+        kind: "audio",
+        id: "podcast",
+        source: { id: "provider-audio", owner: "root" },
+        captions: value.transcript,
+      },
+    ];
+    const adapter = {
+      ...youtubeAdapter,
+      id: "substack",
+      identify: () => ({ canonicalUrl: value.canonicalUrl }),
+      extract: async () => structuredClone(value),
+      check: async () => ({}),
+      comments: async () => ({
+        items: Array.from({ length: 55 }, (_, i) => ({
+          id: String(i),
+          objectId: value.objectId,
+          parentId: null,
+          body: "Reply " + i,
+          author: null,
+          publishedAt: null,
+          likes: 0,
+          replies: 0,
+        })),
+        state: "partial",
+        reason: "Public response only",
+        providerTotal: 55,
+        fetched: 55,
+        hasMore: false,
+        target: null,
+      }),
+      video: async ({
+        asset,
+        outputDir,
+      }: {
+        asset: import("@extractor/contracts").Asset;
+        outputDir: string;
+      }) => {
+        expect(asset.source?.id).toBe("provider-audio");
+        const path = resolve(outputDir, "audio.mp3");
+        await writeFile(path, "selected podcast bytes");
+        return {
+          path,
+          mime: "audio/mpeg",
+          size: 22,
+          width: null,
+          height: null,
+          codecs: "mp3",
+        };
+      },
+    };
+    const { request, mcp, service } = await setup({ adapters: [adapter] });
+    const extraction = await (
+      await request("/api/extractions", { url: value.canonicalUrl })
+    ).json();
+    expect(extraction.mediaTranscripts[0]).toMatchObject({
+      method: "captions",
+      assetId: extraction.assets[0].id,
+    });
+    const client = await mcp();
+    const first = await (
+      await request(`/api/extractions/${extraction.id}/comments`)
+    ).json();
+    expect(first.items).toHaveLength(50);
+    expect(first.nextStart).toBe(50);
+    const next = await client.callTool({
+      name: "get_comments",
+      arguments: { id: extraction.id, start: 50 },
+    });
+    expect((next.structuredContent as { items: unknown[] }).items).toHaveLength(
+      5,
+    );
+    const pending = await client.callTool({
+      name: "download_asset",
+      arguments: {
+        extractionId: extraction.id,
+        assetId: extraction.assets[0].id,
+      },
+    });
+    const job = await finished(
+      service,
+      (pending.structuredContent as Download).id,
+    );
+    expect(job.state).toBe("completed");
+    const file = await request(`/api/assets/${job.fileAssetId}`);
+    expect(await file.text()).toBe("selected podcast bytes");
+    expect(
+      (
+        await client.callTool({
+          name: "read_asset",
+          arguments: { id: job.fileAssetId },
+        })
+      ).isError,
+    ).not.toBe(true);
+    expect(
+      (await request(`/api/extractions/${extraction.id}/comments?limit=101`))
+        .status,
+    ).toBe(400);
+  });
   it.each([1, 128 * 1024 ** 2])(
     "allows sequential preview downloads with %i retained bytes",
     async (size) => {
@@ -581,6 +688,7 @@ describe("shared HTTP and MCP service", () => {
       "download_asset",
       "extract_media",
       "extract_youtube",
+      "get_comments",
       "get_download",
       "get_extraction",
       "get_speech_settings",

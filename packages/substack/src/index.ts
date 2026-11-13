@@ -1,3 +1,5 @@
+export { checkDependencies } from "./process";
+import { isIP } from "node:net";
 import { probe } from "./process";
 import { randomUUID } from "node:crypto";
 import { writeFile } from "node:fs/promises";
@@ -34,7 +36,22 @@ export function identifySubstackUrl(value: string): {
   slug: string | null;
   target: string | null;
 } {
-  const u = validateUrl(value);
+  let u: URL;
+  try {
+    u = validateUrl(value);
+  } catch (error) {
+    u = new URL(value);
+    if (
+      u.protocol !== "https:" ||
+      u.username ||
+      u.password ||
+      u.port ||
+      isIP(u.hostname) ||
+      !u.hostname.includes(".") ||
+      !/^\/p\/[a-z0-9-]+\/?$/i.test(u.pathname)
+    )
+      throw error;
+  }
   const p = u.pathname;
   const note = p.match(
     /\/(?:@[^/]+|profile\/[^/]+)\/note\/([cp])-([0-9]+)\/?$/,
@@ -85,6 +102,16 @@ export function identifySubstackUrl(value: string): {
       slug: null,
       target,
     };
+  if (u.hostname === "substack.com" || u.hostname.endsWith(".substack.com")) {
+    if (/^\/(?:@[^/]+|profile\/[^/]+|archive|feed|chat)?\/?$/.test(p))
+      return {
+        canonicalUrl: u.href,
+        kind: "page",
+        id: null,
+        slug: null,
+        target,
+      };
+  }
   throw new Error(
     "Unsupported Substack object: use a Note, article or chat thread URL. Profiles and feeds do not support bulk extraction.",
   );
@@ -130,11 +157,13 @@ export function normalize(
   const root: Row = note ? (data.item?.comment ?? data.comment) : data;
   if (
     !root ||
+    (!/^\d+$/.test(String(root.id)) && identity.kind !== "chat") ||
     (identity.id && String(root.id) !== identity.id) ||
     (identity.slug && root.slug !== identity.slug)
   )
     throw new Error("Substack identity mismatch.");
-  const limited = !note && root.audience !== "everyone";
+  const limited =
+    !note && Boolean(root.audience && root.audience !== "everyone");
   const html = note
     ? (root.body ?? "")
     : limited
@@ -145,6 +174,7 @@ export function normalize(
   const links: {
     url: string;
     title: string | null;
+    description?: string | null;
     kind: "link" | "citation";
   }[] = [];
   const add = (
@@ -181,21 +211,27 @@ export function normalize(
     });
   for (const m of html.matchAll(/(?:href=["'])(https?:[^"']+)/gi))
     links.push({ url: m[1].replace(/&amp;/g, "&"), kind: "link", title: null });
-  const attachments: Row[] = note ? (root.attachments ?? []) : [];
+  const attachments: Row[] =
+    note && Array.isArray(root.attachments) ? root.attachments : [];
   for (const a of attachments.slice(0, 50)) {
     if (a.type === "image")
-      add(a.imageUrl, "image", String(a.id), {
-        width: num(a.imageWidth),
-        height: num(a.imageHeight),
-        alt: str(a.alt),
-        role: "gallery",
-      });
-    if (a.type === "video" && a.mediaUpload) {
+      add(
+        a.imageUrl ?? a.image?.url ?? a.url ?? a.image_url ?? a.src,
+        "image",
+        String(a.id ?? assets.length),
+        {
+          width: num(a.imageWidth),
+          height: num(a.imageHeight),
+          alt: str(a.alt ?? a.alt_text),
+          role: "gallery",
+        },
+      );
+    if (["video", "audio"].includes(a.type) && a.mediaUpload) {
       const m = a.mediaUpload;
       const id = String(m.id);
       assets.push({
         id,
-        kind: "video",
+        kind: a.type === "audio" ? "audio" : "video",
         source: { id, owner: "root" },
         url: null,
         width: num(m.width),
@@ -213,6 +249,9 @@ export function normalize(
         url: a.post.canonical_url,
         kind: "citation",
         title: str(a.post.title),
+        description: str(
+          a.postSelection?.text ?? a.post.description ?? a.post.selection,
+        ),
       });
   }
   for (const [kind, m] of [
@@ -244,6 +283,8 @@ export function normalize(
     canonicalUrl: identity.canonicalUrl,
     platform: "substack",
     objectId: String(root.id),
+    targetCommentId: identity.target,
+    resolvedUrl: str(root.canonical_url) ?? identity.canonicalUrl,
     kind: note ? "note" : "article",
     title: str(root.title),
     titleOrigin: root.title ? "provider" : "unavailable",
@@ -251,14 +292,26 @@ export function normalize(
     body: body.slice(0, 100000),
     subtitle: note ? null : str(root.subtitle),
     language: str(root.language),
-    publication: note ? (root.user_primary_publication?.name ?? null) : null,
+    publication: note
+      ? (root.user_primary_publication?.name ?? null)
+      : (root.publication?.name ??
+        root.publishedBylines
+          ?.flatMap((b: Row) => b.publicationUsers ?? [])
+          .find(
+            (p: Row) =>
+              String(p.publication_id) === String(root.publication_id),
+          )?.publication?.name ??
+        new URL(identity.canonicalUrl).hostname.split(".")[0]),
     author: {
       name: str(by.name),
       channelId: null,
       url: by.handle
         ? "https://substack.com/@" + encodeURIComponent(by.handle)
         : null,
-      id: by.user_id != null ? String(by.user_id) : null,
+      id:
+        by.user_id != null || by.id != null
+          ? String(by.user_id ?? by.id)
+          : null,
       handle: str(by.handle),
       avatar: str(by.photo_url),
     },
@@ -267,13 +320,34 @@ export function normalize(
     duration: num(root.podcast_duration),
     counts: {
       views: null,
-      likes: num(root.reaction_count),
+      likes:
+        num(root.reaction_count) ??
+        (root.reactions && !Array.isArray(root.reactions)
+          ? Object.values(root.reactions).reduce<number>(
+              (sum, v) => sum + (num(v) ?? 0),
+              0,
+            )
+          : null),
       comments: num(root.children_count ?? root.comment_count),
       reposts: num(root.restacks),
       approximate: false,
     },
     assets: assets.slice(0, 50),
-    links: links.slice(0, 100),
+    links: links
+      .filter((link) => {
+        try {
+          const u = new URL(link.url);
+          return (
+            ["http:", "https:"].includes(u.protocol) &&
+            !u.username &&
+            !u.password &&
+            link.url.length <= 2048
+          );
+        } catch {
+          return false;
+        }
+      })
+      .slice(0, 100),
     transcript: {
       state: "unavailable",
       reason: "No source captions retrieved",
@@ -298,6 +372,16 @@ export function normalize(
     },
     diagnostics: {
       extractorVersion: "substack-1",
+      issues: limited
+        ? [
+            {
+              code: "SUBSTACK_PAYWALLED",
+              message: "Only the public article preview is available",
+              retryable: false,
+              stage: "content",
+            },
+          ]
+        : [],
       sources: ["public API"],
       warnings: limited ? ["Public paid preview only"] : [],
       partialFailures: [],
@@ -308,16 +392,149 @@ export function normalize(
 export async function extractSubstack(
   input: { url: string },
   options: { signal?: AbortSignal } = {},
-) {
+): Promise<Extraction> {
   let identity = identifySubstackUrl(input.url);
-  if (identity.kind === "chat")
-    throw new Error(
-      "Chat replies require access; public preview acquisition is not yet verified.",
+  if (
+    !new URL(identity.canonicalUrl).hostname.endsWith(".substack.com") &&
+    new URL(identity.canonicalUrl).hostname !== "substack.com"
+  ) {
+    const custom = new URL(identity.canonicalUrl);
+    const page = await fetchBounded(custom.href, {
+      signal: options.signal,
+      maxBytes: 2_000_000,
+      validateUrl: (value) => {
+        const u = new URL(value);
+        if (u.origin !== custom.origin)
+          throw new Error("Custom publication redirect not verified");
+        return u;
+      },
+    });
+    const candidates = [
+      ...new Set(
+        [
+          ...page.bytes
+            .toString()
+            .matchAll(/https:\/\/substack.com\/@([a-z0-9_]+)/gi),
+        ].map((m) => m[1]),
+      ),
+    ].slice(0, 3);
+    let verified: string | null = null;
+    for (const handle of candidates) {
+      const profile = JSON.parse(
+        (
+          await get(
+            "https://substack.com/api/v1/user/" +
+              encodeURIComponent(handle) +
+              "/public_profile",
+            options.signal,
+          )
+        ).bytes.toString(),
+      );
+      const publications = [
+        profile.primaryPublication,
+        ...(profile.publicationUsers ?? []).map((p: Row) => p.publication),
+      ];
+      const publication = publications.find(
+        (p: Row) =>
+          p?.custom_domain === custom.hostname &&
+          /^[a-z0-9-]+$/.test(p.subdomain),
+      );
+      if (publication) {
+        verified = publication.subdomain;
+        break;
+      }
+    }
+    if (!verified)
+      throw new Error(
+        "Custom domain is not verified by public Substack publication metadata.",
+      );
+    identity = {
+      ...identity,
+      canonicalUrl: "https://" + verified + ".substack.com/p/" + identity.slug,
+    };
+  }
+  if (identity.kind === "page") {
+    const result = normalize(
+      {
+        id: 0,
+        title: "Substack directory or profile",
+        body_html: "",
+        audience: "everyone",
+      },
+      input,
+      identity,
     );
-  if (identity.kind === "article" && !identity.slug) {
+    result.objectId = identity.canonicalUrl;
+    result.kind = "page";
+    result.titleOrigin = "derived";
+    result.features = {
+      text: {
+        state: "unavailable",
+        reason:
+          "Provide a single Note or article URL; directory/profile crawling is outside single-object extraction",
+      },
+    };
+    result.diagnostics.sources = [];
+    result.diagnostics.warnings = [
+      "Classified directory/profile URL; no content was fetched and no bulk crawl was started",
+    ];
+    result.diagnostics.fieldAvailability = {
+      body: "not fetched; unsupported object scope",
+    };
+    return result;
+  }
+  if (identity.kind === "chat") {
     const page = await get(identity.canonicalUrl, options.signal);
     const html = page.bytes.toString();
+    const metas: Record<string, string> = {};
+    for (const tag of html.matchAll(/<meta\b[^>]*>/gi)) {
+      const name = tag[0].match(/(?:property|name)=["']([^"']+)/i)?.[1];
+      const content = tag[0].match(/content=["']([^"']+)/i)?.[1];
+      if (name && content) metas[name] = plain(content);
+    }
+    const canonical = metas["og:url"] ?? page.url;
+    if (identifySubstackUrl(canonical).id !== identity.id)
+      throw new Error("Chat identity mismatch.");
+    const result = normalize(
+      {
+        id: identity.id,
+        title: metas["og:title"] ?? "Substack chat",
+        body_html: metas["og:description"] ?? "",
+        audience: "everyone",
+      },
+      input,
+      identity,
+    );
+    result.kind = "chat";
+    result.features = {
+      text: { state: "partial", reason: "Public page preview only" },
+      comments: { state: "unavailable", reason: "Chat replies require access" },
+    };
+    result.diagnostics.sources = ["public page metadata"];
+    result.diagnostics.warnings = [
+      metas["og:description"]
+        ? "Public chat preview only; replies require access"
+        : "Chat message unavailable anonymously",
+    ];
+    return result;
+  }
+  if (identity.kind === "article" && !identity.slug) {
+    const page = await fetchBounded(identity.canonicalUrl, {
+      signal: options.signal,
+      maxBytes: 2_000_000,
+      validateUrl: (value) => {
+        try {
+          return validateUrl(value);
+        } catch (error) {
+          const candidate = identifySubstackUrl(value);
+          if (candidate.kind !== "article" || !candidate.slug) throw error;
+          return new URL(value);
+        }
+      },
+    });
+    const html = page.bytes.toString();
     const candidate =
+      (identifySubstackUrl(page.url).slug ? page.url : null) ??
       html.match(
         /<link[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)/i,
       )?.[1] ??
@@ -325,27 +542,152 @@ export async function extractSubstack(
     if (!candidate)
       throw new Error("Public publication URL could not be resolved.");
     const resolved = identifySubstackUrl(candidate);
+    if (
+      new URL(candidate).hostname !== "substack.com" &&
+      !new URL(candidate).hostname.endsWith(".substack.com")
+    ) {
+      const result = await extractSubstack({ url: candidate }, options);
+      if (identity.id && result.objectId !== identity.id)
+        throw new Error("Resolved article identity mismatch");
+      result.submittedUrl = input.url;
+      result.targetCommentId = identity.target;
+      return result;
+    }
     identity = { ...resolved, id: identity.id, target: identity.target };
   }
   const endpoint =
     identity.kind === "note"
       ? `https://substack.com/api/v1/reader/comment/${identity.id}`
       : `${new URL(identity.canonicalUrl).origin}/api/v1/posts/${encodeURIComponent(identity.slug!)}`;
-  const data=JSON.parse((await get(endpoint,options.signal)).bytes.toString());
-  const result=normalize(data,input,identity);
-  const root=data.item?.comment??data;
-  const media=(root.attachments??[]).map((a:Row)=>a.mediaUpload).concat([root.podcastUpload,root.videoUpload]);
-  for(const asset of result.assets.filter(a=>a.kind==="audio"||a.kind==="video")){
-    const upload=media.find((m:Row)=>m&&String(m.id)===asset.source?.id);
-    const transcript=upload?.transcription;
-    if(!transcript?.cdn_url)continue;
-    if(root.audience && root.audience!=="everyone") {result.diagnostics.warnings.push("Paid preview: full-episode captions were not attached without proof of preview timing.");continue;}
-    try{const rows=JSON.parse((await get(transcript.cdn_url,options.signal,true,2_000_000)).bytes.toString());
-      if(!Array.isArray(rows)||rows.length>20000)throw new Error("Caption limit or schema");
-      const segments=rows.map((r:Row)=>{if(!Number.isFinite(r.start)||!Number.isFinite(r.end)||r.start<0||r.end<r.start||typeof r.text!=="string")throw new Error("Invalid caption timing");return {start:r.start,duration:r.end-r.start,text:r.text}});
-      const text=segments.map(r=>r.text).join(" ");if(text.length>1_000_000)throw new Error("Caption text limit");
-      asset.captions={state:"available",reason:null,language:str(transcript.language),label:"Source captions",autogenerated:null,text,segments};
-    }catch{result.diagnostics.partialFailures.push("Source captions unavailable for selected asset "+asset.source?.id);}
+  let data: Row;
+  try {
+    data = JSON.parse((await get(endpoint, options.signal)).bytes.toString());
+  } catch (error) {
+    if (identity.kind !== "note") throw error;
+    const page = await get(identity.canonicalUrl, options.signal);
+    const metas: Record<string, string> = {};
+    for (const tag of page.bytes.toString().matchAll(/<meta\b[^>]*>/gi)) {
+      const name = tag[0].match(/(?:property|name)=["']([^"']+)/i)?.[1],
+        content = tag[0].match(/content=["']([^"']+)/i)?.[1];
+      if (name && content) metas[name] = plain(content);
+    }
+    if (
+      !metas["og:url"] ||
+      identifySubstackUrl(metas["og:url"]).id !== identity.id
+    )
+      throw error;
+    const result = normalize(
+      {
+        item: {
+          comment: {
+            id: identity.id,
+            body: metas["og:description"] ?? metas.description ?? "",
+          },
+        },
+      },
+      input,
+      identity,
+    );
+    result.features = {
+      text: {
+        state: "partial",
+        reason: "Identity-checked public page metadata fallback",
+      },
+      media: { state: "unavailable", reason: "Public API unavailable" },
+      comments: { state: "unavailable", reason: "Not fetched" },
+    };
+    result.diagnostics.sources = ["public page metadata"];
+    result.diagnostics.warnings = [
+      "SUBSTACK_SCHEMA_CHANGED: only identity-checked public page metadata was available",
+    ];
+    return result;
+  }
+  const result = normalize(data, input, identity);
+  const root = data.item?.comment ?? data;
+  const media = (root.attachments ?? [])
+    .map((a: Row) => a.mediaUpload)
+    .concat([root.podcastUpload, root.videoUpload]);
+  for (const asset of result.assets.filter(
+    (a) => a.kind === "audio" || a.kind === "video",
+  )) {
+    let upload = media.find((m: Row) => m && String(m.id) === asset.source?.id);
+    if (asset.kind === "video" && upload?.id) {
+      try {
+        const expanded = JSON.parse(
+          (
+            await get(
+              "https://substack.com/api/v1/video/upload/" +
+                encodeURIComponent(upload.id),
+              options.signal,
+            )
+          ).bytes.toString(),
+        );
+        if (expanded.id !== upload.id)
+          throw new Error("Media identity mismatch");
+        upload = { ...upload, ...expanded };
+        if (upload.thumbnail_url && result.assets.length < 50) {
+          validateUrl(upload.thumbnail_url, true);
+          result.assets.push({
+            id: upload.id + "-poster",
+            kind: "thumbnail",
+            source: { id: upload.id + "-poster", owner: "root" },
+            role: "poster",
+            position: result.assets.length,
+            url: upload.thumbnail_url,
+            width: asset.width,
+            height: asset.height,
+            alt: "Video poster",
+            mime: null,
+            actions: ["preview", "download"],
+          });
+        }
+      } catch {
+        /* Optional public poster/caption metadata cannot erase selected media. */
+      }
+    }
+    const transcript = upload?.transcription;
+    if (!transcript?.cdn_url) continue;
+    if (root.audience && root.audience !== "everyone") {
+      result.diagnostics.warnings.push(
+        "Paid preview: full-episode captions were not attached without proof of preview timing.",
+      );
+      continue;
+    }
+    try {
+      const rows = JSON.parse(
+        (
+          await get(transcript.cdn_url, options.signal, true, 2_000_000)
+        ).bytes.toString(),
+      );
+      if (!Array.isArray(rows) || rows.length > 20000)
+        throw new Error("Caption limit or schema");
+      const segments = rows.map((r: Row) => {
+        if (
+          !Number.isFinite(r.start) ||
+          !Number.isFinite(r.end) ||
+          r.start < 0 ||
+          r.end < r.start ||
+          typeof r.text !== "string"
+        )
+          throw new Error("Invalid caption timing");
+        return { start: r.start, duration: r.end - r.start, text: r.text };
+      });
+      const text = segments.map((r) => r.text).join(" ");
+      if (text.length > 1_000_000) throw new Error("Caption text limit");
+      asset.captions = {
+        state: "available",
+        reason: null,
+        language: str(transcript.language),
+        label: "Source captions",
+        autogenerated: null,
+        text,
+        segments,
+      };
+    } catch {
+      result.diagnostics.partialFailures.push(
+        "Source captions unavailable for selected asset " + asset.source?.id,
+      );
+    }
   }
   return result;
 }
@@ -398,10 +740,14 @@ export async function download(options: {
     .map((a: Row) => a.mediaUpload)
     .concat([root.podcastUpload, root.videoUpload])
     .find((m: Row) => m && String(m.id) === selected.source?.id);
-  if (!m) throw new Error("Selected media unavailable.");
+  if (!m || !/^[a-f0-9-]{36}$/i.test(String(m.id)))
+    throw new Error(
+      "Selected media unavailable or has an invalid provider identity.",
+    );
   const source =
     selected.kind === "audio"
-      ? root.podcast_url
+      ? (root.podcast_url ??
+        `https://substack.com/api/v1/audio/upload/${m.id}/src`)
       : `https://substack.com/api/v1/video/upload/${m.id}/src?type=mp4`;
   if (!source) throw new Error("No public selected-media source.");
   const r = await get(
@@ -410,7 +756,10 @@ export async function download(options: {
     true,
     options.maxBytes ?? 128 * 1024 * 1024,
   );
-  if (!/^(audio|video)\//.test(r.mime))
+  if (
+    !/^(audio|video)\//.test(r.mime) &&
+    !["application/octet-stream", "binary/octet-stream"].includes(r.mime)
+  )
     throw new Error("Provider did not return media bytes.");
   const path = join(
     options.outputDir,
@@ -418,9 +767,18 @@ export async function download(options: {
   );
   await writeFile(path, r.bytes, { mode: 0o600 });
   const info = await probe(path, options.signal);
+  if (selected.kind === "video" && info.width === null)
+    throw new Error("Selected video has no video stream.");
+  if (selected.kind === "audio" && !info.hasAudio)
+    throw new Error("Selected audio has no audio stream.");
   return {
     path,
-    mime: r.mime,
+    mime:
+      selected.kind === "audio"
+        ? info.format.includes("mp3")
+          ? "audio/mpeg"
+          : "audio/mp4"
+        : "video/mp4",
     size: r.bytes.length,
     width: info.width,
     height: info.height,
@@ -433,14 +791,43 @@ export async function comments(extraction: Extraction, signal?: AbortSignal) {
     identity.kind === "note"
       ? `https://substack.com/api/v1/reader/comment/${extraction.objectId}/replies`
       : `${new URL(extraction.canonicalUrl).origin}/api/v1/post/${extraction.objectId}/comments?all_comments=true&sort=new`;
-  const d = JSON.parse((await get(endpoint, signal)).bytes.toString());
   const rows: Row[] = [];
-  for (const b of d.commentBranches ?? []) {
-    if (b.comment) rows.push(b.comment);
-    for (const c of b.descendantComments ?? [])
-      if (c.comment) rows.push(c.comment);
+  let cursor: string | null = null;
+  let hasMore = false;
+  const cursors = new Set<string>();
+  let failures = false;
+  for (let page = 0; page < 5 && rows.length < 500; page++) {
+    const url = new URL(endpoint);
+    if (cursor) url.searchParams.set("cursor", cursor);
+    let d: Row;
+    try {
+      d = JSON.parse((await get(url.href, signal)).bytes.toString());
+    } catch (error) {
+      if (!rows.length) throw error;
+      failures = true;
+      break;
+    }
+    for (const b of d.commentBranches ?? []) {
+      if (b.comment) rows.push(b.comment);
+      for (const c of b.descendantComments ?? [])
+        if (c.comment) rows.push(c.comment);
+    }
+    const stack: Array<{ row: Row; parent: string | null }> = (
+      Array.isArray(d.comments) ? d.comments : []
+    ).map((row: Row) => ({ row, parent: null }));
+    while (stack.length && rows.length < 500) {
+      const { row, parent } = stack.shift()!;
+      rows.push({ ...row, parent_id: row.parent_id ?? parent });
+      for (const child of row.children ?? [])
+        stack.push({ row: child, parent: String(row.id) });
+    }
+    hasMore = Boolean(
+      d.nextCursor || d.more || stack.length || rows.length >= 500,
+    );
+    cursor = typeof d.nextCursor === "string" ? d.nextCursor : null;
+    if (!cursor || cursors.has(cursor)) break;
+    cursors.add(cursor);
   }
-  if (Array.isArray(d.comments)) rows.push(...d.comments);
   const seen = new Set<string>();
   const items = rows
     .filter(
@@ -460,15 +847,24 @@ export async function comments(extraction: Extraction, signal?: AbortSignal) {
       publishedAt: str(r.date),
       likes: num(r.reaction_count),
       replies: num(r.children_count),
+      authorId: r.user_id != null ? String(r.user_id) : null,
+      authorHandle: str(r.handle),
+      permalink: extraction.canonicalUrl + "#comment-" + r.id,
     }));
   return {
     items,
     state: "partial",
-    reason: "Public response only; hidden or additional replies may be omitted",
+    reason: failures
+      ? "Partial public replies retained after a provider failure"
+      : "Public response only; hidden or additional replies may be omitted",
     providerTotal: extraction.counts.comments,
     fetched: items.length,
-    hasMore: !!d.more || rows.length > 500,
-    target: identity.target,
+    hasMore,
+    order: "provider",
+    targetFound: extraction.targetCommentId
+      ? items.some((c) => c.id === extraction.targetCommentId)
+      : null,
+    target: extraction.targetCommentId ?? identity.target,
   };
 }
 
@@ -495,3 +891,14 @@ export async function audio(options: {
     hasAudio: info.hasAudio,
   };
 }
+
+/** Network-free capability check, including classified single-page scope outcomes. */
+export function canHandleSubstackUrl(value: string) {
+  try {
+    identifySubstackUrl(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+export const enrichSubstackUrl = extractSubstack;

@@ -108,6 +108,8 @@ export const extractionSchema = z.object({
   canonicalUrl: z.string(),
   platform: z.string().regex(/^[a-z][a-z0-9-]*$/),
   objectId: z.string(),
+  targetCommentId: z.string().nullable().optional(),
+  resolvedUrl: z.string().optional(),
   kind: z.enum(["video", "short", "post", "note", "article", "chat", "page"]),
   title: z.string().nullable(),
   titleOrigin: z.enum(["provider", "derived", "unavailable"]),
@@ -168,6 +170,17 @@ export const extractionSchema = z.object({
   ),
   diagnostics: z.object({
     extractorVersion: z.string(),
+    issues: z
+      .array(
+        z.object({
+          code: z.string(),
+          message: z.string(),
+          retryable: z.boolean(),
+          stage: z.string(),
+        }),
+      )
+      .max(100)
+      .optional(),
     sources: z.array(z.string()),
     warnings: z.array(z.string()),
     partialFailures: z.array(z.string()),
@@ -239,3 +252,38 @@ export type FileInfo = z.infer<typeof fileInfoSchema>;
 export type ExtractInput = z.input<typeof extractInputSchema>;
 export type GetInput = z.input<typeof getInputSchema>;
 export type DownloadInput = z.input<typeof downloadInputSchema>;
+
+export const commentsInputSchema = z.object({
+  id: z.string(),
+  start: z.number().int().min(0).max(500).default(0),
+  limit: z.number().int().min(1).max(100).default(50),
+});
+export const commentCollectionSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        id: z.string(),
+        objectId: z.string(),
+        parentId: z.string().nullable(),
+        body: z.string().max(10000),
+        author: z.string().nullable(),
+        publishedAt: z.string().nullable(),
+        likes: z.number().nullable(),
+        replies: z.number().nullable(),
+        authorId: z.string().nullable().optional(),
+        authorHandle: z.string().nullable().optional(),
+        permalink: z.string().optional(),
+      }),
+    )
+    .max(500),
+  state: z.string(),
+  reason: z.string(),
+  providerTotal: z.number().nullable(),
+  fetched: z.number().int().nonnegative(),
+  hasMore: z.boolean(),
+  target: z.string().nullable(),
+  order: z.string().optional(),
+  targetFound: z.boolean().nullable().optional(),
+  nextStart: z.number().nullable().optional(),
+});
+export type CommentCollection = z.infer<typeof commentCollectionSchema>;

@@ -8,7 +8,6 @@ describe("Substack identity and normalization", () => {
     "https://user@substack.com/@a/note/c-1",
     "https://127.0.0.1/p/a",
     "https://substack.com:444/@a/note/c-1",
-    "https://substack.com/@a",
   ])("rejects unsafe or unsupported %s", (value) =>
     expect(() => identifySubstackUrl(value)).toThrow(),
   );

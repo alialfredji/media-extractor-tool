@@ -11,6 +11,8 @@ import { resolve, sep } from "node:path";
 import { z } from "zod";
 import {
   assetInputSchema,
+  commentsInputSchema,
+  commentCollectionSchema,
   downloadInputSchema,
   extractInputSchema,
   extractionSchema,
@@ -372,13 +374,7 @@ export class ExtractionService {
     Awaited<ReturnType<NonNullable<PlatformAdapter["comments"]>>>
   >();
   async comments(input: unknown) {
-    const { id, start, limit } = z
-      .object({
-        id: z.string(),
-        start: z.number().int().min(0).max(500).default(0),
-        limit: z.number().int().min(1).max(100).default(50),
-      })
-      .parse(input);
+    const { id, start, limit } = commentsInputSchema.parse(input);
     this.get({ id });
     const extraction = this.results.get(id)!.value;
     const adapter = this.adapterFor(extraction.platform);
@@ -395,9 +391,11 @@ export class ExtractionService {
       const controller = new AbortController();
       this.mediaControllers.add(controller);
       try {
-        result = await adapter.comments(
-          extraction,
-          AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]),
+        result = commentCollectionSchema.parse(
+          await adapter.comments(
+            extraction,
+            AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]),
+          ),
         );
         if (this.results.has(id)) this.commentCache.set(id, result);
       } finally {
@@ -555,6 +553,12 @@ export class ExtractionService {
       );
     this.get({ id: stored.extractionId });
     return stored;
+  }
+  assetExpiry(id: string) {
+    const asset = this.asset(id);
+    return new Date(
+      this.results.get(asset.extractionId)!.touched + this.retentionMs,
+    ).toISOString();
   }
   async readAsset(input: z.input<typeof assetInputSchema>): Promise<AssetData> {
     const { id } = assetInputSchema.parse(input);
@@ -752,7 +756,9 @@ export class ExtractionService {
           throw new ServiceError(
             503,
             "missing_dependency",
-            "Video downloads require yt-dlp and FFmpeg. Install both and restart the server.",
+            result.platform === "youtube"
+              ? "Video downloads require yt-dlp and FFmpeg. Install both and restart the server."
+              : "Substack media validation requires FFprobe on the server PATH. Install it and restart the server.",
           );
         file = await adapter.video({
           url: result.canonicalUrl,

@@ -1,4 +1,31 @@
 import { spawn } from "node:child_process";
+export async function checkDependencies() {
+  return new Promise<
+    Record<string, { available: boolean; version: string | null }>
+  >((accept) => {
+    const child = spawn("ffprobe", ["-version"], {
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+    let text = "";
+    const timer = setTimeout(() => child.kill("SIGKILL"), 5000);
+    child.stdout.on("data", (b) => {
+      if (text.length < 1000) text += b.toString();
+    });
+    child.on("error", () => {
+      clearTimeout(timer);
+      accept({ ffprobe: { available: false, version: null } });
+    });
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      accept({
+        ffprobe: {
+          available: code === 0,
+          version: code === 0 ? text.split("\n")[0] : null,
+        },
+      });
+    });
+  });
+}
 export function probe(
   path: string,
   signal?: AbortSignal,
@@ -8,6 +35,7 @@ export function probe(
   width: number | null;
   height: number | null;
   codecs: string;
+  format: string;
 }> {
   return new Promise((accept, reject) => {
     const child = spawn(
@@ -33,6 +61,7 @@ export function probe(
           );
         accept({
           duration: Number(d.format?.duration) || 0,
+          format: String(d.format?.format_name ?? ""),
           hasAudio: streams.some(
             (s: { codec_type: string }) => s.codec_type === "audio",
           ),
