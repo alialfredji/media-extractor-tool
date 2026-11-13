@@ -88,19 +88,29 @@ class ApiError extends Error {
   }
 }
 async function api(path: string, body?: unknown): Promise<unknown> {
-  const response = await fetch(
-    path,
-    body === undefined
-      ? undefined
-      : {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        },
-  );
-  const data: unknown = await response.json();
+  const response = await fetch(path, {
+    credentials: "same-origin",
+    headers: {
+      Accept: "application/json",
+      ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+    },
+    ...(body === undefined
+      ? {}
+      : { method: "POST", body: JSON.stringify(body) }),
+  });
+  let data: unknown;
+  try {
+    data = await response.json();
+  } catch {
+    throw new ApiError(
+      response.status === 401 || response.status === 410
+        ? "Preview access is unavailable. Reopen the latest protected preview link."
+        : `The preview returned an invalid API response (HTTP ${response.status}). Reload the preview and retry. If this continues, report this status.`,
+      response.status,
+    );
+  }
   if (!response.ok) {
-    const failure = data as {
+    const failure = (data && typeof data === "object" ? data : {}) as {
       error?: string | { message?: string };
       message?: string;
     };

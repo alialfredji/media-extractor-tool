@@ -437,6 +437,37 @@ test("keeps successful metadata when the next extraction fails", async ({
     page.getByRole("heading", { name: "Fixture: extraction workspace" }),
   ).toBeVisible();
 });
+for (const status of [200, 502]) {
+  test(`handles an HTML extraction response (${status}) and recovers on retry`, async ({
+    page,
+  }) => {
+    await setup(page, fixture());
+    await extract(page);
+    await page.route("**/api/extractions", (route) =>
+      route.fulfill({
+        status,
+        contentType: "text/html",
+        body: "<!DOCTYPE html><html><body>Upstream unavailable</body></html>",
+      }),
+    );
+    await page.getByRole("button", { name: "Extract", exact: true }).click();
+    await expect(page.getByRole("alert")).toContainText(
+      `invalid API response (HTTP ${status})`,
+    );
+    await expect(page.getByRole("alert")).not.toContainText("Unexpected token");
+    await expect(
+      page.getByRole("heading", { name: "Fixture: extraction workspace" }),
+    ).toBeVisible();
+    await page.route("**/api/extractions", (route) =>
+      route.fulfill({ json: fixture() }),
+    );
+    await page.getByRole("button", { name: "Extract", exact: true }).click();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    await expect(
+      page.getByRole("heading", { name: "Fixture: extraction workspace" }),
+    ).toBeVisible();
+  });
+}
 test("previews a carousel image and cancels only the selected image download", async ({
   page,
 }) => {

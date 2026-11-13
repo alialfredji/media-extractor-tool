@@ -52,3 +52,9 @@ Visual evidence (synthetic mixed media, checked worktree): [phone dark](instagra
 Final `npm run check` passed on implementation commit `5cec522b82fb886412c26544295b1650f5387898`: 142 unit/integration tests, 24 browser tests, 8 notification-helper tests, 3 relay tests, TypeScript, ESLint, formatting, production build and secret scanning. The final run used isolated browser port 56190. Earlier runs encountered local binary setup and overlapping test/server artifacts; see [check record](instagram-checks.json). Subsequent commits contain verification evidence only.
 
 [Protected external MCP probe](instagram-protected-client.json): public Cloudflare origin returned anonymous 401 and Bearer-authenticated 200; SDK listed 12 tools, extracted the public profile and received the expected blocked-Reel error. This proves protected MCP access, not original-media retrieval by the intended consuming AI application.
+
+## HTML response report — 13 November 2026
+
+Ali reported every extraction showing `Unexpected token` while parsing an HTML response. Current public cookie and Bearer requests, plus a fresh Orca browser extraction of the zuck profile, returned valid successful JSON; the original HTML response origin/status has not been reproduced. This revision fixes the confirmed client defect: API calls request JSON explicitly, retain same-origin cookies, and safely reject non-JSON responses with HTTP status and recovery guidance. It does not claim the unknown upstream cause is resolved. Existing successful results remain available.
+
+Added browser regressions for HTML responses with both HTTP 200 and 502, followed by a successful retry. Full `npm run check` passed: 142 unit/integration tests, 26 browser tests, build/types/lint/format/secret scanning and notification/relay tests. [Synthetic public-preview UI evidence](instagram-invalid-api-response.png) uses a one-shot mocked HTML response in a separate browser tab; it is not proof of a real provider failure.
