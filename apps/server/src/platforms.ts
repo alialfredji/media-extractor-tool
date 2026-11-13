@@ -1,5 +1,13 @@
 import type { Asset, Extraction } from "@extractor/contracts";
 import {
+  identifyXUrl,
+  extractX,
+  safeXImage,
+  downloadXVideo,
+  acquireXAudio,
+  checkXDependencies,
+} from "@extractor/x";
+import {
   extractYoutube,
   identifyYouTubeUrl,
   safeImageFetch,
@@ -35,7 +43,19 @@ export const youtubeAdapter: PlatformAdapter = {
   audio: acquireAudio,
 };
 // Add a platform here only when its bounded integration is implemented and tested.
-export const platformAdapters: readonly PlatformAdapter[] = [youtubeAdapter];
+export const xAdapter: PlatformAdapter = {
+  id: "x",
+  identify: identifyXUrl,
+  extract: extractX,
+  image: safeXImage,
+  video: downloadXVideo,
+  audio: acquireXAudio,
+  check: checkXDependencies,
+};
+export const platformAdapters: readonly PlatformAdapter[] = [
+  youtubeAdapter,
+  xAdapter,
+];
 export function resolvePlatform(url: string, adapters = platformAdapters) {
   for (const adapter of adapters) {
     try {

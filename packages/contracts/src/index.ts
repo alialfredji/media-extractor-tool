@@ -87,9 +87,29 @@ export const assetSchema = z.object({
     .object({
       id: z.string().min(1).max(512),
       owner: z.enum(["root", "related"]),
+      objectId: z.string().max(128).optional(),
     })
     .optional(),
   captions: captionSchema.optional(),
+  captionTracks: z
+    .array(z.object({ url: z.string(), language: z.string().nullable() }))
+    .max(8)
+    .optional(),
+  position: z.number().int().nonnegative().optional(),
+  subtype: z.enum(["video", "animated_gif"]).optional(),
+  duration: z.number().nonnegative().nullable().optional(),
+  thumbnail: z.string().nullable().optional(),
+  variants: z
+    .array(
+      z.object({
+        url: z.string(),
+        width: z.number().nullable(),
+        height: z.number().nullable(),
+        bitrate: z.number().nullable(),
+      }),
+    )
+    .max(32)
+    .optional(),
   url: z.string().nullable(),
   width: z.number().nullable(),
   height: z.number().nullable(),
@@ -105,7 +125,7 @@ export const extractionSchema = z.object({
   canonicalUrl: z.string(),
   platform: z.string().regex(/^[a-z][a-z0-9-]*$/),
   objectId: z.string(),
-  kind: z.enum(["video", "short", "post"]),
+  kind: z.enum(["video", "short", "post", "profile"]),
   title: z.string().nullable(),
   titleOrigin: z.enum(["provider", "derived", "unavailable"]),
   description: z.string().nullable(),
@@ -113,15 +133,62 @@ export const extractionSchema = z.object({
     name: z.string().nullable(),
     channelId: z.string().nullable(),
     url: z.string().nullable(),
+    id: z.string().nullable().optional(),
+    handle: z.string().nullable().optional(),
   }),
   publishedAt: z.string().nullable(),
   publishedText: z.string().nullable(),
+  language: z.string().nullable().optional(),
+  selection: z
+    .object({
+      kind: z.enum(["photo", "video"]),
+      position: z.number().int().positive(),
+    })
+    .optional(),
+  rich: z
+    .object({
+      profile: z.record(z.string(), z.unknown()).optional(),
+      poll: z.record(z.string(), z.unknown()).optional(),
+      communityNote: z.record(z.string(), z.unknown()).optional(),
+      card: z.record(z.string(), z.unknown()).optional(),
+      detail: z.record(z.string(), z.unknown()).optional(),
+    })
+    .optional(),
+  relatedItems: z
+    .array(
+      z.object({
+        id: z.string(),
+        kind: z.enum(["quote", "reply_to", "article", "link"]),
+        url: z.string().nullable(),
+        state: z.enum(["available", "partial", "unavailable"]),
+        reason: z.string().nullable(),
+        text: z.string().nullable(),
+        author: z.string().nullable(),
+        title: z.string().nullable().optional(),
+        detail: z.record(z.string(), z.unknown()).optional(),
+      }),
+    )
+    .max(32)
+    .optional(),
+  replies: z
+    .object({
+      state: z.enum(["unavailable", "available", "partial"]),
+      reason: z.string().nullable(),
+      captured: z.number().int().nonnegative(),
+      reported: z.number().nullable(),
+      source: z.string().nullable(),
+      cursor: z.string().nullable(),
+    })
+    .optional(),
   duration: z.number().nullable(),
   counts: z.object({
     views: z.number().nullable(),
     likes: z.number().nullable(),
     comments: z.number().nullable(),
     approximate: z.boolean(),
+    reposts: z.number().nullable().optional(),
+    bookmarks: z.number().nullable().optional(),
+    quotes: z.number().nullable().optional(),
   }),
   assets: z.array(assetSchema),
   transcript: transcriptSchema,
@@ -152,7 +219,17 @@ export const extractInputSchema = z.object({
 export const getInputSchema = z.object({
   id: z.string(),
   section: z
-    .enum(["all", "text", "transcript", "segments", "provider"])
+    .enum([
+      "all",
+      "text",
+      "transcript",
+      "segments",
+      "provider",
+      "media",
+      "related",
+      "detail",
+      "replies",
+    ])
     .default("all"),
   start: z.number().int().nonnegative().default(0),
   limit: z.number().int().min(1).max(1000).default(200),

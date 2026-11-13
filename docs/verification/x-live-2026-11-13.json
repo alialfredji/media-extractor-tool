@@ -1,0 +1,915 @@
+{
+  "at": "2026-11-13T13:01:26.984Z",
+  "kind": "live HTTP and MCP SDK; actual target client unverified",
+  "entries": [
+    {
+      "url": "https://x.com/DarkFactorr/status/2097758520313544818?s=20",
+      "http": {
+        "status": 200,
+        "platform": "x",
+        "kind": "post",
+        "images": 18,
+        "videos": 1
+      },
+      "mcp": {
+        "error": false,
+        "platform": "x",
+        "kind": "post",
+        "assets": 19
+      },
+      "sameRecordParity": true,
+      "sections": {
+        "text": true,
+        "media": true,
+        "related": true,
+        "detail": true,
+        "replies": true
+      },
+      "replies": {
+        "state": "unavailable",
+        "reason": "Public providers expose reply counts, not reply bodies. Authorized reply acquisition is not configured.",
+        "captured": 0,
+        "reported": 13,
+        "source": null,
+        "cursor": null
+      },
+      "speech": [
+        {
+          "state": "unavailable",
+          "reason": "Set GROQ_API_KEY on the server to enable speech transcription."
+        }
+      ]
+    },
+    {
+      "url": "https://x.com/iiiichigo_chan/status/2097752959526330501?s=20",
+      "http": {
+        "status": 200,
+        "platform": "x",
+        "kind": "post",
+        "images": 4,
+        "videos": 1
+      },
+      "mcp": {
+        "error": false,
+        "platform": "x",
+        "kind": "post",
+        "assets": 5
+      },
+      "sameRecordParity": true,
+      "sections": {
+        "text": true,
+        "media": true,
+        "related": true,
+        "detail": true,
+        "replies": true
+      },
+      "replies": {
+        "state": "unavailable",
+        "reason": "Public providers expose reply counts, not reply bodies. Authorized reply acquisition is not configured.",
+        "captured": 0,
+        "reported": 35,
+        "source": null,
+        "cursor": null
+      },
+      "speech": [
+        {
+          "state": "unavailable",
+          "reason": "Set GROQ_API_KEY on the server to enable speech transcription."
+        }
+      ]
+    },
+    {
+      "url": "https://x.com/SkyFootball/status/2097798508476555343?s=20",
+      "http": {
+        "status": 200,
+        "platform": "x",
+        "kind": "post",
+        "images": 0,
+        "videos": 1
+      },
+      "mcp": {
+        "error": false,
+        "platform": "x",
+        "kind": "post",
+        "assets": 1
+      },
+      "sameRecordParity": true,
+      "sections": {
+        "text": true,
+        "media": true,
+        "related": true,
+        "detail": true,
+        "replies": true
+      },
+      "replies": {
+        "state": "unavailable",
+        "reason": "Public providers expose reply counts, not reply bodies. Authorized reply acquisition is not configured.",
+        "captured": 0,
+        "reported": 128,
+        "source": null,
+        "cursor": null
+      },
+      "speech": [
+        {
+          "state": "unavailable",
+          "reason": "Set GROQ_API_KEY on the server to enable speech transcription."
+        }
+      ]
+    },
+    {
+      "url": "https://x.com/KnotsOfSol/status/2097815313454973233?s=20",
+      "http": {
+        "status": 502,
+        "error": {
+          "code": "content_unavailable",
+          "message": "The public X providers did not return this content. It may be unavailable or restricted; retry later."
+        }
+      },
+      "mcp": {
+        "error": true
+      }
+    },
+    {
+      "url": "https://x.com/BarackObama/status/2086830104500474343?s=20",
+      "http": {
+        "status": 200,
+        "platform": "x",
+        "kind": "post",
+        "images": 0,
+        "videos": 0
+      },
+      "mcp": {
+        "error": false,
+        "platform": "x",
+        "kind": "post",
+        "assets": 0
+      },
+      "sameRecordParity": true,
+      "sections": {
+        "text": true,
+        "media": true,
+        "related": true,
+        "detail": true,
+        "replies": true
+      },
+      "replies": {
+        "state": "unavailable",
+        "reason": "Public providers expose reply counts, not reply bodies. Authorized reply acquisition is not configured.",
+        "captured": 0,
+        "reported": 213,
+        "source": null,
+        "cursor": null
+      }
+    },
+    {
+      "url": "https://x.com/BarackObama/status/2086830099408519195",
+      "http": {
+        "status": 200,
+        "platform": "x",
+        "kind": "post",
+        "images": 1,
+        "videos": 0
+      },
+      "mcp": {
+        "error": false,
+        "platform": "x",
+        "kind": "post",
+        "assets": 1
+      },
+      "sameRecordParity": true,
+      "sections": {
+        "text": true,
+        "media": true,
+        "related": true,
+        "detail": true,
+        "replies": true
+      },
+      "replies": {
+        "state": "unavailable",
+        "reason": "Public providers expose reply counts, not reply bodies. Authorized reply acquisition is not configured.",
+        "captured": 0,
+        "reported": 1489,
+        "source": null,
+        "cursor": null
+      }
+    },
+    {
+      "url": "https://x.com/NASA/status/2098078917751951729",
+      "http": {
+        "status": 200,
+        "platform": "x",
+        "kind": "post",
+        "images": 2,
+        "videos": 0
+      },
+      "mcp": {
+        "error": false,
+        "platform": "x",
+        "kind": "post",
+        "assets": 2
+      },
+      "sameRecordParity": true,
+      "sections": {
+        "text": true,
+        "media": true,
+        "related": true,
+        "detail": true,
+        "replies": true
+      },
+      "replies": {
+        "state": "unavailable",
+        "reason": "Public providers expose reply counts, not reply bodies. Authorized reply acquisition is not configured.",
+        "captured": 0,
+        "reported": 131,
+        "source": null,
+        "cursor": null
+      }
+    },
+    {
+      "url": "https://x.com/BarackObama",
+      "http": {
+        "status": 502,
+        "error": {
+          "code": "content_unavailable",
+          "message": "The public X providers did not return this content. It may be unavailable or restricted; retry later."
+        }
+      },
+      "mcp": {
+        "error": false,
+        "platform": "x",
+        "kind": "profile",
+        "assets": 1
+      }
+    },
+    {
+      "url": "https://x.com/0xCodez/status/2092647745802617186",
+      "http": {
+        "status": 200,
+        "platform": "x",
+        "kind": "post",
+        "images": 18,
+        "videos": 0
+      },
+      "mcp": {
+        "error": false,
+        "platform": "x",
+        "kind": "post",
+        "assets": 18
+      },
+      "sameRecordParity": true,
+      "sections": {
+        "text": true,
+        "media": true,
+        "related": true,
+        "detail": true,
+        "replies": true
+      },
+      "replies": {
+        "state": "unavailable",
+        "reason": "Public providers expose reply counts, not reply bodies. Authorized reply acquisition is not configured.",
+        "captured": 0,
+        "reported": 13,
+        "source": null,
+        "cursor": null
+      }
+    },
+    {
+      "url": "https://x.com/DarkFactorr/status/2097758520313544818/video/1",
+      "http": {
+        "status": 200,
+        "platform": "x",
+        "kind": "post",
+        "images": 18,
+        "videos": 1
+      },
+      "mcp": {
+        "error": false,
+        "platform": "x",
+        "kind": "post",
+        "assets": 19
+      },
+      "sameRecordParity": true,
+      "sections": {
+        "text": true,
+        "media": true,
+        "related": true,
+        "detail": true,
+        "replies": true
+      },
+      "replies": {
+        "state": "unavailable",
+        "reason": "Public providers expose reply counts, not reply bodies. Authorized reply acquisition is not configured.",
+        "captured": 0,
+        "reported": 13,
+        "source": null,
+        "cursor": null
+      },
+      "speech": [
+        {
+          "state": "unavailable",
+          "reason": "Set GROQ_API_KEY on the server to enable speech transcription."
+        }
+      ]
+    },
+    {
+      "url": "https://twitter.com/creator/status/123?s=20",
+      "http": {
+        "status": 502,
+        "error": {
+          "code": "content_unavailable",
+          "message": "The public X providers did not return this content. It may be unavailable or restricted; retry later."
+        }
+      },
+      "mcp": {
+        "error": true
+      }
+    },
+    {
+      "url": "https://t.co/abc",
+      "http": {
+        "status": 502,
+        "error": {
+          "code": "provider_failed",
+          "message": "The provider could not complete this request. Try again or check whether the source is public."
+        }
+      },
+      "mcp": {
+        "error": true
+      }
+    },
+    {
+      "url": "https://t.co/short",
+      "http": {
+        "status": 502,
+        "error": {
+          "code": "provider_failed",
+          "message": "The provider could not complete this request. Try again or check whether the source is public."
+        }
+      },
+      "mcp": {
+        "error": true
+      }
+    },
+    {
+      "url": "https://x.com/creator/status/123?s=20",
+      "http": {
+        "status": 502,
+        "error": {
+          "code": "content_unavailable",
+          "message": "The public X providers did not return this content. It may be unavailable or restricted; retry later."
+        }
+      },
+      "mcp": {
+        "error": true
+      }
+    },
+    {
+      "url": "https://t.co/first",
+      "http": {
+        "status": 502,
+        "error": {
+          "code": "provider_failed",
+          "message": "The provider could not complete this request. Try again or check whether the source is public."
+        }
+      },
+      "mcp": {
+        "error": true
+      }
+    },
+    {
+      "url": "https://t.co/second",
+      "http": {
+        "status": 502,
+        "error": {
+          "code": "provider_failed",
+          "message": "The provider could not complete this request. Try again or check whether the source is public."
+        }
+      },
+      "mcp": {
+        "error": true
+      }
+    },
+    {
+      "url": "https://twitter.com/i/redirect",
+      "http": {
+        "status": 422,
+        "error": {
+          "code": "unsupported_content",
+          "message": "This X URL family is recognized but has no public extractor. Use a public post or profile URL."
+        }
+      },
+      "mcp": {
+        "error": true
+      }
+    },
+    {
+      "url": "https://x.com/creator/status/123",
+      "http": {
+        "status": 502,
+        "error": {
+          "code": "content_unavailable",
+          "message": "The public X providers did not return this content. It may be unavailable or restricted; retry later."
+        }
+      },
+      "mcp": {
+        "error": true
+      }
+    },
+    {
+      "url": "https://fxtwitter.com/creator/status/123",
+      "http": {
+        "status": 502,
+        "error": {
+          "code": "content_unavailable",
+          "message": "The public X providers did not return this content. It may be unavailable or restricted; retry later."
+        }
+      },
+      "mcp": {
+        "error": true
+      }
+    },
+    {
+      "url": "http://x.com/creator/status/123",
+      "http": {
+        "status": 502,
+        "error": {
+          "code": "content_unavailable",
+          "message": "The public X providers did not return this content. It may be unavailable or restricted; retry later."
+        }
+      },
+      "mcp": {
+        "error": true
+      }
+    },
+    {
+      "url": "https://t.co/loop",
+      "http": {
+        "status": 502,
+        "error": {
+          "code": "provider_failed",
+          "message": "The provider could not complete this request. Try again or check whether the source is public."
+        }
+      },
+      "mcp": {
+        "error": true
+      }
+    },
+    {
+      "url": "https://t.co/missing",
+      "http": {
+        "status": 502,
+        "error": {
+          "code": "provider_failed",
+          "message": "The provider could not complete this request. Try again or check whether the source is public."
+        }
+      },
+      "mcp": {
+        "error": true
+      }
+    },
+    {
+      "url": "https://t.co/stalled",
+      "http": {
+        "status": 502,
+        "error": {
+          "code": "provider_failed",
+          "message": "The provider could not complete this request. Try again or check whether the source is public."
+        }
+      },
+      "mcp": {
+        "error": true
+      }
+    },
+    {
+      "url": "https://twitter.com/creator/status/123",
+      "http": {
+        "status": 502,
+        "error": {
+          "code": "content_unavailable",
+          "message": "The public X providers did not return this content. It may be unavailable or restricted; retry later."
+        }
+      },
+      "mcp": {
+        "error": true
+      }
+    },
+    {
+      "url": "https://mobile.x.com/creator/status/123/video/1?t=tracking",
+      "http": {
+        "status": 502,
+        "error": {
+          "code": "content_unavailable",
+          "message": "The public X providers did not return this content. It may be unavailable or restricted; retry later."
+        }
+      },
+      "mcp": {
+        "error": true
+      }
+    },
+    {
+      "url": "https://www.twitter.com/creator/statuses/123/photo/2",
+      "http": {
+        "status": 502,
+        "error": {
+          "code": "content_unavailable",
+          "message": "The public X providers did not return this content. It may be unavailable or restricted; retry later."
+        }
+      },
+      "mcp": {
+        "error": true
+      }
+    },
+    {
+      "url": "https://x.com/i/web/status/123",
+      "http": {
+        "status": 502,
+        "error": {
+          "code": "content_unavailable",
+          "message": "The public X providers did not return this content. It may be unavailable or restricted; retry later."
+        }
+      },
+      "mcp": {
+        "error": true
+      }
+    },
+    {
+      "url": "https://x.com/i/article/456",
+      "http": {
+        "status": 422,
+        "error": {
+          "code": "unsupported_content",
+          "message": "This X URL family is recognized but has no public extractor. Use a public post or profile URL."
+        }
+      },
+      "mcp": {
+        "error": true
+      }
+    },
+    {
+      "url": "https://x.com/creator",
+      "http": {
+        "status": 200,
+        "platform": "x",
+        "kind": "profile",
+        "images": 1,
+        "videos": 0
+      },
+      "mcp": {
+        "error": false,
+        "platform": "x",
+        "kind": "profile",
+        "assets": 1
+      },
+      "sameRecordParity": true,
+      "sections": {
+        "text": true,
+        "media": true,
+        "related": true,
+        "detail": true,
+        "replies": true
+      },
+      "replies": {
+        "state": "unavailable",
+        "reason": "Profiles do not represent conversations.",
+        "captured": 0,
+        "reported": null,
+        "source": null,
+        "cursor": null
+      }
+    },
+    {
+      "url": "https://x.com/i/spaces/abc",
+      "http": {
+        "status": 422,
+        "error": {
+          "code": "unsupported_content",
+          "message": "This X URL family is recognized but has no public extractor. Use a public post or profile URL."
+        }
+      },
+      "mcp": {
+        "error": true
+      }
+    },
+    {
+      "url": "https://x.com/i/article/789",
+      "http": {
+        "status": 422,
+        "error": {
+          "code": "unsupported_content",
+          "message": "This X URL family is recognized but has no public extractor. Use a public post or profile URL."
+        }
+      },
+      "mcp": {
+        "error": true
+      }
+    },
+    {
+      "url": "https://mobile.twitter.com/NASA/status/2098078917751951729",
+      "http": {
+        "status": 200,
+        "platform": "x",
+        "kind": "post",
+        "images": 2,
+        "videos": 0
+      },
+      "mcp": {
+        "error": false,
+        "platform": "x",
+        "kind": "post",
+        "assets": 2
+      },
+      "sameRecordParity": true,
+      "sections": {
+        "text": true,
+        "media": true,
+        "related": true,
+        "detail": true,
+        "replies": true
+      },
+      "replies": {
+        "state": "unavailable",
+        "reason": "Public providers expose reply counts, not reply bodies. Authorized reply acquisition is not configured.",
+        "captured": 0,
+        "reported": 131,
+        "source": null,
+        "cursor": null
+      }
+    },
+    {
+      "url": "https://twitter.com/NASA/statuses/2098078917751951729",
+      "http": {
+        "status": 200,
+        "platform": "x",
+        "kind": "post",
+        "images": 2,
+        "videos": 0
+      },
+      "mcp": {
+        "error": false,
+        "platform": "x",
+        "kind": "post",
+        "assets": 2
+      },
+      "sameRecordParity": true,
+      "sections": {
+        "text": true,
+        "media": true,
+        "related": true,
+        "detail": true,
+        "replies": true
+      },
+      "replies": {
+        "state": "unavailable",
+        "reason": "Public providers expose reply counts, not reply bodies. Authorized reply acquisition is not configured.",
+        "captured": 0,
+        "reported": 131,
+        "source": null,
+        "cursor": null
+      }
+    },
+    {
+      "url": "https://fixupx.com/NASA/status/2098078917751951729",
+      "http": {
+        "status": 200,
+        "platform": "x",
+        "kind": "post",
+        "images": 2,
+        "videos": 0
+      },
+      "mcp": {
+        "error": false,
+        "platform": "x",
+        "kind": "post",
+        "assets": 2
+      },
+      "sameRecordParity": true,
+      "sections": {
+        "text": true,
+        "media": true,
+        "related": true,
+        "detail": true,
+        "replies": true
+      },
+      "replies": {
+        "state": "unavailable",
+        "reason": "Public providers expose reply counts, not reply bodies. Authorized reply acquisition is not configured.",
+        "captured": 0,
+        "reported": 131,
+        "source": null,
+        "cursor": null
+      }
+    },
+    {
+      "url": "https://x.com/i/web/status/2098078917751951729",
+      "http": {
+        "status": 200,
+        "platform": "x",
+        "kind": "post",
+        "images": 2,
+        "videos": 0
+      },
+      "mcp": {
+        "error": false,
+        "platform": "x",
+        "kind": "post",
+        "assets": 2
+      },
+      "sameRecordParity": true,
+      "sections": {
+        "text": true,
+        "media": true,
+        "related": true,
+        "detail": true,
+        "replies": true
+      },
+      "replies": {
+        "state": "unavailable",
+        "reason": "Public providers expose reply counts, not reply bodies. Authorized reply acquisition is not configured.",
+        "captured": 0,
+        "reported": 131,
+        "source": null,
+        "cursor": null
+      }
+    },
+    {
+      "url": "https://x.com/i/article/2092647745802617186",
+      "http": {
+        "status": 422,
+        "error": {
+          "code": "unsupported_content",
+          "message": "This X URL family is recognized but has no public extractor. Use a public post or profile URL."
+        }
+      },
+      "mcp": {
+        "error": true
+      }
+    },
+    {
+      "url": "https://x.com/i/spaces/1YqKDqXMeAeGV",
+      "http": {
+        "status": 422,
+        "error": {
+          "code": "unsupported_content",
+          "message": "This X URL family is recognized but has no public extractor. Use a public post or profile URL."
+        }
+      },
+      "mcp": {
+        "error": true
+      }
+    },
+    {
+      "url": "https://x.com/search?q=test",
+      "http": {
+        "status": 422,
+        "error": {
+          "code": "unsupported_content",
+          "message": "This X URL family is recognized but has no public extractor. Use a public post or profile URL."
+        }
+      },
+      "mcp": {
+        "error": true
+      }
+    }
+  ],
+  "media": [
+    {
+      "url": "https://x.com/DarkFactorr/status/2097758520313544818?s=20",
+      "source": {
+        "id": "2092562707622907904",
+        "owner": "related",
+        "objectId": "2092557901680259073"
+      },
+      "mime": "image/jpeg",
+      "size": 197909,
+      "width": 1983,
+      "height": 793,
+      "sha256": "269badff98cf91ee16ac465813289e5737e29559e0b4ab2c2bdc69915a9ebef0",
+      "mcpInline": true,
+      "mcpSameBytes": true
+    },
+    {
+      "url": "https://x.com/DarkFactorr/status/2097758520313544818?s=20",
+      "source": {
+        "id": "2092561207995572224",
+        "owner": "related",
+        "objectId": "2092557901680259073"
+      },
+      "mime": "image/jpeg",
+      "size": 214321,
+      "width": 2048,
+      "height": 1126,
+      "sha256": "a4ee3f2cc719669fe9c98240335bee1622e1f78e253d67c7ea0d0619a42d6489",
+      "mcpInline": true,
+      "mcpSameBytes": true
+    },
+    {
+      "url": "https://x.com/iiiichigo_chan/status/2097752959526330501?s=20",
+      "source": {
+        "id": "2093709650604486657",
+        "owner": "related",
+        "objectId": "2093704275859767296"
+      },
+      "mime": "image/jpeg",
+      "size": 154358,
+      "width": 1983,
+      "height": 793,
+      "sha256": "b00885c769fe3c79f465c414765ebc863924c587ed27cfe2333e1cf4e4cf9724",
+      "mcpInline": true,
+      "mcpSameBytes": true
+    },
+    {
+      "url": "https://x.com/iiiichigo_chan/status/2097752959526330501?s=20",
+      "source": {
+        "id": "2093705707304439808",
+        "owner": "related",
+        "objectId": "2093704275859767296"
+      },
+      "mime": "image/png",
+      "size": 53816,
+      "width": 1200,
+      "height": 675,
+      "sha256": "b53ab56de93ed95787c887ca80375bb0da8ca327041174ec343754885904d6b1",
+      "mcpInline": true,
+      "mcpSameBytes": true
+    },
+    {
+      "url": "https://x.com/BarackObama/status/2086830099408519195",
+      "source": {
+        "id": "2086826878220808193",
+        "owner": "root",
+        "objectId": "2086830099408519195"
+      },
+      "mime": "image/jpeg",
+      "size": 2514522,
+      "width": 2400,
+      "height": 2400,
+      "sha256": "95b15a9aee217a79a9298ce7136c60ceff2f981a99716f164945cd56d3bfb5c7",
+      "mcpInline": false,
+      "mcpSameBytes": false
+    },
+    {
+      "url": "https://x.com/NASA/status/2098078917751951729",
+      "source": {
+        "id": "2098078910550249477",
+        "owner": "root",
+        "objectId": "2098078917751951729"
+      },
+      "mime": "image/jpeg",
+      "size": 433188,
+      "width": 2047,
+      "height": 1402,
+      "sha256": "e47cd6667fc18aa389a6192e957f05cbe1adca09ee563a105918f9a2170cdbf2",
+      "mcpInline": true,
+      "mcpSameBytes": true
+    },
+    {
+      "url": "https://x.com/NASA/status/2098078917751951729",
+      "source": {
+        "id": "2098078914631385099",
+        "owner": "root",
+        "objectId": "2098078917751951729"
+      },
+      "mime": "image/jpeg",
+      "size": 230919,
+      "width": 1280,
+      "height": 989,
+      "sha256": "a1e945e2d93d5e3f63572da230f3a3d7254241ab5726765e7bf0ba814f981c73",
+      "mcpInline": true,
+      "mcpSameBytes": true
+    }
+  ],
+  "video": [
+    {
+      "source": {
+        "id": "2097758401073975296",
+        "owner": "root",
+        "objectId": "2097758520313544818"
+      },
+      "state": "completed",
+      "error": null,
+      "width": 480,
+      "height": 642,
+      "codecs": "h264,aac",
+      "decodedFrame": true,
+      "bytes": 955319,
+      "sha256": "7281a144092c7f581e9cc548734ca766d450f7aee30601746d85b7eda9ef2f84",
+      "mcpResource": true
+    },
+    {
+      "source": {
+        "id": "2097727512164134912",
+        "owner": "root",
+        "objectId": "2097752959526330501"
+      },
+      "state": "completed",
+      "error": null,
+      "width": 640,
+      "height": 360,
+      "codecs": "h264,aac",
+      "decodedFrame": true,
+      "bytes": 60414882,
+      "sha256": "60642701e1817db4de2d9367cc1968210c888b5e61c72daa1ea302876fabd90a",
+      "mcpResource": true
+    }
+  ]
+}
