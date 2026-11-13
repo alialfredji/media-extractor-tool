@@ -98,6 +98,12 @@ try {
       format: "vtt",
     });
     const exported = transcript.structuredContent as { url: string };
+    if (new URL(exported.url).origin !== origin)
+      throw new Error("Caption resource must use the protected public origin");
+    const anonymousCaption = await fetch(exported.url);
+    await anonymousCaption.body?.cancel();
+    if (anonymousCaption.status !== 401)
+      throw new Error("Anonymous caption export was not denied");
     const response = await fetch(exported.url, {
       headers,
       signal: AbortSignal.timeout(30000),
@@ -107,6 +113,7 @@ try {
     report.captions = {
       state: captions.state,
       segments: captions.totalSegments ?? captions.segments.length,
+      exportAnonymousStatus: anonymousCaption.status,
       retrievedTimingSegments: (vtt.match(/ --> /g) ?? []).length,
       method: captions.method,
       retrieved: !!transcript.structuredContent,
@@ -139,6 +146,12 @@ try {
       mime: string;
       size: number;
     };
+    if (new URL(resource.url).origin !== origin)
+      throw new Error("Media resource must use the protected public origin");
+    const anonymousFile = await fetch(resource.url);
+    await anonymousFile.body?.cancel();
+    if (anonymousFile.status !== 401)
+      throw new Error("Anonymous media resource was not denied");
     const file = await fetch(resource.url, {
       headers,
       signal: AbortSignal.timeout(30000),
@@ -148,6 +161,8 @@ try {
     const content = Buffer.from(await file.arrayBuffer());
     (report.files as unknown[]).push({
       kind: label,
+      anonymousStatus: anonymousFile.status,
+      resourceOrigin: new URL(resource.url).origin,
       size: content.length,
       mime: resource.mime,
       sha256: createHash("sha256").update(content).digest("hex"),
