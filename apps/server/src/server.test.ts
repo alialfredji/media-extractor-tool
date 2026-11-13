@@ -133,11 +133,119 @@ afterEach(async () => {
 });
 
 describe("shared HTTP and MCP service", () => {
+  it("projects the configured preview resource origin without trusting forwarded headers", async () => {
+    const { service } = await setup();
+    const publicResourceOrigin = "https://preview.example";
+    const server = createHttpApp(service, {
+      resourceOrigin: publicResourceOrigin,
+    }).listen(0, "127.0.0.1");
+    await new Promise<void>((resolve) => server.once("listening", resolve));
+    const port = (server.address() as { port: number }).port;
+    const client = new Client({ name: "resource-origin-test", version: "1" });
+    try {
+      await client.connect(
+        new StreamableHTTPClientTransport(
+          new URL(`http://127.0.0.1:${port}/mcp`),
+          {
+            requestInit: {
+              headers: {
+                "X-Forwarded-Host": "spoofed.example",
+                "X-Forwarded-Proto": "http",
+                Forwarded: "host=spoofed.example;proto=http",
+              },
+            },
+          },
+        ),
+      );
+      const extraction = await service.extract({ url: source });
+      const video = extraction.assets.find((asset) => asset.kind === "video")!;
+      const started = await service.download({
+        extractionId: extraction.id,
+        assetId: video.id,
+      });
+      const job = await finished(service, started.id);
+      expect(job.state).toBe("completed");
+      const read = await client.callTool({
+        name: "read_asset",
+        arguments: { id: job.fileAssetId },
+      });
+      const link = (read.content as Array<{ type: string; uri?: string }>).find(
+        (item) => item.type === "resource_link",
+      );
+      expect(link?.uri).toBe(
+        `${publicResourceOrigin}/api/assets/${job.fileAssetId}?mode=preview`,
+      );
+    } finally {
+      await client.close();
+      server.closeAllConnections();
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
+  it("keeps publicOrigin ahead of resourceOrigin for the existing remote path", async () => {
+    const { service } = await setup();
+    const server = createHttpApp(service, {
+      publicOrigin: "https://public.example",
+      resourceOrigin: "https://preview.example",
+    }).listen(0, "127.0.0.1");
+    await new Promise<void>((resolve) => server.once("listening", resolve));
+    try {
+      const extraction = await service.extract({ url: source });
+      const video = extraction.assets.find((asset) => asset.kind === "video")!;
+      const started = await service.download({
+        extractionId: extraction.id,
+        assetId: video.id,
+      });
+      const job = await finished(service, started.id);
+      expect(job.state).toBe("completed");
+      const body = JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/call",
+        params: { name: "read_asset", arguments: { id: job.fileAssetId } },
+      });
+      const response = await new Promise<string>((resolve, reject) => {
+        const call = rawRequest(
+          {
+            hostname: "127.0.0.1",
+            port: (server.address() as { port: number }).port,
+            path: "/mcp",
+            method: "POST",
+            headers: {
+              Host: "public.example",
+              Origin: "https://public.example",
+              Accept: "application/json, text/event-stream",
+              "Content-Type": "application/json",
+              "MCP-Protocol-Version": "2025-03-26",
+              "Content-Length": Buffer.byteLength(body),
+            },
+          },
+          (incoming) => {
+            const chunks: Buffer[] = [];
+            incoming.on("data", (chunk) => chunks.push(chunk));
+            incoming.on("end", () =>
+              resolve(Buffer.concat(chunks).toString("utf8")),
+            );
+          },
+        );
+        call.on("error", reject);
+        call.end(body);
+      });
+      expect(response).toContain(
+        `https://public.example/api/assets/${job.fileAssetId}`,
+      );
+      expect(response).not.toContain("https://preview.example/api/assets/");
+    } finally {
+      server.closeAllConnections();
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
   it.each([1, 128 * 1024 ** 2])(
     "allows sequential preview downloads with %i retained bytes",
     async (size) => {
       const video = vi.fn(
-        async ({ outputDir }: Parameters<typeof youtubeAdapter.video>[0]) => {
+        async ({
+          outputDir,
+        }: Parameters<NonNullable<typeof youtubeAdapter.video>>[0]) => {
           const path = resolve(outputDir, "fixture.mp4");
           await writeFile(path, "");
           await truncate(path, size);
@@ -201,7 +309,9 @@ describe("shared HTTP and MCP service", () => {
       const content = fixture();
       const size = 128 * 1024 ** 2;
       const video = vi.fn(
-        async ({ outputDir }: Parameters<typeof youtubeAdapter.video>[0]) => {
+        async ({
+          outputDir,
+        }: Parameters<NonNullable<typeof youtubeAdapter.video>>[0]) => {
           const path = resolve(outputDir, "fixture.mp4");
           await writeFile(path, "");
           await truncate(path, size);
@@ -601,6 +711,12 @@ describe("shared HTTP and MCP service", () => {
     const value = extracted.structuredContent as Extraction;
     expect(value.title).toEqual(http.title);
     expect(value.id).not.toEqual(http.id);
+    const legacy = await client.callTool({
+      name: "extract_youtube",
+      arguments: { url: source },
+    });
+    expect(legacy.isError).toBeFalsy();
+    expect((legacy.structuredContent as Extraction).platform).toBe("youtube");
     const section = await client.callTool({
       name: "get_extraction",
       arguments: { id: http.id, section: "segments", start: 1, limit: 1 },
@@ -631,7 +747,7 @@ describe("shared HTTP and MCP service", () => {
     });
   });
   it("prepares downloads once and exposes job state, local video resource links and byte ranges through both adapters", async () => {
-    const { service, request, mcp } = await setup();
+    const { service, request, mcp, url } = await setup();
     const extraction = await service.extract({ url: source });
     const client = await mcp();
     const started = await client.callTool({
@@ -667,6 +783,10 @@ describe("shared HTTP and MCP service", () => {
         (block) => block.type === "resource_link",
       ),
     ).toBe(true);
+    const localLink = (
+      media.content as Array<{ type: string; uri?: string }>
+    ).find((block) => block.type === "resource_link");
+    expect(new URL(localLink!.uri!).origin).toBe(url);
     const range = await request(`/api/assets/${job.fileAssetId}`, undefined, {
       Range: "bytes=2-5",
     });

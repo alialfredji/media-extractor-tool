@@ -178,9 +178,18 @@ function validUrl(value: string) {
       !u.username &&
       !u.password &&
       !u.port &&
-      ["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"].includes(
+      (["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"].includes(
         u.hostname,
-      )
+      ) ||
+        ([
+          "threads.com",
+          "www.threads.com",
+          "threads.net",
+          "www.threads.net",
+        ].includes(u.hostname) &&
+          /^\/@[A-Za-z0-9._]{1,30}\/post\/[A-Za-z0-9_-]{5,30}\/?$/.test(
+            u.pathname,
+          )))
     );
   } catch {
     return false;
@@ -252,14 +261,18 @@ function DownloadControl({
   job,
   onJob,
   label,
+  sourceQualityOnly = false,
 }: {
   asset: Asset;
   extractionId: string;
   job?: Download;
   onJob: (job: Download) => void;
   label?: string;
+  sourceQualityOnly?: boolean;
 }) {
-  const [quality, setQuality] = useState<Quality>("720p");
+  const [quality, setQuality] = useState<Quality>(
+    sourceQualityOnly ? "best" : "720p",
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const running = job?.state === "queued" || job?.state === "running";
@@ -301,7 +314,7 @@ function DownloadControl({
   return (
     <div className="download-control">
       <div className="action-row">
-        {video && (
+        {video && !sourceQualityOnly && (
           <Select
             items={qualities}
             value={quality}
@@ -370,8 +383,13 @@ function DownloadControl({
           <span className="job-state">Cancelled</span>
         )}
       </div>
-      {video && !running && (
+      {video && !sourceQualityOnly && !running && (
         <p className="quality-hint">Up to the selected resolution.</p>
+      )}
+      {video && sourceQualityOnly && (
+        <p className="quality-hint">
+          Available public embed rendition; uploaded original is unavailable.
+        </p>
       )}
       {running && job.progress !== null && (
         <Progress value={job.progress} aria-label="Download progress" />
@@ -396,51 +414,82 @@ function ImageGallery({
   onJob: (job: Download) => void;
 }) {
   const [preview, setPreview] = useState<Asset | null>(null);
+  const videoNumbers = new Map(
+    assets
+      .filter((asset) => asset.kind === "video")
+      .map((asset, index) => [asset.id, index + 1]),
+  );
   return (
     <>
       <div className="image-grid">
         {assets.map((asset, index) => (
           <figure key={asset.id} className="media-figure">
-            <button
-              type="button"
-              className="image-trigger"
-              disabled={!asset.actions.includes("preview")}
-              onClick={() => setPreview(asset)}
-              aria-label={"Preview " + asset.kind + " " + (index + 1)}
-            >
-              <img
-                src={assetUrl(asset.id)}
-                alt={asset.alt || "Image " + (index + 1)}
-                loading="lazy"
-                onError={(event) => {
-                  event.currentTarget.hidden = true;
-                  event.currentTarget.parentElement?.setAttribute(
-                    "data-failed",
-                    "true",
-                  );
-                }}
-              />
-              <span className="image-fallback">Preview unavailable</span>
-            </button>
-            <figcaption>
-              <span>
-                {asset.kind === "thumbnail"
-                  ? "Thumbnail"
-                  : "Image " + (index + 1)}
-              </span>
-              <span>
-                {asset.width && asset.height
-                  ? asset.width + " × " + asset.height
-                  : ""}
-              </span>
-            </figcaption>
-            {asset.actions.includes("download") && (
-              <DownloadControl
-                asset={asset}
-                extractionId={result.id}
-                job={jobs[asset.id]}
-                onJob={onJob}
-              />
+            {asset.kind === "video" ? (
+              <>
+                {jobs[asset.id]?.fileAssetId ? (
+                  <video
+                    controls
+                    src={assetUrl(jobs[asset.id].fileAssetId!)}
+                    aria-label={"Video " + videoNumbers.get(asset.id)}
+                  />
+                ) : (
+                  <div className="video-poster">
+                    Video {videoNumbers.get(asset.id)} · source available
+                  </div>
+                )}
+                <figcaption>Video {videoNumbers.get(asset.id)}</figcaption>
+                <DownloadControl
+                  asset={asset}
+                  extractionId={result.id}
+                  job={jobs[asset.id]}
+                  onJob={onJob}
+                  sourceQualityOnly={result.platform === "threads"}
+                />
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="image-trigger"
+                  disabled={!asset.actions.includes("preview")}
+                  onClick={() => setPreview(asset)}
+                  aria-label={"Preview " + asset.kind + " " + (index + 1)}
+                >
+                  <img
+                    src={assetUrl(asset.id)}
+                    alt={asset.alt || "Image " + (index + 1)}
+                    loading="lazy"
+                    onError={(event) => {
+                      event.currentTarget.hidden = true;
+                      event.currentTarget.parentElement?.setAttribute(
+                        "data-failed",
+                        "true",
+                      );
+                    }}
+                  />
+                  <span className="image-fallback">Preview unavailable</span>
+                </button>
+                <figcaption>
+                  <span>
+                    {asset.kind === "thumbnail"
+                      ? "Thumbnail"
+                      : "Image " + (index + 1)}
+                  </span>
+                  <span>
+                    {asset.width && asset.height
+                      ? asset.width + " × " + asset.height
+                      : ""}
+                  </span>
+                </figcaption>
+                {asset.actions.includes("download") && (
+                  <DownloadControl
+                    asset={asset}
+                    extractionId={result.id}
+                    job={jobs[asset.id]}
+                    onJob={onJob}
+                  />
+                )}
+              </>
             )}
           </figure>
         ))}
@@ -551,6 +600,240 @@ function SpeechSettings() {
     </Field>
   );
 }
+function MediaSpeech({
+  result,
+  asset,
+  index,
+  onResult,
+}: {
+  result: Extraction;
+  asset: Asset;
+  index: number;
+  onResult: (value: Extraction) => void;
+}) {
+  const [view, setView] = useState("full");
+  const speech = result.mediaTranscripts?.find((t) => t.assetId === asset.id);
+  const speechRunning = speech && ["queued", "running"].includes(speech.state);
+  const [speechError, setSpeechError] = useState<string | null>(null);
+  const [speechBusy, setSpeechBusy] = useState(false);
+  const sourceTranscript =
+    asset.captions ??
+    (result.assets.filter((item) => item.kind === "video").length === 1
+      ? result.transcript
+      : {
+          state: "unavailable" as const,
+          text: null,
+          segments: [],
+          reason: "No source captions available.",
+          language: null,
+          label: null,
+          autogenerated: null,
+        });
+  const transcript = speech?.text
+    ? {
+        ...sourceTranscript,
+        state: "available" as const,
+        text: speech.text,
+        segments: speech.segments,
+        language: speech.language,
+        label:
+          speech.method === "speech"
+            ? String(speech.provider) + " · " + String(speech.model)
+            : sourceTranscript.label,
+      }
+    : sourceTranscript;
+  async function speechAction(cancel: boolean) {
+    setSpeechBusy(true);
+    setSpeechError(null);
+    try {
+      if (cancel && speech)
+        await api(
+          "/api/transcriptions/" + encodeURIComponent(speech.id) + "/cancel",
+          {},
+        );
+      else
+        await api("/api/transcriptions", {
+          extractionId: result.id,
+          assetId: asset.id,
+          fresh: true,
+        });
+      onResult(
+        extractionSchema.parse(
+          await api("/api/extractions/" + encodeURIComponent(result.id)),
+        ),
+      );
+    } catch (error) {
+      setSpeechError(message(error));
+    } finally {
+      setSpeechBusy(false);
+    }
+  }
+  return (
+    <section
+      className="media-speech"
+      aria-label={"Video " + (index + 1) + " transcript"}
+    >
+      <h3>Video {index + 1}</h3>
+      <p className="subtle">
+        Source {asset.source?.id ?? asset.id} ·{" "}
+        {transcript.label ?? "No caption source"}
+      </p>
+      {speech && (
+        <div className="speech-status">
+          <div className="action-row">
+            <span className="subtle" role="status">
+              {speechRunning
+                ? speech.state === "queued"
+                  ? "Speech queued…"
+                  : speech.phase === "acquiring"
+                    ? "Acquiring audio…"
+                    : speech.phase === "preparing"
+                      ? "Preparing audio…"
+                      : `Transcribing audio${speech.totalChunks ? ` · ${speech.completedChunks}/${speech.totalChunks} chunks` : ""}…`
+                : speech.method === "captions"
+                  ? "Source captions"
+                  : speech.state === "complete"
+                    ? `Speech · ${speech.provider}`
+                    : speech.reason || speech.state}
+            </span>
+            {(speechRunning ||
+              ["failed", "partial", "cancelled", "unavailable"].includes(
+                speech.state,
+              )) && (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                disabled={speechBusy}
+                onClick={() => void speechAction(Boolean(speechRunning))}
+              >
+                {speechRunning
+                  ? "Cancel speech"
+                  : speech.state === "failed" ||
+                      speech.state === "partial" ||
+                      speech.state === "cancelled" ||
+                      speech.state === "unavailable"
+                    ? "Retry speech"
+                    : speech.method === "captions"
+                      ? "Transcribe audio"
+                      : "Transcribe audio again"}
+              </Button>
+            )}
+          </div>
+          {speechError && (
+            <p role="alert" className="copy-error">
+              {speechError}
+            </p>
+          )}
+        </div>
+      )}
+      {
+        <Accordion multiple className="transcript-disclosure">
+          <AccordionItem value="transcript">
+            <AccordionTrigger>Transcript</AccordionTrigger>
+            <AccordionContent>
+              <section className="transcript-section" aria-label="Transcript">
+                <div className="transcript-heading action-row">
+                  {speech?.state === "complete" && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      disabled={speechBusy}
+                      onClick={() => void speechAction(false)}
+                    >
+                      {speech.method === "captions"
+                        ? "Transcribe audio"
+                        : "Transcribe audio again"}
+                    </Button>
+                  )}
+                  {speech?.text &&
+                    [
+                      "text",
+                      ...(speech.segments.length ? ["srt", "vtt"] : []),
+                    ].map((format) => (
+                      <Button
+                        key={format}
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          const a = document.createElement("a");
+                          a.href = `/api/transcriptions/${encodeURIComponent(speech.id)}/export?format=${format}`;
+                          a.download = "";
+                          a.click();
+                        }}
+                      >
+                        Download{" "}
+                        {format === "text" ? "text" : format.toUpperCase()}
+                      </Button>
+                    ))}
+                  {transcript.text && (
+                    <CopyButton text={transcript.text} label="transcript" />
+                  )}
+                </div>
+                {transcript.state === "available" && transcript.text ? (
+                  <>
+                    <div className="transcript-toolbar">
+                      <ToggleGroup
+                        value={[view]}
+                        onValueChange={(values) => {
+                          if (values.length) setView(values[0]);
+                        }}
+                        aria-label="Transcript view"
+                      >
+                        <ToggleGroupItem value="full">
+                          Full text
+                        </ToggleGroupItem>
+                        <ToggleGroupItem value="timestamps">
+                          Timestamps
+                        </ToggleGroupItem>
+                      </ToggleGroup>
+                      <span className="subtle">
+                        {transcript.language?.toUpperCase()}
+                        {transcript.autogenerated ? " · Auto-generated" : ""}
+                      </span>
+                    </div>
+                    {view === "full" ? (
+                      <div className="transcript-text">
+                        {transcriptParagraphs(transcript.text).map(
+                          (paragraph, index) => (
+                            <p key={index}>{paragraph}</p>
+                          ),
+                        )}
+                      </div>
+                    ) : transcript.segments.length ? (
+                      <ol className="timed-list">
+                        {transcript.segments.map((segment, index) => (
+                          <li key={index}>
+                            <span className="timecode">
+                              {timestamp(segment.start)}
+                            </span>
+                            <span>{segment.text}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    ) : (
+                      <p className="subtle">No timestamps available.</p>
+                    )}
+                  </>
+                ) : (
+                  <p className="subtle">
+                    {speechRunning
+                      ? "The transcript will appear when ready."
+                      : speech?.reason ||
+                        transcript.reason ||
+                        "No transcript available."}
+                  </p>
+                )}
+              </section>
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
+      }
+    </section>
+  );
+}
 function ContentResult({
   result,
   jobs,
@@ -567,54 +850,9 @@ function ContentResult({
   onResult: (value: Extraction) => void;
 }) {
   const [embed, setEmbed] = useState(false);
-  const [view, setView] = useState("full");
   const video = result.assets.find(
     (asset) => asset.kind === "video" && asset.actions.includes("download"),
   );
-  const speech = result.mediaTranscripts?.find((t) => t.assetId === video?.id);
-  const speechRunning = speech && ["queued", "running"].includes(speech.state);
-  const [speechError, setSpeechError] = useState<string | null>(null);
-  const [speechBusy, setSpeechBusy] = useState(false);
-  const transcript = speech?.text
-    ? {
-        ...result.transcript,
-        state: "available",
-        text: speech.text,
-        segments: speech.segments,
-        language: speech.language,
-        label:
-          speech.method === "speech"
-            ? `${speech.provider} · ${speech.model}`
-            : result.transcript.label,
-      }
-    : result.transcript;
-  async function speechAction(cancel: boolean) {
-    if (!video) return;
-    setSpeechBusy(true);
-    setSpeechError(null);
-    try {
-      if (cancel && speech)
-        await api(
-          `/api/transcriptions/${encodeURIComponent(speech.id)}/cancel`,
-          {},
-        );
-      else
-        await api("/api/transcriptions", {
-          extractionId: result.id,
-          assetId: video.id,
-          fresh: true,
-        });
-      onResult(
-        extractionSchema.parse(
-          await api(`/api/extractions/${encodeURIComponent(result.id)}`),
-        ),
-      );
-    } catch (error) {
-      setSpeechError(message(error));
-    } finally {
-      setSpeechBusy(false);
-    }
-  }
   const images = result.assets.filter((asset) => asset.kind !== "video");
   const thumbnail = images.find((asset) => asset.actions.includes("preview"));
   const date = publication(result);
@@ -624,7 +862,7 @@ function ContentResult({
     );
     const anchor = document.createElement("a");
     anchor.href = href;
-    anchor.download = "youtube-" + result.objectId + ".json";
+    anchor.download = result.platform + "-" + result.objectId + ".json";
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(href), 1000);
   }
@@ -646,12 +884,12 @@ function ContentResult({
                 />
               }
             >
-              Open on YouTube
+              Open on {result.platform === "threads" ? "Threads" : "YouTube"}
               <ArrowUpRight data-icon="inline-end" />
             </Button>
           </div>
           <CardTitle>
-            <h2>{result.title || "Untitled YouTube content"}</h2>
+            <h2>{result.title || "Untitled content"}</h2>
           </CardTitle>
           <CardDescription>
             <span className="result-meta">
@@ -737,7 +975,7 @@ function ContentResult({
             </div>
           ) : (
             <ImageGallery
-              assets={images}
+              assets={result.assets}
               result={result}
               jobs={jobs}
               onJob={onJob}
@@ -767,165 +1005,17 @@ function ContentResult({
               </AccordionContent>
             </AccordionItem>
           </Accordion>
-          {video && speech && (
-            <div className="speech-status">
-              <div className="action-row">
-                <span className="subtle" role="status">
-                  {speechRunning
-                    ? speech.state === "queued"
-                      ? "Speech queued…"
-                      : speech.phase === "acquiring"
-                        ? "Acquiring audio…"
-                        : speech.phase === "preparing"
-                          ? "Preparing audio…"
-                          : `Transcribing audio${speech.totalChunks ? ` · ${speech.completedChunks}/${speech.totalChunks} chunks` : ""}…`
-                    : speech.method === "captions"
-                      ? "Source captions"
-                      : speech.state === "complete"
-                        ? `Speech · ${speech.provider}`
-                        : speech.reason || speech.state}
-                </span>
-                {(speechRunning ||
-                  ["failed", "partial", "cancelled", "unavailable"].includes(
-                    speech.state,
-                  )) && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    disabled={speechBusy}
-                    onClick={() => void speechAction(Boolean(speechRunning))}
-                  >
-                    {speechRunning
-                      ? "Cancel speech"
-                      : speech.state === "failed" ||
-                          speech.state === "partial" ||
-                          speech.state === "cancelled" ||
-                          speech.state === "unavailable"
-                        ? "Retry speech"
-                        : speech.method === "captions"
-                          ? "Transcribe audio"
-                          : "Transcribe audio again"}
-                  </Button>
-                )}
-              </div>
-              {speechError && (
-                <p role="alert" className="copy-error">
-                  {speechError}
-                </p>
-              )}
-            </div>
-          )}
-          {(transcript.text ||
-            (!speech && transcript.state !== "not_applicable")) && (
-            <Accordion multiple className="transcript-disclosure">
-              <AccordionItem value="transcript">
-                <AccordionTrigger>Transcript</AccordionTrigger>
-                <AccordionContent>
-                  <section
-                    className="transcript-section"
-                    aria-label="Transcript"
-                  >
-                    <div className="transcript-heading action-row">
-                      {speech?.state === "complete" && (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="ghost"
-                          disabled={speechBusy}
-                          onClick={() => void speechAction(false)}
-                        >
-                          {speech.method === "captions"
-                            ? "Transcribe audio"
-                            : "Transcribe audio again"}
-                        </Button>
-                      )}
-                      {speech?.text &&
-                        [
-                          "text",
-                          ...(speech.segments.length ? ["srt", "vtt"] : []),
-                        ].map((format) => (
-                          <Button
-                            key={format}
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                              const a = document.createElement("a");
-                              a.href = `/api/transcriptions/${encodeURIComponent(speech.id)}/export?format=${format}`;
-                              a.download = "";
-                              a.click();
-                            }}
-                          >
-                            Download{" "}
-                            {format === "text" ? "text" : format.toUpperCase()}
-                          </Button>
-                        ))}
-                      {transcript.text && (
-                        <CopyButton text={transcript.text} label="transcript" />
-                      )}
-                    </div>
-                    {transcript.state === "available" && transcript.text ? (
-                      <>
-                        <div className="transcript-toolbar">
-                          <ToggleGroup
-                            value={[view]}
-                            onValueChange={(values) => {
-                              if (values.length) setView(values[0]);
-                            }}
-                            aria-label="Transcript view"
-                          >
-                            <ToggleGroupItem value="full">
-                              Full text
-                            </ToggleGroupItem>
-                            <ToggleGroupItem value="timestamps">
-                              Timestamps
-                            </ToggleGroupItem>
-                          </ToggleGroup>
-                          <span className="subtle">
-                            {transcript.language?.toUpperCase()}
-                            {transcript.autogenerated
-                              ? " · Auto-generated"
-                              : ""}
-                          </span>
-                        </div>
-                        {view === "full" ? (
-                          <div className="transcript-text">
-                            {transcriptParagraphs(transcript.text).map(
-                              (paragraph, index) => (
-                                <p key={index}>{paragraph}</p>
-                              ),
-                            )}
-                          </div>
-                        ) : transcript.segments.length ? (
-                          <ol className="timed-list">
-                            {transcript.segments.map((segment, index) => (
-                              <li key={index}>
-                                <span className="timecode">
-                                  {timestamp(segment.start)}
-                                </span>
-                                <span>{segment.text}</span>
-                              </li>
-                            ))}
-                          </ol>
-                        ) : (
-                          <p className="subtle">No timestamps available.</p>
-                        )}
-                      </>
-                    ) : (
-                      <p className="subtle">
-                        {speechRunning
-                          ? "The transcript will appear when ready."
-                          : speech?.reason ||
-                            transcript.reason ||
-                            "No transcript available."}
-                      </p>
-                    )}
-                  </section>
-                </AccordionContent>
-              </AccordionItem>
-            </Accordion>
-          )}
+          {result.assets
+            .filter((asset) => asset.kind === "video")
+            .map((asset, index) => (
+              <MediaSpeech
+                key={asset.id}
+                result={result}
+                asset={asset}
+                index={index}
+                onResult={onResult}
+              />
+            ))}
           <Accordion multiple className="technical-details">
             <AccordionItem value="details">
               <AccordionTrigger>Details</AccordionTrigger>
@@ -1274,7 +1364,7 @@ export function App() {
                   id="youtube-url"
                   type="url"
                   autoComplete="url"
-                  placeholder="Paste a media link (YouTube supported)"
+                  placeholder="Paste a YouTube or Threads post link"
                   value={url}
                   onChange={(event) => {
                     setUrl(event.target.value);
@@ -1292,7 +1382,7 @@ export function App() {
               </div>
               {invalid && (
                 <FieldError id="url-error">
-                  Enter an HTTPS YouTube link.
+                  Enter a supported HTTPS YouTube or Threads post link.
                 </FieldError>
               )}
             </Field>
