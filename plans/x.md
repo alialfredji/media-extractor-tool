@@ -1,243 +1,168 @@
-# Integrate X / Twitter extraction adapter
+# X integration agent execution plan
 
-Issue #18 status (11 November 2026): shared speech PR #16 and preview PR #13 are merged. The seven platform issues remain unordered; metadata/parser work may proceed independently. Selected asset/source identity, owned per-asset captions, proxy-bound Groq and durable preview budget integration are documented in [the integration evidence](../docs/issue-18-verification.md). Only dependent speech acceptance is gated on that integration and live proof. Audio-only assets are explicitly deferred until a platform selects that bounded slice; local engines are separate issue #20. No platform is enabled or capacity raised here.
+**Outcome:** preserve every useful X data point Save for Later can extract, add the current YouTube-style media/speech workflow, and deliver usable content and files through browser, HTTP and MCP. Reply-body acquisition is additional required work. New shared features are allowed where needed.
 
-Prepared 9 November 2026 for `alialfredji/media-extractor-tool`. Repository plan: `plans/x.md`. The corresponding GitHub issue carries the same execution plan for assignment.
+Status: implemented for review in [PR #35](https://github.com/alialfredji/media-extractor-tool/pull/35), 13 November 2026; [issue #5](https://github.com/alialfredji/media-extractor-tool/issues/5) owns the integration. YouTube and public X posts/profiles are enabled on this branch. Required acceptance remains incomplete; see the [updated review and QA record](../docs/verification/x-review-2026-11-13.md). The requirements below remain the acceptance baseline, subject to the maintainer's public-only access decision.
 
-## Platform ownership
+For Ali: [attention and decision guide](x-decisions.md). For detailed source evidence: [field and URL audit](../docs/x-integration-map.md), pinned to Save for Later revision 04dab650081baed8ae835e2da90c356e2efb1320. This plan replaces the older repeated X/shared-design instructions. Current code and the platform/speech contracts govern implementation.
 
-Own `packages/x/` and its tests; branch `platform/x` in an isolated worktree. Coordinate all shared changes. This platform is not implemented at preparation time.
+## 1. Required scope
 
-## Complete platform source audit
+| Capability                                      | Expected result                                                                                                            |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Post text and metadata                          | Full available text, identity, author/account, language, dates, available engagement values and provenance                 |
+| Images and carousels                            | Actual original image bytes, order, dimensions and alt text; mixed images/video remain ordered                             |
+| Video and animated GIF                          | Exact selected asset, playable download, preview, available variants, duration and animation identity                      |
+| Quotes, parent references and attached Articles | Separate owned content/media, relationships, article body/preview distinction and independent failures                     |
+| Profiles, polls, community notes and cards      | All source-exposed fields preserved with readable inspection and structured AI access                                      |
+| Captions and transcripts                        | Real exposed captions first; existing shared backend speech for eligible missing-caption videos; exact per-video ownership |
+| Comments/replies                                | Body acquisition, owned media, pagination, captured/reported counts and honest coverage; counts alone do not pass          |
+| Every X/Twitter URL family                      | Normalize supported aliases; explicit unsupported/unavailable/invalid outcomes for others                                  |
+| Browser, HTTP and MCP                           | Same service behavior, structured data, visible images and retrievable media artifacts                                     |
+| YouTube                                         | Preserve video, Short, Community, download, speech and legacy MCP behavior                                                 |
 
-### X / Twitter — `twitter/index.mjs`
+Every field in the source audit needs a recorded destination: normalized product field, bounded redacted detail, unavailable, or explicitly truncated. Core text/media/relationship features must be usable without digging through raw JSON. Do not omit fields because the current contract lacks them.
 
-- **Sources:** Twitter syndication response and FxTwitter public endpoints. FxTwitter is an external dependency, not the official authenticated X API.
-- **Data:** post identity/text, author/profile fields and available followers, date/language, available likes/reposts/views/quotes/reply statistics, photos, GIF/video variants, quoted/parent references and public article content.
-- **Images:** direct exposed URLs; preserve quote ownership and image alt text.
-- **Video:** direct video variant first; backend `yt-dlp` fallback. Retain animated versus still-image identity for GIF-like assets.
-- **Transcript now:** no regular public subtitle extractor in this adapter; eligible direct video can use native speech.
-- **Standalone change:** backend audio-to-text fallback becomes the primary speech path.
-- **Completeness:** no complete reply-body collection; protected/deleted/suspended content and provider outages can fail.
+Full extraction of private content, complete timelines, arbitrary external websites, standalone Spaces or standalone Articles is not established by the source. Give explicit outcomes and escalate required coverage gaps; recognition does not mean extraction. Audio-only content needs a bounded additional slice if a required X case needs it. Analysis, template redesign and repurposing remain in consuming AI tools; provide their actual image/video/text inputs here.
 
-## Execution boundary and dependencies
+## 2. Start and coordinate
 
-This is an assignable plan, not an implementation report. Only YouTube is enabled at preparation time (9 November 2026). Start from the current accepted main revision; recorded preparation base: `80fcd42889f120b33935c0a5980f733f23f47995`.
+1. Read root instructions, CONTRIBUTING.md, README.md, [architecture](../docs/architecture.md), [platform contract](../docs/platform-development.md), [speech contract](../docs/TRANSCRIPTION.md) and the source audit. Read nested instructions only for edited areas and DESIGN.md before UI work.
+2. Inspect current main, status and concurrent platform work. Claim issue #5 and record owner, exact base, URL/content scope, owned files, shared changes and limits. Use isolated branch/worktree platform/x and one platform per PR. Follow Orca worktree instructions where applicable.
+3. Own packages/x/ and tests. Coordinate contracts, registry, service, UI and dependency/lockfile edits. Preserve concurrent work; no runtime imports from the old checkout.
+4. Reuse shared speech and current preview infrastructure. Older directions to build an engine/controller are superseded. Recheck integration and deployment evidence before claiming hosted speech works.
 
-Read `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, `docs/platform-development.md`, and `docs/platform-roadmap.md`. The current npm workspace, server, schemas, adapter registry and tool names govern implementation. Earlier all-platform proposals using `web/`, `server/`, `shared/`, a new Fastify scaffold, copying all eight adapters, or building the entire backend before UI are superseded. No server database, collections, publishing, or new app scaffold belongs in this task.
+## 3. Work packages and gates
 
-Before starting, record owner, exact base SHA, worktree/branch, owned files, URL/content types, explicit exclusions and required shared changes in the issue. Use one platform per PR. Workers are not alone: preserve others' edits. Own the platform package/tests; coordinate `packages/contracts/`, `apps/server/src/platforms.ts`, ExtractionService, UI, dependency and lockfile edits. Do not implement a duplicate schema, downloader, speech engine or MCP service per platform.
+| Step                        | Work                                                                                      | Gate                                                                            |
+| --------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| A. Coverage and acquisition | Freeze URL corpus, inventory fields, probe sources and investigate reply-body acquisition | Evidence-backed coverage matrix; concrete access/cost blockers raised early     |
+| B. Shared contracts         | Compatible rich content, ownership, coverage and pagination                               | Every source field mapped; YouTube fixtures and clients preserved               |
+| C. X adapter                | Strict URL recognition, providers, profiles, mixed media, quotes/Articles and diagnostics | Deterministic parser, URL, security and partial-failure tests pass              |
+| D. Media and speech         | Image/video/audio acquisition, variants, refresh, captions and shared speech              | Actual bytes, selected ownership, playback and genuine transcript timing proven |
+| E. Transports and UI        | Registry, shared service, HTTP/MCP and current browser                                    | Equivalent fields/actions, usable AI artifacts, independent feature states      |
+| F. Replies                  | Proven acquisition, bounded pagination and owned reply media                              | Real bodies and coverage across HTTP/MCP; unavailable remains an open gate      |
+| G. Full QA and review       | Entire corpus, regressions, target AI client and protected preview                        | Required evidence passes; omissions visible; maintainer approves merge          |
 
-Shared integration and protected-preview proof gate the acceptance cases that depend on them. Metadata/parser work may proceed independently; do not call hosted ASR complete until integration and live proof pass. Reddit/Substack additionally require actual accessible media-source resolution before any audio/video or speech claim. Do not start all platforms together; prove one complete review cycle first, then at most two workers initially.
+Investigate F during A. Do not wait until delivery to discover a login/paid dependency. Continue independent work while a concrete blocker is pending.
 
-## Implementation steps
+## 4. Shared contract changes
 
-1. Audit the source paths below and existing target code. The reuse checkout is `/Users/alialfredji/dev/projects/save-for-later`; adapter paths are relative to its `mobile/lib/capture/` unless explicitly prefixed `api/`. The older `/Users/alialfredji/dev/projects/social-link-extractor` is optional reuse evidence, not the application to resume. No runtime imports into either older checkout. Source findings dated 22 October are historical; test providers again.
-2. Build the platform package's URL recognition, canonicalization, checked fetching, parsers and redacted fixtures. Validate derived URLs, subtitle URLs, shortlink redirects and CDN hosts as well as input URLs. Identify must reject unsafe/unsupported URLs without fetching. Keep provider host/network rules inside the package.
-3. Normalize available identity, content, author, counts, ordered media, relationships, documents and caption provenance through the shared runtime contract. Missing counts stay null; count is not comment-body coverage. Propose bounded shared additions for new content/media kinds instead of fabricating YouTube fields. Report truncation and independent feature states.
-4. Implement `PlatformAdapter` (`identify`, `extract`, `image`, `video`, `check`) in the current registry contract, with coordinated signature changes if audio requires them. Route stored media operations through the creating platform. Register only a working adapter; keep `extract_media` and legacy `extract_youtube` compatible. HTTP and MCP call the existing ExtractionService.
-5. Deliver actual media via the shared bounded job/downloader/file service. Keep original media distinct from thumbnails; use stable media IDs and source ownership. Handle expired sources with bounded safe refresh. Preserve cancellation, byte/time/concurrency limits, artifact containment and cleanup. Do not pass arbitrary caller download URLs or raw server filesystem paths across transports.
-6. Prefer source captions, then connect accessible media to the common backend speech slice. Bind transcripts to exact media IDs, retain language/source and real timing, and represent no captions/no audio/no speech/provider errors separately. No phone or open browser may be required. Details below are the shared design, not existing functionality.
-7. Adapt the current React/shadcn extraction view for this platform: text copy, ordered media, images/carousels, appropriate playback, explicit per-asset downloads and transcript/progress/error controls. Do not feed non-YouTube URLs to a YouTube player. Update capability/dependency reporting and user documentation honestly.
-8. Verify fixtures, service/API/MCP parity, UI, actual artifact bytes and current public-provider outcomes. Complete the cases below and the common acceptance gate. Keep provider failures distinct from fixture successes; return useful metadata when individual features fail.
+Extend existing Zod contracts and ExtractionService. Keep fields compatible; assess enum/client compatibility and use explicit migration/versioning where additions cannot remain compatible. Do not create a parallel X schema or MCP server.
 
-## Common acceptance and PR review gate
+| Area             | Required additions                                                                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Identity/content | Profile/article kinds where needed; author ID/handle, language, extra engagement/profile counts, bounded poll/community-note detail               |
+| Media            | Position/group, owning object identity, provider asset identity, animation subtype, per-asset duration/thumbnail association and bounded variants |
+| Relationships    | Typed quote, reply-to, article and linked-URL edges; bounded child content and independent state                                                  |
+| Coverage         | Feature status/reason/source; captured/reported counts, truncation and cursor where relevant                                                      |
+| Retrieval        | Bounded sections/pages for related content, replies and rich detail; initial extraction and all-section responses also bounded                    |
 
-- [ ] Scope, owner, current base SHA, worktree/branch, files and shared dependencies recorded before implementation.
-- [ ] Valid URL variants normalize; malformed, private-network, credential-bearing, unsupported and malicious redirect destinations reject safely, including derived media/subtitle URLs.
-- [ ] Metadata preserves absent values, media order, root/quote/related ownership, capture time/provenance, comments coverage and truncation. Feature failures retain useful metadata.
-- [ ] Applicable image/video/carousel/document/audio/caption cases and explicit unsupported/private/deleted/login-only/provider failures tested. Expired media, interrupted downloads and cancellation covered.
-- [ ] Real browser, HTTP and actual target MCP client obtain equivalent results and actual image bytes/playable media for supported features. An inaccessible URL or server-only file path is not artifact delivery.
-- [ ] Captioned/captionless/no-audio/multi-media transcript ownership and real timing tested where applicable; shared ASR integration proven or clearly marked blocked/unsupported. Never invent SRT/VTT timing.
-- [ ] Run `npm run check`; preserve video, Short, Community image/carousel and legacy YouTube MCP regressions. Report fixture and live outcomes separately.
-- [ ] PR closes the issue and includes exact scope/exclusions, checks, 3–5 public sample URLs, manual test steps and independent limits for metadata/comments/images/downloads/transcripts.
-- [ ] A protected isolated platform-labelled preview works; deployed SHA equals PR head and is visible in UI. Preview hostname persists across revisions; process, worktree, storage, ports and resource limits are isolated. Authentication must also work for target MCP/artifact clients.
-- [ ] Once configured, Hermes sends one ready notification per working revision. Never report an old deployment as a new successful preview. the maintainer tests and comments; owning worker revises the same PR/preview, reruns checks and handles feedback once.
-- [ ] Wait for the maintainer's explicit approval before merge. Promote accepted revision, verify stable YouTube behavior, retire closed/expired preview and temporary files, retain rollback revision.
+Retain asset.source.id, root/related ownership and per-asset captions. Add enough owning-object identity for multiple quotes/Articles/replies. Missing quote IDs must not reuse root IDs. Neither a root URL nor a sibling index proves selected-media identity.
 
-Preview deployment, Hermes delivery and PR feedback automation are not activated by this plan. Follow the separate shared preview/review plan; use the installed mac13-personal-server skill at execution time. No agents are assigned or started by creating issues.
+Leave absent values null/unavailable; do not fabricate YouTube channel IDs. Profiles and Article children must not trigger root-video behavior. Retain provider-specific extras in bounded redacted detail and expose useful structured fields in both transports.
 
-## Platform acceptance cases
+Keep records/jobs/artifacts in their current lifecycle. No database, library/history or publishing service is needed. Expose actionable expired-record/media outcomes and retry/re-extract guidance.
 
-- [ ] Text/photo post and public article: preserve text/content, alt text and exposed statistics.
-- [ ] Quoted/parent post: root versus quote asset ownership and relationship metadata.
-- [ ] Video and animated GIF-like asset: choose valid variants, preserve animated identity and actual playable bytes.
-- [ ] Syndication/FxTwitter failure, protected/deleted/suspended posts; no complete replies or regular subtitle claim. Shared ASR supplies speech after dependency.
+## 5. X adapter and acquisition
 
-## Shared design requirements carried from the roadmap
+- Use platform ID x. Identify/canonicalize without fetching; resolve trusted t.co receipts during extraction. Preserve submitted URL and photo/video selection hints. Classify unsupported families explicitly.
+- Implement exact host/path validation, string snowflakes, streamed response bounds, total deadlines, cancellation and redacted raw/error evidence. Validate DNS, redirects and derived media/caption URLs.
+- Use audited X syndication and FxTwitter public behavior. Retain third-party configuration/provenance; disabling it prevents its requests. Profiles currently depend on FxTwitter. Test richer/poorer source results, disagreement and returned post IDs.
+- Preserve long text, author/account fields, all available counts, polls/notes, ordered photos/video/GIFs and variants, quotes/parents, attached Article blocks/body/preview/cover/media/links, cards and bounded raw evidence. Report partial results and limits.
+- Implement adapter image, video, audio and check with X-specific acquisition. Reuse central jobs/artifacts/concurrency/quotas/cancellation/cleanup. Do not add X hosts to YouTube policies to bypass the boundary.
+- Retrieve original image bytes separately from thumbnails. Select requested supported video quality and report actual quality. Keep available variants rather than copying the old lowest-bitrate selection.
+- Guard yt-dlp fallback and subprocess egress. Verify exact object/media selection; mixed-media/quote indices alone are insufficient. Probe files. Refresh expired sources once with stable-identity reconciliation; never substitute a sibling.
+- Parse actual exposed caption tracks where available, with language/provenance and real timing attached to the exact video. Post text/alt text is not subtitles.
+- Connect eligible missing-caption root videos to implemented shared speech using current configuration/budgets/disclosure. Probe audio and detect speech; preserve no-audio/no-speech/partial/failed/cancelled states. Text exports need no timing; SRT/VTT requires genuine cues.
+- Related media never inherits root captions or automatically invokes root speech. Any requested related transcription must use an explicit supported service policy; coordinate a bounded policy addition if required.
+- Register only a working adapter. Report missing dependencies per operation without discarding useful text/images.
 
-The following is the complete relevant shared roadmap text. It is proposed capability scope; keep current tool names and incremental execution boundaries above. References to the former YouTube directory mean this repository, now `/Users/alialfredji/dev/projects/media-extractor-tool`.
+## 6. Comments and conversation
 
-## 3. Data inventory and normalization
+The old X adapter supplies reply counts and reply-to edges, not reply bodies. Prove a public reply source or explicitly configured official API route. Check current access, cost, terms and pagination against primary provider information during implementation; this plan establishes no endpoint or entitlement.
 
-Fields below are optional when a provider omits them. A schema accepting a field does not mean every adapter obtains it. Missing counts must not become zero; a reported comment count is not a collection of comment bodies.
+Normalize reply ID, parent/root ID, text, author, timestamps, available counts and owned media. Request by extraction ID, bounded page size and service-issued opaque cursor. Bound pages/depth/bytes/time, support cancellation and deduplicate by reply ID. Return ordering/source, captured/reported counts, truncation and continuation. A ranked sample or complete fetched page is not necessarily a complete conversation.
 
-| Group                      | Data to expose                                                                                                                                 |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Identity                   | Input URL, resolved/canonical URL, platform, object type, platform item ID, capture timestamp                                                  |
-| Content                    | Title, text/caption/body, description, site/publication name, publication date, language, kind                                                 |
-| Author                     | Platform ID, display name, handle, profile URL, avatar, follower count when exposed                                                            |
-| Engagement                 | Views, likes, score, comments, shares, reposts, quotes, saves when exposed; capture timestamp                                                  |
-| Media, ordered             | Stable extraction media ID, type, position, source URL, stored file reference, thumbnail, width, height, duration, alt text                    |
-| Transcript, per media item | Availability, text, language, timed segments when actually available, origin/engine, processing state and errors                               |
-| Comments/context           | Captured comment bodies, authors, parent IDs, dates, likes, attached media; reported count, captured count, truncation/partial state           |
-| Related content            | Quotes, parent/reply references, linked videos, outbound links, article content and document information where extracted                       |
-| Provenance and jobs        | Which source/method supplied data, adapter version, capture time, warnings, refresh state, download/transcription progress and failure reasons |
+Expose the same service action through HTTP/MCP and browser load-more. Parent/thread expansion is explicit and bounded. Reply media uses the shared asset service without automatic bulk speech. If no source works, show unavailable, keep reply acceptance open and bring Ali a concrete recommendation. Do not silently drop the requirement or introduce logged-in browser cookies.
 
-Today the canonical model supports most common groups, but rich adapter results are not a lossless export. Caption transcripts can be attached to a media item; native speech uses a separate top-level transcript/job structure. Chapters, document manifests, and relationship details need explicit retention if they are product features rather than relying on raw capture data.
+## 7. AI and browser integration
 
-Current API bounds include 50 media entries, 500 comments and a 1 MiB transcript limit. These are safety bounds, not completeness guarantees. LinkedIn document enrichment can inspect more pages than the canonical media limit retains. A new tool must explicitly report truncation or add bounded pagination, rather than claim every slide/image was returned.
+| Surface                           | Required behavior                                                                                                    |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| extract_media and HTTP extraction | Bounded rich results, independent feature states, discoverable follow-up IDs/actions and automatic speech disclosure |
+| get_extraction and HTTP retrieval | Matching sections/pages for text, media, relationships, replies, transcripts and detail                              |
+| Asset/download tools and HTTP     | Exact stored asset, actual image bytes/playable artifact, progress/cancel and correct MIME/quality                   |
+| Transcription tools and HTTP      | Exact video job, captions versus speech, language, segments, retries/cancel and usable exports                       |
+| Reply acquisition                 | Generic service-backed action with matching HTTP/MCP schemas, cursor and coverage                                    |
+| extract_youtube                   | Preserve the existing YouTube contract and regressions                                                               |
 
-## 5. Downloading and transcription are different pipelines
+Update tool descriptions/capabilities only for working behavior. Provider content is untrusted data. Do not expose raw server paths or accept caller-supplied acquisition URLs. Images must be visible to the AI through bounded image content or an actually usable client retrieval path; a JSON URL alone is insufficient. Large outputs use pages/resource links retrievable through protected authentication.
 
-### What the tools actually do
+Preserve paste → inspect → copy/download in the existing React app. Add readable rich fields, ordered mixed gallery, separate quotes/Articles, replies load-more and per-video playback/download/transcript controls. Never pass X URLs to a YouTube iframe. Include copy, retry/cancel and text/SRT/VTT export where applicable. One failure must not hide other extracted content.
 
-| Tool                                  | Responsibility                                                                           | Does it produce speech text?                                                                                                  |
-| ------------------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Platform adapter                      | Resolve identity, fetch public sources, parse data and discover media/caption references | Only by retrieving a transcript/caption already exposed                                                                       |
-| Undici/Node HTTP downloader           | Fetch and store a known image/video URL, validating redirects, size and file type        | No                                                                                                                            |
-| yt-dlp                                | Resolve a platform page into downloadable media streams and download them                | Not speech recognition; it can retrieve captions where available, but the current app's main caption path is adapter-specific |
-| FFmpeg                                | Merge/remux streams, extract audio, convert formats, split audio for upload              | No                                                                                                                            |
-| Apple SpeechTranscriber               | Turn downloaded media's speech into text on supported iOS devices                        | Yes; current native social-video fallback                                                                                     |
-| Groq Whisper `whisper-large-v3-turbo` | Turn uploaded audio into text                                                            | Yes; current backend route accepts audio uploads up to 25 MB, but does not resolve social URLs                                |
+## 8. Freeze the full link corpus
 
-### Recommended shared backend sequence
+Create a versioned implementation manifest, suggested packages/x/test-data/live-links.json. Union every user-supplied X link, Save for Later docs/links.md, its Twitter live script/tests, audit examples, target examples and later review links. Preserve original URL, canonical identity, expected features and expected negative outcomes. Never remove a failed example to improve pass totals.
 
-1. Extract public data and discover media/caption references.
-2. Return metadata quickly, including per-feature availability. Do not download every full video automatically.
-3. On transcript request, prefer an available platform transcript/caption. Preserve its actual language/timing and provenance.
-4. If missing, resolve an audio stream or download accessible media with yt-dlp/direct HTTP. The transcript job should not require a user to download a full video first when an audio-only source is available.
-5. Use FFmpeg to obtain supported audio; split oversized/long audio into bounded chunks.
-6. Send audio to the configured speech provider. Integrate Groq `whisper-large-v3-turbo` as a required provider; local providers are optional additions. Keep the provider key on the server.
-7. Merge chunk results with corrected offsets if real timing was returned. Preserve partial failures; never invent word/segment timestamps.
-8. Store a transcript result linked to the exact media ID, with method, language and capture time. Offer plain text first; offer SRT/VTT only when genuine timed segments exist.
+Starting historical inputs, each retained as a test case even when normalization duplicates another:
 
-Caption text and machine speech recognition can differ. Return which method produced the result and allow an explicit fresh speech-transcription request when useful.
+| URL                                                          | Starting expectation                               |
+| ------------------------------------------------------------ | -------------------------------------------------- |
+| https://x.com/DarkFactorr/status/2097758520313544818?s=20    | Post/video/quote                                   |
+| https://x.com/iiiichigo_chan/status/2097752959526330501?s=20 | Reinspect content/media                            |
+| https://x.com/SkyFootball/status/2097798508476555343?s=20    | Reinspect content/media                            |
+| https://x.com/KnotsOfSol/status/2097815313454973233?s=20     | Historical unavailable example; retain and recheck |
+| https://x.com/BarackObama/status/2086830104500474343?s=20    | Reinspect post/relationships                       |
+| https://x.com/BarackObama/status/2086830099408519195         | Reinspect post/relationships                       |
+| https://x.com/NASA/status/2098078917751951729                | Two-image gallery                                  |
+| https://x.com/BarackObama                                    | Profile                                            |
+| https://x.com/0xCodez/status/2092647745802617186             | Attached native Article                            |
+| https://x.com/DarkFactorr/status/2097758520313544818/video/1 | Suffix selection/full manifest                     |
 
-### Speech providers: keep flexibility small
+Refresh availability and expectations during implementation. Add live cases for uncovered supported features: long text, mixed carousel, multiple videos, animated GIF, poll/note when available, nested/unavailable quote, missing-caption speech, no-audio/no-speech and reply pagination. Add mobile/Twitter/mirror/statuses/i-web aliases, real t.co, direct Article, Space and unsupported pages.
 
-The service accepts an audio file and optional language, progress and cancellation inputs; each provider returns the same transcript shape with text, language, real segments if available, provider/model and errors. The HTTP and MCP layers do not depend on a particular provider. Use explicit dispatch to installed adapters; no provider-plugin framework is needed.
+Hard-to-find states need deterministic fixtures; missing live coverage is unverified, never fabricated. “All links” means every collected example, not proof that every possible X object is publicly accessible.
 
-| Provider                                     | Value                                                                                              | Cost and deployment boundary                                                                                                                                                                                                                                       | Priority                                               |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
-| **Groq Whisper Large v3 Turbo**              | Straightforward cloud baseline, portable across operating systems                                  | Published price checked 2026-10-22: **$0.04/audio hour**, with a 10-second minimum billed request. Free-tier quotas may suffice for small use but are not unlimited. Audio leaves the server. Current app route imposes 25 MB even where provider plans allow more | Required first integration                             |
-| **whisper.cpp**                              | Local Whisper inference, cross-platform, optimized for Apple Silicon; CPU operation also available | No hosted per-minute API fee; requires downloaded model files, RAM, disk and compute. macOS Metal/Core ML acceleration needs a native host process; do not assume Apple's GPU acceleration inside Linux Docker                                                     | First local candidate after baseline                   |
-| **Apple SpeechAnalyzer / SpeechTranscriber** | Reuse the same family of on-device speech technology used by the native iOS app                    | Native macOS 26+ helper with supported hardware, language assets and runtime availability checks. No per-minute speech API billing; platform-specific. The Expo/iOS module itself cannot simply be imported by Node or a Linux container                           | Focused mac13 feasibility check, then optional adapter |
+## 9. Mandatory QA
 
-Sources: [Groq speech-to-text pricing, formats and limits](https://console.groq.com/docs/speech-to-text), [whisper.cpp platforms and acceleration](https://github.com/ggml-org/whisper.cpp), [Apple SpeechAnalyzer model and file-transcription explanation](https://developer.apple.com/videos/play/wwdc2025/277/), [Apple SpeechTranscriber reference](https://developer.apple.com/documentation/speech/speechtranscriber). Prices and availability can change. No accuracy/speed winner is claimed without comparing representative files on the target host.
+| Layer                | Required evidence                                                                                                                                                       |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fixtures             | Every field/alias, missing values, order/ownership, partial/preview content, fallback/disagreement, bounds/truncation and redaction                                     |
+| Security/lifecycle   | Malformed/lookalike/private-network URLs, credentials/ports, unsafe redirects/CDNs/captions, file containment, expiry, limits, cancellation and cleanup                 |
+| Every corpus URL     | Actual HTTP and MCP extraction plus section retrieval; exercise applicable features and record expected-negative outcomes                                               |
+| Parity               | Compare schema/fields/order/coverage/errors; read the same extraction ID across transports to avoid misleading live count/timestamp differences                         |
+| Actual media         | Retrieve/decode images; retrieve/probe/play selected videos; compare HTTP/MCP artifacts, MIME/dimensions/ownership and actual quality; distinguish originals/thumbnails |
+| Captions/speech      | Caption-first/fresh speech, root/related/multi-video ownership, real language/timing, no-audio/no-speech, partial/cancel and text/timed exports                         |
+| Replies              | Real bodies, parent/root/media ownership, deduplication, continuation, ranking/coverage and truncation; count-only/unavailable is incomplete                            |
+| Browser              | Desktop/phone text copy, gallery order, playback/download, independent jobs/errors, replies and transcripts; visual evidence                                            |
+| Target AI/MCP client | Genuinely read text, see images, retrieve usable video/exports and follow pagination through protected auth                                                             |
+| YouTube regressions  | Video, Short, Community image/carousel, legacy MCP, download and shared speech; required repository checks                                                              |
 
-For initial configuration, support a deployment default such as `SPEECH_PROVIDER=groq` and a choice among installed/configured providers. Caption-first behavior applies regardless of that choice. Add per-request override only if needed, with the same setting in HTTP and MCP. Report configured/available/unavailable providers and reasons. A deployment configured for local-only must not silently upload audio to Groq after a local failure; cloud fallback must be explicitly enabled.
+Run npm run check for code changes. Keep automated/fixture, live provider, target-client and browser evidence separate. SDK-only tests do not prove the user's actual AI client can retrieve artifacts. Changing live fields need not be byte-identical; semantics, order, ownership and retrieved artifact bytes must match.
 
-The mac13 hardware, installed macOS, model/language availability and unattended native execution have **not** been checked in this review. Prove a short local-file transcription under the actual service account before selecting Apple speech. If the web backend remains containerized, use one private host-native worker managed by launchd and reachable through the existing host-service pattern. It receives bounded jobs/files from the backend; it is not another public extraction API. Keep Groq as the portable option for GitHub users, and document local-model installation separately.
+Create a QA record, suggested docs/verification/x-<date>.md: revision/dirty status, environment/time, source/configuration, corpus totals, per-link/per-feature/per-transport pass/fail/blocked/unverified and redacted command/artifact evidence. Keep secrets and protected capability URLs out of public logs. Classify failures as expected unsupported content, provider failure, product defect or missing access, with retry/remaining acceptance.
 
-## 6. Recommended standalone architecture
+The audit's four successful source metadata probes do not count as current target HTTP/MCP/media/speech/reply acceptance. Comments remain incomplete until bodies are proven or Ali explicitly accepts a scope revision.
 
-```mermaid
-flowchart TD
-  Web[Web app: paste link / preview / select action] --> HTTP[HTTP API]
-  Agent[MCP agent] --> MCP[MCP tools]
-  HTTP --> Service[Shared extraction service]
-  MCP --> Service
-  Service --> Adapters[Platform adapters]
-  Service --> Jobs[Bounded background jobs]
-  Jobs --> Media[Direct HTTP / yt-dlp / FFmpeg]
-  Jobs --> ASR[Speech provider]
-  Adapters --> Results[Results and temporary files]
-  Media --> Results
-  ASR --> Results
-  Results --> HTTP
-  Results --> MCP
-```
+## 10. Defaults and trade-offs
 
-One backend can host HTTP, MCP and an in-process bounded job queue. Start with temporary job records and a local file directory with expiry. Persistent user history/accounts/collections are optional product features, not prerequisites. A separate queue service or microservices are unnecessary initially.
+| Choice             | Agent default and consequence                                                                                              |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| Public providers   | Preserve public-only behavior and configurable FxTwitter; third-party availability/privacy dependence remains visible      |
+| Reply completeness | Bounded pagination avoids unlimited crawling; restrictions/ranking may limit coverage, which must be reported              |
+| Quality            | Preserve originals/variants; larger files take more time/storage, so retain existing limits and report actual selection    |
+| Speech             | Existing caption-first/cloud fallback can upload audio and spend configured budget; do not change provider/limits silently |
+| Rich fields        | Typed core fields aid AI; bounded redacted detail preserves extras without an unbounded raw dump                           |
+| Long jobs/outputs  | IDs/polling/pages keep extraction responsive; clients must follow up before expiry                                         |
+| Other URL families | Honest unsupported outcomes until a new resolver and its acceptance cases are proven                                       |
 
-Follow the existing YouTube plan's workspace rather than creating a competing folder structure:
+Use engineering judgment within these defaults. Escalate only a concrete access/cost/current-behavior change or required coverage reduction. Show failed cases, options, recommendation, impact and remaining blockers; continue independent work. No new subscription, login/session scraping, budget increase or silent scope reduction is authorized.
 
-```text
-apps/web/          React, Vite, shadcn input and result workspace
-apps/server/       shared service, HTTP, MCP, jobs, files, speech adapters
-packages/youtube/  framework-independent YouTube extraction module
-packages/contracts/  runtime schemas and browser-safe public types
-# Add another platform package only when that platform's slice begins.
-```
+## 11. Delivery and review
 
-The browser owns input, rendering, selections, playback, copy, progress and saving returned files. The backend owns platform fetching/parsing, URL refresh, original downloads, transcription and file preparation. Browser-based speech inference can be an optional later mode, but it would not provide parity for unattended agents and introduces model/device/browser constraints. It should not be the required path.
-
-Serve stored media through backend file endpoints for reliable preview and downloads. Source URLs may expire or reject browser requests; keep a source URL, stored artifact and thumbnail separate. Preserve post order and ownership. Do not describe a thumbnail as the original image/video.
-
-## 7. HTTP and MCP parity
-
-Both transports must call the same service functions, enforce the same permissions/limits and return the same result IDs and states. MCP must not scrape the web UI or invoke another public transport internally.
-
-| Service operation             | Web behavior                                                  | Proposed MCP tool    |
-| ----------------------------- | ------------------------------------------------------------- | -------------------- |
-| Inspect platform capabilities | Explain supported/missing actions before work                 | `get_capabilities`   |
-| Extract one URL               | Paste link and load structured result                         | `extract_link`       |
-| Read result/job               | Render current metadata and progress                          | `get_extraction`     |
-| Refresh extraction            | Re-fetch expired sources, retaining previous useful result    | `refresh_extraction` |
-| Prepare selected media        | Download one image/video or selected assets                   | `prepare_media`      |
-| Read transcript               | Show existing transcript and its source                       | `get_transcript`     |
-| Request transcript job        | Extract speech when needed; optional language/method          | `transcribe_media`   |
-| Prepare export                | Download all selected media plus JSON/transcript if requested | `prepare_export`     |
-| Read pending operation        | Poll download/transcription/export progress                   | `get_job`            |
-| Cancel pending work           | Stop an unnecessary long job                                  | `cancel_job`         |
-
-These are a capability roadmap, not a requirement to create every tool before the first slice. The active YouTube plan names its initial tools `extract_youtube`, `get_extraction`, `download_asset`, `get_download`, `cancel_download`, and `read_asset`. Keep those working names and contracts for that slice; reconcile names once when adding multi-platform dispatch. Add explicit transcript operations with the speech slice, and selected/bulk export later. Do not create duplicate tools for the same operation merely because this roadmap uses broader names.
-
-Existing Save for Later MCP exposes `create_note_from_link`, `get_note`, `get_note_image`, `get_raw_extractions` and retry/note actions, but no dedicated video-download or transcription job tool.
-
-Return bounded structured metadata directly to agents. Return file descriptors containing media ID, MIME type, filename, size when known, and an accessible download URL or MCP resource. Do not return a server-only filesystem path as an agent download. Provide inline image content only when useful and within bounds; avoid video/base64 payloads in tool responses. File lifetime and authorization must be explicit, including how an agent downloads private files.
-
-### What an agent actually receives
-
-| Task                       | MCP result                                                                                               | What the client/agent does next                                                                    |
-| -------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Understand a post or video | Structured metadata and transcript text, bounded/paged for long content                                  | Uses text directly in its reasoning/writing workflow                                               |
-| Look at one image          | `read_asset` can return bounded MCP image content (base64 plus MIME type on the wire) and asset identity | A supporting multimodal client displays/passes the image to its model                              |
-| Download original image(s) | File descriptor and authorized downloadable URL or supported resource reference                          | Client downloads the actual bytes to a local file or forwards them to a tool that accepts that URL |
-| Download a video           | Background job followed by file descriptor/URL; no giant base64 video in the tool message                | Client fetches the file for editing or use by a video-capable tool                                 |
-| Modify media elsewhere     | Same original file reference/download plus source identity                                               | Agent supplies the input format required by its separate image/video tool                          |
-
-MCP supports structured results, image content and resource links, but client support and downstream tool input formats vary. A model seeing an image is not proof that its image editor has received an editable local file. Downloading on the server is not downloading onto the user's computer. Verify both paths with the actual target agent client. If a tool requires a local path, that client must save the bytes locally; if it accepts a URL, it must be able to access the authorization method. Do not make arbitrary downstream tool integration a requirement of the extractor. See [official MCP tool-result formats](https://modelcontextprotocol.io/specification/2025-11-25/server/tools).
-
-Example result shape (proposed):
-
-```json
-{
-  "id": "extraction-id",
-  "platform": "instagram",
-  "status": "partial",
-  "content": {},
-  "author": {},
-  "engagement": {},
-  "media": [
-    {
-      "id": "media-id",
-      "type": "video",
-      "position": 0,
-      "download": { "status": "not_requested" },
-      "transcript": { "status": "not_requested" }
-    }
-  ],
-  "comments": { "status": "unavailable", "items": [] },
-  "warnings": [],
-  "provenance": []
-}
-```
-
-Use independent feature states such as `available`, `not_requested`, `pending`, `running`, `complete`, `partial`, `unavailable`, `unsupported` and `failed`. Give unavailable/failed features a reason. A successful metadata fetch must not imply successful video/transcript extraction.
-
-## 8. Safety and operating limits
-
-- Authenticate both transports if the service is exposed. Keep provider secrets and platform credentials server-side.
-- Retain current public-URL/DNS/redirect/file validation, byte/time limits and temporary-file cleanup. yt-dlp makes its own network requests, so Node's HTTP checks alone do not constrain subprocess network access; add a subprocess egress boundary before public deployment.
-- Bound concurrent media/speech jobs, file retention, export size and transcription cost. Long operations return job IDs.
-- Redact secrets and sensitive signed URLs from logs and durable browser history. Retain only what is needed to complete the job.
-- Preserve stable extraction media IDs and invalidate/reconcile them explicitly when a refresh changes media. Transcription and download actions must target IDs rather than arbitrary caller-supplied download URLs.
-- Treat login-required, deleted, unavailable, unsupported and temporarily failed content as distinct outcomes. Do not silently bypass access restrictions.
-
-## Linked execution dependencies
-
-- Shared speech: https://github.com/alialfredji/media-extractor-tool/issues/9; required for backend missing-caption speech acceptance.
-- Protected preview and feedback loop: https://github.com/alialfredji/media-extractor-tool/issues/10; required for product review.
-- YouTube baseline: https://github.com/alialfredji/media-extractor-tool/issues/8; preserve regressions throughout.
+- Follow the [delivery skill](../.agents/skills/media-extractor-review/SKILL.md) and [current preview runbook](../docs/previews.md). Keep one PR/worktree and the same protected preview for revisions; retain current preview capacity limits.
+- Before product review provide a working isolated preview, revision/dirty status, mode/expiry and verified protection/artifact access. Verify authorized notifications separately. Creating a PR does not start hosting.
+- Keep the PR concise: issue, resulting behavior, material limits, QA record and 3–5 review examples. Refresh the same preview after revisions and rerun affected checks.
+- Ali receives only **passed / failed / decision needed**, with five AI prompts: “Extract the full post text”; “Show every original carousel image in order”; “Download video 2”; “Give me the transcript for that exact video”; “Get the next page of replies and state coverage.” Supply matching examples.
+- Completion requires all required parity/data/media/speech/reply checks, or an explicitly accepted scope revision. Mark blocked/unverified features honestly. Await maintainer approval before merge; no automatic promotion.

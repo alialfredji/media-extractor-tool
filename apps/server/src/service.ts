@@ -64,6 +64,18 @@ export function publicError(error: unknown): ServiceError {
   // Only fixed public copy crosses this boundary, never subprocess stderr or URLs.
   const failures: Array<[RegExp, number, string, string]> = [
     [
+      /Unsupported X content/i,
+      422,
+      "unsupported_content",
+      "This X URL family is recognized but has no public extractor. Use a public post or profile URL.",
+    ],
+    [
+      /Public X content unavailable/i,
+      502,
+      "content_unavailable",
+      "The public X providers did not return this content. It may be unavailable or restricted; retry later.",
+    ],
+    [
       /TikTok profile\/page or live capture is unsupported/,
       422,
       "unsupported_tiktok_page",
@@ -310,7 +322,7 @@ export class ExtractionService {
       throw new ServiceError(
         400,
         "unsupported_url",
-        "Enter a supported public HTTPS media URL. Supported: YouTube, LinkedIn and TikTok posts (TikTok integration incomplete).",
+        "Enter a supported public HTTPS media URL. Supported: YouTube, LinkedIn, X and TikTok posts (TikTok integration incomplete).",
       );
     }
     if (this.extractionControllers.size >= 4)
@@ -331,7 +343,10 @@ export class ExtractionService {
     try {
       const extracted = extractionSchema.parse(
         await adapter.extract(
-          { ...parsed, url: identity.canonicalUrl },
+          {
+            ...parsed,
+            url: adapter.id === "x" ? parsed.url : identity.canonicalUrl,
+          },
           { signal: controller.signal },
         ),
       );
@@ -410,6 +425,32 @@ export class ExtractionService {
       );
     const result = this.extractionView(stored.value);
     if (section === "all") return structuredClone(result);
+    if (section === "media")
+      return {
+        id,
+        start,
+        limit,
+        total: result.assets.length,
+        assets: result.assets.slice(start, start + limit),
+      };
+    if (section === "related")
+      return {
+        id,
+        start,
+        limit,
+        total: result.relatedItems?.length ?? 0,
+        items: result.relatedItems?.slice(start, start + limit) ?? [],
+      };
+    if (section === "detail") return { id, rich: result.rich ?? null };
+    if (section === "replies")
+      return {
+        id,
+        coverage: result.replies ?? {
+          state: "unavailable",
+          reason: "Reply acquisition is unavailable.",
+        },
+        items: [],
+      };
     if (section === "text")
       return {
         id,

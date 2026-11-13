@@ -1,0 +1,196 @@
+{
+  "frozenAt": "2026-11-13T12:53:24.241Z",
+  "sourceRevision": "04dab650081baed8ae835e2da90c356e2efb1320",
+  "entries": [
+    {
+      "url": "https://x.com/DarkFactorr/status/2097758520313544818?s=20",
+      "source": "plans/x.md",
+      "expectation": "Public-content probe; retain provider failures"
+    },
+    {
+      "url": "https://x.com/iiiichigo_chan/status/2097752959526330501?s=20",
+      "source": "plans/x.md",
+      "expectation": "Public-content probe; retain provider failures"
+    },
+    {
+      "url": "https://x.com/SkyFootball/status/2097798508476555343?s=20",
+      "source": "plans/x.md",
+      "expectation": "Public-content probe; retain provider failures"
+    },
+    {
+      "url": "https://x.com/KnotsOfSol/status/2097815313454973233?s=20",
+      "source": "plans/x.md",
+      "expectation": "Public-content probe; retain provider failures"
+    },
+    {
+      "url": "https://x.com/BarackObama/status/2086830104500474343?s=20",
+      "source": "plans/x.md",
+      "expectation": "Public-content probe; retain provider failures"
+    },
+    {
+      "url": "https://x.com/BarackObama/status/2086830099408519195",
+      "source": "plans/x.md",
+      "expectation": "Public-content probe; retain provider failures"
+    },
+    {
+      "url": "https://x.com/NASA/status/2098078917751951729",
+      "source": "plans/x.md",
+      "expectation": "Public-content probe; retain provider failures"
+    },
+    {
+      "url": "https://x.com/BarackObama",
+      "source": "plans/x.md",
+      "expectation": "Public-content probe; retain provider failures"
+    },
+    {
+      "url": "https://x.com/0xCodez/status/2092647745802617186",
+      "source": "plans/x.md",
+      "expectation": "Public-content probe; retain provider failures"
+    },
+    {
+      "url": "https://x.com/DarkFactorr/status/2097758520313544818/video/1",
+      "source": "plans/x.md",
+      "expectation": "Public-content probe; retain provider failures"
+    },
+    {
+      "url": "https://twitter.com/creator/status/123?s=20",
+      "source": "mobile/lib/twitter.test.mjs",
+      "expectation": "Historical fixture/example; may be unavailable or unsupported"
+    },
+    {
+      "url": "https://t.co/abc",
+      "source": "mobile/lib/twitter.test.mjs",
+      "expectation": "Historical fixture/example; may be unavailable or unsupported"
+    },
+    {
+      "url": "https://t.co/short",
+      "source": "mobile/lib/twitter.test.mjs",
+      "expectation": "Historical fixture/example; may be unavailable or unsupported"
+    },
+    {
+      "url": "https://x.com/creator/status/123?s=20",
+      "source": "mobile/lib/twitter.test.mjs",
+      "expectation": "Historical fixture/example; may be unavailable or unsupported"
+    },
+    {
+      "url": "https://t.co/first",
+      "source": "mobile/lib/twitter.test.mjs",
+      "expectation": "Historical fixture/example; may be unavailable or unsupported"
+    },
+    {
+      "url": "https://t.co/second",
+      "source": "mobile/lib/twitter.test.mjs",
+      "expectation": "Historical fixture/example; may be unavailable or unsupported"
+    },
+    {
+      "url": "https://twitter.com/i/redirect",
+      "source": "mobile/lib/twitter.test.mjs",
+      "expectation": "Historical fixture/example; may be unavailable or unsupported"
+    },
+    {
+      "url": "https://x.com/creator/status/123",
+      "source": "mobile/lib/twitter.test.mjs",
+      "expectation": "Historical fixture/example; may be unavailable or unsupported"
+    },
+    {
+      "url": "https://fxtwitter.com/creator/status/123",
+      "source": "mobile/lib/twitter.test.mjs",
+      "expectation": "Historical fixture/example; may be unavailable or unsupported"
+    },
+    {
+      "url": "http://x.com/creator/status/123",
+      "source": "mobile/lib/twitter.test.mjs",
+      "expectation": "Historical fixture/example; may be unavailable or unsupported"
+    },
+    {
+      "url": "https://t.co/loop",
+      "source": "mobile/lib/twitter.test.mjs",
+      "expectation": "Historical fixture/example; may be unavailable or unsupported"
+    },
+    {
+      "url": "https://t.co/missing",
+      "source": "mobile/lib/twitter.test.mjs",
+      "expectation": "Historical fixture/example; may be unavailable or unsupported"
+    },
+    {
+      "url": "https://t.co/stalled",
+      "source": "mobile/lib/twitter.test.mjs",
+      "expectation": "Historical fixture/example; may be unavailable or unsupported"
+    },
+    {
+      "url": "https://twitter.com/creator/status/123",
+      "source": "mobile/lib/twitter.test.mjs",
+      "expectation": "Historical fixture/example; may be unavailable or unsupported"
+    },
+    {
+      "url": "https://mobile.x.com/creator/status/123/video/1?t=tracking",
+      "source": "mobile/lib/twitter.test.mjs",
+      "expectation": "Historical fixture/example; may be unavailable or unsupported"
+    },
+    {
+      "url": "https://www.twitter.com/creator/statuses/123/photo/2",
+      "source": "mobile/lib/twitter.test.mjs",
+      "expectation": "Historical fixture/example; may be unavailable or unsupported"
+    },
+    {
+      "url": "https://x.com/i/web/status/123",
+      "source": "mobile/lib/twitter.test.mjs",
+      "expectation": "Historical fixture/example; may be unavailable or unsupported"
+    },
+    {
+      "url": "https://x.com/i/article/456",
+      "source": "mobile/lib/twitter.test.mjs",
+      "expectation": "Historical fixture/example; may be unavailable or unsupported"
+    },
+    {
+      "url": "https://x.com/creator",
+      "source": "mobile/lib/twitter.test.mjs",
+      "expectation": "Historical fixture/example; may be unavailable or unsupported"
+    },
+    {
+      "url": "https://x.com/i/spaces/abc",
+      "source": "mobile/lib/twitter.test.mjs",
+      "expectation": "Historical fixture/example; may be unavailable or unsupported"
+    },
+    {
+      "url": "https://x.com/i/article/789",
+      "source": "mobile/lib/twitter.test.mjs",
+      "expectation": "Historical fixture/example; may be unavailable or unsupported"
+    },
+    {
+      "url": "https://mobile.twitter.com/NASA/status/2098078917751951729",
+      "source": "Implementation alias/family coverage and live syndication links",
+      "expectation": "Public-content/receipt probe"
+    },
+    {
+      "url": "https://twitter.com/NASA/statuses/2098078917751951729",
+      "source": "Implementation alias/family coverage and live syndication links",
+      "expectation": "Public-content/receipt probe"
+    },
+    {
+      "url": "https://fixupx.com/NASA/status/2098078917751951729",
+      "source": "Implementation alias/family coverage and live syndication links",
+      "expectation": "Public-content/receipt probe"
+    },
+    {
+      "url": "https://x.com/i/web/status/2098078917751951729",
+      "source": "Implementation alias/family coverage and live syndication links",
+      "expectation": "Public-content/receipt probe"
+    },
+    {
+      "url": "https://x.com/i/article/2092647745802617186",
+      "source": "Implementation alias/family coverage and live syndication links",
+      "expectation": "Explicit unsupported"
+    },
+    {
+      "url": "https://x.com/i/spaces/1YqKDqXMeAeGV",
+      "source": "Implementation alias/family coverage and live syndication links",
+      "expectation": "Explicit unsupported"
+    },
+    {
+      "url": "https://x.com/search?q=test",
+      "source": "Implementation alias/family coverage and live syndication links",
+      "expectation": "Explicit unsupported"
+    }
+  ]
+}

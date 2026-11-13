@@ -192,11 +192,24 @@ function validUrl(value: string) {
         "www.youtube.com",
         "m.youtube.com",
         "youtu.be",
+        "x.com",
+        "www.x.com",
+        "twitter.com",
+        "www.twitter.com",
+        "mobile.twitter.com",
+        "mobile.x.com",
+        "m.twitter.com",
+        "fxtwitter.com",
+        "www.fxtwitter.com",
+        "fixupx.com",
+        "www.fixupx.com",
+        "t.co",
         "tiktok.com",
         "www.tiktok.com",
         "m.tiktok.com",
         "vm.tiktok.com",
         "vt.tiktok.com",
+
         "www.linkedin.com",
         "lnkd.in",
       ].includes(u.hostname) ||
@@ -632,6 +645,7 @@ function ContentResult({
     (asset) => asset.kind === "video" && asset.actions.includes("download"),
   );
   const video = videos.find((asset) => asset.id === selectedVideo) ?? videos[0];
+
   const speech = result.mediaTranscripts?.find((t) => t.assetId === video?.id);
   const speechRunning = speech && ["queued", "running"].includes(speech.state);
   const [speechError, setSpeechError] = useState<string | null>(null);
@@ -719,11 +733,13 @@ function ContentResult({
               }
             >
               Open on{" "}
-              {result.platform === "tiktok"
-                ? "TikTok"
-                : result.platform === "linkedin"
-                  ? "LinkedIn"
-                  : "YouTube"}
+              {result.platform === "x"
+                ? "X"
+                : result.platform === "tiktok"
+                  ? "TikTok"
+                  : result.platform === "linkedin"
+                    ? "LinkedIn"
+                    : "YouTube"}
               <ArrowUpRight data-icon="inline-end" />
             </Button>
           </div>
@@ -779,7 +795,107 @@ function ContentResult({
               restricted. Comments and replies are not collected.
             </p>
           )}
-          {video ? (
+          {result.platform === "x" ? (
+            <div>
+              {result.assets.map((asset, index) => (
+                <div key={asset.id} className="primary-media">
+                  <p className="subtle">
+                    {asset.source?.owner === "related" ? "Related" : "Post"}{" "}
+                    {asset.subtype === "animated_gif" ? "GIF" : asset.kind}{" "}
+                    {index + 1} · {asset.source?.objectId}
+                  </p>
+                  {asset.kind === "video" ? (
+                    <>
+                      {jobs[asset.id]?.fileAssetId ? (
+                        <video
+                          className="video-player"
+                          controls
+                          src={assetUrl(jobs[asset.id].fileAssetId!)}
+                        />
+                      ) : (
+                        <p className="subtle">
+                          Prepare a download to play this video.
+                        </p>
+                      )}
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setSelectedVideo(asset.id)}
+                      >
+                        Inspect transcript for video {index + 1}
+                      </Button>
+                    </>
+                  ) : (
+                    <img
+                      style={{
+                        maxWidth: "100%",
+                        maxHeight: 600,
+                        objectFit: "contain",
+                      }}
+                      src={assetUrl(asset.id)}
+                      alt={asset.alt ?? "Extracted image"}
+                    />
+                  )}
+                  <DownloadControl
+                    asset={asset}
+                    extractionId={result.id}
+                    job={jobs[asset.id]}
+                    onJob={onJob}
+                  />
+                </div>
+              ))}
+              {result.relatedItems?.map((item) => (
+                <section key={item.id} className="relations">
+                  <h3>
+                    {item.kind}
+                    {item.author ? ` · ${item.author}` : ""}
+                  </h3>
+                  {item.title && <h4>{item.title}</h4>}
+                  <p style={{ whiteSpace: "pre-wrap" }}>
+                    {item.text ?? item.reason}
+                  </p>
+                  {item.text && item.reason && (
+                    <p className="subtle">{item.reason}</p>
+                  )}
+                  {item.text && (
+                    <CopyButton text={item.text} label={item.kind + " text"} />
+                  )}
+                </section>
+              ))}
+              {result.rich && (
+                <Accordion multiple>
+                  {(["profile", "poll", "communityNote", "card"] as const)
+                    .filter((key) => result.rich?.[key])
+                    .map((key) => (
+                      <AccordionItem key={key} value={key}>
+                        <AccordionTrigger>
+                          {key === "communityNote" ? "Community note" : key}
+                        </AccordionTrigger>
+                        <AccordionContent>
+                          <dl>
+                            {fields(result.rich![key]).map(([name, value]) => (
+                              <div key={name}>
+                                <dt>{name}</dt>
+                                <dd>{value}</dd>
+                              </div>
+                            ))}
+                          </dl>
+                        </AccordionContent>
+                      </AccordionItem>
+                    ))}
+                </Accordion>
+              )}
+              {result.replies && (
+                <p className="subtle">
+                  Replies: {result.replies.captured} captured
+                  {result.replies.reported !== null
+                    ? ` of ${result.replies.reported} reported`
+                    : ""}
+                  . {result.replies.reason}
+                </p>
+              )}
+            </div>
+          ) : video ? (
             <div className="primary-media">
               {result.platform === "tiktok" ? (
                 thumbnail ? (
@@ -1497,7 +1613,8 @@ export function App() {
                   id="youtube-url"
                   type="url"
                   autoComplete="url"
-                  placeholder="Paste a YouTube, LinkedIn or TikTok post link"
+                  placeholder="Paste a YouTube, X, LinkedIn or TikTok post link"
+
                   value={url}
                   onChange={(event) => {
                     setUrl(event.target.value);
@@ -1515,7 +1632,7 @@ export function App() {
               </div>
               {invalid && (
                 <FieldError id="url-error">
-                  Enter an HTTPS YouTube, LinkedIn or TikTok post link.
+                  Enter an HTTPS YouTube, X, LinkedIn or TikTok post link.
                 </FieldError>
               )}
             </Field>
