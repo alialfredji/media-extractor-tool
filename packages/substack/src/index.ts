@@ -872,8 +872,15 @@ export async function comments(extraction: Extraction, signal?: AbortSignal) {
     if (!cursor || cursors.has(cursor)) break;
     cursors.add(cursor);
   }
+  const owns = (row: Row) =>
+    identity.kind === "note"
+      ? !row.ancestor_path ||
+        String(row.ancestor_path).split(".")[0] === extraction.objectId
+      : row.post_id == null || String(row.post_id) === extraction.objectId;
+  const mismatched = rows.some((row) => !owns(row));
   const seen = new Set<string>();
   const items = rows
+    .filter(owns)
     .filter(
       (r) =>
         r.id != null && !seen.has(String(r.id)) && !!seen.add(String(r.id)),
@@ -898,9 +905,11 @@ export async function comments(extraction: Extraction, signal?: AbortSignal) {
   return {
     items,
     state: "partial",
-    reason: failures
-      ? "Partial public replies retained after a provider failure"
-      : "Public response only; hidden or additional replies may be omitted",
+    reason: mismatched
+      ? "Comments with mismatched object ownership were excluded"
+      : failures
+        ? "Partial public replies retained after a provider failure"
+        : "Public response only; hidden or additional replies may be omitted",
     providerTotal: extraction.counts.comments,
     fetched: items.length,
     hasMore,

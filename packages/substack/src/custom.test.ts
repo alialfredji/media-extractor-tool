@@ -10,6 +10,27 @@ import {
 beforeEach(() => {
   fetcher.mockReset();
 });
+it("excludes replies that explicitly belong to another object", async () => {
+  const url = "https://substack.com/@writer/note/c-123";
+  const result = normalize(
+    { item: { comment: { id: 123, body: "Note" } } },
+    { url },
+    identifySubstackUrl(url),
+  );
+  fetcher.mockResolvedValue({
+    bytes: Buffer.from(
+      JSON.stringify({
+        commentBranches: [
+          { comment: { id: 1, body: "Correct", ancestor_path: "123" } },
+          { comment: { id: 2, body: "Wrong object", ancestor_path: "999" } },
+        ],
+      }),
+    ),
+  });
+  const page = await comments(result);
+  expect(page.items.map((c) => c.id)).toEqual(["1"]);
+  expect(page.reason).toContain("mismatched object");
+});
 it("verifies custom publication through authoritative public profile, never just canonical HTML", async () => {
   fetcher.mockImplementation(
     async (value: string, options: { validateUrl: (v: string) => URL }) => {
