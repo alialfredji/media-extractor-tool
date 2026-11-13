@@ -1,0 +1,22 @@
+{
+  "date": "2026-11-13T13:07:05.795Z",
+  "browser": "156.0.8078.4",
+  "screenshots": [
+    "desktop-comments.png",
+    "phone-document.png",
+    "desktop-video.png"
+  ],
+  "errors": 0,
+  "image": {
+    "textCopyExact": true
+  },
+  "document": {
+    "textCopyExact": true,
+    "images": 10,
+    "noOverflow": true
+  },
+  "video": {
+    "textCopyExact": true,
+    "playable": true
+  }
+}

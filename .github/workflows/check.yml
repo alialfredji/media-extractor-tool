@@ -11,6 +11,14 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - name: Install native media tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y ffmpeg
+          command -v ffmpeg
+          ffmpeg -version
+          command -v ffprobe
+          ffprobe -version
       - name: Install pinned secret scanner
         env:
           GITLEAKS_VERSION: 8.30.1

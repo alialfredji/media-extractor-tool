@@ -1,0 +1,80 @@
+{
+  "at": "2026-11-13T13:56:41.347Z",
+  "origin": "https://dvd-underwear-began-manually.trycloudflare.com",
+  "anonymous": 401,
+  "tools": [
+    "extract_media",
+    "extract_youtube",
+    "get_extraction",
+    "transcribe_media",
+    "get_transcription",
+    "cancel_transcription",
+    "get_speech_settings",
+    "set_speech_concurrency",
+    "download_asset",
+    "get_download",
+    "cancel_download",
+    "read_asset"
+  ],
+  "conversation": {
+    "captured": 11,
+    "reported": 36,
+    "state": "partial",
+    "truncated": true,
+    "pageParity": true,
+    "allReferencesValid": true,
+    "replyFields": [
+      "id",
+      "kind",
+      "url",
+      "parentId",
+      "text",
+      "author",
+      "assetIds",
+      "contextIds",
+      "providerId",
+      "authorName",
+      "authorId",
+      "authorUrl",
+      "publishedAt",
+      "language",
+      "duration",
+      "likes",
+      "reportedReplyCount",
+      "reposts",
+      "quotes",
+      "views",
+      "replyToAuthor",
+      "threadIndex",
+      "positionInThread",
+      "relationshipEvidence",
+      "ownerPostId"
+    ]
+  },
+  "image": {
+    "source": "https://www.threads.com/@benraphaell/post/DdENilsDJJq",
+    "status": 200,
+    "size": 80082,
+    "sha256": "28ba7188e12731e884d4e7b3f5805bcf9579b26aae922bf89b77839291b835ee",
+    "inlineParity": true,
+    "unauthorized": 401
+  },
+  "httpMcpParity": true,
+  "video": {
+    "source": "https://www.threads.com/@jpbuilds.dev/post/DdDd_qmDChI",
+    "selected": {
+      "id": "DdDd_qmDChI:0",
+      "owner": "root",
+      "postId": "DdDd_qmDChI",
+      "mediaId": "3982158413936994376"
+    },
+    "state": "completed",
+    "error": null,
+    "status": 200,
+    "size": 3073673,
+    "sha256": "2811f0038ae447d4b87a9d2524092b88722c74f264d541f191faabbc098541f4",
+    "fullDecode": true,
+    "unauthorized": 401
+  },
+  "legacyRejectsThreads": true
+}

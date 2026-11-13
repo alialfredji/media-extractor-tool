@@ -1,6 +1,6 @@
 # Platform integration contract
 
-This branch enables YouTube and the Substack integration under review. Add Instagram, TikTok, LinkedIn, Threads, X, Reddit and Substack one at a time. Each integration has an issue and its own branch/worktree and PR. Begin with the platform section of [platform-roadmap.md](platform-roadmap.md); the older source locations are research references, not runtime dependencies.
+YouTube, Instagram, LinkedIn, Threads, Substack, public X posts/profiles and incomplete TikTok posts are enabled. X acceptance remains incomplete; see [the review record](verification/x-review-2026-11-13.md) for limits. Add further platforms one at a time. Each integration has an issue and its own branch/worktree and PR. Begin with the platform section of [platform-roadmap.md](platform-roadmap.md); the older source locations are research references, not runtime dependencies.
 
 ## Adapter boundary
 

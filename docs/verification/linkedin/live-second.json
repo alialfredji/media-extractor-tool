@@ -1,0 +1,160 @@
+{
+  "date": "2026-11-13T12:49:57.263Z",
+  "client": "MCP SDK 1.32.1 over protected HTTPS; not user AI-client UI",
+  "results": [
+    {
+      "kind": "image",
+      "url": "https://www.linkedin.com/posts/nguyenvip_linkedin-update-linkedin-is-rolling-activity-7457040107104071680-1VLI",
+      "date": "2026-11-13T12:49:52.407Z",
+      "httpStatus": 200,
+      "mcp": "pass",
+      "textLength": 860,
+      "assets": 1,
+      "comments": 10,
+      "transcriptLength": 0,
+      "partialFailures": [],
+      "parity": true,
+      "files": [
+        {
+          "kind": "image",
+          "bytes": 69749,
+          "mime": "image/jpeg",
+          "sha256": "8d8def5ec89947266ffb2a50169e626ce8563f697797cc06e20825e9629356ea"
+        }
+      ],
+      "outcome": "extracted"
+    },
+    {
+      "kind": "article",
+      "url": "https://www.linkedin.com/pulse/how-create-linkedin-carousel-posts-from-technical-articles-honnur-s4s9f",
+      "date": "2026-11-13T12:49:52.410Z",
+      "httpStatus": 502,
+      "mcp": "failed",
+      "outcome": "failed/unavailable"
+    },
+    {
+      "kind": "document",
+      "url": "https://www.linkedin.com/posts/leslie-hughes_how-to-get-more-views-on-your-linkedin-content-activity-7465744959778779136-nHCE",
+      "date": "2026-11-13T12:49:52.411Z",
+      "httpStatus": 200,
+      "mcp": "pass",
+      "textLength": 1152,
+      "assets": 10,
+      "comments": 1,
+      "pages": 10,
+      "transcriptLength": 0,
+      "partialFailures": [],
+      "parity": true,
+      "files": [
+        {
+          "kind": "image",
+          "bytes": 126503,
+          "mime": "image/jpeg",
+          "sha256": "f401e74d9fcfcf19eb6d6a55c73e350af480522b68cf5cb00835cc697dbe7909"
+        },
+        {
+          "kind": "image",
+          "bytes": 100779,
+          "mime": "image/jpeg",
+          "sha256": "f1bdedc04d0c0113c3d3dd9262897e7e8e2670e5ddef5b99ee1fcb19229666e7"
+        },
+        {
+          "kind": "image",
+          "bytes": 106233,
+          "mime": "image/jpeg",
+          "sha256": "17ed6dca218a51668ce2731d4a090ddc5e1da080ba3a41c7b32bbc9cf6ef9355"
+        },
+        {
+          "kind": "image",
+          "bytes": 103435,
+          "mime": "image/jpeg",
+          "sha256": "11312607c9f0587ebe625e170d63775b548a97190e1c903e558c59a6c0c36ee0"
+        },
+        {
+          "kind": "image",
+          "bytes": 119087,
+          "mime": "image/jpeg",
+          "sha256": "4b8322d1aca501c696ba42daaa931e17cf733d4666c38ee153739dd7463bf515"
+        },
+        {
+          "kind": "image",
+          "bytes": 101454,
+          "mime": "image/jpeg",
+          "sha256": "ce1c10746f58e8c43f1b6484f14c87b0891b2e1a25d0d5b25729bd1e800648f1"
+        },
+        {
+          "kind": "image",
+          "bytes": 132280,
+          "mime": "image/jpeg",
+          "sha256": "145987a45b885702d71bc2ad51ffb5673481eeb6e7e88e24bc8ad5b92220e2b0"
+        },
+        {
+          "kind": "image",
+          "bytes": 66955,
+          "mime": "image/jpeg",
+          "sha256": "647412e84849a8e7575a2edb978426427412055366447101ca4fecd08099fa79"
+        },
+        {
+          "kind": "image",
+          "bytes": 86684,
+          "mime": "image/jpeg",
+          "sha256": "668e3a6463b1b9bc209b735b8df261d7ffa62d600bdff381cee028a28d8c74f9"
+        },
+        {
+          "kind": "image",
+          "bytes": 141600,
+          "mime": "image/jpeg",
+          "sha256": "34e08dbf798689186b94ee303f2d9c51cc9e2bf32de8c501df3f8f831d920b71"
+        }
+      ],
+      "outcome": "extracted"
+    },
+    {
+      "kind": "video",
+      "url": "https://www.linkedin.com/posts/ashley-leeds-15-minute-guy_do-you-do-carousels-on-linkedin-have-you-activity-7479771369203875840-_0Kp",
+      "date": "2026-11-13T12:49:52.412Z",
+      "httpStatus": 200,
+      "mcp": "pass",
+      "textLength": 674,
+      "assets": 2,
+      "comments": 5,
+      "transcriptLength": 2710,
+      "partialFailures": [],
+      "parity": true,
+      "files": [
+        {
+          "kind": "thumbnail",
+          "bytes": 48547,
+          "mime": "image/jpeg",
+          "sha256": "05af839a6713b3a7520f4d40ba695301b3b7d81b9122123da63f80d9c5cc85f8"
+        }
+      ],
+      "videoState": "failed",
+      "outcome": "extracted"
+    },
+    {
+      "kind": "historical-unavailable",
+      "url": "https://www.linkedin.com/posts/nonexistent-activity-1234567890123456789-AAAA",
+      "date": "2026-11-13T12:49:56.708Z",
+      "httpStatus": 502,
+      "mcp": "failed",
+      "outcome": "failed/unavailable"
+    },
+    {
+      "kind": "unsupported",
+      "url": "https://www.linkedin.com/feed/",
+      "date": "2026-11-13T12:49:56.709Z",
+      "httpStatus": 400,
+      "mcp": "failed",
+      "outcome": "failed/unavailable"
+    },
+    {
+      "kind": "unavailable",
+      "url": "https://www.linkedin.com/posts/example_activity-0000000000000000000-AbCd",
+      "date": "2026-11-13T12:49:56.709Z",
+      "httpStatus": 502,
+      "mcp": "failed",
+      "outcome": "failed/unavailable"
+    }
+  ]
+}

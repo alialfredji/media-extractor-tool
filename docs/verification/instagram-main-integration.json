@@ -1,0 +1,37 @@
+{
+  "at": "2026-11-13T15:12:32.911Z",
+  "sourceParent": "48436cd2a530f6d9b9ce5d8c950a2c89b7559872",
+  "integratedMain": "4f2ec937dae6af1097d3169bfab109568d42e10f",
+  "command": "PATH=/Users/admin/.local/bin:$PATH PLAYWRIGHT_PORT=56220 npm run check",
+  "outcome": "pass",
+  "unitIntegrationTests": 209,
+  "browserTests": 37,
+  "notificationTests": 8,
+  "relayTests": 3,
+  "checks": [
+    "TypeScript",
+    "ESLint",
+    "Prettier",
+    "unit/integration",
+    "preview-notify",
+    "egress",
+    "production build",
+    "Playwright",
+    "pinned secret scan"
+  ],
+  "sourceHashes": {
+    "apps/web/src/App.tsx": "3644a3fed82d29045057168da86365a7506c6bc13e31036b5abbdde2191ea307",
+    "apps/server/src/service.ts": "2cf7efd971af0eb44b87b272b816c7391801d6c87db6a07c790c2e76b14a141f",
+    "apps/server/src/runtime.ts": "11c54b4dda9aa7acdd57d1fa56512deb941af463092561fa836c789de7c66792",
+    "apps/server/src/http.ts": "08b9b891267dd8c3e41ecaf2c9224dd35f46e014a19d83fcd99239c8e344c771",
+    "apps/server/src/platforms.ts": "b453181a88f94021f49e272ca6be82d7d54d276a74b439b224ed52e403265cc5",
+    "apps/server/src/mcp.ts": "9b7c3df41c132ad7ce84f95f81ff946bf41213a34ab02ac5fba481cd54ed5884",
+    "packages/contracts/src/index.ts": "dede8b74ba57b88ee506b3f3b323d1a4618e7de833c7bcfd3ce7973b945883ac",
+    "package-lock.json": "0435ccf7039346177224ce7f1d8bd1759e145dbe817b460ae2083faa57a9995d"
+  },
+  "previousIntegration": {
+    "main": "e5a1ac9dd4916c339e81c1dc2a44d4a733650a95",
+    "unitIntegrationTests": 181,
+    "browserTests": 35
+  }
+}

@@ -111,6 +111,8 @@ export async function fetchBounded(
     body?: string;
     userAgent?: string;
     headers?: Record<string, string>;
+    headersForUrl?: (url: URL) => Record<string, string>;
+    onResponseCookies?: (url: URL, cookies: string[]) => void;
   },
 ) {
   let current = value;
@@ -149,9 +151,11 @@ export async function fetchBounded(
           ...(options.userAgent ? { "user-agent": options.userAgent } : {}),
           "accept-language": "en-US,en;q=0.9",
           ...options.headers,
+          ...options.headersForUrl?.(url),
           ...(options.body ? { "content-type": "application/json" } : {}),
         },
       });
+      options.onResponseCookies?.(url, response.headers.getSetCookie());
       if (response.status >= 300 && response.status < 400) {
         const location = response.headers.get("location");
         await response.body?.cancel();

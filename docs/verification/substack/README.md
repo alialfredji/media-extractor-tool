@@ -1,6 +1,6 @@
 # Substack review and QA
 
-Draft [PR #33](https://github.com/alialfredji/media-extractor-tool/pull/33), issue #7. Owner @alialfredji / Codex. Base main 3fbc331a8438a06718b2d913b82f37e1b10c6e58; checked implementation ed2033d, 13 November 2026. Evidence-only commits may follow. The four handoff files were copied from the original checkout; its other edits, environment and dependencies stayed untouched. The destination had no working edits; its committed plan was older.
+[PR #33](https://github.com/alialfredji/media-extractor-tool/pull/33), issue #7. Owner @alialfredji / Codex. Base main 3fbc331a8438a06718b2d913b82f37e1b10c6e58; initial checked implementation ed2033d, 13 November 2026. Evidence-only commits may follow. The four handoff files were copied from the original checkout; its other edits, environment and dependencies stayed untouched. The destination had no working edits; its committed plan was older.
 
 ## Working public paths
 
@@ -22,7 +22,7 @@ The supplied [substack-api reference](https://github.com/alialfredji/substack-ap
 
 ## Limits and open acceptance gates
 
-The PR remains draft for the remaining coverage/client gates. Live captionless speech is now verified: S05 through HTTP and S06 through MCP both completed using Groq whisper-large-v3-turbo, with nine timed segments each. Authenticated VTT exports succeeded and anonymous requests returned 401. The maintainer explicitly authorized copying Instagram’s ignored .env.local; the key is never recorded, and its existing $1 daily budget and 3,600-second duration cap were preserved. See [speech evidence](speech-live.json). Source captions work independently. To complete native AI-client acceptance, connect the target client to the protected origin's /mcp using the privately delivered Bearer grant and run the prompts below. Resource fetches need the same authentication. SDK proof does not establish another client's resource handler.
+The maintainer authorized merging after review. Remaining coverage/client limits stay documented. Live captionless speech is now verified: S05 through HTTP and S06 through MCP both completed using Groq whisper-large-v3-turbo, with nine timed segments each. Authenticated VTT exports succeeded and anonymous requests returned 401. The maintainer explicitly authorized copying Instagram’s ignored .env.local; the key is never recorded, and its existing $1 daily budget and 3,600-second duration cap were preserved. See [speech evidence](speech-live.json). Source captions work independently. To complete native AI-client acceptance, connect the target client to the protected origin's /mcp using the privately delivered Bearer grant and run the prompts below. Resource fetches need the same authentication. SDK proof does not establish another client's resource handler.
 
 Group-chat syntax is fixture-covered; a genuine public group-thread example is still missing. Numeric-chat replies, deleted/private examples, source expiry and all cancellation/TTL variants lack fresh provider proof; shared lifecycle/safety fixtures cover underlying controls. Public comments are always partial: at most five upstream pages, 500 retained, 50 default/100 maximum per read, deduplication and parent/target context. Provider counts never establish completeness.
 
@@ -34,7 +34,7 @@ Body text is capped at 100,000 characters, images/attachments at 50, links at 10
 
 Author self-review escalated URL/DNS/redirect, selected-source, process/file, cancellation and compatibility boundaries; no independent reviewer was used. QA fixes include YouTube-only validation, audio treated as images, binary podcast MIME rejection, guessed S3 paths, custom-domain proof and shared test-server collisions. Substack uses Best: the highest public MP4 rendition within the existing byte cap, preserving provider authorization. The UI does not offer unsupported quality choices. Budgets and capacities were not raised.
 
-The existing notifier first targeted the legacy DM. That preview was stopped and its grant revoked; a worktree-specific config now pins delivery to slack:C0CGY0A8DV3. Final serving and receipt evidence are recorded separately. The preview is mutable dev mode. Human access/acceptance has not been assumed. No merge occurred. Recommendation: review the public implementation, then close the listed acceptance gaps before marking ready.
+The existing notifier first targeted the legacy DM. That preview was stopped and its grant revoked; a worktree-specific config now pins delivery to slack:C0CGY0A8DV3. Final serving and receipt evidence are recorded separately. The preview is mutable dev mode. Human access/acceptance has not been assumed. The maintainer authorized merge on 13 November 2026. Remaining acceptance gaps stay documented; they have not been relabeled as passed.
 
 ## Three client prompts
 
@@ -59,3 +59,7 @@ The larger S10 article video has public authorized high/medium/low renditions (8
 Live speech QA exposed MCP resources pointing at loopback in the local protected preview. Earlier media bytes were real, but those loopback fetches did not prove external-client resource retrieval. The configured HTTPS gateway hostname now supplies resource origins without changing loopback binding, host checks or forwarded-header policy. Unit/SDK tests cover this origin, and the current protected-client harness rejects non-preview origins and checks anonymous denial before fetching authenticated audio, video and timed captions. Historical evidence retains its original revision; current evidence supersedes its remote-resource claim.
 
 The first speech harness checked a nonexistent segment.end field; validation was corrected to the contract’s start/duration. The same initial jobs were complete; final live QA after the gateway fix separately passed both Notes and their protected VTT exports. Native target-client installation remains untested.
+
+## Main integration
+
+Current main added Instagram, LinkedIn, Threads, X and TikTok while this PR was under review. The merge preserves their adapters, contracts, document/comment/context sections, UI and tests alongside Substack. See [merge validation](merge-ready.md) for the combined check and refreshed visual evidence. Historical provider proofs above retain their original revisions and are separate from this regression check.

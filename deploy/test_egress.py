@@ -19,6 +19,19 @@ class EgressTests(unittest.TestCase):
             self.assertTrue(egress.allowed(host))
         for host in ["youtube.com.evil.example", "evilgooglevideo.com", "127.0.0.1", "example.com"]:
             self.assertFalse(egress.allowed(host))
+    def test_threads_page_media_and_subtitle_destinations(self):
+        for host in ["threads.com", "www.threads.com", "threads.net", "www.threads.net",
+                     "scontent.cdninstagram.com", "instagram.fbcdn.net", "video.fbcdn.net"]:
+            self.assertTrue(egress.allowed(host), host)
+        for host in ["threads.com.evil.example", "evilthreads.com", "fbcdn.net.evil.example",
+                     "evilfbcdn.net", "cdninstagram.com.evil.example", "localhost"]:
+            self.assertFalse(egress.allowed(host), host)
+
+    def test_linkedin_exact_destinations(self):
+        for host in ["www.linkedin.com", "media.licdn.com", "dms.licdn.com"]:
+            self.assertTrue(egress.allowed(host))
+        for host in ["linkedin.com.evil.example", "evilmedia.licdn.com", "licdn.com", "www.linkedin.com:444", "127.0.0.1"]:
+            self.assertFalse(egress.allowed(host))
 
     def test_private_or_mixed_dns_rejected(self):
         for addresses in [["127.0.0.1"], ["10.0.0.1"], ["169.254.169.254"], ["8.8.8.8", "192.168.1.1"], ["100.64.0.1"]]:

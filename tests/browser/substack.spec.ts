@@ -148,7 +148,7 @@ for (const width of [320, 375, 1440])
     await page
       .getByText("Podcast audio · 60s", { exact: true })
       .locator("..")
-      .getByRole("button", { name: "Download", exact: true })
+      .getByRole("button", { name: "Download audio", exact: true })
       .click();
     await expect(page.locator("audio")).toBeVisible();
     await expect
@@ -163,6 +163,15 @@ for (const width of [320, 375, 1440])
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
+    await expect(
+      page.getByText("Best available public MP4 within the download limit."),
+    ).toBeVisible();
+    await expect(
+      page.getByText(
+        "Available public embed rendition; uploaded original is unavailable.",
+      ),
+    ).toHaveCount(0);
+    await expect(page.locator(".media-speech")).toHaveCount(0);
     await page.screenshot({
       path: `test-results/substack-media-${width}.png`,
       fullPage: true,

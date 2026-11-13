@@ -46,26 +46,99 @@ async function endpoint(app: express.Express) {
 }
 
 describe("preview configuration and authentication", () => {
-  it("uses the configured preview gateway for resources while retaining loopback binding", () => {
+  it("derives a separate HTTPS resource origin only from a valid trusted preview host", async () => {
     expect(
-      runtimeConfig({ PREVIEW_PUBLIC_HOST: "preview.example" }, "/app"),
+      runtimeConfig(
+        { PREVIEW_PUBLIC_HOST: "preview.trycloudflare.com" },
+        "/app",
+      ),
     ).toMatchObject({
       host: "127.0.0.1",
-      resourceOrigin: "https://preview.example",
       publicOrigin: undefined,
+      resourceOrigin: "https://preview.trycloudflare.com",
       access: undefined,
     });
     for (const value of [
       "",
       "localhost",
-      "a.example/path",
-      "a.example:443",
-      "user@a.example",
-      "a.example#access=secret",
+      "127.0.0.1",
+      "0.0.0.0",
+      "private.local",
+      "a.localhost",
+      "http://preview.example",
+      "preview.example:443",
+      "preview.example:8443",
+      "user@preview.example",
+      "preview.example/path",
+      "preview.example?x=1",
+      "preview.example#fragment",
+      "preview..example",
+      "-bad.example",
+      "preview.example.",
     ])
       expect(() =>
         runtimeConfig({ PREVIEW_PUBLIC_HOST: value }, "/app"),
       ).toThrow(/PREVIEW_PUBLIC_HOST/);
+    expect(() =>
+      runtimeConfig(
+        {
+          PREVIEW_PUBLIC_HOST: "preview.example",
+          EXTRACTOR_PUBLIC_ORIGIN: "https://public.example",
+        },
+        "/app",
+      ),
+    ).toThrow(/Remote operation/);
+    const service = {
+      health: async () => ({ ok: true }),
+    } as unknown as ExtractionService;
+    expect(() =>
+      createHttpApp(service, { resourceOrigin: "http://preview.example" }),
+    ).toThrow(/resource origin/i);
+    expect(() =>
+      createHttpApp(service, { resourceOrigin: "https://127.0.0.1" }),
+    ).toThrow(/resource origin/i);
+    const local = await endpoint(
+      createHttpApp(service, { resourceOrigin: "https://preview.example" }),
+    );
+    expect(
+      await rawStatus(local + "/api/health", {
+        Host: "preview.example",
+        "X-Forwarded-Host": "127.0.0.1",
+      }),
+    ).toBe(403);
+    expect(
+      await rawStatus(local + "/api/health", {
+        Host: new URL(local).host,
+        "X-Forwarded-Host": "spoofed.example",
+      }),
+    ).toBe(200);
+  });
+  it("publishes gateway artifact URLs while keeping the API loopback-only", () => {
+    expect(
+      runtimeConfig({ PREVIEW_PUBLIC_HOST: "private-preview.example" }, "/app"),
+    ).toMatchObject({
+      host: "127.0.0.1",
+      publicOrigin: undefined,
+      resourceOrigin: "https://private-preview.example",
+    });
+    for (const value of [
+      "localhost",
+      "127.0.0.1",
+      "user@preview.example",
+      "preview.example/path",
+      "preview.example:444",
+      "preview.example?token=value",
+    ]) {
+      expect(() =>
+        runtimeConfig({ PREVIEW_PUBLIC_HOST: value }, "/app"),
+      ).toThrow();
+    }
+    expect(() =>
+      runtimeConfig(
+        { PREVIEW_PUBLIC_HOST: "preview.example", EXTRACTOR_HOST: "0.0.0.0" },
+        "/app",
+      ),
+    ).toThrow(/Remote operation requires/);
   });
   it("validates server-only download limits and retains the local default", () => {
     expect(runtimeConfig({}, "/app")).toMatchObject({
@@ -182,6 +255,41 @@ describe("preview configuration and authentication", () => {
     expect(() =>
       runtimeConfig({ EXTRACTOR_PREVIEW_PLATFORM: "invalid\nlabel" }, "/app"),
     ).toThrow(/platform/);
+  });
+
+  it("derives a separate public resource origin only from a valid preview host", () => {
+    expect(runtimeConfig({}, "/app").resourceOrigin).toBeUndefined();
+    expect(
+      runtimeConfig({ PREVIEW_PUBLIC_HOST: "preview.example.com" }, "/app"),
+    ).toMatchObject({
+      host: "127.0.0.1",
+      publicOrigin: undefined,
+      resourceOrigin: "https://preview.example.com",
+      access: undefined,
+    });
+    expect(
+      runtimeConfig(
+        { PREVIEW_PUBLIC_HOST: "https://preview.example.com" },
+        "/app",
+      ).resourceOrigin,
+    ).toBe("https://preview.example.com");
+    for (const value of [
+      "",
+      "http://preview.example.com",
+      "preview.example.com:8443",
+      "preview.example.com/path",
+      "preview.example.com?x=1",
+      "preview.example.com#x",
+      "user@preview.example.com",
+      "localhost",
+      "127.0.0.1",
+      "host.internal",
+      "private.local",
+      "bad..example.com",
+    ])
+      expect(() =>
+        runtimeConfig({ PREVIEW_PUBLIC_HOST: value }, "/app"),
+      ).toThrow(/PREVIEW_PUBLIC_HOST/);
   });
 
   it("uses an explicit HTTPS origin without trusting forwarded headers or localhost", async () => {

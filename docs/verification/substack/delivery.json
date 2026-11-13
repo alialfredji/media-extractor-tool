@@ -59,8 +59,9 @@
     "nativeAIClient": "untested; actual SDK bridge with image/audio/video and timed-resource consumption verified",
     "publicClasses": "genuine group-chat, fresh deleted/private and source-expiry samples missing"
   },
-  "review": "Author self-review; no independent reviewer, no merge",
+  "review": "Author self-review; maintainer authorized merge. GitHub PR records final merge state.",
   "pr": "https://github.com/alialfredji/media-extractor-tool/pull/33",
   "previousCheckedProductRevision": "3a3dcc1a92a6eabd32c93f73a73283bb2a0d1336",
-  "resourceLinkCorrection": "Configured preview gateway supplies public HTTPS resources; initial loopback fetches did not prove external-client resource handling. Current protected-client.json checks public origin, anonymous denial and authenticated bytes."
+  "resourceLinkCorrection": "Configured preview gateway supplies public HTTPS resources; initial loopback fetches did not prove external-client resource handling. Current protected-client.json checks public origin, anonymous denial and authenticated bytes.",
+  "mergeValidation": "merge-ready.md"
 }

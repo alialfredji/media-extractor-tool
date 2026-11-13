@@ -1,0 +1,254 @@
+{
+  "at": "2026-11-13T13:39:56.745Z",
+  "revision": "ce9b65997e62398ad3c559b439407b48904b73ac",
+  "dirty": true,
+  "node": "v24.20.0",
+  "cases": [
+    {
+      "id": "IG01",
+      "url": "https://www.instagram.com/reel/DdCYVC5Bjca/",
+      "transport": "HTTP",
+      "outcome": "partial",
+      "objectId": "DdCYVC5Bjca",
+      "kind": "short",
+      "assets": [
+        {
+          "kind": "video",
+          "position": 1
+        }
+      ],
+      "note": "Metadata only; actual media and client acceptance pending"
+    },
+    {
+      "id": "IG01",
+      "url": "https://www.instagram.com/reel/DdCYVC5Bjca/",
+      "transport": "MCP",
+      "outcome": "partial",
+      "objectId": "DdCYVC5Bjca",
+      "kind": "short",
+      "assets": [
+        {
+          "kind": "video",
+          "position": 1
+        }
+      ],
+      "note": "Metadata only; actual media and client acceptance pending"
+    },
+    {
+      "id": "IG02",
+      "url": "https://www.instagram.com/p/Dc8Fq8OElf3/",
+      "transport": "HTTP",
+      "outcome": "blocked",
+      "status": 422,
+      "error": {
+        "code": "instagram_public_content_unavailable",
+        "message": "Instagram did not expose anonymous public content. The post may be private, deleted, login-only or blocked. No login or bypass is used."
+      }
+    },
+    {
+      "id": "IG02",
+      "url": "https://www.instagram.com/p/Dc8Fq8OElf3/",
+      "transport": "MCP",
+      "outcome": "blocked",
+      "error": [
+        {
+          "type": "text",
+          "text": "instagram_public_content_unavailable: Instagram did not expose anonymous public content. The post may be private, deleted, login-only or blocked. No login or bypass is used."
+        }
+      ]
+    },
+    {
+      "id": "IG03",
+      "url": "https://www.instagram.com/p/DcnChHjqVxl/",
+      "transport": "HTTP",
+      "outcome": "blocked",
+      "status": 422,
+      "error": {
+        "code": "instagram_public_content_unavailable",
+        "message": "Instagram did not expose anonymous public content. The post may be private, deleted, login-only or blocked. No login or bypass is used."
+      }
+    },
+    {
+      "id": "IG03",
+      "url": "https://www.instagram.com/p/DcnChHjqVxl/",
+      "transport": "MCP",
+      "outcome": "blocked",
+      "error": [
+        {
+          "type": "text",
+          "text": "instagram_public_content_unavailable: Instagram did not expose anonymous public content. The post may be private, deleted, login-only or blocked. No login or bypass is used."
+        }
+      ]
+    },
+    {
+      "id": "IG04",
+      "url": "https://www.instagram.com/p/DaMjBWeqGuV/",
+      "transport": "HTTP",
+      "outcome": "partial",
+      "objectId": "DaMjBWeqGuV",
+      "kind": "post",
+      "assets": [
+        {
+          "kind": "video",
+          "position": 1
+        }
+      ],
+      "note": "Metadata only; actual media and client acceptance pending"
+    },
+    {
+      "id": "IG04",
+      "url": "https://www.instagram.com/p/DaMjBWeqGuV/",
+      "transport": "MCP",
+      "outcome": "partial",
+      "objectId": "DaMjBWeqGuV",
+      "kind": "post",
+      "assets": [
+        {
+          "kind": "video",
+          "position": 1
+        }
+      ],
+      "note": "Metadata only; actual media and client acceptance pending"
+    },
+    {
+      "id": "IG05",
+      "url": "https://www.instagram.com/zuck/",
+      "transport": "HTTP",
+      "outcome": "partial",
+      "objectId": "zuck",
+      "kind": "profile",
+      "assets": [],
+      "note": "Metadata only; actual media and client acceptance pending"
+    },
+    {
+      "id": "IG05",
+      "url": "https://www.instagram.com/zuck/",
+      "transport": "MCP",
+      "outcome": "partial",
+      "objectId": "zuck",
+      "kind": "profile",
+      "assets": [],
+      "note": "Metadata only; actual media and client acceptance pending"
+    },
+    {
+      "id": "IG06",
+      "url": "https://www.instagram.com/_u/zuck/",
+      "transport": "HTTP",
+      "outcome": "partial",
+      "objectId": "zuck",
+      "kind": "profile",
+      "assets": [],
+      "note": "Metadata only; actual media and client acceptance pending"
+    },
+    {
+      "id": "IG06",
+      "url": "https://www.instagram.com/_u/zuck/",
+      "transport": "MCP",
+      "outcome": "partial",
+      "objectId": "zuck",
+      "kind": "profile",
+      "assets": [],
+      "note": "Metadata only; actual media and client acceptance pending"
+    },
+    {
+      "id": "IG07",
+      "url": "https://www.instagram.com/tv/DaMjBWeqGuV/",
+      "transport": "HTTP",
+      "outcome": "partial",
+      "objectId": "DaMjBWeqGuV",
+      "kind": "short",
+      "assets": [
+        {
+          "kind": "video",
+          "position": 1
+        }
+      ],
+      "note": "Metadata only; actual media and client acceptance pending"
+    },
+    {
+      "id": "IG07",
+      "url": "https://www.instagram.com/tv/DaMjBWeqGuV/",
+      "transport": "MCP",
+      "outcome": "partial",
+      "objectId": "DaMjBWeqGuV",
+      "kind": "short",
+      "assets": [
+        {
+          "kind": "video",
+          "position": 1
+        }
+      ],
+      "note": "Metadata only; actual media and client acceptance pending"
+    },
+    {
+      "id": "IG08",
+      "url": "https://www.instagram.com/instagram/",
+      "transport": "HTTP",
+      "outcome": "partial",
+      "objectId": "instagram",
+      "kind": "profile",
+      "assets": [],
+      "note": "Metadata only; actual media and client acceptance pending"
+    },
+    {
+      "id": "IG08",
+      "url": "https://www.instagram.com/instagram/",
+      "transport": "MCP",
+      "outcome": "partial",
+      "objectId": "instagram",
+      "kind": "profile",
+      "assets": [],
+      "note": "Metadata only; actual media and client acceptance pending"
+    },
+    {
+      "id": "IG09",
+      "url": "https://www.instagram.com/nasa/",
+      "transport": "HTTP",
+      "outcome": "partial",
+      "objectId": "nasa",
+      "kind": "profile",
+      "assets": [],
+      "note": "Metadata only; actual media and client acceptance pending"
+    },
+    {
+      "id": "IG09",
+      "url": "https://www.instagram.com/nasa/",
+      "transport": "MCP",
+      "outcome": "partial",
+      "objectId": "nasa",
+      "kind": "profile",
+      "assets": [],
+      "note": "Metadata only; actual media and client acceptance pending"
+    },
+    {
+      "id": "IG10",
+      "url": "https://www.instagram.com/reel/DfhpCg0Jdba/",
+      "transport": "HTTP",
+      "outcome": "partial",
+      "objectId": "DfhpCg0Jdba",
+      "kind": "short",
+      "assets": [
+        {
+          "kind": "video",
+          "position": 1
+        }
+      ],
+      "note": "Metadata only; actual media and client acceptance pending"
+    },
+    {
+      "id": "IG10",
+      "url": "https://www.instagram.com/reel/DfhpCg0Jdba/",
+      "transport": "MCP",
+      "outcome": "partial",
+      "objectId": "DfhpCg0Jdba",
+      "kind": "short",
+      "assets": [
+        {
+          "kind": "video",
+          "position": 1
+        }
+      ],
+      "note": "Metadata only; actual media and client acceptance pending"
+    }
+  ]
+}

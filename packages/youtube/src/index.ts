@@ -19,6 +19,7 @@ export {
   checkDependencies,
   acquireAudio,
   run as runMediaCommand,
+  startDownloadProxy,
 } from "./video";
 
 export function identifyYouTubeUrl(value: string): {

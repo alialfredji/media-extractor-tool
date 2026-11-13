@@ -1,0 +1,93 @@
+{
+  "date": "2026-11-13T13:52:28.609Z",
+  "results": [
+    {
+      "kind": "image",
+      "route": "api",
+      "status": 200,
+      "mime": "application/json; charset=utf-8",
+      "bytes": 8557,
+      "declared": "8557",
+      "server": null,
+      "elapsedMs": 696,
+      "error": null,
+      "assets": 1
+    },
+    {
+      "kind": "image",
+      "route": "gateway",
+      "status": 200,
+      "mime": "application/json; charset=utf-8",
+      "bytes": 8557,
+      "declared": "8557",
+      "server": null,
+      "elapsedMs": 843,
+      "error": null,
+      "assets": 1
+    },
+    {
+      "kind": "image",
+      "route": "public",
+      "status": 200,
+      "mime": "application/json; charset=utf-8",
+      "bytes": 8557,
+      "declared": null,
+      "server": "cloudflare",
+      "elapsedMs": 927,
+      "error": null,
+      "assets": 1
+    },
+    {
+      "kind": "article",
+      "route": "api",
+      "status": 502,
+      "mime": "application/json; charset=utf-8",
+      "bytes": 109,
+      "declared": "109",
+      "server": null,
+      "elapsedMs": 49,
+      "error": {
+        "code": "media_rejected",
+        "message": "The provider rejected this download (403). Try again shortly."
+      }
+    },
+    {
+      "kind": "article",
+      "route": "gateway",
+      "status": 502,
+      "mime": "application/json; charset=utf-8",
+      "bytes": 109,
+      "declared": "109",
+      "server": null,
+      "elapsedMs": 51,
+      "error": {
+        "code": "media_rejected",
+        "message": "The provider rejected this download (403). Try again shortly."
+      }
+    },
+    {
+      "kind": "article",
+      "route": "public",
+      "status": 502,
+      "mime": "text/html; charset=UTF-8",
+      "bytes": 6590,
+      "declared": "6590",
+      "server": "cloudflare",
+      "elapsedMs": 109,
+      "error": null,
+      "htmlTitle": "trycloudflare.com | 502: Bad gateway"
+    },
+    {
+      "kind": "auth-test",
+      "authorization": "absent",
+      "status": 401,
+      "mime": "application/json; charset=utf-8"
+    },
+    {
+      "kind": "auth-test",
+      "authorization": "wrong",
+      "status": 401,
+      "mime": "application/json; charset=utf-8"
+    }
+  ]
+}

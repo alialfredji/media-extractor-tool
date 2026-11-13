@@ -1,0 +1,36 @@
+{
+  "testedAt": "2026-11-13T13:11:54.176Z",
+  "origin": "https://compile-solve-supplier-nationally.trycloudflare.com",
+  "results": [
+    {
+      "path": "/",
+      "authenticated": false,
+      "status": 200
+    },
+    {
+      "path": "/",
+      "authenticated": true,
+      "status": 200
+    },
+    {
+      "path": "/api/health",
+      "authenticated": false,
+      "status": 401
+    },
+    {
+      "path": "/api/health",
+      "authenticated": true,
+      "status": 200
+    },
+    {
+      "path": "/mcp",
+      "authenticated": false,
+      "status": 401
+    },
+    {
+      "path": "/mcp",
+      "authenticated": true,
+      "status": 405
+    }
+  ]
+}

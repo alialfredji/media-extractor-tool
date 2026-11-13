@@ -1,0 +1,68 @@
+{
+  "date": "2026-11-13T14:02:47.004Z",
+  "results": [
+    {
+      "kind": "image",
+      "route": "gateway",
+      "status": 200,
+      "mime": "application/json; charset=utf-8",
+      "error": null
+    },
+    {
+      "kind": "image",
+      "route": "api",
+      "status": 200,
+      "mime": "application/json; charset=utf-8",
+      "error": null
+    },
+    {
+      "kind": "image",
+      "route": "public",
+      "status": 200,
+      "mime": "application/json; charset=utf-8",
+      "error": null
+    },
+    {
+      "kind": "article",
+      "route": "api",
+      "status": 422,
+      "mime": "application/json; charset=utf-8",
+      "error": {
+        "code": "media_rejected",
+        "message": "The source provider denied public access (403). Try another public link or retry later."
+      }
+    },
+    {
+      "kind": "article",
+      "route": "gateway",
+      "status": 422,
+      "mime": "application/json; charset=utf-8",
+      "error": {
+        "code": "media_rejected",
+        "message": "The source provider denied public access (403). Try another public link or retry later."
+      }
+    },
+    {
+      "kind": "article",
+      "route": "public",
+      "status": 422,
+      "mime": "application/json; charset=utf-8",
+      "error": {
+        "code": "media_rejected",
+        "message": "The source provider denied public access (403). Try another public link or retry later."
+      }
+    },
+    {
+      "kind": "auth-test",
+      "authorization": "absent",
+      "status": 401,
+      "mime": "application/json; charset=utf-8"
+    },
+    {
+      "kind": "auth-test",
+      "authorization": "wrong",
+      "status": 401,
+      "mime": "application/json; charset=utf-8"
+    }
+  ]
+}

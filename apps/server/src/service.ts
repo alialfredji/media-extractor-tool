@@ -66,10 +66,54 @@ export function publicError(error: unknown): ServiceError {
   // Only fixed public copy crosses this boundary, never subprocess stderr or URLs.
   const failures: Array<[RegExp, number, string, string]> = [
     [
-      /HTTP (?:Error )?403|YouTube denied/i,
+      /^Threads content unavailable/i,
+      404,
+      "content_unavailable",
+      "Threads did not expose this content publicly. It may be unavailable, deleted, private or require sign-in. Public acquisition could not resolve usable content.",
+    ],
+    [
+      /Instagram public content unavailable/i,
+      // Content could not be processed anonymously. A gateway 502 incorrectly
+      // describes an infrastructure failure and Cloudflare replaces its body.
+      422,
+      "instagram_public_content_unavailable",
+      "Instagram did not expose anonymous public content. The post may be private, deleted, login-only or blocked. No login or bypass is used.",
+    ],
+    [
+      /Unsupported X content/i,
+      422,
+      "unsupported_content",
+      "This X URL family is recognized but has no public extractor. Use a public post or profile URL.",
+    ],
+    [
+      /Public X content unavailable/i,
       502,
+      "content_unavailable",
+      "The public X providers did not return this content. It may be unavailable or restricted; retry later.",
+    ],
+    [
+      /TikTok profile\/page or live capture is unsupported/,
+      422,
+      "unsupported_tiktok_page",
+      "TikTok profiles, collections and live capture are not supported in this draft. Submit a video or photo post.",
+    ],
+    [
+      /TikTok public post unavailable/,
+      502,
+      "tiktok_unavailable",
+      "TikTok public data is unavailable. Restriction, removal and missing public data cannot be distinguished.",
+    ],
+    [
+      /HTTP (?:Error )?403|YouTube denied/i,
+      422,
       "media_rejected",
-      "The provider rejected this download (403). Try again shortly.",
+      "The source provider denied public access (403). Try another public link or retry later.",
+    ],
+    [
+      /HTTP (?:Error )?(?:404|410)\b/i,
+      422,
+      "source_unavailable",
+      "The source provider reports that this content is unavailable or removed.",
     ],
     [
       /HTTP (?:Error )?429|rate limited/i,
@@ -78,8 +122,8 @@ export function publicError(error: unknown): ServiceError {
       "The provider is limiting requests. Wait a few minutes, then retry.",
     ],
     [
-      /requires authentication|sign in|confirm you.re not a bot/i,
-      502,
+      /requires authentication|sign in|login required|confirm you.re not a bot/i,
+      422,
       "authentication_required",
       "The provider requires sign-in for this download.",
     ],
@@ -91,9 +135,9 @@ export function publicError(error: unknown): ServiceError {
     ],
     [
       /timed out|timeout/i,
-      504,
+      424,
       "download_timeout",
-      "The download timed out. Try a lower quality.",
+      "The provider request timed out. Try again shortly.",
     ],
     [
       /size limit|byte limit|byte budget|exceeds.*limit|too large|transfer limit/i,
@@ -117,7 +161,9 @@ export function publicError(error: unknown): ServiceError {
   for (const [pattern, status, code, text] of failures)
     if (pattern.test(detail)) return new ServiceError(status, code, text);
   return new ServiceError(
-    502,
+    // Expected provider failures are failed dependencies, not a broken gateway.
+    // Public proxies can replace 502/504 JSON with their own HTML error page.
+    424,
     "provider_failed",
     "The provider could not complete this request. Try again or check whether the source is public.",
   );
@@ -292,7 +338,7 @@ export class ExtractionService {
       throw new ServiceError(
         400,
         "unsupported_url",
-        "Enter a supported public HTTPS media URL. Currently supported: YouTube and Substack.",
+        "Enter a supported public HTTPS media URL. Supported: YouTube, Instagram, LinkedIn, Threads, X, Substack and TikTok posts (TikTok integration incomplete).",
       );
     }
     if (this.extractionControllers.size >= 4)
@@ -315,7 +361,9 @@ export class ExtractionService {
         await adapter.extract(
           {
             ...parsed,
-            url: adapter.id === "substack" ? parsed.url : identity.canonicalUrl,
+            url: ["x", "substack"].includes(adapter.id)
+              ? parsed.url
+              : identity.canonicalUrl,
           },
           { signal: controller.signal },
         ),
@@ -328,6 +376,9 @@ export class ExtractionService {
           "extraction_cancelled",
           "Extraction was cancelled or exceeded its time limit.",
         );
+      const remap = new Map(
+        extracted.assets.map((asset) => [asset.id, randomUUID()]),
+      );
       const value = {
         ...extracted,
         id: randomUUID(),
@@ -335,8 +386,24 @@ export class ExtractionService {
         assets: extracted.assets.map((asset) => ({
           ...asset,
           source: asset.source ?? { id: asset.id, owner: "root" as const },
-          id: randomUUID(),
+          id: remap.get(asset.id)!,
+          ...(asset.thumbnailId
+            ? { thumbnailId: remap.get(asset.thumbnailId) }
+            : {}),
         })),
+        context: extracted.context?.map((item) => ({
+          ...item,
+          assetIds: item.assetIds.map((id) => remap.get(id)!),
+        })),
+        conversation: extracted.conversation
+          ? {
+              ...extracted.conversation,
+              items: extracted.conversation.items.map((item) => ({
+                ...item,
+                assetIds: item.assetIds.map((id) => remap.get(id)!),
+              })),
+            }
+          : undefined,
       };
       if (value.platform === "substack")
         for (const format of ["text", "json"] as const)
@@ -354,6 +421,17 @@ export class ExtractionService {
             mime: format === "text" ? "text/plain" : "application/json",
             actions: ["download"],
           });
+      if (extracted.document)
+        value.document = {
+          ...extracted.document,
+          pages: extracted.document.pages.map((page) => ({
+            ...page,
+            imageAssetId: page.imageAssetId
+              ? (remap.get(page.imageAssetId) ?? null)
+              : null,
+          })),
+        };
+
       await this.cleanup();
       while (this.results.size >= (this.options.maxResults ?? 100))
         await this.removeResult(this.results.keys().next().value!);
@@ -362,8 +440,8 @@ export class ExtractionService {
         this.assets.set(asset.id, { asset, extractionId: value.id });
       // Captions complete synchronously; missing captions queue speech without
       // holding the extraction request or linking job life to the open browser.
-      for (const asset of value.assets.filter((a) =>
-        ["video", "audio"].includes(a.kind),
+      for (const asset of value.assets.filter(
+        (a) => a.kind === "video" || a.kind === "audio",
       )) {
         try {
           this.speech.start(value, asset.id, adapter);
@@ -457,6 +535,54 @@ export class ExtractionService {
           })),
       };
     if (section === "all") return structuredClone(result);
+    if (
+      section === "media" ||
+      (section === "assets" && result.platform !== "substack")
+    )
+      return {
+        id,
+        start,
+        limit,
+        total: result.assets.length,
+        assets: result.assets.slice(start, start + limit),
+      };
+    if (section === "related")
+      return {
+        id,
+        start,
+        limit,
+        total: result.relatedItems?.length ?? 0,
+        items: result.relatedItems?.slice(start, start + limit) ?? [],
+      };
+    if (section === "detail") return { id, rich: result.rich ?? null };
+    if (section === "replies")
+      return {
+        id,
+        coverage: result.replies ?? {
+          state: "unavailable",
+          reason: "Reply acquisition is unavailable.",
+        },
+        items: [],
+      };
+    if (section === "conversation") {
+      const conversation = result.conversation;
+      return {
+        id,
+        ...conversation,
+        start,
+        limit,
+        total: conversation?.items.length ?? 0,
+        items: conversation?.items.slice(start, start + limit) ?? [],
+      };
+    }
+    if (section === "context")
+      return {
+        id,
+        start,
+        limit,
+        total: result.context?.length ?? 0,
+        items: result.context?.slice(start, start + limit) ?? [],
+      };
     if (section === "text")
       return {
         id,
@@ -508,6 +634,44 @@ export class ExtractionService {
           result.transcript.segments.slice(start, start + limit),
         ),
       };
+    if (
+      section === "comments" ||
+      section === "documents" ||
+      section === "relations"
+    ) {
+      const items =
+        section === "comments"
+          ? (result.comments?.items ?? [])
+          : section === "documents"
+            ? (result.document?.pages ?? [])
+            : result.relations;
+      const maximum =
+        section === "comments" ? 50 : section === "documents" ? 100 : 1000;
+      const boundedLimit = Math.min(limit, maximum);
+      return {
+        id,
+        section,
+        start,
+        limit: boundedLimit,
+        total: items.length,
+        hasMore: start + boundedLimit < items.length,
+        ...(section === "comments"
+          ? {
+              comments: result.comments
+                ? { ...result.comments, items: undefined }
+                : null,
+            }
+          : {}),
+        ...(section === "documents"
+          ? {
+              document: result.document
+                ? { ...result.document, pages: undefined }
+                : null,
+            }
+          : {}),
+        items: structuredClone(items.slice(start, start + boundedLimit)),
+      };
+    }
     return { id, providerData: structuredClone(result.providerData ?? null) };
   }
   private captionSummary(
@@ -567,7 +731,7 @@ export class ExtractionService {
     detail: "summary" | "full" = "summary",
   ): Extraction {
     const result = structuredClone(value);
-    if (result.platform === "substack")
+    if (["substack", "tiktok"].includes(result.platform))
       for (const asset of result.assets) asset.url = null;
     const videos = result.assets.filter((a) =>
       ["video", "audio"].includes(a.kind),
@@ -654,6 +818,9 @@ export class ExtractionService {
         result.diagnostics.fieldAvailability.inline =
           "Bounded preview; read body/assets/links sections, per-asset transcripts, or prepare text/JSON export assets for retained content.";
     }
+    if (result.platform === "instagram")
+      for (const asset of result.assets) asset.url = null;
+
     return result;
   }
   speechSettings(input?: unknown) {
@@ -905,15 +1072,16 @@ export class ExtractionService {
   private async run(job: Job) {
     job.value.state = "running";
     const stored = this.assets.get(job.value.assetId);
-    const budget =
-      stored && ["video", "audio"].includes(stored.asset.kind)
-        ? (this.options.maxDownloadBytes ?? 512 * 1024 * 1024)
-        : (this.options.maxImageBytes ?? 16 * 1024 * 1024);
+    const budget = ["video", "audio"].includes(stored?.asset.kind ?? "")
+      ? (this.options.maxDownloadBytes ?? 512 * 1024 * 1024)
+      : (this.options.maxImageBytes ?? 16 * 1024 * 1024);
     // The video provider permits source plus conversion output concurrently.
-    const workspaceBudget =
-      stored && ["video", "audio"].includes(stored.asset.kind)
-        ? budget * 2
-        : budget;
+    const workspaceBudget = ["video", "audio"].includes(
+      stored?.asset.kind ?? "",
+    )
+      ? budget * 2
+      : budget;
+
     let reserved = false;
     let retained = false;
     const timeout = setTimeout(
@@ -944,6 +1112,12 @@ export class ExtractionService {
       if (["video", "audio"].includes(stored.asset.kind)) {
         const result = this.results.get(stored.extractionId)!.value;
         const adapter = this.adapterFor(result.platform);
+        if (!adapter.video)
+          throw new ServiceError(
+            400,
+            "invalid_asset",
+            "This platform has no resolved video source.",
+          );
         const dependencies = await adapter.check();
         if (
           Object.values(dependencies).some(
@@ -953,9 +1127,10 @@ export class ExtractionService {
           throw new ServiceError(
             503,
             "missing_dependency",
-            result.platform === "youtube"
-              ? "Video downloads require yt-dlp and FFmpeg. Install both and restart the server."
-              : "Substack media validation requires FFprobe on the server PATH. Install it and restart the server.",
+            `Missing download dependencies: ${Object.entries(dependencies)
+              .filter(([, dependency]) => !dependency.available)
+              .map(([name]) => name)
+              .join(", ")}. Install them and restart the server.`,
           );
         file = await adapter.video({
           url: result.canonicalUrl,

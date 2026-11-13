@@ -128,7 +128,7 @@ export class SpeechJobs {
     const captions =
       asset.captions ??
       (asset.source?.owner !== "related" &&
-      extraction.assets.filter((a) => ["video", "audio"].includes(a.kind))
+      extraction.assets.filter((a) => a.kind === "video" || a.kind === "audio")
         .length === 1
         ? extraction.transcript
         : undefined);

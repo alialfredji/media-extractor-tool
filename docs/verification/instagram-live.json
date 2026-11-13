@@ -1,0 +1,203 @@
+{
+  "at": "2026-11-13T12:51:01.655Z",
+  "revision": "3fbc331a8438a06718b2d913b82f37e1b10c6e58",
+  "dirty": true,
+  "node": "v24.20.0",
+  "cases": [
+    {
+      "id": "IG01",
+      "url": "https://www.instagram.com/reel/DdCYVC5Bjca/",
+      "transport": "HTTP",
+      "outcome": "blocked",
+      "status": 502,
+      "error": {
+        "code": "instagram_public_content_unavailable",
+        "message": "Instagram did not expose anonymous public content. The post may be private, deleted, login-only or blocked. No login or bypass is used."
+      }
+    },
+    {
+      "id": "IG01",
+      "url": "https://www.instagram.com/reel/DdCYVC5Bjca/",
+      "transport": "MCP",
+      "outcome": "blocked",
+      "error": [
+        {
+          "type": "text",
+          "text": "instagram_public_content_unavailable: Instagram did not expose anonymous public content. The post may be private, deleted, login-only or blocked. No login or bypass is used."
+        }
+      ]
+    },
+    {
+      "id": "IG02",
+      "url": "https://www.instagram.com/p/Dc8Fq8OElf3/",
+      "transport": "HTTP",
+      "outcome": "blocked",
+      "status": 502,
+      "error": {
+        "code": "instagram_public_content_unavailable",
+        "message": "Instagram did not expose anonymous public content. The post may be private, deleted, login-only or blocked. No login or bypass is used."
+      }
+    },
+    {
+      "id": "IG02",
+      "url": "https://www.instagram.com/p/Dc8Fq8OElf3/",
+      "transport": "MCP",
+      "outcome": "blocked",
+      "error": [
+        {
+          "type": "text",
+          "text": "instagram_public_content_unavailable: Instagram did not expose anonymous public content. The post may be private, deleted, login-only or blocked. No login or bypass is used."
+        }
+      ]
+    },
+    {
+      "id": "IG03",
+      "url": "https://www.instagram.com/p/DcnChHjqVxl/",
+      "transport": "HTTP",
+      "outcome": "blocked",
+      "status": 502,
+      "error": {
+        "code": "instagram_public_content_unavailable",
+        "message": "Instagram did not expose anonymous public content. The post may be private, deleted, login-only or blocked. No login or bypass is used."
+      }
+    },
+    {
+      "id": "IG03",
+      "url": "https://www.instagram.com/p/DcnChHjqVxl/",
+      "transport": "MCP",
+      "outcome": "blocked",
+      "error": [
+        {
+          "type": "text",
+          "text": "instagram_public_content_unavailable: Instagram did not expose anonymous public content. The post may be private, deleted, login-only or blocked. No login or bypass is used."
+        }
+      ]
+    },
+    {
+      "id": "IG04",
+      "url": "https://www.instagram.com/p/DaMjBWeqGuV/",
+      "transport": "HTTP",
+      "outcome": "blocked",
+      "status": 502,
+      "error": {
+        "code": "instagram_public_content_unavailable",
+        "message": "Instagram did not expose anonymous public content. The post may be private, deleted, login-only or blocked. No login or bypass is used."
+      }
+    },
+    {
+      "id": "IG04",
+      "url": "https://www.instagram.com/p/DaMjBWeqGuV/",
+      "transport": "MCP",
+      "outcome": "blocked",
+      "error": [
+        {
+          "type": "text",
+          "text": "instagram_public_content_unavailable: Instagram did not expose anonymous public content. The post may be private, deleted, login-only or blocked. No login or bypass is used."
+        }
+      ]
+    },
+    {
+      "id": "IG05",
+      "url": "https://www.instagram.com/zuck/",
+      "transport": "HTTP",
+      "outcome": "partial",
+      "objectId": "zuck",
+      "kind": "profile",
+      "assets": [],
+      "note": "Metadata only; actual media and client acceptance pending"
+    },
+    {
+      "id": "IG05",
+      "url": "https://www.instagram.com/zuck/",
+      "transport": "MCP",
+      "outcome": "partial",
+      "objectId": "zuck",
+      "kind": "profile",
+      "assets": [],
+      "note": "Metadata only; actual media and client acceptance pending"
+    },
+    {
+      "id": "IG06",
+      "url": "https://www.instagram.com/_u/zuck/",
+      "transport": "HTTP",
+      "outcome": "partial",
+      "objectId": "zuck",
+      "kind": "profile",
+      "assets": [],
+      "note": "Metadata only; actual media and client acceptance pending"
+    },
+    {
+      "id": "IG06",
+      "url": "https://www.instagram.com/_u/zuck/",
+      "transport": "MCP",
+      "outcome": "partial",
+      "objectId": "zuck",
+      "kind": "profile",
+      "assets": [],
+      "note": "Metadata only; actual media and client acceptance pending"
+    },
+    {
+      "id": "IG07",
+      "url": "https://www.instagram.com/tv/DaMjBWeqGuV/",
+      "transport": "HTTP",
+      "outcome": "blocked",
+      "status": 502,
+      "error": {
+        "code": "instagram_public_content_unavailable",
+        "message": "Instagram did not expose anonymous public content. The post may be private, deleted, login-only or blocked. No login or bypass is used."
+      }
+    },
+    {
+      "id": "IG07",
+      "url": "https://www.instagram.com/tv/DaMjBWeqGuV/",
+      "transport": "MCP",
+      "outcome": "blocked",
+      "error": [
+        {
+          "type": "text",
+          "text": "instagram_public_content_unavailable: Instagram did not expose anonymous public content. The post may be private, deleted, login-only or blocked. No login or bypass is used."
+        }
+      ]
+    },
+    {
+      "id": "IG08",
+      "url": "https://www.instagram.com/instagram/",
+      "transport": "HTTP",
+      "outcome": "partial",
+      "objectId": "instagram",
+      "kind": "profile",
+      "assets": [],
+      "note": "Metadata only; actual media and client acceptance pending"
+    },
+    {
+      "id": "IG08",
+      "url": "https://www.instagram.com/instagram/",
+      "transport": "MCP",
+      "outcome": "partial",
+      "objectId": "instagram",
+      "kind": "profile",
+      "assets": [],
+      "note": "Metadata only; actual media and client acceptance pending"
+    },
+    {
+      "id": "IG09",
+      "url": "https://www.instagram.com/nasa/",
+      "transport": "HTTP",
+      "outcome": "partial",
+      "objectId": "nasa",
+      "kind": "profile",
+      "assets": [],
+      "note": "Metadata only; actual media and client acceptance pending"
+    },
+    {
+      "id": "IG09",
+      "url": "https://www.instagram.com/nasa/",
+      "transport": "MCP",
+      "outcome": "partial",
+      "objectId": "nasa",
+      "kind": "profile",
+      "assets": [],
+      "note": "Metadata only; actual media and client acceptance pending"
+    }
+  ]
+}

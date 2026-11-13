@@ -1,0 +1,5 @@
+- **PASS — Extraction:** Extracted the 13-second TikTok; `get_extraction` succeeded.
+- **PASS — Thumbnail:** `read_asset` returned actual image bytes, visually inspected: white wedding hall, crystal chandeliers, floral stage, blue butterfly decoration, DJ setup, and white chairs with gold frames.
+- **FAIL — Best video download:** Queued, then polled to terminal `failed`; provider returned HTTP 403. No file produced.
+- **FAIL — Transcript availability:** Captions unavailable; speech provider unavailable. No fresh paid speech ran.
+- **PASS — Scope:** Comments excluded; no edits made. No private links or secrets disclosed.

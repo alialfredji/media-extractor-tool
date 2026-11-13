@@ -289,6 +289,8 @@ export async function acquireAudio(options: {
 export async function startDownloadProxy(
   maxBytes: number,
   signal: AbortSignal,
+  validateDestination: (value: string) => URL = (value) =>
+    validateHost(value, "download"),
 ) {
   const sockets = new Set<Socket>();
   let total = 0;
@@ -312,7 +314,7 @@ export async function startDownloadProxy(
         const authority = request.url ?? "";
         if (!/^[A-Za-z0-9.-]+:443$/.test(authority))
           throw new Error("HTTPS tunnels only.");
-        const url = validateHost(`https://${authority}`, "download");
+        const url = validateDestination(`https://${authority}`);
         const proxy = egressProxy();
         const addresses = proxy
           ? []

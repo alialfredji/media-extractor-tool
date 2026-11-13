@@ -89,16 +89,50 @@ export const captionSchema = transcriptSchema.extend({
 export const assetSchema = z.object({
   id: z.string(),
   kind: z.enum(["thumbnail", "image", "video", "audio", "document"]),
+
   source: z
     .object({
       id: z.string().min(1).max(512),
       owner: z.enum(["root", "related"]),
+      postId: z.string().max(512).optional(),
+      mediaId: z.string().max(512).nullable().optional(),
+      objectId: z.string().max(128).optional(),
     })
     .optional(),
+  position: z.number().int().nonnegative().max(1000).optional(),
+  duration: z.number().nonnegative().nullable().optional(),
+  thumbnailId: z.string().optional(),
   captions: captionSchema.optional(),
-  position: z.number().int().nonnegative().optional(),
-  role: z.enum(["cover", "inline", "gallery", "original", "poster"]).optional(),
-  duration: z.number().nullable().optional(),
+  role: z
+    .enum([
+      "cover",
+      "inline",
+      "gallery",
+      "original",
+      "poster",
+      "thumbnail",
+      "document_page",
+      "document_preview",
+    ])
+    .optional(),
+  captionTracks: z
+    .array(z.object({ url: z.string(), language: z.string().nullable() }))
+    .max(8)
+    .optional(),
+  subtype: z.enum(["video", "animated_gif"]).optional(),
+  thumbnail: z.string().nullable().optional(),
+  variants: z
+    .array(
+      z.object({
+        url: z.string(),
+        width: z.number().nullable(),
+        height: z.number().nullable(),
+        bitrate: z.number().nullable(),
+      }),
+    )
+    .max(32)
+    .optional(),
+
   url: z.string().nullable(),
   width: z.number().nullable(),
   height: z.number().nullable(),
@@ -106,12 +140,62 @@ export const assetSchema = z.object({
   mime: z.string().nullable(),
   actions: z.array(z.enum(["preview", "download"])),
 });
+
+export const contextItemSchema = z.object({
+  id: z.string().max(512),
+  kind: z.enum([
+    "reply",
+    "continuation",
+    "pinned",
+    "parent",
+    "context",
+    "quoted_post",
+    "reposted_post",
+    "linked_page",
+  ]),
+  url: z.string().nullable(),
+  parentId: z.string().nullable(),
+  text: z.string().max(20000).nullable(),
+  author: z.string().nullable(),
+  assetIds: z.array(z.string()).max(50),
+  contextIds: z.array(z.string()).max(50).optional(),
+  providerId: z.string().max(512).nullable().optional(),
+  authorName: z.string().nullable().optional(),
+  authorId: z.string().nullable().optional(),
+  authorUrl: z.string().nullable().optional(),
+  publishedAt: z.string().nullable().optional(),
+  language: z.string().nullable().optional(),
+  duration: z.number().nonnegative().nullable().optional(),
+  likes: z.number().nonnegative().nullable().optional(),
+  reportedReplyCount: z.number().nonnegative().nullable().optional(),
+  reposts: z.number().nonnegative().nullable().optional(),
+  quotes: z.number().nonnegative().nullable().optional(),
+  views: z.number().nonnegative().nullable().optional(),
+  replyToAuthor: z.string().nullable().optional(),
+  threadIndex: z.number().int().nonnegative().optional(),
+  positionInThread: z.number().int().nonnegative().optional(),
+  relationshipEvidence: z.string().optional(),
+  ownerPostId: z.string().nullable().optional(),
+  description: z.string().nullable().optional(),
+  transcript: captionSchema.optional(),
+});
+export const conversationSchema = z.object({
+  scope: z.literal("public_snapshot"),
+  state: z.enum(["partial", "unavailable", "not_applicable"]),
+  reason: z.string(),
+  capturedCount: z.number().int().nonnegative(),
+  reportedReplyCount: z.number().nonnegative().nullable(),
+  truncated: z.boolean(),
+  items: z.array(contextItemSchema).max(50),
+});
+
 export const extractionSchema = z.object({
-  schemaVersion: z.literal("1"),
+  schemaVersion: z.enum(["1", "2"]),
   inlineTruncated: z.boolean().optional(),
   bodyLength: z.number().int().nonnegative().optional(),
   assetCount: z.number().int().nonnegative().optional(),
   linkCount: z.number().int().nonnegative().optional(),
+
   id: z.string(),
   extractedAt: z.string(),
   submittedUrl: z.string(),
@@ -119,8 +203,56 @@ export const extractionSchema = z.object({
   platform: z.string().regex(/^[a-z][a-z0-9-]*$/),
   objectId: z.string(),
   targetCommentId: z.string().nullable().optional(),
-  resolvedUrl: z.string().optional(),
-  kind: z.enum(["video", "short", "post", "note", "article", "chat", "page"]),
+  kind: z.enum([
+    "video",
+    "short",
+    "post",
+    "note",
+    "article",
+    "chat",
+    "profile",
+    "topic",
+    "feed",
+    "page",
+  ]),
+  resolvedUrl: z.string().max(2048).optional(),
+  providerId: z.string().nullable().optional(),
+  isReply: z.boolean().nullable().optional(),
+  replyToAuthor: z.string().nullable().optional(),
+  conversation: conversationSchema.optional(),
+  context: z.array(contextItemSchema).max(50).optional(),
+  postTranscript: captionSchema.optional(),
+  unassignedTranscript: z
+    .object({
+      text: z.string().max(20000),
+      source: z.string(),
+      reason: z.string(),
+    })
+    .optional(),
+  identity: z
+    .object({
+      objectType: z.enum(["post", "reel", "profile", "share"]),
+      resolvedUrl: z.string(),
+      selectedIndex: z.number().int().positive().max(100).nullable(),
+    })
+    .optional(),
+  objectType: z
+    .enum([
+      "post",
+      "article",
+      "profile",
+      "organization",
+      "job",
+      "event",
+      "newsletter",
+      "video",
+      "page",
+    ])
+    .optional(),
+  urn: z.string().max(200).nullable().optional(),
+  modifiedAt: z.string().max(200).nullable().optional(),
+  keywords: z.array(z.string().max(500)).max(100).optional(),
+
   title: z.string().nullable(),
   titleOrigin: z.enum(["provider", "derived", "unavailable"]),
   description: z.string().nullable(),
@@ -150,24 +282,126 @@ export const extractionSchema = z.object({
     )
     .optional(),
   author: z.object({
-    name: z.string().nullable(),
-    channelId: z.string().nullable(),
     id: z.string().nullable().optional(),
     handle: z.string().nullable().optional(),
+    verified: z.boolean().nullable().optional(),
+    name: z.string().nullable(),
+    channelId: z.string().nullable(),
     avatar: z.string().nullable().optional(),
+    providerId: z.string().nullable().optional(),
+
     url: z.string().nullable(),
+    followers: z.number().int().nonnegative().nullable().optional(),
   }),
   publishedAt: z.string().nullable(),
   publishedText: z.string().nullable(),
+  selection: z
+    .object({
+      kind: z.enum(["photo", "video"]),
+      position: z.number().int().positive(),
+    })
+    .optional(),
+  rich: z
+    .object({
+      profile: z.record(z.string(), z.unknown()).optional(),
+      poll: z.record(z.string(), z.unknown()).optional(),
+      communityNote: z.record(z.string(), z.unknown()).optional(),
+      card: z.record(z.string(), z.unknown()).optional(),
+      detail: z.record(z.string(), z.unknown()).optional(),
+    })
+    .optional(),
+  relatedItems: z
+    .array(
+      z.object({
+        id: z.string(),
+        kind: z.enum(["quote", "reply_to", "article", "link"]),
+        url: z.string().nullable(),
+        state: z.enum(["available", "partial", "unavailable"]),
+        reason: z.string().nullable(),
+        text: z.string().nullable(),
+        author: z.string().nullable(),
+        title: z.string().nullable().optional(),
+        detail: z.record(z.string(), z.unknown()).optional(),
+      }),
+    )
+    .max(32)
+    .optional(),
+  replies: z
+    .object({
+      state: z.enum(["unavailable", "available", "partial"]),
+      reason: z.string().nullable(),
+      captured: z.number().int().nonnegative(),
+      reported: z.number().nullable(),
+      source: z.string().nullable(),
+      cursor: z.string().nullable(),
+    })
+    .optional(),
   duration: z.number().nullable(),
   counts: z.object({
     views: z.number().nullable(),
     likes: z.number().nullable(),
     comments: z.number().nullable(),
-    approximate: z.boolean(),
     reposts: z.number().nullable().optional(),
+    quotes: z.number().nullable().optional(),
+    shares: z.number().nullable().optional(),
+    saves: z.number().nullable().optional(),
+    approximate: z.boolean(),
+    bookmarks: z.number().nullable().optional(),
   }),
   assets: z.array(assetSchema),
+  document: z
+    .object({
+      state: z
+        .enum(["available", "partial", "unavailable", "failed"])
+        .optional(),
+      totalPages: z.number().int().min(1).max(10000),
+      capturedPages: z.number().int().min(0).max(100),
+      truncated: z.boolean(),
+      reason: z.string().max(200).nullable(),
+      pages: z
+        .array(
+          z.object({
+            position: z.number().int().min(1).max(10000),
+            text: z.string().max(100000).nullable(),
+            textState: z
+              .enum(["available", "empty", "unavailable", "failed"])
+              .optional(),
+            imageAssetId: z.string().nullable(),
+          }),
+        )
+        .max(100),
+    })
+    .optional(),
+  comments: z
+    .object({
+      state: z.enum([
+        "available",
+        "partial",
+        "unavailable",
+        "not_applicable",
+        "restricted",
+        "failed",
+      ]),
+      reason: z.string().max(500).nullable(),
+      fetched: z.number().int().nonnegative().optional(),
+      coverage: z.literal("sample"),
+      reportedCount: z.number().int().nonnegative().nullable(),
+      capturedCount: z.number().int().min(0).max(50),
+      limit: z.literal(50),
+      truncated: z.boolean(),
+      items: z
+        .array(
+          z.object({
+            id: z.string().max(500),
+            text: z.string().max(5000).nullable(),
+            author: z.string().max(200).nullable(),
+            publishedAt: z.string().max(200).nullable(),
+            likes: z.number().int().nonnegative().nullable(),
+          }),
+        )
+        .max(50),
+    })
+    .optional(),
   transcript: transcriptSchema,
   mediaTranscripts: z.array(transcriptionSchema).optional(),
   chapters: z.array(
@@ -176,7 +410,7 @@ export const extractionSchema = z.object({
   relations: z.array(
     z.object({
       url: z.string(),
-      kind: z.literal("video"),
+      kind: z.enum(["video", "linked_page"]),
       title: z.string().nullable(),
     }),
   ),
@@ -219,6 +453,15 @@ export const getInputSchema = z.object({
       "transcript",
       "segments",
       "provider",
+      "conversation",
+      "context",
+      "media",
+      "related",
+      "detail",
+      "replies",
+      "comments",
+      "documents",
+      "relations",
     ])
     .default("all"),
   start: z.number().int().nonnegative().default(0),

@@ -28,6 +28,7 @@ if (missing.length)
 const app = createHttpApp(service, {
   webDir: resolve(root, "apps/web/dist"),
   allowDevOrigins: process.env.NODE_ENV !== "production",
+  devUiOrigin: process.env.EXTRACTOR_DEV_UI_ORIGIN,
   ...runtime,
 });
 const server = app.listen(runtime.port, runtime.host, () => {

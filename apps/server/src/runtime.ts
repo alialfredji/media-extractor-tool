@@ -1,6 +1,66 @@
 import { readFileSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 import { previewMetadataSchema } from "@extractor/contracts";
+export function validateResourceOrigin(value: string) {
+  const invalid = () =>
+    new Error("PREVIEW_PUBLIC_HOST must define a valid HTTPS resource origin.");
+  try {
+    const url = new URL(value);
+    const host = url.hostname;
+    if (
+      value !== url.origin ||
+      url.protocol !== "https:" ||
+      url.username ||
+      url.password ||
+      url.port ||
+      !/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(
+        host,
+      ) ||
+      /(?:^|\.)(?:localhost|local|internal|localdomain)$/.test(host) ||
+      host.endsWith(".home.arpa")
+    )
+      throw invalid();
+    return url.origin;
+  } catch {
+    throw invalid();
+  }
+}
+
+function previewResourceOrigin(value: string) {
+  const supplied = value.startsWith("https://") ? value : `https://${value}`;
+  let url: URL;
+  try {
+    url = new URL(supplied);
+  } catch {
+    throw new Error(
+      "PREVIEW_PUBLIC_HOST must be a public HTTPS host or origin.",
+    );
+  }
+  const host = url.hostname;
+  if (
+    value
+      .replace(/^https:\/\//, "")
+      .split("/")[0]
+      .includes(":") ||
+    url.protocol !== "https:" ||
+    url.username ||
+    url.password ||
+    url.port ||
+    url.pathname !== "/" ||
+    url.search ||
+    url.hash ||
+    !/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i.test(
+      host,
+    ) ||
+    !/\.[a-z]{2,}$/i.test(host) ||
+    /(?:^|\.)(?:localhost|local|internal)$/.test(host) ||
+    /^\d+(?:\.\d+){3}$/.test(host)
+  )
+    throw new Error(
+      "PREVIEW_PUBLIC_HOST must be a public HTTPS host or origin.",
+    );
+  return url.origin;
+}
 
 export function runtimeConfig(env: NodeJS.ProcessEnv, root: string) {
   const host = env.EXTRACTOR_HOST ?? "127.0.0.1";
@@ -51,6 +111,10 @@ export function runtimeConfig(env: NodeJS.ProcessEnv, root: string) {
       throw new Error("EXTRACTOR_PUBLIC_ORIGIN must be an HTTPS origin.");
     publicOrigin = url.origin;
   }
+  const resourceOrigin =
+    env.PREVIEW_PUBLIC_HOST !== undefined
+      ? previewResourceOrigin(env.PREVIEW_PUBLIC_HOST)
+      : undefined;
   const token = env.EXTRACTOR_TOKEN_FILE
     ? readFileSync(env.EXTRACTOR_TOKEN_FILE, "utf8").trim()
     : undefined;
@@ -74,15 +138,6 @@ export function runtimeConfig(env: NodeJS.ProcessEnv, root: string) {
         "Remote operation requires public origin, token file, expiry and isolated egress proxy.",
       );
   }
-  // The local preview stays loopback-only behind its protected gateway. Use
-  // that configured gateway for resource links, never forwarded request data.
-  const previewHost = env.PREVIEW_PUBLIC_HOST;
-  if (
-    previewHost !== undefined &&
-    !/^[a-z0-9][a-z0-9.-]+\.[a-z]{2,}$/i.test(previewHost)
-  )
-    throw new Error("PREVIEW_PUBLIC_HOST must be an HTTPS gateway hostname.");
-  const resourceOrigin = previewHost ? `https://${previewHost}` : undefined;
   const sha = env.EXTRACTOR_REVISION;
   const platform = env.EXTRACTOR_PREVIEW_PLATFORM ?? "YouTube";
   if (!/^[A-Za-z][A-Za-z0-9 &-]{0,39}$/.test(platform))

@@ -1,5 +1,234 @@
 import { test, expect, type Page } from "@playwright/test";
 import { fixture } from "../../packages/contracts/src/fixtures";
+
+test("explains a gateway HTML response while preserving the previous extraction", async ({
+  page,
+}) => {
+  await setup(page, fixture());
+  await extract(page);
+  await page.route("**/api/extractions", (route) =>
+    route.fulfill({
+      status: 502,
+      contentType: "text/html",
+      body: "<html><title>Bad gateway</title></html>",
+    }),
+  );
+  await page.getByRole("button", { name: "Extract", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText(
+    "The preview server could not be reached",
+  );
+  await expect(
+    page.getByRole("heading", {
+      name: "Fixture: extraction workspace",
+      exact: true,
+    }),
+  ).toBeVisible();
+});
+
+test("shows typed LinkedIn comment coverage and copies the public sample", async ({
+  page,
+}) => {
+  const result = fixture("post", 1);
+  result.platform = "linkedin";
+  result.comments = {
+    state: "partial",
+    reason: "Public sample only.",
+    coverage: "sample",
+    reportedCount: 10,
+    capturedCount: 1,
+    limit: 50,
+    truncated: true,
+    items: [
+      {
+        id: "comment-1",
+        text: "Public comment body",
+        author: "Writer",
+        publishedAt: "2026-11-13",
+        likes: 3,
+      },
+    ],
+  };
+  await setup(page, result);
+  await extract(page);
+  await page
+    .getByRole("button", {
+      name: "Comments (1 captured of 10 reported)",
+      exact: true,
+    })
+    .click();
+  await expect(
+    page.getByText("Public comment body", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Writer · 3 likes", { exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Copy complete comment sample" })
+    .click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    "Writer: Public comment body",
+  );
+});
+
+test("selects the exact second LinkedIn video and its captions", async ({
+  page,
+}) => {
+  const result = fixture();
+  result.platform = "linkedin";
+  const video = result.assets.find((asset) => asset.kind === "video")!;
+  video.captions = {
+    ...result.transcript,
+    text: "First video captions",
+    segments: [],
+  };
+  result.assets.push({
+    ...video,
+    id: "second-video",
+    captions: { ...video.captions, text: "Second video captions" },
+  });
+  await setup(page, result);
+  let selected = "";
+  await page.route("**/api/downloads", (route) => {
+    selected = route.request().postDataJSON().assetId;
+    return route.fulfill({
+      status: 503,
+      json: { error: "Fixture acquisition stopped." },
+    });
+  });
+  await extract(page);
+  await page.getByRole("button", { name: "Video 2", exact: true }).click();
+  await page.getByRole("button", { name: "Transcript", exact: true }).click();
+  await expect(
+    page.getByText("Second video captions", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("First video captions", { exact: true }),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: "Download MP4", exact: true }).click();
+  expect(selected).toBe("second-video");
+});
+
+test("reveals LinkedIn document images one page at a time", async ({
+  page,
+}) => {
+  const result = fixture("post", 5);
+  result.platform = "linkedin";
+  result.document = {
+    totalPages: 5,
+    capturedPages: 5,
+    truncated: false,
+    reason: null,
+    pages: result.assets.map((asset, index) => ({
+      position: index + 1,
+      text: `Page ${index + 1} text`,
+      imageAssetId: asset.id,
+    })),
+  };
+  await setup(page, result);
+  await extract(page);
+  await expect(page.locator(".media-figure")).toHaveCount(1);
+  await page.getByRole("button", { name: "Show next page" }).click();
+  await expect(page.locator(".media-figure")).toHaveCount(2);
+});
+
+test("keeps a post image separate from ordered LinkedIn document pages", async ({
+  page,
+}) => {
+  const result = fixture("post", 3);
+  result.platform = "linkedin";
+  result.submittedUrl =
+    "https://www.linkedin.com/posts/old_activity-1234567890123456789-AbCd";
+  result.canonicalUrl =
+    "https://www.linkedin.com/posts/new_activity-1234567890123456789-AbCd";
+  result.document = {
+    totalPages: 2,
+    capturedPages: 2,
+    truncated: false,
+    reason: null,
+    pages: [
+      { position: 1, text: "First page", imageAssetId: result.assets[2].id },
+      { position: 2, text: "Second page", imageAssetId: result.assets[1].id },
+    ],
+  };
+  await setup(page, result);
+  await extract(page);
+  await expect(
+    page.getByRole("link", { name: "Open on LinkedIn" }),
+  ).toHaveAttribute("href", result.canonicalUrl);
+  await expect(page.locator(".media-figure")).toHaveCount(2);
+  await expect(page.locator(".media-figure").first()).toContainText("Page 1");
+  await expect(
+    page.locator(".media-figure").first().locator("img"),
+  ).toHaveAttribute("src", /fixture-image-2/);
+  await expect(page.locator(".media-figure").last()).toContainText("Image 1");
+  await expect(
+    page.locator(".media-figure").last().locator("img"),
+  ).toHaveAttribute("src", /fixture-image-0/);
+  await page.getByRole("button", { name: "Show next page" }).click();
+  await expect(page.locator(".media-figure")).toHaveCount(3);
+  await expect(page.locator(".media-figure").nth(1)).toContainText("Page 2");
+  await expect(
+    page.locator(".media-figure").nth(1).locator("img"),
+  ).toHaveAttribute("src", /fixture-image-1/);
+  await page.screenshot({
+    path: ".task-evidence/screenshots/linkedin-gallery-correction-2.png",
+    fullPage: true,
+  });
+});
+
+test("offers LinkedIn source quality without a false resolution cap", async ({
+  page,
+}) => {
+  const result = fixture();
+  result.platform = "linkedin";
+  const video = result.assets.find((asset) => asset.kind === "video")!;
+  video.source = {
+    owner: "root",
+    id: "https://dms.licdn.com/playlist/vid/v2/id/mp4-1080p/file/0/1",
+  };
+  const errors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  await setup(page, result);
+  let requestedQuality: string | null = null;
+  await page.route("**/api/downloads", (route) => {
+    requestedQuality = route.request().postDataJSON().quality;
+    return route.fulfill({
+      json: downloadSchema.parse({
+        id: "linkedin-job",
+        extractionId: result.id,
+        assetId: video.id,
+        quality: "best",
+        state: "queued",
+        progress: null,
+        error: null,
+        fileAssetId: null,
+        mime: null,
+        size: null,
+        width: null,
+        height: null,
+        codecs: null,
+        createdAt: new Date().toISOString(),
+      }),
+    });
+  });
+  await extract(page);
+  await expect(
+    page.getByText("Downloads the exposed source at its original resolution."),
+  ).toBeVisible();
+  await page.getByRole("combobox", { name: "Video quality" }).click();
+  await expect(page.getByRole("option", { name: "Best" })).toBeVisible();
+  await expect(page.getByRole("option", { name: "720p" })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.screenshot({
+    path: ".task-evidence/screenshots/linkedin-best-correction.png",
+    fullPage: true,
+  });
+  await page.getByRole("button", { name: "Download MP4" }).click();
+  expect(requestedQuality).toBe("best");
+  expect(errors).toEqual([]);
+});
 import {
   downloadSchema,
   transcriptionSchema,
@@ -28,6 +257,62 @@ async function setup(page: Page, result: Extraction) {
   );
   await page.goto("/");
 }
+
+test("inspects TikTok metadata without opening the YouTube player", async ({
+  page,
+}) => {
+  const result = fixture();
+  result.platform = "tiktok";
+  result.canonicalUrl =
+    "https://www.tiktok.com/@creator/video/7672082875675675926";
+  result.counts.shares = 384;
+  result.counts.saves = 511;
+  await setup(page, result);
+  await page
+    .getByRole("textbox", { name: "Media URL" })
+    .fill(result.canonicalUrl);
+  await page.getByRole("button", { name: "Extract", exact: true }).click();
+  await expect(
+    page.getByRole("link", { name: "Open on TikTok" }),
+  ).toHaveAttribute("href", result.canonicalUrl);
+  await expect(
+    page.getByText(/TikTok integration is incomplete/),
+  ).toBeVisible();
+  await expect(page.getByText("shares", { exact: true })).toBeVisible();
+  await expect(page.getByText("saves", { exact: true })).toBeVisible();
+  await expect(page.locator("iframe")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Play video", exact: true }),
+  ).toHaveCount(0);
+});
+
+test("keeps the TikTok cover out of the ordered photo gallery", async ({
+  page,
+}) => {
+  const result = fixture("post", 2);
+  result.platform = "tiktok";
+  result.canonicalUrl =
+    "https://www.tiktok.com/@creator/photo/7653056330592177430";
+  result.assets.push({
+    ...result.assets[0],
+    id: "separate-cover",
+    kind: "thumbnail",
+  });
+  await setup(page, result);
+  await page
+    .getByRole("textbox", { name: "Media URL" })
+    .fill(result.canonicalUrl);
+  await page.getByRole("button", { name: "Extract", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Preview image 1", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Preview image 2", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /Preview thumbnail/ }),
+  ).toHaveCount(0);
+});
 
 for (const width of [375, 1440]) {
   test(`automatic speech updates without an extra click at ${width}px`, async ({
@@ -437,6 +722,37 @@ test("keeps successful metadata when the next extraction fails", async ({
     page.getByRole("heading", { name: "Fixture: extraction workspace" }),
   ).toBeVisible();
 });
+for (const status of [200, 502]) {
+  test(`handles an HTML extraction response (${status}) and recovers on retry`, async ({
+    page,
+  }) => {
+    await setup(page, fixture());
+    await extract(page);
+    await page.route("**/api/extractions", (route) =>
+      route.fulfill({
+        status,
+        contentType: "text/html",
+        body: "<!DOCTYPE html><html><body>Upstream unavailable</body></html>",
+      }),
+    );
+    await page.getByRole("button", { name: "Extract", exact: true }).click();
+    await expect(page.getByRole("alert")).toContainText(
+      `invalid API response (HTTP ${status})`,
+    );
+    await expect(page.getByRole("alert")).not.toContainText("Unexpected token");
+    await expect(
+      page.getByRole("heading", { name: "Fixture: extraction workspace" }),
+    ).toBeVisible();
+    await page.route("**/api/extractions", (route) =>
+      route.fulfill({ json: fixture() }),
+    );
+    await page.getByRole("button", { name: "Extract", exact: true }).click();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    await expect(
+      page.getByRole("heading", { name: "Fixture: extraction workspace" }),
+    ).toBeVisible();
+  });
+}
 test("previews a carousel image and cancels only the selected image download", async ({
   page,
 }) => {
