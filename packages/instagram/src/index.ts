@@ -100,6 +100,89 @@ function serverJsObjects(script: string): unknown[] {
   return objects;
 }
 type Json = Record<string, any>;
+function attributes(tag: string): Record<string, string> {
+  return Object.fromEntries(
+    [...tag.matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map((a) => [
+      a[1].toLowerCase(),
+      decode(a[2] ?? a[3]),
+    ]),
+  );
+}
+/** GraphImage embeds expose the original public renditions in markup, not contextJSON. */
+function imageEmbed(html: string, objectId: string): Json | undefined {
+  const roots = [...html.matchAll(/<[^>]+\bdata-permalink\s*=[^>]+>/gi)].map(
+    (m) => attributes(m[0]),
+  );
+  const root = roots.find((a) => {
+    try {
+      return (
+        a["data-media-type"] === "GraphImage" &&
+        /^\d{1,32}$/.test(a["data-media-id"]) &&
+        identifyInstagramUrl(a["data-permalink"]).objectId === objectId
+      );
+    } catch {
+      return false;
+    }
+  });
+  if (!root) return;
+  const links = [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)];
+  const media = links.find((m) => {
+    const a = attributes(m[1]);
+    try {
+      return (
+        a.class?.split(/\s+/).includes("EmbeddedMedia") &&
+        identifyInstagramUrl(a.href).objectId === objectId
+      );
+    } catch {
+      return false;
+    }
+  });
+  const tag = media?.[2].match(
+    /<img\b[^>]*\bclass=["']EmbeddedMediaImage["'][^>]*>/i,
+  )?.[0];
+  if (!tag) return;
+  const image = attributes(tag);
+  const candidates = [
+    ...(image.srcset ?? "").matchAll(/(\S+)\s+(\d+)w(?:\s*,|$)/g),
+  ]
+    .map((m) => ({ url: mediaUrl(m[1]), width: Number(m[2]) }))
+    .filter((a) => a.url)
+    .sort((a, b) => b.width - a.width);
+  const source = candidates[0]?.url ?? mediaUrl(image.src);
+  if (!source) return;
+  const authorLink = links.find((m) =>
+    attributes(m[1]).class?.split(/\s+/).includes("CaptionUsername"),
+  );
+  let username: string | undefined;
+  try {
+    const identity = identifyInstagramUrl(
+      attributes(authorLink?.[1] ?? "").href,
+    );
+    if (identity.objectType === "profile") username = identity.objectId;
+  } catch {
+    /* Missing public author. */
+  }
+  const caption = html
+    .match(
+      /<div\b[^>]*\bclass=["']Caption["'][^>]*>([\s\S]*?)(?=<div\b[^>]*\bclass=["']CaptionComments["']|<script\b|$)/i,
+    )?.[1]
+    ?.replace(
+      /<a\b[^>]*\bclass=["']CaptionUsername["'][^>]*>[\s\S]*?<\/a>/i,
+      "",
+    )
+    .replace(/<br\s*\/?\s*>/gi, "\n")
+    .replace(/<[^>]*>/g, "");
+  return {
+    shortcode: objectId,
+    id: root["data-media-id"],
+    is_video: false,
+    display_url: source,
+    dimensions: { width: candidates[0]?.width ?? null },
+    accessibility_caption: image.alt,
+    owner: { username, id: root["data-owner-id"] },
+    caption: { text: caption ? decode(caption).trim() : null },
+  };
+}
 const text = (v: unknown): string | null =>
   typeof v === "string" && v.length ? v.slice(0, 100_000) : null;
 const number = (v: unknown): number | null =>
@@ -263,6 +346,7 @@ export function parseInstagramPage(html: string, input: string): Extraction {
       for (const object of serverJsObjects(m[1])) walk(object);
     }
   }
+  post ??= imageEmbed(html, identity.objectId);
   const owned = structured.find((v) => {
     const u = v.url || v.mainEntityOfPage?.["@id"];
     try {

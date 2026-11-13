@@ -42,6 +42,46 @@ export const samplePost = {
 export const page = (post: unknown = samplePost, extra: unknown = {}) =>
   `<script type="application/json">${JSON.stringify({ post, extra })}</script>`;
 describe("Instagram anonymous adapter", () => {
+  it("reads only an owned GraphImage embed and selects its largest safe rendition", () => {
+    const html = `<div data-permalink="https://instagram.com/p/Example123/" data-media-type="GraphImage" data-media-id="12345" data-owner-id="6789">
+      <a class="Username" href="https://instagram.com/recommendation/">Other author</a>
+      <a class="EmbeddedMedia" href="https://instagram.com/p/Example123/"><img class="EmbeddedMediaImage" src="https://image.cdninstagram.com/small.jpg" srcset="https://image.cdninstagram.com/small.jpg 320w, https://image.cdninstagram.com/original.jpg?sig=private&amp;x=1 1440w" alt="Public image"></a>
+      <div class="Caption"><a class="CaptionUsername" href="https://instagram.com/author/">author</a><br />Caption &amp; public text<div class="CaptionComments">Never collect these comments</div></div></div>`;
+    const result = parseInstagramPage(
+      html,
+      "https://instagram.com/p/Example123/",
+    );
+    expect(result.assets).toMatchObject([
+      {
+        kind: "image",
+        source: { id: "12345" },
+        width: 1440,
+        url: "https://image.cdninstagram.com/original.jpg?sig=private&x=1",
+      },
+    ]);
+    expect(result.author.handle).toBe("author");
+    expect(result.description).toBe("Caption & public text");
+    expect(result.transcript.state).toBe("not_applicable");
+    expect(JSON.stringify(result.providerData)).not.toContain("private");
+    expect(() =>
+      parseInstagramPage(
+        html.replaceAll("Example123", "Different123"),
+        "https://instagram.com/p/Example123/",
+      ),
+    ).toThrow();
+    expect(() =>
+      parseInstagramPage(
+        html.replace("GraphImage", "GraphSidecar"),
+        "https://instagram.com/p/Example123/",
+      ),
+    ).toThrow();
+    expect(() =>
+      parseInstagramPage(
+        html.replaceAll("image.cdninstagram.com", "127.0.0.1"),
+        "https://instagram.com/p/Example123/",
+      ),
+    ).toThrow();
+  });
   it("reads identity-owned ServerJS context JSON without executing scripts", () => {
     const contextJSON = JSON.stringify({
       context: { type: "GraphVideo", shortcode: "Example123" },

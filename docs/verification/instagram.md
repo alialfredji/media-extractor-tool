@@ -1,6 +1,6 @@
 # Instagram review evidence — 13 November 2026
 
-This is a **partial implementation review**, not completed platform acceptance. Branch `alialfredji/Instagram` starts from main `3fbc331a8438a06718b2d913b82f37e1b10c6e58`; issue [#1](https://github.com/alialfredji/media-extractor-tool/issues/1). Owner: Codex for Ali. The isolated Orca worktree preserves other platform work. No merge is authorized.
+Latest content-type and real-client validation: [six-type validation report](instagram-validation.md). All six tested types now have live delivery proof, including actual Codex CLI; remaining boundaries are listed there. This remains an unmerged platform review. Branch `alialfredji/Instagram` starts from main `3fbc331a8438a06718b2d913b82f37e1b10c6e58`; issue [#1](https://github.com/alialfredji/media-extractor-tool/issues/1). Owner: Codex for Ali. The isolated Orca worktree preserves other platform work. No merge is authorized.
 
 ## Initial feature scorecard (superseded by the IG10 update below)
 
@@ -74,3 +74,7 @@ Ali supplied <https://www.instagram.com/reel/DfhpCg0Jdba/>. It exposed two confi
 After Ali configured `.env.local` and requested a live key test, the same protected preview was restarted. One automatic speech job for IG10 progressed through acquiring → preparing → transcribing → complete using Groq whisper-large-v3-turbo. It returned 2,078 text characters and 30 genuine timed segments in English; audio was available and source captions unavailable. HTTP and protected MCP returned identical text, segment data and asset ownership. TXT, SRT and VTT exports succeeded. Provider availability was verified by this successful live request, not merely by key presence. See [sanitized live speech evidence](instagram-live-speech.json). No key or raw provider response is recorded. Existing concurrency 5, $1/day configured estimate budget and 3,600-second item limit were retained.
 
 The runtime credential files were not changed. This supersedes the earlier live-speech blocker for the tested Reel only; multi-video speech, no-audio/no-speech cases and intended consuming AI-client coverage remain separate acceptance gates. The final notification uses notify-only to preserve the successful live job for inspection.
+
+## Expanded validation — 13 November 2026
+
+[Content-type and real Codex CLI report](instagram-validation.md): all six live cases and 28 assets passed delivery/probe checks, all 20 image-carousel positions loaded in the browser, and Codex CLI independently retrieved seven files across the same six types. It exposed and prompted fixes for image embed markup, public artifact origins and bounded carousel loading. Full checks now pass (145 unit/integration, 27 browser and secret scanning). The duplicate unused `.env` was preserved in a private backup; active `.env.local` is unchanged. Earlier failures above remain historical evidence.

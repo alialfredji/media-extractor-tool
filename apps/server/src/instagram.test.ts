@@ -38,7 +38,9 @@ it("Instagram HTTP/MCP parity, sections and actual inline image bytes; safe acce
       },
     ],
   });
-  const server = createHttpApp(service).listen(0, "127.0.0.1");
+  const server = createHttpApp(service, {
+    artifactOrigin: "https://preview.example",
+  }).listen(0, "127.0.0.1");
   await new Promise<void>((r) => server.once("listening", r));
   const origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
   const client = new Client({ name: "instagram-parity-test", version: "1" });
@@ -69,6 +71,9 @@ it("Instagram HTTP/MCP parity, sections and actual inline image bytes; safe acce
       name: "read_asset",
       arguments: { id: data.assets[0].id },
     });
+    expect((image.structuredContent as any).url).toMatch(
+      /^https:\/\/preview\.example\/api\/assets\//,
+    );
     const inline = (image.content as any[]).find(
       (c: any) => c.type === "image",
     ) as any;

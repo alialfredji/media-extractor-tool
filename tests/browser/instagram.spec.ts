@@ -50,11 +50,21 @@ for (const width of [375, 1440])
       await page.goto("/");
       await page.getByRole("textbox").fill(url);
       await page.getByRole("button", { name: "Extract", exact: true }).click();
-      await expect(page.getByText("Slide 4 · video")).toBeVisible();
+      await expect(page.locator("figcaption")).toHaveText("Slide 4 · video");
       await page
-        .getByRole("button", { name: "Transcript for slide 4" })
+        .getByRole("button", { name: "Transcript", exact: true })
         .click();
       await expect(page.locator("iframe")).toHaveCount(0);
+      // Selecting an image changes transcript ownership and fetches only that slide.
+      await page.getByRole("combobox", { name: "Carousel slide" }).click();
+      await page
+        .getByRole("option", { name: "Slide 1 · image", exact: true })
+        .click();
+      await expect(page.locator(".content-result img")).toHaveCount(1);
+      await expect(page.locator("figcaption")).toHaveText("Slide 1 · image");
+      await expect(
+        page.getByRole("button", { name: "Next slide" }),
+      ).toBeEnabled();
       await expect(
         page.getByRole("link", { name: /Open on Instagram/ }),
       ).toBeVisible();
@@ -69,3 +79,56 @@ for (const width of [375, 1440])
       });
     });
   }
+
+test("a twenty-image carousel requests only the selected original and honors img_index", async ({
+  page,
+}) => {
+  const large = {
+    ...result,
+    assets: Array.from({ length: 20 }, (_, i) => ({
+      ...result.assets[0],
+      id: `image-${i + 1}`,
+      kind: "image" as const,
+      position: i + 1,
+      actions: ["preview", "download"] as const,
+    })),
+    identity: {
+      objectType: "post" as const,
+      resolvedUrl: result.canonicalUrl,
+      selectedIndex: 20,
+    },
+  };
+  const reads: string[] = [];
+  await page.route("**/api/deployment", (r) => r.fulfill({ json: null }));
+  await page.route("**/api/speech/settings", (r) =>
+    r.fulfill({ json: { concurrency: 5 } }),
+  );
+  await page.route("**/api/health", (r) =>
+    r.fulfill({ json: { status: "ok", dependencies: {} } }),
+  );
+  await page.route("**/api/extractions", (r) => r.fulfill({ json: large }));
+  await page.route("**/api/assets/**", (r) => {
+    reads.push(new URL(r.request().url()).pathname);
+    return r.fulfill({
+      body: Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a/l8AAAAASUVORK5CYII=",
+        "base64",
+      ),
+      contentType: "image/png",
+    });
+  });
+  await page.goto("/");
+  await page.getByRole("textbox").fill(url);
+  await page.getByRole("button", { name: "Extract", exact: true }).click();
+  await expect(page.locator("figcaption")).toHaveText("Slide 20 · image");
+  await expect(
+    page.getByRole("button", { name: "Previous slide" }),
+  ).toBeEnabled();
+  expect(reads).toEqual(["/api/assets/image-20"]);
+  await page.getByRole("button", { name: "Previous slide" }).click();
+  await expect(page.locator("figcaption")).toHaveText("Slide 19 · image");
+  await expect(
+    page.getByRole("button", { name: "Previous slide" }),
+  ).toBeEnabled();
+  expect(reads).toEqual(["/api/assets/image-20", "/api/assets/image-19"]);
+});

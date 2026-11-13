@@ -35,9 +35,9 @@ export function runtimeConfig(env: NodeJS.ProcessEnv, root: string) {
     throw new Error(
       "EXTRACTOR_MAX_DOWNLOAD_BYTES must be between 1 byte and 512 MiB, with twice that space within EXTRACTOR_MAX_ARTIFACT_BYTES.",
     );
-  let publicOrigin: string | undefined;
-  if (env.EXTRACTOR_PUBLIC_ORIGIN) {
-    const url = new URL(env.EXTRACTOR_PUBLIC_ORIGIN);
+  const origin = (value: string | undefined, name: string) => {
+    if (!value) return undefined;
+    const url = new URL(value);
     if (
       url.protocol !== "https:" ||
       url.username ||
@@ -48,9 +48,24 @@ export function runtimeConfig(env: NodeJS.ProcessEnv, root: string) {
       url.hash ||
       !/^[a-z0-9][a-z0-9.-]+\.[a-z]{2,}$/i.test(url.hostname)
     )
-      throw new Error("EXTRACTOR_PUBLIC_ORIGIN must be an HTTPS origin.");
-    publicOrigin = url.origin;
-  }
+      throw new Error(`${name} must be an HTTPS origin.`);
+    return url.origin;
+  };
+  const publicOrigin = origin(
+    env.EXTRACTOR_PUBLIC_ORIGIN,
+    "EXTRACTOR_PUBLIC_ORIGIN",
+  );
+  // A local preview gateway owns browser auth/Host validation, but MCP artifact
+  // links must still name its external origin rather than the loopback API.
+  const artifactOrigin =
+    origin(
+      env.PREVIEW_PUBLIC_HOST
+        ? `https://${env.PREVIEW_PUBLIC_HOST}`
+        : undefined,
+      "PREVIEW_PUBLIC_HOST",
+    ) ?? publicOrigin;
+  if (publicOrigin && artifactOrigin !== publicOrigin)
+    throw new Error("Artifact origin must match the configured public origin.");
   const token = env.EXTRACTOR_TOKEN_FILE
     ? readFileSync(env.EXTRACTOR_TOKEN_FILE, "utf8").trim()
     : undefined;
@@ -109,6 +124,7 @@ export function runtimeConfig(env: NodeJS.ProcessEnv, root: string) {
     maxArtifactBytes,
     maxDownloadBytes,
     publicOrigin,
+    artifactOrigin,
     access: token ? { token, expiresAt } : undefined,
     deployment: sha
       ? { platform, pr, sha, expiresAt: env.EXTRACTOR_EXPIRES_AT, ...metadata }

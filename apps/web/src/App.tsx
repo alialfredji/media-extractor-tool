@@ -587,44 +587,77 @@ function ContentResult({
 }) {
   const [embed, setEmbed] = useState(false);
   const [view, setView] = useState("full");
-  const [selectedVideo, setSelectedVideo] = useState<string | null>(
-    () =>
-      result.assets.find(
-        (a) =>
-          a.kind === "video" && a.position === result.identity?.selectedIndex,
-      )?.id ?? null,
+  const carouselAssets = result.assets.filter((a) => a.kind !== "thumbnail");
+  const initialSlide = Math.max(
+    0,
+    carouselAssets.findIndex(
+      (a) => a.position === result.identity?.selectedIndex,
+    ),
   );
+  const [activeSlide, setActiveSlide] = useState(initialSlide);
+  const activeAsset = carouselAssets[activeSlide];
+  const [imagePending, setImagePending] = useState(
+    result.platform === "instagram" && activeAsset?.kind === "image",
+  );
+  const [imageFailed, setImageFailed] = useState(false);
+  function chooseSlide(value: string | null) {
+    if (value === null) return;
+    const index = Number(value);
+    if (
+      !Number.isInteger(index) ||
+      index < 0 ||
+      index >= carouselAssets.length ||
+      index === activeSlide
+    )
+      return;
+    setImagePending(carouselAssets[index].kind === "image");
+    setImageFailed(false);
+    setActiveSlide(index);
+  }
   const video =
-    result.assets.find((a) => a.id === selectedVideo && a.kind === "video") ??
-    result.assets.find(
-      (asset) => asset.kind === "video" && asset.actions.includes("download"),
-    );
+    result.platform === "instagram"
+      ? activeAsset?.kind === "video"
+        ? activeAsset
+        : undefined
+      : result.assets.find(
+          (asset) =>
+            asset.kind === "video" && asset.actions.includes("download"),
+        );
   const speech = result.mediaTranscripts?.find((t) => t.assetId === video?.id);
   const speechRunning = speech && ["queued", "running"].includes(speech.state);
   const [speechError, setSpeechError] = useState<string | null>(null);
   const [speechBusy, setSpeechBusy] = useState(false);
-  const transcript = speech?.text
-    ? {
-        ...result.transcript,
-        state: "available",
-        text: speech.text,
-        segments: speech.segments,
-        language: speech.language,
-        label:
-          speech.method === "speech"
-            ? `${speech.provider} · ${speech.model}`
-            : result.transcript.label,
-      }
-    : result.platform === "instagram" &&
-        result.assets.filter((a) => a.kind === "video").length > 1
-      ? (video?.captions ?? {
+  const transcript =
+    result.platform === "instagram" && !video
+      ? {
           ...result.transcript,
-          state: "unavailable",
+          state: "not_applicable",
           text: null,
           segments: [],
-          reason: "Select a video to inspect its transcript.",
-        })
-      : result.transcript;
+          reason: "Select a video slide to inspect its transcript.",
+        }
+      : speech?.text
+        ? {
+            ...result.transcript,
+            state: "available",
+            text: speech.text,
+            segments: speech.segments,
+            language: speech.language,
+            label:
+              speech.method === "speech"
+                ? `${speech.provider} · ${speech.model}`
+                : result.transcript.label,
+          }
+        : result.platform === "instagram" &&
+            result.assets.filter((a) => a.kind === "video").length > 1
+          ? (video?.captions ?? {
+              ...result.transcript,
+              state: "unavailable",
+              text: null,
+              segments: [],
+              reason: "Select a video to inspect its transcript.",
+            })
+          : result.transcript;
   async function speechAction(cancel: boolean) {
     if (!video) return;
     setSpeechBusy(true);
@@ -724,64 +757,115 @@ function ContentResult({
         <CardContent>
           {result.platform === "instagram" ? (
             <>
-              <div className="image-grid">
-                {result.assets
-                  .filter((a) => a.kind !== "thumbnail")
-                  .map((asset) => (
-                    <figure key={asset.id} className="media-figure">
-                      <figcaption>
-                        Slide {asset.position ?? 1} · {asset.kind}
-                      </figcaption>
-                      {asset.kind === "image" ? (
-                        <img
-                          src={assetUrl(asset.id)}
-                          alt={asset.alt || `Slide ${asset.position}`}
-                          style={{ width: "100%", height: "auto" }}
-                        />
-                      ) : (
-                        <>
-                          {jobs[asset.id]?.fileAssetId ? (
-                            <video
-                              controls
-                              preload="metadata"
-                              src={assetUrl(jobs[asset.id].fileAssetId!)}
-                              style={{ width: "100%" }}
-                            />
-                          ) : (
-                            <p className="subtle">
-                              Prepare the MP4 to play this video.
-                            </p>
-                          )}
-                          <Button
-                            variant={
-                              video?.id === asset.id ? "default" : "outline"
-                            }
-                            onClick={() => setSelectedVideo(asset.id)}
-                          >
-                            Transcript for slide {asset.position}
-                          </Button>
-                        </>
+              {carouselAssets.length > 1 && (
+                <div className="action-row" aria-label="Carousel navigation">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => chooseSlide(String(activeSlide - 1))}
+                    disabled={imagePending || activeSlide === 0}
+                  >
+                    Previous slide
+                  </Button>
+                  <Select
+                    items={carouselAssets.map((asset, index) => ({
+                      value: String(index),
+                      label: `Slide ${asset.position ?? index + 1} · ${asset.kind}`,
+                    }))}
+                    value={String(activeSlide)}
+                    onValueChange={chooseSlide}
+                    disabled={imagePending}
+                  >
+                    <SelectTrigger aria-label="Carousel slide">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        {carouselAssets.map((asset, index) => (
+                          <SelectItem key={asset.id} value={String(index)}>
+                            Slide {asset.position ?? index + 1} · {asset.kind}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => chooseSlide(String(activeSlide + 1))}
+                    disabled={
+                      imagePending || activeSlide === carouselAssets.length - 1
+                    }
+                  >
+                    Next slide
+                  </Button>
+                </div>
+              )}
+              {activeAsset && (
+                <figure key={activeAsset.id} className="media-figure">
+                  <figcaption>
+                    Slide {activeAsset.position ?? activeSlide + 1} ·{" "}
+                    {activeAsset.kind}
+                  </figcaption>
+                  {activeAsset.kind === "image" ? (
+                    <>
+                      {imagePending && (
+                        <p className="subtle" role="status">
+                          Loading image…
+                        </p>
                       )}
-                      <DownloadControl
-                        asset={asset}
-                        extractionId={result.id}
-                        job={jobs[asset.id]}
-                        onJob={onJob}
-                      />
-                    </figure>
-                  ))}
-              </div>
+                      {imageFailed ? (
+                        <p className="subtle" role="status">
+                          Image preview unavailable. Retry extraction or
+                          download the image.
+                        </p>
+                      ) : (
+                        <img
+                          src={assetUrl(activeAsset.id)}
+                          alt={
+                            activeAsset.alt ||
+                            `Slide ${activeAsset.position ?? activeSlide + 1}`
+                          }
+                          onLoad={() => setImagePending(false)}
+                          onError={() => {
+                            setImageFailed(true);
+                            setImagePending(false);
+                          }}
+                          style={{
+                            width: "100%",
+                            height: "auto",
+                            maxHeight: "70vh",
+                            objectFit: "contain",
+                          }}
+                        />
+                      )}
+                    </>
+                  ) : jobs[activeAsset.id]?.fileAssetId ? (
+                    <video
+                      controls
+                      preload="metadata"
+                      src={assetUrl(jobs[activeAsset.id].fileAssetId!)}
+                      style={{ width: "100%", maxHeight: "70vh" }}
+                    />
+                  ) : (
+                    <p className="subtle">
+                      Prepare the MP4 to play this video.
+                    </p>
+                  )}
+                  <DownloadControl
+                    asset={activeAsset}
+                    extractionId={result.id}
+                    job={jobs[activeAsset.id]}
+                    onJob={onJob}
+                  />
+                </figure>
+              )}
               {result.author.handle && (
                 <p>
                   @{result.author.handle}
                   {result.author.followers != null
                     ? ` · ${result.author.followers.toLocaleString()} followers`
                     : ""}
-                </p>
-              )}
-              {result.identity?.selectedIndex && (
-                <p className="subtle">
-                  Requested slide {result.identity.selectedIndex}
                 </p>
               )}
               {result.diagnostics.warnings
