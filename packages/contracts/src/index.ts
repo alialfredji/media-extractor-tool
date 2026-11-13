@@ -196,6 +196,13 @@ export const extractionSchema = z.object({
       reason: z.string(),
     })
     .optional(),
+  identity: z
+    .object({
+      objectType: z.enum(["post", "reel", "profile", "share"]),
+      resolvedUrl: z.string(),
+      selectedIndex: z.number().int().positive().max(100).nullable(),
+    })
+    .optional(),
   objectType: z
     .enum([
       "post",
@@ -370,6 +377,7 @@ export const getInputSchema = z.object({
       "provider",
       "conversation",
       "context",
+      "assets",
       "media",
       "related",
       "detail",

@@ -113,6 +113,33 @@ describe("preview configuration and authentication", () => {
       }),
     ).toBe(200);
   });
+  it("publishes gateway artifact URLs while keeping the API loopback-only", () => {
+    expect(
+      runtimeConfig({ PREVIEW_PUBLIC_HOST: "private-preview.example" }, "/app"),
+    ).toMatchObject({
+      host: "127.0.0.1",
+      publicOrigin: undefined,
+      resourceOrigin: "https://private-preview.example",
+    });
+    for (const value of [
+      "localhost",
+      "127.0.0.1",
+      "user@preview.example",
+      "preview.example/path",
+      "preview.example:444",
+      "preview.example?token=value",
+    ]) {
+      expect(() =>
+        runtimeConfig({ PREVIEW_PUBLIC_HOST: value }, "/app"),
+      ).toThrow();
+    }
+    expect(() =>
+      runtimeConfig(
+        { PREVIEW_PUBLIC_HOST: "preview.example", EXTRACTOR_HOST: "0.0.0.0" },
+        "/app",
+      ),
+    ).toThrow(/Remote operation requires/);
+  });
   it("validates server-only download limits and retains the local default", () => {
     expect(runtimeConfig({}, "/app")).toMatchObject({
       maxDownloadBytes: 512 * 1024 ** 2,

@@ -1,0 +1,156 @@
+{
+  "at": "2026-11-13T14:27:01.456Z",
+  "url": "https://www.instagram.com/p/DcgTtl7EdaH/",
+  "before": {
+    "imagesRequested": 20,
+    "decoded": 4,
+    "failed": 16
+  },
+  "after": {
+    "visited": 20,
+    "failed": 0,
+    "maximumSimultaneousImages": 1
+  },
+  "slides": [
+    {
+      "failed": false,
+      "height": 4096,
+      "images": 1,
+      "position": "Slide 1 · image",
+      "width": 3072
+    },
+    {
+      "failed": false,
+      "height": 4096,
+      "images": 1,
+      "position": "Slide 2 · image",
+      "width": 3072
+    },
+    {
+      "failed": false,
+      "height": 2880,
+      "images": 1,
+      "position": "Slide 3 · image",
+      "width": 2160
+    },
+    {
+      "failed": false,
+      "height": 4096,
+      "images": 1,
+      "position": "Slide 4 · image",
+      "width": 3072
+    },
+    {
+      "failed": false,
+      "height": 4096,
+      "images": 1,
+      "position": "Slide 5 · image",
+      "width": 3072
+    },
+    {
+      "failed": false,
+      "height": 2880,
+      "images": 1,
+      "position": "Slide 6 · image",
+      "width": 2160
+    },
+    {
+      "failed": false,
+      "height": 4096,
+      "images": 1,
+      "position": "Slide 7 · image",
+      "width": 3072
+    },
+    {
+      "failed": false,
+      "height": 2034,
+      "images": 1,
+      "position": "Slide 8 · image",
+      "width": 1526
+    },
+    {
+      "failed": false,
+      "height": 2880,
+      "images": 1,
+      "position": "Slide 9 · image",
+      "width": 2160
+    },
+    {
+      "failed": false,
+      "height": 4095,
+      "images": 1,
+      "position": "Slide 10 · image",
+      "width": 3072
+    },
+    {
+      "failed": false,
+      "height": 4096,
+      "images": 1,
+      "position": "Slide 11 · image",
+      "width": 3072
+    },
+    {
+      "failed": false,
+      "height": 2880,
+      "images": 1,
+      "position": "Slide 12 · image",
+      "width": 2160
+    },
+    {
+      "failed": false,
+      "height": 3577,
+      "images": 1,
+      "position": "Slide 13 · image",
+      "width": 2683
+    },
+    {
+      "failed": false,
+      "height": 4095,
+      "images": 1,
+      "position": "Slide 14 · image",
+      "width": 3072
+    },
+    {
+      "failed": false,
+      "height": 2880,
+      "images": 1,
+      "position": "Slide 15 · image",
+      "width": 2160
+    },
+    {
+      "failed": false,
+      "height": 3530,
+      "images": 1,
+      "position": "Slide 16 · image",
+      "width": 2648
+    },
+    {
+      "failed": false,
+      "height": 2956,
+      "images": 1,
+      "position": "Slide 17 · image",
+      "width": 2217
+    },
+    {
+      "failed": false,
+      "height": 2880,
+      "images": 1,
+      "position": "Slide 18 · image",
+      "width": 2160
+    },
+    {
+      "failed": false,
+      "height": 4096,
+      "images": 1,
+      "position": "Slide 19 · image",
+      "width": 3072
+    },
+    {
+      "failed": false,
+      "height": 4096,
+      "images": 1,
+      "position": "Slide 20 · image",
+      "width": 3072
+    }
+  ]
+}

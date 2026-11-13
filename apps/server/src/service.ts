@@ -70,6 +70,14 @@ export function publicError(error: unknown): ServiceError {
       "Threads did not expose this content publicly. It may be unavailable, deleted, private or require sign-in. Public acquisition could not resolve usable content.",
     ],
     [
+      /Instagram public content unavailable/i,
+      // Content could not be processed anonymously. A gateway 502 incorrectly
+      // describes an infrastructure failure and Cloudflare replaces its body.
+      422,
+      "instagram_public_content_unavailable",
+      "Instagram did not expose anonymous public content. The post may be private, deleted, login-only or blocked. No login or bypass is used.",
+    ],
+    [
       /Unsupported X content/i,
       422,
       "unsupported_content",
@@ -328,7 +336,7 @@ export class ExtractionService {
       throw new ServiceError(
         400,
         "unsupported_url",
-        "Enter a supported public HTTPS media URL. Supported: YouTube, LinkedIn, Threads, X and TikTok posts (TikTok integration incomplete).",
+        "Enter a supported public HTTPS media URL. Supported: YouTube, Instagram, LinkedIn, Threads, X and TikTok posts (TikTok integration incomplete).",
       );
     }
     if (this.extractionControllers.size >= 4)
@@ -448,7 +456,7 @@ export class ExtractionService {
       );
     const result = this.extractionView(stored.value);
     if (section === "all") return structuredClone(result);
-    if (section === "media")
+    if (section === "assets" || section === "media")
       return {
         id,
         start,
@@ -583,6 +591,8 @@ export class ExtractionService {
           label: `${speech.provider} · ${speech.model}`,
         };
     }
+    if (result.platform === "instagram")
+      for (const asset of result.assets) asset.url = null;
     return result;
   }
   speechSettings(input?: unknown) {

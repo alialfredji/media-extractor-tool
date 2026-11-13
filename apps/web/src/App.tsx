@@ -88,19 +88,31 @@ class ApiError extends Error {
   }
 }
 async function api(path: string, body?: unknown): Promise<unknown> {
-  const response = await fetch(
-    path,
-    body === undefined
-      ? undefined
-      : {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        },
-  );
-  const data: unknown = await response.json().catch(() => null);
+  const response = await fetch(path, {
+    credentials: "same-origin",
+    headers: {
+      Accept: "application/json",
+      ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+    },
+    ...(body === undefined
+      ? {}
+      : { method: "POST", body: JSON.stringify(body) }),
+  });
+  let data: unknown;
+  try {
+    data = await response.json();
+  } catch {
+    throw new ApiError(
+      response.status === 401 || response.status === 410
+        ? "Preview access is unavailable. Reopen the latest protected preview link."
+        : response.status === 502 || response.status === 504
+          ? `The preview server could not be reached: invalid API response (HTTP ${response.status}). Reload the preview and retry.`
+          : `The preview returned an invalid API response (HTTP ${response.status}). Reload the preview and retry. If this continues, report this status.`,
+      response.status,
+    );
+  }
   if (!response.ok) {
-    const failure = (data ?? {}) as {
+    const failure = (data && typeof data === "object" ? data : {}) as {
       error?: string | { message?: string };
       message?: string;
     };
@@ -206,6 +218,12 @@ function validUrl(value: string) {
           "www.youtube.com",
           "m.youtube.com",
           "youtu.be",
+          "instagram.com",
+          "www.instagram.com",
+          "m.instagram.com",
+          "instagr.am",
+          "www.instagr.am",
+          "ig.me",
           "x.com",
           "www.x.com",
           "twitter.com",
@@ -1042,7 +1060,39 @@ function ContentResult({
   const videos = result.assets.filter(
     (asset) => asset.kind === "video" && asset.actions.includes("download"),
   );
-  const video = videos.find((asset) => asset.id === selectedVideo) ?? videos[0];
+  const carouselAssets = result.assets.filter((a) => a.kind !== "thumbnail");
+  const initialSlide = Math.max(
+    0,
+    carouselAssets.findIndex(
+      (a) => a.position === result.identity?.selectedIndex,
+    ),
+  );
+  const [activeSlide, setActiveSlide] = useState(initialSlide);
+  const activeAsset = carouselAssets[activeSlide];
+  const [imagePending, setImagePending] = useState(
+    result.platform === "instagram" && activeAsset?.kind === "image",
+  );
+  const [imageFailed, setImageFailed] = useState(false);
+  function chooseSlide(value: string | null) {
+    if (value === null) return;
+    const index = Number(value);
+    if (
+      !Number.isInteger(index) ||
+      index < 0 ||
+      index >= carouselAssets.length ||
+      index === activeSlide
+    )
+      return;
+    setImagePending(carouselAssets[index].kind === "image");
+    setImageFailed(false);
+    setActiveSlide(index);
+  }
+  const video =
+    result.platform === "instagram"
+      ? activeAsset?.kind === "video"
+        ? activeAsset
+        : undefined
+      : (videos.find((asset) => asset.id === selectedVideo) ?? videos[0]);
   const images = result.assets.filter(
     (asset) => !["video", "audio"].includes(asset.kind),
   );
@@ -1079,13 +1129,15 @@ function ContentResult({
               Open on{" "}
               {result.platform === "threads"
                 ? "Threads"
-                : result.platform === "x"
-                  ? "X"
-                  : result.platform === "tiktok"
-                    ? "TikTok"
-                    : result.platform === "linkedin"
-                      ? "LinkedIn"
-                      : "YouTube"}
+                : result.platform === "instagram"
+                  ? "Instagram"
+                  : result.platform === "x"
+                    ? "X"
+                    : result.platform === "tiktok"
+                      ? "TikTok"
+                      : result.platform === "linkedin"
+                        ? "LinkedIn"
+                        : "YouTube"}
               <ArrowUpRight data-icon="inline-end" />
             </Button>
           </div>
@@ -1144,7 +1196,128 @@ function ContentResult({
               restricted. Comments and replies are not collected.
             </p>
           )}
-          {result.platform === "x" ? (
+          {result.platform === "instagram" ? (
+            <>
+              {carouselAssets.length > 1 && (
+                <div className="action-row" aria-label="Carousel navigation">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => chooseSlide(String(activeSlide - 1))}
+                    disabled={imagePending || activeSlide === 0}
+                  >
+                    Previous slide
+                  </Button>
+                  <Select
+                    items={carouselAssets.map((asset, index) => ({
+                      value: String(index),
+                      label: `Slide ${asset.position ?? index + 1} · ${asset.kind}`,
+                    }))}
+                    value={String(activeSlide)}
+                    onValueChange={chooseSlide}
+                    disabled={imagePending}
+                  >
+                    <SelectTrigger aria-label="Carousel slide">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        {carouselAssets.map((asset, index) => (
+                          <SelectItem key={asset.id} value={String(index)}>
+                            Slide {asset.position ?? index + 1} · {asset.kind}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => chooseSlide(String(activeSlide + 1))}
+                    disabled={
+                      imagePending || activeSlide === carouselAssets.length - 1
+                    }
+                  >
+                    Next slide
+                  </Button>
+                </div>
+              )}
+              {activeAsset && (
+                <figure key={activeAsset.id} className="media-figure">
+                  <figcaption>
+                    Slide {activeAsset.position ?? activeSlide + 1} ·{" "}
+                    {activeAsset.kind}
+                  </figcaption>
+                  {activeAsset.kind === "image" ? (
+                    <>
+                      {imagePending && (
+                        <p className="subtle" role="status">
+                          Loading image…
+                        </p>
+                      )}
+                      {imageFailed ? (
+                        <p className="subtle" role="status">
+                          Image preview unavailable. Retry extraction or
+                          download the image.
+                        </p>
+                      ) : (
+                        <img
+                          src={assetUrl(activeAsset.id)}
+                          alt={
+                            activeAsset.alt ||
+                            `Slide ${activeAsset.position ?? activeSlide + 1}`
+                          }
+                          onLoad={() => setImagePending(false)}
+                          onError={() => {
+                            setImageFailed(true);
+                            setImagePending(false);
+                          }}
+                          style={{
+                            width: "100%",
+                            height: "auto",
+                            maxHeight: "70vh",
+                            objectFit: "contain",
+                          }}
+                        />
+                      )}
+                    </>
+                  ) : jobs[activeAsset.id]?.fileAssetId ? (
+                    <video
+                      controls
+                      preload="metadata"
+                      src={assetUrl(jobs[activeAsset.id].fileAssetId!)}
+                      style={{ width: "100%", maxHeight: "70vh" }}
+                    />
+                  ) : (
+                    <p className="subtle">
+                      Prepare the MP4 to play this video.
+                    </p>
+                  )}
+                  <DownloadControl
+                    asset={activeAsset}
+                    extractionId={result.id}
+                    job={jobs[activeAsset.id]}
+                    onJob={onJob}
+                  />
+                </figure>
+              )}
+              {result.author.handle && (
+                <p>
+                  @{result.author.handle}
+                  {result.author.followers != null
+                    ? ` · ${result.author.followers.toLocaleString()} followers`
+                    : ""}
+                </p>
+              )}
+              {result.diagnostics.warnings
+                .filter((w) => /Slide|truncat/i.test(w))
+                .map((w) => (
+                  <p className="subtle" key={w}>
+                    {w}
+                  </p>
+                ))}
+            </>
+          ) : result.platform === "x" ? (
             <div>
               {result.assets.map((asset, index) => (
                 <div key={asset.id} className="primary-media">
@@ -1430,7 +1603,11 @@ function ContentResult({
           <Accordion multiple>
             <AccordionItem value="description">
               <AccordionTrigger>
-                {result.kind === "post" ? "Post text" : "Description"}
+                {result.kind === "profile"
+                  ? "Biography"
+                  : result.kind === "post"
+                    ? "Post text"
+                    : "Description"}
               </AccordionTrigger>
               <AccordionContent>
                 {result.description ? (
@@ -1895,7 +2072,7 @@ export function App() {
                   id="youtube-url"
                   type="url"
                   autoComplete="url"
-                  placeholder="Paste a YouTube, LinkedIn, Threads, X or TikTok link"
+                  placeholder="Paste a YouTube, Instagram, LinkedIn, Threads, X or TikTok link"
                   value={url}
                   onChange={(event) => {
                     setUrl(event.target.value);
@@ -1913,8 +2090,8 @@ export function App() {
               </div>
               {invalid && (
                 <FieldError id="url-error">
-                  Enter a public HTTPS YouTube, LinkedIn, Threads, X or TikTok
-                  link.
+                  Enter a public HTTPS YouTube, Instagram, LinkedIn, Threads, X
+                  or TikTok link.
                 </FieldError>
               )}
             </Field>

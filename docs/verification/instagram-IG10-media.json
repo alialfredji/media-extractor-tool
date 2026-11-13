@@ -1,0 +1,41 @@
+{
+  "at": "2026-11-13T13:36:29.774Z",
+  "case": "IG10",
+  "input": "https://www.instagram.com/reel/DfhpCg0Jdba/",
+  "client": "MCP SDK 1.32.1 through protected public Cloudflare preview",
+  "metadata": {
+    "objectId": "DfhpCg0Jdba",
+    "title": "From Vibe Coder to AI Engineer Taking Control of Your Development Workflow",
+    "description": "From Vibe Coder to AI Engineer Taking Control of Your Development Workflow",
+    "assetCount": 1,
+    "sourceId": "4026680034426476250",
+    "duration": 112.033
+  },
+  "download": {
+    "state": "completed",
+    "error": null,
+    "size": 3453940,
+    "width": 720,
+    "height": 1280
+  },
+  "delivery": "resource_link",
+  "httpStatus": 200,
+  "mime": "video/mp4",
+  "artifact": {
+    "bytes": 3453940,
+    "duration": "112.033333",
+    "streams": [
+      {
+        "type": "video",
+        "codec": "h264",
+        "width": 720,
+        "height": 1280
+      },
+      {
+        "type": "audio",
+        "codec": "aac"
+      }
+    ]
+  },
+  "outcome": "pass"
+}

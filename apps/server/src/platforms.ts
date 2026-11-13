@@ -1,3 +1,11 @@
+import {
+  extractInstagram,
+  identifyInstagramUrl,
+  safeImageFetch as instagramImage,
+  downloadVideo as instagramVideo,
+  acquireAudio as instagramAudio,
+  checkDependencies as instagramCheck,
+} from "@extractor/instagram";
 import type { Asset, Extraction } from "@extractor/contracts";
 import {
   identifyXUrl,
@@ -77,6 +85,15 @@ export const threadsAdapter: PlatformAdapter = {
   check: checkThreadsDependencies,
 };
 // Add a platform here only when its bounded integration is implemented and tested.
+export const instagramAdapter: PlatformAdapter = {
+  id: "instagram",
+  identify: identifyInstagramUrl,
+  extract: extractInstagram,
+  image: instagramImage,
+  video: instagramVideo,
+  audio: instagramAudio,
+  check: instagramCheck,
+};
 export const xAdapter: PlatformAdapter = {
   id: "x",
   identify: identifyXUrl,
@@ -108,6 +125,7 @@ export const platformAdapters: readonly PlatformAdapter[] = [
   youtubeAdapter,
   linkedinAdapter,
   threadsAdapter,
+  instagramAdapter,
   xAdapter,
   tiktokAdapter,
 ];

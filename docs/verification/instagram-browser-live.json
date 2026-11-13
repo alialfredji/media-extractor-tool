@@ -1,0 +1,41 @@
+{
+  "at": "2026-11-13T12:57:45.789Z",
+  "context": "Orca embedded browser, protected dev preview, dirty worktree",
+  "cases": [
+    {
+      "id": "IG01",
+      "url": "https://www.instagram.com/reel/DdCYVC5Bjca/",
+      "summary": "      - heading \"Media Extractor Tool\" [level=1, ref=e9]\n      - heading \"Options\" [level=2, ref=e11]\n    - alert\n      - StaticText \"Extraction failed\"\n      - heading \"Mark Zuckerberg (&#064;zuck) &#x2022; Instagram photos and videos\" [level=2, ref=e17]\n      - heading \"Description\" [level=3, ref=e18]\n      - heading \"Details\" [level=3, ref=e19]"
+    },
+    {
+      "id": "IG02",
+      "url": "https://www.instagram.com/p/Dc8Fq8OElf3/",
+      "summary": "      - heading \"Media Extractor Tool\" [level=1, ref=e9]\n      - heading \"Options\" [level=2, ref=e11]\n    - alert\n      - StaticText \"Extraction failed\"\n      - heading \"Mark Zuckerberg (&#064;zuck) &#x2022; Instagram photos and videos\" [level=2, ref=e17]\n      - heading \"Description\" [level=3, ref=e18]\n      - heading \"Details\" [level=3, ref=e19]"
+    },
+    {
+      "id": "IG03",
+      "url": "https://www.instagram.com/p/DcnChHjqVxl/",
+      "summary": "      - heading \"Media Extractor Tool\" [level=1, ref=e9]\n      - heading \"Options\" [level=2, ref=e11]\n    - alert\n      - StaticText \"Extraction failed\"\n      - heading \"Mark Zuckerberg (&#064;zuck) &#x2022; Instagram photos and videos\" [level=2, ref=e17]\n      - heading \"Description\" [level=3, ref=e18]\n      - heading \"Details\" [level=3, ref=e19]"
+    },
+    {
+      "id": "IG04",
+      "url": "https://www.instagram.com/p/DaMjBWeqGuV/",
+      "summary": "      - heading \"Media Extractor Tool\" [level=1, ref=e9]\n      - heading \"Options\" [level=2, ref=e11]\n    - alert\n      - StaticText \"Extraction failed\"\n      - heading \"Mark Zuckerberg (&#064;zuck) &#x2022; Instagram photos and videos\" [level=2, ref=e17]\n      - heading \"Description\" [level=3, ref=e18]\n      - heading \"Details\" [level=3, ref=e19]"
+    },
+    {
+      "id": "IG05",
+      "url": "https://www.instagram.com/zuck/",
+      "summary": "      - heading \"Media Extractor Tool\" [level=1, ref=e9]\n      - heading \"Options\" [level=2, ref=e11]\n    - StaticText \"Extraction complete.\"\n      - heading \"Mark Zuckerberg (@zuck) • Instagram photos and videos\" [level=2, ref=e24]\n      - heading \"Description\" [level=3, ref=e25]\n      - heading \"Details\" [level=3, ref=e26]"
+    },
+    {
+      "id": "IG06",
+      "url": "https://www.instagram.com/_u/zuck/",
+      "summary": "      - heading \"Media Extractor Tool\" [level=1, ref=e9]\n      - heading \"Options\" [level=2, ref=e11]\n    - StaticText \"Extraction complete.\"\n      - heading \"Mark Zuckerberg (@zuck) • Instagram photos and videos\" [level=2, ref=e31]\n      - heading \"Description\" [level=3, ref=e32]\n      - heading \"Details\" [level=3, ref=e33]"
+    },
+    {
+      "id": "IG07",
+      "url": "https://www.instagram.com/tv/DaMjBWeqGuV/",
+      "summary": "      - heading \"Media Extractor Tool\" [level=1, ref=e9]\n      - heading \"Options\" [level=2, ref=e11]\n    - alert\n      - StaticText \"Extraction failed\"\n      - heading \"Mark Zuckerberg (@zuck) • Instagram photos and videos\" [level=2, ref=e31]\n      - heading \"Description\" [level=3, ref=e32]\n      - heading \"Details\" [level=3, ref=e33]"
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "at": "2026-11-13T14:34:33.512Z",
+  "context": "Live protected preview, actual UI actions and unmodified network responses; request/response IDs observed only for selected-asset assertions",
+  "cases": [
+    {
+      "correctAsset": true,
+      "height": 1931,
+      "objectId": "DcnChHjqVxl",
+      "overflow": false,
+      "type": "single-image",
+      "width": 1448
+    },
+    {
+      "correctSelectedAsset": true,
+      "currentTime": 0.550332,
+      "duration": 112.033333,
+      "error": null,
+      "height": 1280,
+      "noAudioMessage": false,
+      "noSpeechMessage": false,
+      "objectId": "DfhpCg0Jdba",
+      "overflow": false,
+      "readyState": 4,
+      "selectedPosition": 1,
+      "selectedSourceId": "4026680034426476250",
+      "type": "reel",
+      "width": 720,
+      "exports": {
+        "srt": true,
+        "vtt": true
+      }
+    },
+    {
+      "correctSelectedAsset": true,
+      "currentTime": 0.542603,
+      "duration": 38.166667,
+      "error": null,
+      "height": 1280,
+      "noAudioMessage": false,
+      "noSpeechMessage": false,
+      "objectId": "DaMjBWeqGuV",
+      "overflow": false,
+      "readyState": 4,
+      "selectedPosition": 1,
+      "selectedSourceId": "3930670599271639957",
+      "type": "video",
+      "width": 720
+    },
+    {
+      "correctSelectedAsset": true,
+      "currentTime": 0.60231,
+      "duration": 31.698365,
+      "error": null,
+      "height": 640,
+      "noAudioMessage": true,
+      "noSpeechMessage": false,
+      "objectId": "BQ0eAlwhDrw",
+      "overflow": false,
+      "readyState": 4,
+      "selectedPosition": 2,
+      "selectedSourceId": "1455917472833528275",
+      "type": "carousel",
+      "width": 640
+    },
+    {
+      "correctSelectedAsset": true,
+      "currentTime": 0.55987,
+      "duration": 17.875,
+      "error": null,
+      "height": 900,
+      "noAudioMessage": false,
+      "noSpeechMessage": true,
+      "objectId": "DduKfFmDxsG",
+      "overflow": false,
+      "readyState": 4,
+      "selectedPosition": 2,
+      "selectedSourceId": "3994165022376850396",
+      "type": "mixed",
+      "width": 720
+    },
+    {
+      "correctAsset": true,
+      "height": 1350,
+      "objectId": "DduKfFmDxsG",
+      "overflow": false,
+      "position": 1,
+      "type": "mixed-image",
+      "width": 1080
+    }
+  ]
+}
