@@ -1,0 +1,205 @@
+[
+  {
+    "url": "https://www.threads.com/@zuck/post/Ddt7cL5EfUG",
+    "canonical": "https://www.threads.com/@zuck/post/Ddt7cL5EfUG",
+    "kind": "post",
+    "textLength": 45,
+    "assets": [
+      {
+        "kind": "image",
+        "source": {
+          "id": "Ddt7cL5EfUG:0",
+          "owner": "root",
+          "postId": "Ddt7cL5EfUG",
+          "mediaId": "3994096305244201205"
+        },
+        "position": 0
+      },
+      {
+        "kind": "image",
+        "source": {
+          "id": "Ddt7cL5EfUG:1",
+          "owner": "root",
+          "postId": "Ddt7cL5EfUG",
+          "mediaId": "3994096305755852859"
+        },
+        "position": 1
+      },
+      {
+        "kind": "image",
+        "source": {
+          "id": "Ddt7cL5EfUG:2",
+          "owner": "root",
+          "postId": "Ddt7cL5EfUG",
+          "mediaId": "3994096305319680749"
+        },
+        "position": 2
+      },
+      {
+        "kind": "image",
+        "source": {
+          "id": "Ddt7cL5EfUG:3",
+          "owner": "root",
+          "postId": "Ddt7cL5EfUG",
+          "mediaId": "3994096305604906884"
+        },
+        "position": 3
+      },
+      {
+        "kind": "image",
+        "source": {
+          "id": "Ddt7cL5EfUG:4",
+          "owner": "root",
+          "postId": "Ddt7cL5EfUG",
+          "mediaId": "3994096306460501719"
+        },
+        "position": 4
+      },
+      {
+        "kind": "video",
+        "source": {
+          "id": "Ddt7cL5EfUG:5",
+          "owner": "root",
+          "postId": "Ddt7cL5EfUG",
+          "mediaId": "3994096334181341140"
+        },
+        "position": 5
+      },
+      {
+        "kind": "thumbnail",
+        "source": {
+          "id": "Ddt7cL5EfUG:5:thumbnail",
+          "owner": "root",
+          "postId": "Ddt7cL5EfUG",
+          "mediaId": "3994096334181341140"
+        },
+        "position": 5
+      },
+      {
+        "kind": "image",
+        "source": {
+          "id": "Ddt7cL5EfUG:6",
+          "owner": "root",
+          "postId": "Ddt7cL5EfUG",
+          "mediaId": "3994096305630072986"
+        },
+        "position": 6
+      },
+      {
+        "kind": "image",
+        "source": {
+          "id": "Ddt7cL5EfUG:7",
+          "owner": "root",
+          "postId": "Ddt7cL5EfUG",
+          "mediaId": "3994096304363173112"
+        },
+        "position": 7
+      },
+      {
+        "kind": "video",
+        "source": {
+          "id": "Ddt7cL5EfUG:8",
+          "owner": "root",
+          "postId": "Ddt7cL5EfUG",
+          "mediaId": "3994096416012226289"
+        },
+        "position": 8
+      },
+      {
+        "kind": "thumbnail",
+        "source": {
+          "id": "Ddt7cL5EfUG:8:thumbnail",
+          "owner": "root",
+          "postId": "Ddt7cL5EfUG",
+          "mediaId": "3994096416012226289"
+        },
+        "position": 8
+      }
+    ],
+    "conversation": {
+      "captured": 13,
+      "reported": 599,
+      "state": "partial"
+    },
+    "context": [],
+    "warnings": ["Capture limits reached; context/media may be truncated."]
+  },
+  {
+    "url": "https://m.threads.net/post/DdDd_qmDChI?xmt=tracking#ignored",
+    "canonical": "https://www.threads.com/@jpbuilds.dev/post/DdDd_qmDChI",
+    "kind": "post",
+    "textLength": 96,
+    "assets": [
+      {
+        "kind": "video",
+        "source": {
+          "id": "DdDd_qmDChI:0",
+          "owner": "root",
+          "postId": "DdDd_qmDChI",
+          "mediaId": "3982158413936994376"
+        },
+        "position": 0
+      },
+      {
+        "kind": "thumbnail",
+        "source": {
+          "id": "DdDd_qmDChI:0:thumbnail",
+          "owner": "root",
+          "postId": "DdDd_qmDChI",
+          "mediaId": "3982158413936994376"
+        },
+        "position": 0
+      }
+    ],
+    "conversation": {
+      "captured": 10,
+      "reported": 55,
+      "state": "partial"
+    },
+    "context": [],
+    "warnings": ["Capture limits reached; context/media may be truncated."]
+  },
+  {
+    "url": "https://www.threads.com/@jpbuilds.dev/post/DdDd_qmDChI/embed",
+    "canonical": "https://www.threads.com/@jpbuilds.dev/post/DdDd_qmDChI",
+    "kind": "post",
+    "textLength": 96,
+    "assets": [
+      {
+        "kind": "video",
+        "source": {
+          "id": "DdDd_qmDChI:0",
+          "owner": "root",
+          "postId": "DdDd_qmDChI",
+          "mediaId": "3982158413936994376"
+        },
+        "position": 0
+      },
+      {
+        "kind": "thumbnail",
+        "source": {
+          "id": "DdDd_qmDChI:0:thumbnail",
+          "owner": "root",
+          "postId": "DdDd_qmDChI",
+          "mediaId": "3982158413936994376"
+        },
+        "position": 0
+      }
+    ],
+    "conversation": {
+      "captured": 10,
+      "reported": 55,
+      "state": "partial"
+    },
+    "context": [],
+    "warnings": ["Capture limits reached; context/media may be truncated."]
+  },
+  {
+    "url": "https://www.threads.com/t/technology",
+    "error": "Error: Threads content unavailable after bounded public page and exact-post embed acquisition."
+  },
+  {
+    "url": "https://www.threads.com/f/following",
+    "error": "Error: Threads content unavailable after bounded public page and exact-post embed acquisition."
+  }
+]

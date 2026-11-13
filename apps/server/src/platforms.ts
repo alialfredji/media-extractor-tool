@@ -33,6 +33,14 @@ import {
   acquireAudio,
 } from "@extractor/youtube";
 import {
+  identifyThreadsUrl,
+  extractThreads,
+  safeThreadsImageFetch,
+  checkThreadsDependencies,
+  downloadThreadsVideo,
+  acquireThreadsAudio,
+} from "@extractor/threads";
+import {
   identifyLinkedInUrl,
   extractLinkedIn,
   safeLinkedInImageFetch,
@@ -50,7 +58,7 @@ export interface PlatformAdapter {
     options: Parameters<typeof extractYoutube>[1],
   ) => Promise<Extraction>;
   image: typeof safeImageFetch;
-  video: (
+  video?: (
     input: Parameters<typeof downloadVideo>[0] & { asset: Asset },
   ) => ReturnType<typeof downloadVideo>;
   check: typeof checkDependencies;
@@ -66,6 +74,15 @@ export const youtubeAdapter: PlatformAdapter = {
   video: downloadVideo,
   check: checkDependencies,
   audio: acquireAudio,
+};
+export const threadsAdapter: PlatformAdapter = {
+  id: "threads",
+  identify: identifyThreadsUrl,
+  extract: extractThreads,
+  image: safeThreadsImageFetch,
+  video: downloadThreadsVideo,
+  audio: acquireThreadsAudio,
+  check: checkThreadsDependencies,
 };
 // Add a platform here only when its bounded integration is implemented and tested.
 export const instagramAdapter: PlatformAdapter = {
@@ -107,6 +124,7 @@ export const linkedinAdapter: PlatformAdapter = {
 export const platformAdapters: readonly PlatformAdapter[] = [
   youtubeAdapter,
   linkedinAdapter,
+  threadsAdapter,
   instagramAdapter,
   xAdapter,
   tiktokAdapter,

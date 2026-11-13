@@ -1,0 +1,283 @@
+[
+  {
+    "url": "https://www.threads.com/share/EsGSm5HIk/",
+    "attempts": [
+      {
+        "label": "page",
+        "error": "Error: Unsupported Threads path."
+      }
+    ]
+  },
+  {
+    "url": "https://www.threads.com/share/FHnK37wq5/",
+    "attempts": [
+      {
+        "label": "page",
+        "resolved": "https://www.threads.com/@benraphaell/post/DdENilsDJJq",
+        "bytes": 858916,
+        "jsonScripts": 51,
+        "reference": {
+          "useful": true,
+          "text": 45,
+          "comments": 1,
+          "root": true,
+          "media": 1,
+          "relations": 0
+        },
+        "current": {
+          "text": 45,
+          "comments": 11,
+          "assets": 1,
+          "provider": {
+            "capture": {
+              "structuredRoot": true,
+              "structuredProfile": false,
+              "visitedNodes": 8812,
+              "truncated": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "url": "https://www.threads.com/share/Gl0-EkEWT/",
+    "attempts": [
+      {
+        "label": "page",
+        "resolved": "https://www.threads.com/@jpbuilds.dev/post/DdDd_qmDChI",
+        "bytes": 851177,
+        "jsonScripts": 51,
+        "reference": {
+          "useful": true,
+          "text": 96,
+          "comments": 0,
+          "root": true,
+          "media": 1,
+          "relations": 0
+        },
+        "current": {
+          "text": 96,
+          "comments": 10,
+          "assets": 2,
+          "provider": {
+            "capture": {
+              "structuredRoot": true,
+              "structuredProfile": false,
+              "visitedNodes": 8792,
+              "truncated": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "url": "https://www.threads.com/share/H2PDkq7BZ/",
+    "attempts": [
+      {
+        "label": "page",
+        "resolved": "https://www.threads.com/@stijnnoorman/post/DdDdbziETPn",
+        "bytes": 819767,
+        "jsonScripts": 51,
+        "reference": {
+          "useful": true,
+          "text": 98,
+          "comments": 0,
+          "root": true,
+          "media": 0,
+          "relations": 0
+        },
+        "current": {
+          "text": 98,
+          "comments": 8,
+          "assets": 0,
+          "provider": {
+            "capture": {
+              "structuredRoot": true,
+              "structuredProfile": false,
+              "visitedNodes": 8704,
+              "truncated": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "url": "https://www.threads.com/@audienceassetlab/post/DdFIUQ1Act4",
+    "attempts": [
+      {
+        "label": "page",
+        "error": "Error: Unsupported Threads path."
+      },
+      {
+        "label": "embed",
+        "resolved": "https://www.threads.com/@audienceassetlab/post/DdFIUQ1Act4",
+        "bytes": 39737,
+        "jsonScripts": 0,
+        "reference": {
+          "useful": false,
+          "text": 0,
+          "comments": 0,
+          "root": false,
+          "media": 0,
+          "relations": 0
+        },
+        "current": {
+          "error": "Error: Public Threads post data unavailable."
+        }
+      }
+    ]
+  },
+  {
+    "url": "https://www.threads.com/@jpbuilds.dev/post/DdDd_qmDChI",
+    "attempts": [
+      {
+        "label": "page",
+        "resolved": "https://www.threads.com/@jpbuilds.dev/post/DdDd_qmDChI",
+        "bytes": 837413,
+        "jsonScripts": 51,
+        "reference": {
+          "useful": true,
+          "text": 96,
+          "comments": 0,
+          "root": true,
+          "media": 1,
+          "relations": 0
+        },
+        "current": {
+          "text": 96,
+          "comments": 10,
+          "assets": 2,
+          "provider": {
+            "capture": {
+              "structuredRoot": true,
+              "structuredProfile": false,
+              "visitedNodes": 8748,
+              "truncated": true
+            }
+          }
+        }
+      },
+      {
+        "label": "embed",
+        "resolved": "https://www.threads.com/@jpbuilds.dev/post/DdDd_qmDChI",
+        "bytes": 48914,
+        "jsonScripts": 0,
+        "reference": {
+          "useful": false,
+          "text": 0,
+          "comments": 0,
+          "root": false,
+          "media": 0,
+          "relations": 0
+        },
+        "current": {
+          "text": 96,
+          "comments": 0,
+          "assets": 1,
+          "provider": {
+            "capture": {
+              "structuredRoot": false,
+              "structuredProfile": false,
+              "visitedNodes": 0,
+              "truncated": false
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "url": "https://www.threads.com/@jpbuilds.dev",
+    "attempts": [
+      {
+        "label": "page",
+        "resolved": "https://www.threads.com/@jpbuilds.dev",
+        "bytes": 874978,
+        "jsonScripts": 45,
+        "reference": {
+          "useful": true,
+          "text": 16,
+          "comments": 0,
+          "root": false,
+          "media": 1,
+          "relations": 0
+        },
+        "current": {
+          "text": 16,
+          "comments": 0,
+          "assets": 1,
+          "provider": {
+            "capture": {
+              "structuredRoot": false,
+              "structuredProfile": true,
+              "visitedNodes": 8495,
+              "truncated": false
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "url": "https://www.threads.com/@habitblueprint09/post/DdENjiwDM1y",
+    "attempts": [
+      {
+        "label": "page",
+        "resolved": "https://www.threads.com/@benraphaell/post/DdENjiwDM1y",
+        "bytes": 730030,
+        "jsonScripts": 51,
+        "reference": {
+          "useful": true,
+          "text": 66,
+          "comments": 0,
+          "root": true,
+          "media": 0,
+          "relations": 2
+        },
+        "current": {
+          "text": 66,
+          "comments": 0,
+          "assets": 0,
+          "provider": {
+            "capture": {
+              "structuredRoot": true,
+              "structuredProfile": false,
+              "visitedNodes": 8431,
+              "truncated": false
+            }
+          }
+        }
+      },
+      {
+        "label": "embed",
+        "resolved": "https://www.threads.com/@habitblueprint09/post/DdENjiwDM1y",
+        "bytes": 57049,
+        "jsonScripts": 0,
+        "reference": {
+          "useful": false,
+          "text": 0,
+          "comments": 0,
+          "root": false,
+          "media": 0,
+          "relations": 0
+        },
+        "current": {
+          "text": 56,
+          "comments": 0,
+          "assets": 0,
+          "provider": {
+            "capture": {
+              "structuredRoot": false,
+              "structuredProfile": false,
+              "visitedNodes": 0,
+              "truncated": false
+            }
+          }
+        }
+      }
+    ]
+  }
+]

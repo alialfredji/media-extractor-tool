@@ -262,7 +262,9 @@ describe("shared HTTP and MCP service", () => {
     "allows sequential preview downloads with %i retained bytes",
     async (size) => {
       const video = vi.fn(
-        async ({ outputDir }: Parameters<typeof youtubeAdapter.video>[0]) => {
+        async ({
+          outputDir,
+        }: Parameters<NonNullable<typeof youtubeAdapter.video>>[0]) => {
           const path = resolve(outputDir, "fixture.mp4");
           await writeFile(path, "");
           await truncate(path, size);
@@ -326,7 +328,9 @@ describe("shared HTTP and MCP service", () => {
       const content = fixture();
       const size = 128 * 1024 ** 2;
       const video = vi.fn(
-        async ({ outputDir }: Parameters<typeof youtubeAdapter.video>[0]) => {
+        async ({
+          outputDir,
+        }: Parameters<NonNullable<typeof youtubeAdapter.video>>[0]) => {
           const path = resolve(outputDir, "fixture.mp4");
           await writeFile(path, "");
           await truncate(path, size);
@@ -804,6 +808,12 @@ describe("shared HTTP and MCP service", () => {
     const value = extracted.structuredContent as Extraction;
     expect(value.title).toEqual(http.title);
     expect(value.id).not.toEqual(http.id);
+    const legacy = await client.callTool({
+      name: "extract_youtube",
+      arguments: { url: source },
+    });
+    expect(legacy.isError).toBeFalsy();
+    expect((legacy.structuredContent as Extraction).platform).toBe("youtube");
     const section = await client.callTool({
       name: "get_extraction",
       arguments: { id: http.id, section: "segments", start: 1, limit: 1 },

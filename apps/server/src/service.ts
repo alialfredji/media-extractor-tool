@@ -64,6 +64,12 @@ export function publicError(error: unknown): ServiceError {
   // Only fixed public copy crosses this boundary, never subprocess stderr or URLs.
   const failures: Array<[RegExp, number, string, string]> = [
     [
+      /^Threads content unavailable/i,
+      404,
+      "content_unavailable",
+      "Threads did not expose this content publicly. It may be unavailable, deleted, private or require sign-in. Public acquisition could not resolve usable content.",
+    ],
+    [
       /Instagram public content unavailable/i,
       // Content could not be processed anonymously. A gateway 502 incorrectly
       // describes an infrastructure failure and Cloudflare replaces its body.
@@ -330,7 +336,7 @@ export class ExtractionService {
       throw new ServiceError(
         400,
         "unsupported_url",
-        "Enter a supported public HTTPS media URL. Supported: YouTube, Instagram, LinkedIn, X and TikTok posts (TikTok integration incomplete).",
+        "Enter a supported public HTTPS media URL. Supported: YouTube, Instagram, LinkedIn, Threads, X and TikTok posts (TikTok integration incomplete).",
       );
     }
     if (this.extractionControllers.size >= 4)
@@ -366,7 +372,7 @@ export class ExtractionService {
           "extraction_cancelled",
           "Extraction was cancelled or exceeded its time limit.",
         );
-      const assetIds = new Map(
+      const remap = new Map(
         extracted.assets.map((asset) => [asset.id, randomUUID()]),
       );
       const value = {
@@ -376,20 +382,35 @@ export class ExtractionService {
         assets: extracted.assets.map((asset) => ({
           ...asset,
           source: asset.source ?? { id: asset.id, owner: "root" as const },
-          id: assetIds.get(asset.id)!,
+          id: remap.get(asset.id)!,
+          ...(asset.thumbnailId
+            ? { thumbnailId: remap.get(asset.thumbnailId) }
+            : {}),
         })),
-        document: extracted.document
+        context: extracted.context?.map((item) => ({
+          ...item,
+          assetIds: item.assetIds.map((id) => remap.get(id)!),
+        })),
+        conversation: extracted.conversation
           ? {
-              ...extracted.document,
-              pages: extracted.document.pages.map((page) => ({
-                ...page,
-                imageAssetId: page.imageAssetId
-                  ? (assetIds.get(page.imageAssetId) ?? null)
-                  : null,
+              ...extracted.conversation,
+              items: extracted.conversation.items.map((item) => ({
+                ...item,
+                assetIds: item.assetIds.map((id) => remap.get(id)!),
               })),
             }
           : undefined,
       };
+      if (extracted.document)
+        value.document = {
+          ...extracted.document,
+          pages: extracted.document.pages.map((page) => ({
+            ...page,
+            imageAssetId: page.imageAssetId
+              ? (remap.get(page.imageAssetId) ?? null)
+              : null,
+          })),
+        };
       await this.cleanup();
       while (this.results.size >= (this.options.maxResults ?? 100))
         await this.removeResult(this.results.keys().next().value!);
@@ -398,7 +419,9 @@ export class ExtractionService {
         this.assets.set(asset.id, { asset, extractionId: value.id });
       // Captions complete synchronously; missing captions queue speech without
       // holding the extraction request or linking job life to the open browser.
-      for (const asset of value.assets.filter((a) => a.kind === "video")) {
+      for (const asset of value.assets.filter(
+        (a) => a.kind === "video" || a.kind === "audio",
+      )) {
         try {
           this.speech.start(value, asset.id, adapter);
         } catch {
@@ -458,6 +481,25 @@ export class ExtractionService {
           reason: "Reply acquisition is unavailable.",
         },
         items: [],
+      };
+    if (section === "conversation") {
+      const conversation = result.conversation;
+      return {
+        id,
+        ...conversation,
+        start,
+        limit,
+        total: conversation?.items.length ?? 0,
+        items: conversation?.items.slice(start, start + limit) ?? [],
+      };
+    }
+    if (section === "context")
+      return {
+        id,
+        start,
+        limit,
+        total: result.context?.length ?? 0,
+        items: result.context?.slice(start, start + limit) ?? [],
       };
     if (section === "text")
       return {
@@ -522,7 +564,9 @@ export class ExtractionService {
     const result = structuredClone(value);
     if (result.platform === "tiktok")
       for (const asset of result.assets) asset.url = null;
-    const videos = result.assets.filter((a) => a.kind === "video");
+    const videos = result.assets.filter(
+      (a) => a.kind === "video" || a.kind === "audio",
+    );
     const video = videos.length === 1 ? videos[0] : undefined;
     if (
       video?.source?.owner === "root" &&
@@ -570,7 +614,7 @@ export class ExtractionService {
     const asset = this.asset(assetId);
     if (
       asset.extractionId !== extractionId ||
-      asset.asset.kind !== "video" ||
+      !["video", "audio"].includes(asset.asset.kind) ||
       asset.file
     )
       throw new ServiceError(
@@ -623,7 +667,7 @@ export class ExtractionService {
         mime: stored.file.mime,
         size: stored.file.size,
       };
-    if (stored.asset.kind === "video" || !stored.asset.url)
+    if (["video", "audio"].includes(stored.asset.kind) || !stored.asset.url)
       throw new ServiceError(
         409,
         "download_required",
@@ -759,13 +803,15 @@ export class ExtractionService {
   private async run(job: Job) {
     job.value.state = "running";
     const stored = this.assets.get(job.value.assetId);
-    const budget =
-      stored?.asset.kind === "video"
-        ? (this.options.maxDownloadBytes ?? 512 * 1024 * 1024)
-        : (this.options.maxImageBytes ?? 16 * 1024 * 1024);
+    const budget = ["video", "audio"].includes(stored?.asset.kind ?? "")
+      ? (this.options.maxDownloadBytes ?? 512 * 1024 * 1024)
+      : (this.options.maxImageBytes ?? 16 * 1024 * 1024);
     // The video provider permits source plus conversion output concurrently.
-    const workspaceBudget =
-      stored?.asset.kind === "video" ? budget * 2 : budget;
+    const workspaceBudget = ["video", "audio"].includes(
+      stored?.asset.kind ?? "",
+    )
+      ? budget * 2
+      : budget;
     let reserved = false;
     let retained = false;
     const timeout = setTimeout(
@@ -793,9 +839,15 @@ export class ExtractionService {
       job.directory = resolve(this.options.dataDir, `work-${job.value.id}`);
       await mkdir(job.directory, { recursive: true, mode: 0o700 });
       let file: FileInfo;
-      if (stored.asset.kind === "video") {
+      if (["video", "audio"].includes(stored.asset.kind)) {
         const result = this.results.get(stored.extractionId)!.value;
         const adapter = this.adapterFor(result.platform);
+        if (!adapter.video)
+          throw new ServiceError(
+            400,
+            "invalid_asset",
+            "This platform has no resolved video source.",
+          );
         const dependencies = await adapter.check();
         if (
           Object.values(dependencies).some(

@@ -10,6 +10,7 @@ import { getInputSchema } from "@extractor/contracts";
 import { createMcpServer } from "./mcp";
 import { ExtractionService, ServiceError, publicError } from "./service";
 import { accessScript, previewAccess } from "./access";
+import { validateResourceOrigin } from "./runtime";
 
 function hostAllowed(req: Request, publicOrigin?: string) {
   try {
@@ -38,6 +39,7 @@ export function createHttpApp(
   options: {
     webDir?: string;
     allowDevOrigins?: boolean;
+    devUiOrigin?: string;
     publicOrigin?: string;
     resourceOrigin?: string;
     access?: { token: string; expiresAt?: number };
@@ -51,6 +53,25 @@ export function createHttpApp(
     };
   } = {},
 ) {
+  const additionalDevOrigin = options.devUiOrigin
+    ? new URL(options.devUiOrigin)
+    : undefined;
+  if (
+    additionalDevOrigin &&
+    (additionalDevOrigin.protocol !== "http:" ||
+      !["127.0.0.1", "localhost"].includes(additionalDevOrigin.hostname) ||
+      !additionalDevOrigin.port ||
+      additionalDevOrigin.username ||
+      additionalDevOrigin.password ||
+      additionalDevOrigin.pathname !== "/" ||
+      additionalDevOrigin.search ||
+      additionalDevOrigin.hash)
+  )
+    throw new Error("Development UI origin must be a loopback HTTP origin.");
+  const resourceOrigin =
+    options.resourceOrigin === undefined
+      ? undefined
+      : validateResourceOrigin(options.resourceOrigin);
   const app = express();
   app.disable("x-powered-by");
   app.set("trust proxy", false);
@@ -80,7 +101,7 @@ export function createHttpApp(
       !(
         !options.publicOrigin &&
         options.allowDevOrigins !== false &&
-        devOrigins.has(origin)
+        (devOrigins.has(origin) || origin === additionalDevOrigin?.origin)
       )
     ) {
       res.status(403).json({
@@ -198,6 +219,10 @@ export function createHttpApp(
           "image/webp": "webp",
           "image/gif": "gif",
           "video/mp4": "mp4",
+          "audio/mp4": "m4a",
+          "audio/mpeg": "mp3",
+          "audio/ogg": "ogg",
+          "audio/wav": "wav",
           "video/webm": "webm",
         } as Record<string, string>
       )[asset.mime] ?? "bin";
@@ -260,7 +285,7 @@ export function createHttpApp(
   app.post("/mcp", async (req, res) => {
     const server = createMcpServer(
       service,
-      options.publicOrigin ?? options.resourceOrigin ?? requestOrigin(req),
+      options.publicOrigin ?? resourceOrigin ?? requestOrigin(req),
     );
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: undefined,

@@ -1,6 +1,30 @@
 import { readFileSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 import { previewMetadataSchema } from "@extractor/contracts";
+export function validateResourceOrigin(value: string) {
+  const invalid = () =>
+    new Error("PREVIEW_PUBLIC_HOST must define a valid HTTPS resource origin.");
+  try {
+    const url = new URL(value);
+    const host = url.hostname;
+    if (
+      value !== url.origin ||
+      url.protocol !== "https:" ||
+      url.username ||
+      url.password ||
+      url.port ||
+      !/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(
+        host,
+      ) ||
+      /(?:^|\.)(?:localhost|local|internal|localdomain)$/.test(host) ||
+      host.endsWith(".home.arpa")
+    )
+      throw invalid();
+    return url.origin;
+  } catch {
+    throw invalid();
+  }
+}
 
 function previewResourceOrigin(value: string) {
   const supplied = value.startsWith("https://") ? value : `https://${value}`;
@@ -14,6 +38,10 @@ function previewResourceOrigin(value: string) {
   }
   const host = url.hostname;
   if (
+    value
+      .replace(/^https:\/\//, "")
+      .split("/")[0]
+      .includes(":") ||
     url.protocol !== "https:" ||
     url.username ||
     url.password ||

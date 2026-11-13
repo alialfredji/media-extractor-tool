@@ -2,6 +2,10 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
+const apiOrigin = process.env.PREVIEW_PUBLIC_HOST
+  ? `http://127.0.0.1:${process.env.EXTRACTOR_PORT ?? 4310}`
+  : (process.env.EXTRACTOR_DEV_API_ORIGIN ??
+    `http://127.0.0.1:${process.env.EXTRACTOR_PORT ?? 4310}`);
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
@@ -20,8 +24,8 @@ export default defineConfig({
       : undefined,
     strictPort: true,
     proxy: {
-      "/api": `http://127.0.0.1:${process.env.EXTRACTOR_PORT ?? 4310}`,
-      "/mcp": `http://127.0.0.1:${process.env.EXTRACTOR_PORT ?? 4310}`,
+      "/api": apiOrigin,
+      "/mcp": apiOrigin,
     },
     fs: { allow: ["../.."] },
   },

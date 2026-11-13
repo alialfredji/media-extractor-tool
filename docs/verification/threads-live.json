@@ -1,0 +1,158 @@
+{
+  "at": "2026-11-13T12:52:17.024Z",
+  "rows": [
+    {
+      "url": "https://www.threads.com/share/EsGSm5HIk/",
+      "status": "blocked",
+      "error": "Error: Unsupported Threads path."
+    },
+    {
+      "url": "https://www.threads.com/share/FHnK37wq5/",
+      "status": "extracted",
+      "kind": "post",
+      "textLength": 45,
+      "assets": [
+        {
+          "kind": "image",
+          "source": {
+            "id": "DdENilsDJJq:0",
+            "owner": "root"
+          }
+        }
+      ],
+      "conversation": {
+        "scope": "public_snapshot",
+        "state": "unavailable",
+        "reason": "Only observed public HTML context; no authenticated pagination or inferred parentage.",
+        "capturedCount": 0,
+        "reportedReplyCount": 36,
+        "truncated": false,
+        "items": []
+      },
+      "image": {
+        "size": 80082,
+        "mime": "image/jpeg",
+        "width": 1214,
+        "height": 246
+      }
+    },
+    {
+      "url": "https://www.threads.com/share/Gl0-EkEWT/",
+      "status": "extracted",
+      "kind": "post",
+      "textLength": 96,
+      "assets": [
+        {
+          "kind": "video",
+          "source": {
+            "id": "DdDd_qmDChI:0",
+            "owner": "root"
+          }
+        }
+      ],
+      "conversation": {
+        "scope": "public_snapshot",
+        "state": "unavailable",
+        "reason": "Only observed public HTML context; no authenticated pagination or inferred parentage.",
+        "capturedCount": 0,
+        "reportedReplyCount": 55,
+        "truncated": false,
+        "items": []
+      },
+      "image": null
+    },
+    {
+      "url": "https://www.threads.com/share/H2PDkq7BZ/",
+      "status": "extracted",
+      "kind": "post",
+      "textLength": 98,
+      "assets": [
+        {
+          "kind": "thumbnail"
+        }
+      ],
+      "conversation": {
+        "scope": "public_snapshot",
+        "state": "unavailable",
+        "reason": "Only observed public HTML context; no authenticated pagination or inferred parentage.",
+        "capturedCount": 0,
+        "reportedReplyCount": 18,
+        "truncated": false,
+        "items": []
+      },
+      "image": null
+    },
+    {
+      "url": "https://www.threads.com/@audienceassetlab/post/DdFIUQ1Act4",
+      "status": "blocked",
+      "error": "Error: Unsupported Threads path."
+    },
+    {
+      "url": "https://www.threads.com/@jpbuilds.dev/post/DdDd_qmDChI",
+      "status": "extracted",
+      "kind": "post",
+      "textLength": 96,
+      "assets": [
+        {
+          "kind": "video",
+          "source": {
+            "id": "DdDd_qmDChI:0",
+            "owner": "root"
+          }
+        }
+      ],
+      "conversation": {
+        "scope": "public_snapshot",
+        "state": "unavailable",
+        "reason": "Only observed public HTML context; no authenticated pagination or inferred parentage.",
+        "capturedCount": 0,
+        "reportedReplyCount": 55,
+        "truncated": false,
+        "items": []
+      },
+      "image": null
+    },
+    {
+      "url": "https://www.threads.com/@jpbuilds.dev",
+      "status": "extracted",
+      "kind": "profile",
+      "textLength": 95,
+      "assets": [
+        {
+          "kind": "thumbnail"
+        }
+      ],
+      "conversation": {
+        "scope": "public_snapshot",
+        "state": "not_applicable",
+        "reason": "Only observed public HTML context; no authenticated pagination or inferred parentage.",
+        "capturedCount": 0,
+        "reportedReplyCount": null,
+        "truncated": false,
+        "items": []
+      },
+      "image": null
+    },
+    {
+      "url": "https://www.threads.com/@habitblueprint09/post/DdENjiwDM1y",
+      "status": "extracted",
+      "kind": "post",
+      "textLength": 66,
+      "assets": [
+        {
+          "kind": "thumbnail"
+        }
+      ],
+      "conversation": {
+        "scope": "public_snapshot",
+        "state": "unavailable",
+        "reason": "Only observed public HTML context; no authenticated pagination or inferred parentage.",
+        "capturedCount": 0,
+        "reportedReplyCount": 2,
+        "truncated": false,
+        "items": []
+      },
+      "image": null
+    }
+  ]
+}
