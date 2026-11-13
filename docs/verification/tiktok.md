@@ -1,5 +1,13 @@
 # TikTok draft verification — 13 November 2026
 
+## Speech activation — current runtime
+
+Ali explicitly authorized moving the existing ignored .env to .env.local and enabling its configured speech service. The move preserved the file bytes, applied permissions 0600, and .env.local remains Git-ignored. No provider, key value, concurrency, budget or duration setting was changed. The protected preview was refreshed at clean b3f8be8; delivery to slack:C0CGY0A8DV3 succeeded (1794579033.608339).
+
+Authenticated public settings now report Groq whisper-large-v3-turbo configured/available, concurrency 5, estimated $1/UTC-day budget and 3600-second item limit. Live extraction of the sample TikTok queued automatic speech, acquired audio, and finished no_speech with no text/segments and no cloud submission. This verifies runtime configuration and the acquisition/detector path; Groq entitlement and a successful live spoken transcript remain unverified (availabilityVerified=false).
+
+The former ignored-.env secret-scan blocker is removed by the authorized runtime-file move. Final npm run check passed after activation, including secret scanning, 130 unit/integration tests and 22 browser tests.
+
 ## Session fix — latest results
 
 This section supersedes the initial 403/carousel/embed results below, retained for history. Native per-operation anonymous cookies and the /@i/video/<id> hydration route resolve those failures on the collected samples. No TikWM, login, paid provider or copied Cobalt code was introduced; its public implementation informed an independently written approach. The shared bounded transport gains optional per-destination header and response-cookie callbacks, retaining DNS pinning, allowlists, redirect limits, time/byte bounds and cancellation. Only four named anonymous cookies are accepted from www.tiktok.com, bounded below 8 KB; login cookies, foreign-domain cookies and widening host-only cookies are rejected. Cookies are never persisted or exported, and are removed from requests redirected to other CDN domains.
