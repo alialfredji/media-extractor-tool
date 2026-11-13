@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-13T13:39:32.416Z",
+  "client": "Codex CLI 0.167.2",
+  "files": [
+    {
+      "file": "image.jpg",
+      "bytes": 69749,
+      "sha256": "8d8def5ec89947266ffb2a50169e626ce8563f697797cc06e20825e9629356ea"
+    },
+    {
+      "file": "video.mp4",
+      "bytes": 13402815,
+      "sha256": "406d4dec40ac49b4d052badee9755880b0e19603441519e0975980cd40a5812b"
+    }
+  ],
+  "video": {
+    "fullDecode": "passed",
+    "codec": "h264,aac",
+    "width": 1280,
+    "height": 720,
+    "duration": 161.540998
+  }
+}

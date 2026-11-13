@@ -1,0 +1,201 @@
+{
+  "date": "2026-11-13T13:31:01.496Z",
+  "health": {
+    "provider": "groq",
+    "model": "whisper-large-v3-turbo",
+    "configured": true,
+    "available": true,
+    "availabilityVerified": false,
+    "reason": null,
+    "concurrency": 5,
+    "running": 0,
+    "queued": 0,
+    "dailyBudgetUsd": 1,
+    "budgetDay": "UTC",
+    "maxDurationSeconds": 3600,
+    "cloudFallback": false
+  },
+  "mode": "Forced live speech on a source-captioned public video; not an automatic-captionless proof",
+  "preference": {
+    "method": "captions",
+    "state": "complete",
+    "captionState": "available"
+  },
+  "result": {
+    "id": "3fd5d102-e7b4-4951-b77c-5a848995e66e",
+    "extractionId": "089c51ae-498a-4b8a-9c75-2e24bd28fccd",
+    "assetId": "eb6a00b3-fe82-4baa-80ab-d29c35bce7d4",
+    "state": "complete",
+    "phase": "done",
+    "captionState": "available",
+    "audioState": "available",
+    "method": "speech",
+    "provider": "groq",
+    "model": "whisper-large-v3-turbo",
+    "language": "English",
+    "segments": [
+      {
+        "start": 1.494,
+        "duration": 5.6,
+        "textCharacters": 88
+      },
+      {
+        "start": 7.093999999999999,
+        "duration": 4.780000000000001,
+        "textCharacters": 95
+      },
+      {
+        "start": 11.874,
+        "duration": 7.139999999999999,
+        "textCharacters": 94
+      },
+      {
+        "start": 19.014,
+        "duration": 7.059999999999999,
+        "textCharacters": 96
+      },
+      {
+        "start": 26.073999999999998,
+        "duration": 5.260000000000002,
+        "textCharacters": 91
+      },
+      {
+        "start": 31.334,
+        "duration": 7.5000000000000036,
+        "textCharacters": 94
+      },
+      {
+        "start": 38.834,
+        "duration": 5.779999999999994,
+        "textCharacters": 101
+      },
+      {
+        "start": 44.614,
+        "duration": 4.760000000000005,
+        "textCharacters": 95
+      },
+      {
+        "start": 49.374,
+        "duration": 5.5,
+        "textCharacters": 96
+      },
+      {
+        "start": 54.874,
+        "duration": 12.536999999999999,
+        "textCharacters": 204
+      },
+      {
+        "start": 67.411,
+        "duration": 6.719999999999999,
+        "textCharacters": 94
+      },
+      {
+        "start": 74.131,
+        "duration": 5.3799999999999955,
+        "textCharacters": 97
+      },
+      {
+        "start": 79.631,
+        "duration": 5.659999999999997,
+        "textCharacters": 96
+      },
+      {
+        "start": 85.291,
+        "duration": 7.260000000000005,
+        "textCharacters": 96
+      },
+      {
+        "start": 92.551,
+        "duration": 5.359999999999999,
+        "textCharacters": 88
+      },
+      {
+        "start": 97.911,
+        "duration": 5.980000000000004,
+        "textCharacters": 100
+      },
+      {
+        "start": 104.151,
+        "duration": 4.680000000000007,
+        "textCharacters": 90
+      },
+      {
+        "start": 109.011,
+        "duration": 5.559995999999998,
+        "textCharacters": 88
+      },
+      {
+        "start": 114.570996,
+        "duration": 3.480004000000008,
+        "textCharacters": 82
+      },
+      {
+        "start": 118.051,
+        "duration": 4,
+        "textCharacters": 43
+      },
+      {
+        "start": 124.374,
+        "duration": 3.3999999,
+        "textCharacters": 94
+      },
+      {
+        "start": 128.6939997,
+        "duration": 5.7600003,
+        "textCharacters": 90
+      },
+      {
+        "start": 134.454,
+        "duration": 4.7599990000000005,
+        "textCharacters": 96
+      },
+      {
+        "start": 139.213999,
+        "duration": 4.3200009999999995,
+        "textCharacters": 97
+      },
+      {
+        "start": 143.534,
+        "duration": 5.260000000000002,
+        "textCharacters": 92
+      },
+      {
+        "start": 148.79399999999998,
+        "duration": 4.659999999999997,
+        "textCharacters": 95
+      },
+      {
+        "start": 153.454,
+        "duration": 4.579999999999998,
+        "textCharacters": 98
+      },
+      {
+        "start": 158.554,
+        "duration": 2.1600000000000037,
+        "textCharacters": 49
+      }
+    ],
+    "completedChunks": 2,
+    "totalChunks": 2,
+    "reason": null,
+    "errorCode": null,
+    "createdAt": "2026-11-13T13:31:02.432Z",
+    "capturedAt": "2026-11-13T13:31:07.440Z",
+    "textCharacters": 2666,
+    "textSha256": "c93b0927497b926574c529f28b7e9725731eefd891f6445d36c49a47b4ad17d1"
+  },
+  "exports": {
+    "text": {
+      "available": true,
+      "characters": 2666
+    },
+    "srt": {
+      "available": true,
+      "characters": 3609
+    },
+    "vtt": {
+      "available": true,
+      "characters": 3617
+    }
+  }
+}

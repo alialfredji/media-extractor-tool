@@ -43,3 +43,7 @@ when they create a concrete blocker or require changing existing behavior.
 A working preview, an AI/MCP test walkthrough, and a short report:
 **what passed, what failed, what needs your decision**. The full QA evidence stays
 in the agent's verification record. Planning does not claim live tests passed.
+
+## Follow-up decisions — 13 November 2026
+
+Ali selected **public-only acquisition; retain access failures as blockers**. This does not waive required coverage or authorize login-backed acquisition. Ali supplied the existing Groq credential and authorized rerunning speech under its configured budget, and selected **Codex** for actual AI-client verification. The supplied settings remain concurrency 5, daily budget USD 1 and maximum media duration 3,600 seconds. Credentials remain in ignored local configuration, never in this record. See the [speech and actual Codex follow-up](../docs/verification/linkedin/speech-codex-follow-up.md).
