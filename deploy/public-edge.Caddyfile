@@ -3,6 +3,10 @@
 	auto_https off
 }
 
+:8080 {
+	respond 403
+}
+
 http://{$EXTRACTOR_DOMAIN}:8080 {
 	@crossOrigin {
 		header Origin *

@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { createServer, request as httpRequest } from "node:http";
+import { Agent } from "undici";
 import {
   createLocalJWKSet,
   exportJWK,
@@ -9,6 +10,7 @@ import {
 } from "jose";
 import {
   createGateway,
+  createJwksFetch,
   createVerifier,
   validateConfig,
   type GatewayConfig,
@@ -54,6 +56,34 @@ async function token(overrides: Record<string, unknown> = {}) {
     .sign(privateKey);
 }
 describe("production owner boundary", () => {
+  it("retrieves bounded JWKS with the installed dispatcher's fetch implementation", async () => {
+    const backend = createServer((request, response) => {
+      response.setHeader("Content-Type", "application/json");
+      response.end(
+        request.url === "/oversized" ? "x".repeat(1048577) : '{"keys":[]}',
+      );
+    });
+    await new Promise<void>((resolve) =>
+      backend.listen(0, "127.0.0.1", resolve),
+    );
+    const address = backend.address();
+    if (!address || typeof address === "string")
+      throw new Error("No backend address");
+    const dispatcher = new Agent();
+    try {
+      const fetcher = createJwksFetch(dispatcher);
+      const response = await fetcher(`http://127.0.0.1:${address.port}/jwks`);
+      expect(response).toBeInstanceOf(Response);
+      expect(await response.json()).toEqual({ keys: [] });
+      await expect(
+        fetcher(`http://127.0.0.1:${address.port}/oversized`),
+      ).rejects.toThrow("limit");
+    } finally {
+      await dispatcher.close();
+      backend.closeAllConnections();
+      await new Promise<void>((resolve) => backend.close(() => resolve()));
+    }
+  });
   it("streams authorized MCP calls without forwarding credentials or proxy identity headers", async () => {
     let forwarded: Record<string, unknown> | undefined;
     const backend = createServer((request, response) => {

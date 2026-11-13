@@ -7,7 +7,7 @@ import {
   jwtVerify,
   type JWTVerifyGetKey,
 } from "jose";
-import { ProxyAgent } from "undici";
+import { fetch as proxyFetch, ProxyAgent, type Dispatcher } from "undici";
 
 export interface GatewayConfig {
   origin: string;
@@ -59,8 +59,7 @@ export function createVerifier(
     key = createRemoteJWKSet(new URL(config.jwksUri), {
       timeoutDuration: 5000,
       cooldownDuration: 30000,
-      [customFetch]: (url, init) =>
-        fetch(url, { ...init, dispatcher, redirect: "error" } as RequestInit),
+      [customFetch]: createJwksFetch(dispatcher),
     });
   }
   return async (authorization: string | undefined) => {
@@ -81,6 +80,40 @@ export function createVerifier(
     )
       throw new Error("Owner permission required.");
     return payload;
+  };
+}
+
+// Keep fetch and its dispatcher on the same undici protocol version.
+export function createJwksFetch(dispatcher: Dispatcher): typeof fetch {
+  return async (url, init) => {
+    const response = await proxyFetch(String(url), {
+      method: init?.method,
+      headers: Object.fromEntries(new Headers(init?.headers)),
+      signal: init?.signal,
+      dispatcher,
+      redirect: "error",
+    });
+    const reader = response.body?.getReader();
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    if (reader) {
+      try {
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          size += value.length;
+          if (size > 1048576)
+            throw new Error("JWKS response exceeds its limit.");
+          chunks.push(value);
+        }
+      } finally {
+        await reader.cancel();
+      }
+    }
+    return new Response(Buffer.concat(chunks).toString("utf8"), {
+      status: response.status,
+      headers: Object.fromEntries(response.headers),
+    });
   };
 }
 
@@ -202,6 +235,7 @@ export function createGateway(
   server.requestTimeout = 120000;
   server.headersTimeout = 10000;
   server.maxHeadersCount = 64;
+  server.maxConnections = 64;
   return server;
 }
 

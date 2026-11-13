@@ -53,6 +53,8 @@ flow, mandatory PKCE S256, no password/implicit/service-account grants and exact
 provider callback URIs. Add a client-specific `media:extract` scope with an access
 token audience mapper targeting `https://extractor.example.com/mcp`. Do not add
 this mapper to shared realm defaults or Later clients.
+Include Keycloak's standard subject mapper in that scope so access tokens carry
+the owner subject even when the new client has no shared default scopes.
 
 This integration uses predefined client credentials, not anonymous dynamic
 registration. In each AI client's advanced OAuth settings, use its own client ID
