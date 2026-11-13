@@ -151,6 +151,25 @@ export function plain(html: string) {
     )
     .trim();
 }
+function attributes(tag: string) {
+  const values: Record<string, string> = {};
+  for (const match of tag.matchAll(
+    /([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>]+))/g,
+  ))
+    values[match[1].toLowerCase()] = plain(
+      match[2] ?? match[3] ?? match[4] ?? "",
+    );
+  return values;
+}
+export function pageMetadata(html: string) {
+  const values: Record<string, string> = {};
+  for (const match of html.matchAll(/<meta\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi)) {
+    const attrs = attributes(match[0]);
+    const name = attrs.property ?? attrs.name;
+    if (name && attrs.content) values[name] = attrs.content;
+  }
+  return values;
+}
 // Provider data is untrusted. Preserve public values in typed fields; never expose acquisition URLs.
 type Row = Record<string, any>;
 export function normalize(
@@ -225,10 +244,15 @@ export function normalize(
       { role: "cover" },
     );
   }
-  for (const m of html.matchAll(/<img\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi))
-    add(m[1].replace(/&amp;/g, "&"), "image", "inline-" + assets.length, {
+  for (const match of html.matchAll(/<img\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi)) {
+    const attrs = attributes(match[0]);
+    add(attrs.src, "image", "inline-" + assets.length, {
       role: "inline",
+      alt: attrs.alt ?? null,
+      width: num(attrs.width),
+      height: num(attrs.height),
     });
+  }
   for (const m of html.matchAll(/(?:href=["'])(https?:[^"']+)/gi))
     links.push({ url: m[1].replace(/&amp;/g, "&"), kind: "link", title: null });
   const attachments: Row[] =
@@ -535,6 +559,7 @@ export async function extractSubstack(
       identity,
     );
     result.objectId = identity.canonicalUrl;
+    result.publication = null;
     result.kind = "page";
     result.titleOrigin = "derived";
     result.features = {
@@ -556,12 +581,7 @@ export async function extractSubstack(
   if (identity.kind === "chat") {
     const page = await get(identity.canonicalUrl, options.signal);
     const html = page.bytes.toString();
-    const metas: Record<string, string> = {};
-    for (const tag of html.matchAll(/<meta\b[^>]*>/gi)) {
-      const name = tag[0].match(/(?:property|name)=["']([^"']+)/i)?.[1];
-      const content = tag[0].match(/content=["']([^"']+)/i)?.[1];
-      if (name && content) metas[name] = plain(content);
-    }
+    const metas = pageMetadata(html);
     const canonical = metas["og:url"] ?? page.url;
     if (identifySubstackUrl(canonical).id !== identity.id)
       throw new Error("Chat identity mismatch.");
@@ -576,6 +596,19 @@ export async function extractSubstack(
       identity,
     );
     result.kind = "chat";
+    result.titleOrigin = metas["og:title"] ? "provider" : "derived";
+    result.author.name = metas["og:title"]?.split(" in ")[0] ?? null;
+    result.siteName = metas["og:site_name"] ?? null;
+    result.publication = null;
+    const date = metas["og:published_time"];
+    result.publishedAt =
+      date && !Number.isNaN(Date.parse(date))
+        ? new Date(date).toISOString()
+        : null;
+    result.body = (metas["og:description"] ?? "").slice(0, 50000);
+    result.description = result.body;
+    result.diagnostics.fieldAvailability.author =
+      "derived from public page title";
     result.features = {
       text: { state: "partial", reason: "Public page preview only" },
       comments: { state: "unavailable", reason: "Chat replies require access" },
@@ -635,12 +668,7 @@ export async function extractSubstack(
   } catch (error) {
     if (identity.kind !== "note") throw error;
     const page = await get(identity.canonicalUrl, options.signal);
-    const metas: Record<string, string> = {};
-    for (const tag of page.bytes.toString().matchAll(/<meta\b[^>]*>/gi)) {
-      const name = tag[0].match(/(?:property|name)=["']([^"']+)/i)?.[1],
-        content = tag[0].match(/content=["']([^"']+)/i)?.[1];
-      if (name && content) metas[name] = plain(content);
-    }
+    const metas = pageMetadata(page.bytes.toString());
     if (
       !metas["og:url"] ||
       identifySubstackUrl(metas["og:url"]).id !== identity.id
@@ -871,6 +899,21 @@ export async function download(options: {
 }
 export async function comments(extraction: Extraction, signal?: AbortSignal) {
   const identity = identifySubstackUrl(extraction.canonicalUrl);
+  if (identity.kind === "chat" || identity.kind === "page")
+    return {
+      items: [],
+      state: "unavailable",
+      reason:
+        identity.kind === "chat"
+          ? "Chat replies are not available through public extraction"
+          : "Use a single Note or article for comments",
+      providerTotal: extraction.counts.comments,
+      fetched: 0,
+      hasMore: false,
+      target: extraction.targetCommentId ?? null,
+      order: "provider",
+      targetFound: null,
+    };
   const endpoint =
     identity.kind === "note"
       ? `https://substack.com/api/v1/reader/comment/${extraction.objectId}/replies`

@@ -118,6 +118,7 @@ export const extractionSchema = z.object({
   subtitle: z.string().nullable().optional(),
   language: z.string().nullable().optional(),
   publication: z.string().nullable().optional(),
+  siteName: z.string().nullable().optional(),
   links: z
     .array(
       z.object({

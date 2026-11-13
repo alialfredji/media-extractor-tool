@@ -10,6 +10,27 @@ import {
 beforeEach(() => {
   fetcher.mockReset();
 });
+it("retains quoted public chat metadata and avoids pretending gated replies are empty", async () => {
+  const url = "https://substack.com/chat/123/post/abcd-1234";
+  fetcher.mockResolvedValue({
+    url,
+    bytes: Buffer.from(
+      `<meta property="og:url" content="${url}"><meta property="og:title" content="Alice in Public chat"><meta property="og:site_name" content="Public chat"><meta property="og:description" content="I'm public &amp; quoted"><meta property="og:published_time" content="2026-11-01T12:00:00Z">`,
+    ),
+  });
+  const result = await extractSubstack({ url });
+  expect(result).toMatchObject({
+    kind: "chat",
+    body: "I'm public & quoted",
+    author: { name: "Alice" },
+    publication: null,
+    siteName: "Public chat",
+    publishedAt: "2026-11-01T12:00:00.000Z",
+  });
+  const replies = await comments(result);
+  expect(replies.state).toBe("unavailable");
+  expect(fetcher).toHaveBeenCalledTimes(1);
+});
 it("excludes replies that explicitly belong to another object", async () => {
   const url = "https://substack.com/@writer/note/c-123";
   const result = normalize(
