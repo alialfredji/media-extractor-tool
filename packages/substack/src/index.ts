@@ -176,6 +176,8 @@ export function normalize(
       : (root.body_html ?? "");
   const body = plain(html);
   const assets: Asset[] = [];
+  let imagesTruncated = false;
+  let imageCount = 0;
   const links: {
     url: string;
     title: string | null;
@@ -195,6 +197,11 @@ export function normalize(
       return;
     }
     if (assets.some((a) => a.url === url)) return;
+    if (!note && imageCount >= 48) {
+      imagesTruncated = true;
+      return;
+    }
+    imageCount++;
     assets.push({
       id,
       kind,
@@ -264,13 +271,15 @@ export function normalize(
         actions: a.mediaUpload?.id ? ["download"] : [],
       });
     }
-    if (a.type === "post" && a.post?.canonical_url)
+    const cited = raw.post ?? raw.link ?? raw;
+    const link = cited.canonical_url ?? cited.url;
+    if (typeof link === "string")
       links.push({
-        url: a.post.canonical_url,
-        kind: "citation",
-        title: str(a.post.title),
+        url: link,
+        kind: raw.post ? "citation" : "link",
+        title: str(cited.title),
         description: str(
-          a.postSelection?.text ?? a.post.description ?? a.post.selection,
+          raw.postSelection?.text ?? cited.description ?? cited.selection,
         ),
       });
   }
@@ -304,6 +313,22 @@ export function normalize(
         actions: ["download"],
       });
     }
+  const safeLinks = Array.from(
+    new Map(links.map((link) => [link.url, link] as const)).values(),
+  ).filter((link) => {
+    try {
+      const u = new URL(link.url);
+      return (
+        ["http:", "https:"].includes(u.protocol) &&
+        !u.username &&
+        !u.password &&
+        link.url.length <= 2048
+      );
+    } catch {
+      return false;
+    }
+  });
+  const mediaTruncated = imagesTruncated || (note && attachments.length > 50);
   const by = note ? root : (root.publishedBylines?.[0] ?? {});
   return extractionSchema.parse({
     schemaVersion: "1",
@@ -363,21 +388,7 @@ export function normalize(
       approximate: false,
     },
     assets: assets.slice(0, 50),
-    links: links
-      .filter((link) => {
-        try {
-          const u = new URL(link.url);
-          return (
-            ["http:", "https:"].includes(u.protocol) &&
-            !u.username &&
-            !u.password &&
-            link.url.length <= 2048
-          );
-        } catch {
-          return false;
-        }
-      })
-      .slice(0, 100),
+    links: safeLinks.slice(0, 100),
     transcript: {
       state: assets.some((asset) => ["audio", "video"].includes(asset.kind))
         ? "unavailable"
@@ -394,6 +405,23 @@ export function normalize(
     chapters: [],
     relations: [],
     features: {
+      ...(mediaTruncated
+        ? {
+            media: {
+              state: "partial",
+              reason:
+                "Image/attachment limit reached; ordered available media retained",
+            },
+          }
+        : {}),
+      ...(safeLinks.length > 100
+        ? {
+            links: {
+              state: "partial",
+              reason: "Outbound links limited to 100 entries",
+            },
+          }
+        : {}),
       text: {
         state: limited || body.length > 100000 ? "partial" : "available",
         reason: limited
@@ -417,7 +445,15 @@ export function normalize(
           ]
         : [],
       sources: ["public API"],
-      warnings: limited ? ["Public paid preview only"] : [],
+      warnings: [
+        ...(limited ? ["Public paid preview only"] : []),
+        ...(mediaTruncated
+          ? ["Media manifest truncated at the image/attachment limit"]
+          : []),
+        ...(safeLinks.length > 100
+          ? ["Outbound links truncated at 100 entries"]
+          : []),
+      ],
       partialFailures: [],
       fieldAvailability: { body: limited ? "preview" : "public" },
     },

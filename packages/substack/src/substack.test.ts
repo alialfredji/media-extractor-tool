@@ -2,6 +2,55 @@ import { describe, it, expect } from "vitest";
 import { identifySubstackUrl, normalize, plain, validateUrl } from "./index";
 const url = "https://substack.com/@example/note/c-123";
 describe("Substack identity and normalization", () => {
+  it("preserves linked-page selections and reserves article media slots when images hit their cap", () => {
+    const note = normalize(
+      {
+        item: {
+          comment: {
+            id: 123,
+            body: "Link",
+            attachments: [
+              {
+                type: "link",
+                link: {
+                  url: "https://example.com/read",
+                  title: "Read",
+                  description: "Selection",
+                },
+              },
+            ],
+          },
+        },
+      },
+      { url },
+      identifySubstackUrl(url),
+    );
+    expect(note.links?.[0]).toMatchObject({
+      url: "https://example.com/read",
+      title: "Read",
+      description: "Selection",
+      kind: "link",
+    });
+    const article = "https://a.substack.com/p/long";
+    const r = normalize(
+      {
+        id: 1,
+        slug: "long",
+        audience: "everyone",
+        body_html: Array.from(
+          { length: 60 },
+          (_, i) => `<img src="https://substackcdn.com/${i}.png">`,
+        ).join(""),
+        podcastUpload: { id: "audio" },
+        videoUpload: { id: "video" },
+      },
+      { url: article },
+      identifySubstackUrl(article),
+    );
+    expect(r.assets.filter((a) => a.kind === "image")).toHaveLength(48);
+    expect(r.assets.slice(-2).map((a) => a.kind)).toEqual(["audio", "video"]);
+    expect(r.features?.media.state).toBe("partial");
+  });
   it("retains historical nested attachment metadata and numeric strings without inventing null counts", () => {
     const r = normalize(
       {

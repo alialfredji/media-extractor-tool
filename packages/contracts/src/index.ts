@@ -123,6 +123,7 @@ export const extractionSchema = z.object({
       z.object({
         url: z.string(),
         title: z.string().nullable(),
+        description: z.string().nullable().optional(),
         kind: z.enum(["link", "citation"]),
       }),
     )

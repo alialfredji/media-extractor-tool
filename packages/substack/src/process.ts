@@ -40,7 +40,7 @@ export function probe(
   return new Promise((accept, reject) => {
     const child = spawn(
       "ffprobe",
-      ["-v", "error", "-show_streams", "-show_format", "-of", "json", path],
+      ["-protocol_whitelist", "file,pipe", "-format_whitelist", "mov,mp3", "-v", "error", "-show_streams", "-show_format", "-of", "json", path],
       { signal, stdio: ["ignore", "pipe", "pipe"] },
     );
     let output = "";

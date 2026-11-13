@@ -1471,7 +1471,7 @@ function SubstackContent({
   }
   const notices = [
     ...new Set(
-      [result.features?.text, result.features?.media]
+      [result.features?.text, result.features?.media, result.features?.links]
         .map((feature) =>
           feature && feature.state !== "available" ? feature.reason : null,
         )
