@@ -27,6 +27,9 @@ export function safeFetch(
   value: string,
   options: {
     kind?: "page" | "media";
+    method?: "GET" | "POST";
+    body?: string;
+    headers?: Record<string, string>;
     signal?: AbortSignal;
     maxBytes?: number;
   } = {},
