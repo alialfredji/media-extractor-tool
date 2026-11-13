@@ -12,6 +12,10 @@ Paste a link, then inspect the result card. Description, transcript and technica
 
 Instagram uses anonymous public page/embed data, ordered original media, native playback after preparing an MP4, and per-video speech. Single-image, Reel, video-post, image/video/mixed-carousel delivery and actual Codex CLI retrieval are documented in [Instagram validation](docs/verification/instagram-validation.md). Private/login-only content remains unavailable; no comments are collected for Instagram.
 
+## TikTok draft
+
+This branch enables TikTok post inspection through the same browser, HTTP and MCP workflow. The collected creator-video/share/embed samples now deliver actual H.264/AAC MP4 files; photo and photo-embed variants deliver both images in order. Anonymous page cookies stay within each operation and are sent only to their TikTok domain. No login or external downloader service is used. Source-caption/speech, full metadata parity, fresh shortlinks and broader quality coverage remain open acceptance items. Comments/replies are excluded by Ali’s decision; reported comment counts remain. Profile/collection/live capture is explicitly unsupported in this draft. See the [verification record](docs/verification/tiktok.md) and [URL manifest](docs/verification/tiktok-links.json).
+
 ## Run
 
 Use Node 24 or 26 and npm 11. The required engine is declared in `package.json`; `.nvmrc` selects Node 24. Install yt-dlp, FFmpeg (including ffprobe), and gitleaks 8.30.1. Metadata extraction can run without video-download binaries; the health endpoint reports availability.
@@ -77,6 +81,6 @@ Source provenance, automated/browser verification, and live provider outcomes ar
 
 ## Add a platform
 
-Start with [CONTRIBUTING.md](CONTRIBUTING.md). Each planned platform has its own GitHub issue; none of those issues imply working support. The registry in `apps/server/src/platforms.ts` enables YouTube and the Instagram adapter. HTTP and MCP dispatch through the same registry, and media reads/downloads use the adapter that created the extraction. The UI still includes YouTube-specific player behavior; a platform PR must adapt the result view where needed.
+Start with [CONTRIBUTING.md](CONTRIBUTING.md). Each planned platform has its own GitHub issue; none of those issues imply working support. The registry in `apps/server/src/platforms.ts` enables YouTube, Instagram, LinkedIn and the incomplete TikTok draft. HTTP and MCP dispatch through the same registry, and media reads/downloads use the adapter that created the extraction. The UI still includes YouTube-specific player behavior; a platform PR must adapt the result view where needed.
 
 See [the platform roadmap](docs/platform-roadmap.md) for source research and [the agent review contract](docs/platform-development.md) for ownership and acceptance requirements. The [preview runbook](docs/previews.md) describes on-request previews, authentication and human review gates. `npm start` remains local.

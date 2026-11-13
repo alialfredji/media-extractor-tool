@@ -210,6 +210,11 @@ function validUrl(value: string) {
         "instagr.am",
         "www.instagr.am",
         "ig.me",
+        "tiktok.com",
+        "www.tiktok.com",
+        "m.tiktok.com",
+        "vm.tiktok.com",
+        "vt.tiktok.com",
         "www.linkedin.com",
         "lnkd.in",
       ].includes(u.hostname) ||
@@ -782,14 +787,16 @@ function ContentResult({
               Open on{" "}
               {result.platform === "instagram"
                 ? "Instagram"
-                : result.platform === "linkedin"
-                  ? "LinkedIn"
-                  : "YouTube"}
+                : result.platform === "tiktok"
+                  ? "TikTok"
+                  : result.platform === "linkedin"
+                    ? "LinkedIn"
+                    : "YouTube"}
               <ArrowUpRight data-icon="inline-end" />
             </Button>
           </div>
           <CardTitle>
-            <h2>{result.title || `Untitled ${result.platform} content`}</h2>
+            <h2>{result.title || "Untitled content"}</h2>
           </CardTitle>
           <CardDescription>
             <span className="result-meta">
@@ -817,6 +824,8 @@ function ContentResult({
                 ["views", result.counts.views],
                 ["likes", result.counts.likes],
                 ["comments", result.counts.comments],
+                ["shares", result.counts.shares ?? null],
+                ["saves", result.counts.saves ?? null],
               ] as const
             )
               .filter(([, value]) => value !== null)
@@ -832,6 +841,12 @@ function ContentResult({
           </dl>
         </CardHeader>
         <CardContent>
+          {result.platform === "tiktok" && (
+            <p role="status">
+              TikTok integration is incomplete. Video downloads may be
+              restricted. Comments and replies are not collected.
+            </p>
+          )}
           {result.platform === "instagram" ? (
             <>
               {carouselAssets.length > 1 && (
@@ -955,7 +970,20 @@ function ContentResult({
             </>
           ) : video ? (
             <div className="primary-media">
-              {result.platform === "youtube" && embed ? (
+              {result.platform === "tiktok" ? (
+                thumbnail ? (
+                  <img
+                    style={{
+                      width: "100%",
+                      height: "auto",
+                      maxHeight: "32rem",
+                      objectFit: "contain",
+                    }}
+                    src={assetUrl(thumbnail.id)}
+                    alt="TikTok cover — download video to play"
+                  />
+                ) : null
+              ) : result.platform === "youtube" && embed ? (
                 <iframe
                   className="video-player"
                   src={
@@ -1011,7 +1039,11 @@ function ContentResult({
           ) : (
             <ImageGallery
               key={result.id}
-              assets={images}
+              assets={
+                result.platform === "tiktok"
+                  ? images.filter((asset) => asset.kind === "image")
+                  : images
+              }
               result={result}
               jobs={jobs}
               onJob={onJob}
@@ -1658,7 +1690,7 @@ export function App() {
                   id="youtube-url"
                   type="url"
                   autoComplete="url"
-                  placeholder="Paste a YouTube, Instagram or LinkedIn link"
+                  placeholder="Paste a YouTube, Instagram, LinkedIn or TikTok post link"
                   value={url}
                   onChange={(event) => {
                     setUrl(event.target.value);
@@ -1676,7 +1708,8 @@ export function App() {
               </div>
               {invalid && (
                 <FieldError id="url-error">
-                  Enter a public HTTPS YouTube, Instagram or LinkedIn link.
+                  Enter an HTTPS YouTube, Instagram, LinkedIn or TikTok post
+                  link.
                 </FieldError>
               )}
             </Field>

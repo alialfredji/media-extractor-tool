@@ -73,3 +73,9 @@ The unused `.env` was byte-identical to the active `.env.local`. It was moved to
 Start from this PR's worktree with the documented local dependencies and its protected preview. Set `INSTAGRAM_QA_LINK_FILE` to the server-only preview access-link file, then run `npx tsx scripts/qa-instagram-types.ts` with FFmpeg/FFprobe available on PATH or the configured Mac binary paths. This script performs real provider extraction, downloads and configured automatic speech; it preserves the normal resource limits. Credential values and private access links must remain outside reports and PRs.
 
 For human review: paste the single image, the 20-image carousel and the mixed carousel above. Check image navigation, then select video slide 2 and explicitly prepare its MP4. For the Reel, expand Transcript after automatic speech finishes and try SRT or VTT export. Report the exact sample and selected slide with any failure.
+
+## Main integration before authorized merge — 13 November 2026
+
+Integrated main through `e5a1ac9` (LinkedIn and TikTok merges), preserving their adapters, contracts, UI and tests alongside Instagram and YouTube. Reused main’s validated public-resource origin configuration and its FFmpeg/FFprobe CI installation. The preview gateway error message retains the useful HTTP status and both regression expectations. No resource limits were raised.
+
+The combined `npm run check` passed: **181 unit/integration tests and 35 browser tests**, plus types, lint, formatting, build, notification/relay tests and secret scanning. [Checked source hashes and results](instagram-main-integration.json). [Phone screenshot from the combined browser fixture run](instagram-main-integration-phone.png); the live-provider evidence above remains separately dated.
