@@ -26,6 +26,12 @@ function requestOrigin(req: Request) {
   return `http://${req.headers.host}`;
 }
 const devOrigins = new Set(["http://127.0.0.1:5173", "http://localhost:5173"]);
+if (
+  /^http:\/\/(?:127\.0\.0\.1|localhost):\d{4,5}$/.test(
+    process.env.EXTRACTOR_DEV_ORIGIN ?? "",
+  )
+)
+  devOrigins.add(process.env.EXTRACTOR_DEV_ORIGIN!);
 
 export function createHttpApp(
   service: ExtractionService,
@@ -33,7 +39,7 @@ export function createHttpApp(
     webDir?: string;
     allowDevOrigins?: boolean;
     publicOrigin?: string;
-    artifactOrigin?: string;
+    resourceOrigin?: string;
     access?: { token: string; expiresAt?: number };
     deployment?: {
       platform: string;
@@ -254,7 +260,7 @@ export function createHttpApp(
   app.post("/mcp", async (req, res) => {
     const server = createMcpServer(
       service,
-      options.artifactOrigin ?? options.publicOrigin ?? requestOrigin(req),
+      options.publicOrigin ?? options.resourceOrigin ?? requestOrigin(req),
     );
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: undefined,

@@ -39,7 +39,7 @@ it("Instagram HTTP/MCP parity, sections and actual inline image bytes; safe acce
     ],
   });
   const server = createHttpApp(service, {
-    artifactOrigin: "https://preview.example",
+    resourceOrigin: "https://preview.example",
   }).listen(0, "127.0.0.1");
   await new Promise<void>((r) => server.once("listening", r));
   const origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;

@@ -52,7 +52,7 @@ describe("preview configuration and authentication", () => {
     ).toMatchObject({
       host: "127.0.0.1",
       publicOrigin: undefined,
-      artifactOrigin: "https://private-preview.example",
+      resourceOrigin: "https://private-preview.example",
     });
     for (const value of [
       "localhost",
@@ -188,6 +188,41 @@ describe("preview configuration and authentication", () => {
     expect(() =>
       runtimeConfig({ EXTRACTOR_PREVIEW_PLATFORM: "invalid\nlabel" }, "/app"),
     ).toThrow(/platform/);
+  });
+
+  it("derives a separate public resource origin only from a valid preview host", () => {
+    expect(runtimeConfig({}, "/app").resourceOrigin).toBeUndefined();
+    expect(
+      runtimeConfig({ PREVIEW_PUBLIC_HOST: "preview.example.com" }, "/app"),
+    ).toMatchObject({
+      host: "127.0.0.1",
+      publicOrigin: undefined,
+      resourceOrigin: "https://preview.example.com",
+      access: undefined,
+    });
+    expect(
+      runtimeConfig(
+        { PREVIEW_PUBLIC_HOST: "https://preview.example.com" },
+        "/app",
+      ).resourceOrigin,
+    ).toBe("https://preview.example.com");
+    for (const value of [
+      "",
+      "http://preview.example.com",
+      "preview.example.com:8443",
+      "preview.example.com/path",
+      "preview.example.com?x=1",
+      "preview.example.com#x",
+      "user@preview.example.com",
+      "localhost",
+      "127.0.0.1",
+      "host.internal",
+      "private.local",
+      "bad..example.com",
+    ])
+      expect(() =>
+        runtimeConfig({ PREVIEW_PUBLIC_HOST: value }, "/app"),
+      ).toThrow(/PREVIEW_PUBLIC_HOST/);
   });
 
   it("uses an explicit HTTPS origin without trusting forwarded headers or localhost", async () => {
