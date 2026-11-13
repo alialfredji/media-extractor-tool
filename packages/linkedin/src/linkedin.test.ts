@@ -11,6 +11,83 @@ const post =
   "https://www.linkedin.com/posts/example_activity-1234567890123456789-AbCd";
 
 describe("LinkedIn public pages", () => {
+  it("resolves an attributed UGC post to its verified root activity", () => {
+    const ugc =
+      "https://www.linkedin.com/posts/example_ugcPost-2222222222222222222-AbCd";
+    const html = `<link rel="canonical" href="${post}"><article class="main-feed-activity-card" data-activity-urn="urn:li:activity:1234567890123456789" data-attributed-urn="urn:li:ugcPost:2222222222222222222"></article><script type="application/ld+json">${JSON.stringify({ "@type": "VideoObject", "@id": post, headline: "Coffee", contentUrl: "https://dms.licdn.com/playlist/vid/v2/coffee" })}</script>`;
+    const result = parseLinkedInPage(html, ugc);
+    expect(result.canonicalUrl).toBe(post);
+    expect(result.title).toBe("Coffee");
+    expect(
+      parseLinkedInPage(
+        html +
+          '<article class="main-feed-activity-card related-posts__crosslink" data-activity-urn="urn:li:activity:9999999999999999999" data-attributed-urn="urn:li:share:8888888888888888888"></article>',
+        ugc,
+      ).title,
+    ).toBe("Coffee");
+    expect(
+      result.assets.find((asset) => asset.kind === "video")?.source?.owner,
+    ).toBe("root");
+    for (const invalid of [
+      html.replace(
+        "ugcPost:2222222222222222222",
+        "ugcPost:3333333333333333333",
+      ),
+      html.replace('class="main-feed-activity-card"', 'class="related-post"'),
+      html.replace("data-activity-urn=", "data-unverified-urn="),
+      html.replace(
+        "</article>",
+        '</article><article class="main-feed-activity-card"></article>',
+      ),
+      html.replace(`href="${post}"`, 'href="https://evil.com/posts/example"'),
+    ])
+      expect(() => parseLinkedInPage(invalid, ugc)).toThrow();
+  });
+
+  it("matches post variants by both URN namespace and numeric ID", () => {
+    const data = {
+      "@type": "SocialMediaPosting",
+      "@id": post,
+      headline: "Root",
+    };
+    const html = `<script type="application/ld+json">${JSON.stringify(data)}</script>`;
+    expect(
+      parseLinkedInPage(
+        html,
+        "https://www.linkedin.com/feed/update/urn:li:activity:1234567890123456789",
+      ).title,
+    ).toBe("Root");
+    expect(() =>
+      parseLinkedInPage(
+        html,
+        "https://www.linkedin.com/feed/update/urn:li:ugcPost:1234567890123456789",
+      ),
+    ).toThrow();
+    const ugc = post.replace("activity-", "ugcPost-");
+    expect(
+      parseLinkedInPage(
+        html.replaceAll(post, ugc),
+        "https://www.linkedin.com/feed/update/urn:li:ugcPost:1234567890123456789",
+      ).title,
+    ).toBe("Root");
+  });
+
+  it("matches renamed job slugs only when their numeric job IDs agree", () => {
+    const original = "https://www.linkedin.com/jobs/view/old-title-4435107488";
+    const updated = "https://www.linkedin.com/jobs/view/new-title-4435107488";
+    const html = `<script type="application/ld+json">${JSON.stringify({ "@type": "JobPosting", url: updated, title: "New title", description: "Public job" })}</script>`;
+    expect(parseLinkedInPage(html, original).description).toBe("Public job");
+    const metadataOnly = `<link rel="canonical" href="${updated}"><meta property="og:title" content="Public job"><meta property="og:description" content="Public excerpt">`;
+    expect(parseLinkedInPage(metadataOnly, original)).toMatchObject({
+      canonicalUrl: updated,
+      objectType: "job",
+      description: "Public excerpt",
+    });
+    expect(() =>
+      parseLinkedInPage(html, original.replace("4435107488", "4435107489")),
+    ).toThrow();
+  });
+
   it("accepts only public post and article URL shapes", () => {
     expect(identifyLinkedInUrl(post).canonicalUrl).toBe(post);
     expect(

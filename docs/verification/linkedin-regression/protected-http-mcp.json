@@ -1,0 +1,130 @@
+{
+  "at": "2026-11-13T22:22:15.883Z",
+  "origin": "https://transformation-defendant-passes-wellington.trycloudflare.com",
+  "fixture": false,
+  "anonymousDenied": 401,
+  "rows": [
+    {
+      "url": "https://lnkd.in/p/ezsmh5Wg",
+      "platform": "linkedin",
+      "id": "f4014311-f983-487f-a295-b1d753e9ec33",
+      "http": 200,
+      "sameRecord": true,
+      "assets": 2,
+      "title": "Know your coffee…",
+      "speech": {
+        "state": "complete",
+        "method": "speech",
+        "provider": "groq",
+        "characters": 113,
+        "segments": 12,
+        "httpParity": true,
+        "exports": {
+          "text": {
+            "http": 200,
+            "mcpError": false,
+            "sameText": true,
+            "characters": 113
+          },
+          "srt": {
+            "http": 200,
+            "mcpError": false,
+            "sameText": true,
+            "characters": 512
+          },
+          "vtt": {
+            "http": 200,
+            "mcpError": false,
+            "sameText": true,
+            "characters": 520
+          }
+        }
+      },
+      "download": {
+        "id": "35b60e59-ad17-449f-96da-3ddc8be93a65",
+        "extractionId": "f4014311-f983-487f-a295-b1d753e9ec33",
+        "assetId": "b6fa6aaf-2270-44e4-a5e5-f4384b990286",
+        "quality": "best",
+        "state": "completed",
+        "progress": 100,
+        "error": null,
+        "fileAssetId": "faf64029-a13e-4028-83ee-b284519731e3",
+        "mime": "video/mp4",
+        "size": 7128355,
+        "width": 720,
+        "height": 1280,
+        "codecs": "h264, aac",
+        "createdAt": "2026-11-13T22:22:22.100Z"
+      },
+      "resource": {
+        "http": 200,
+        "bytes": 7128355,
+        "anonymousDenied": 401,
+        "publicOrigin": true
+      }
+    },
+    {
+      "url": "https://lnkd.in/p/ghz4V7cy",
+      "platform": "linkedin",
+      "id": "d63279db-09e1-45e7-a24a-163ba683b836",
+      "http": 200,
+      "sameRecord": true,
+      "assets": 12,
+      "title": "The four kinds of loops in loop engineering."
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+      "platform": "youtube",
+      "id": "32bfca4b-9b61-4f0e-b111-306164b4191c",
+      "http": 200,
+      "sameRecord": true,
+      "assets": 2,
+      "title": "Me at the zoo"
+    },
+    {
+      "url": "https://www.instagram.com/p/DcnChHjqVxl/",
+      "platform": "instagram",
+      "id": "e603c7ce-b9f5-4594-bd8a-24f282d641f9",
+      "http": 200,
+      "sameRecord": true,
+      "assets": 1,
+      "title": "You can have insane chemistry with someone and still be completely wrong for each other.\n\nYou can laugh for hours.\nTalk until 3AM.\nWant each other badly.\nFeel that pull every time "
+    },
+    {
+      "url": "https://www.threads.com/share/FHnK37wq5/",
+      "platform": "threads",
+      "id": "c5341991-8253-446c-915e-1e2fd2e08217",
+      "http": 200,
+      "sameRecord": true,
+      "assets": 1,
+      "title": "Discipline is rare that's why sucess is rare."
+    },
+    {
+      "url": "https://x.com/DarkFactorr/status/2097758520313544818?s=20",
+      "platform": "x",
+      "id": "0941145e-073c-470e-898e-75d238f0675d",
+      "http": 200,
+      "sameRecord": true,
+      "assets": 19,
+      "title": "this is free f*cking gold for anyone still gluing agents together with loops Andrew Ng mapped 4 agentic patterns into one graph instead of four separate tricks Reflection, Tool Use"
+    },
+    {
+      "url": "https://substack.com/@hamadakram/note/c-334810553",
+      "platform": "substack",
+      "id": "01c5aaab-c187-422b-b735-e3f7e99da09e",
+      "http": 200,
+      "sameRecord": true,
+      "assets": 3,
+      "title": null
+    },
+    {
+      "url": "https://www.tiktok.com/@butterflymoments.se/video/7672082875675675926",
+      "platform": "tiktok",
+      "id": "ddd464bf-0a84-46da-b40a-b9a753e9d273",
+      "http": 200,
+      "sameRecord": true,
+      "assets": 2,
+      "title": "Hasslarpsparken i Helsingborg @Hasslarpsparken 🦋 #butterfly #weddingtok #sweden #bröllop #foryou "
+    }
+  ]
+}

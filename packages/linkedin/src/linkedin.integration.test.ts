@@ -30,6 +30,20 @@ const json = (url: string, data: unknown) => ({
 });
 
 describe("LinkedIn bounded extraction integration fixtures", () => {
+  it("reports sign-in redirects without fetching authentication pages or widening the host boundary", async () => {
+    vi.mocked(fetchBounded).mockImplementation(async (_url, options) => {
+      expect(() => options.validateUrl("https://evil.test/login")).toThrow(
+        /Unsupported/,
+      );
+      options.validateUrl(
+        "https://www.linkedin.com/uas/login?session_redirect=public-post",
+      );
+      throw new Error("Unexpected authentication fetch");
+    });
+    await expect(extractLinkedIn({ url: requested })).rejects.toThrow(
+      "LinkedIn login required.",
+    );
+  });
   it("resolves a shortlink only into an identified public object", async () => {
     const html = `<script type="application/ld+json">${JSON.stringify({ "@type": "SocialMediaPosting", "@id": remapped, articleBody: "Resolved post" })}</script>`;
     vi.mocked(fetchBounded).mockResolvedValue({

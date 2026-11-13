@@ -2,7 +2,12 @@ import { lstat, realpath, unlink } from "node:fs/promises";
 import { join, sep } from "node:path";
 import { runMediaCommand } from "@extractor/youtube";
 import { SpeechError } from "./provider";
-import { createSpeechDetector, maxChunkSeconds, speechSampleRate } from "./vad";
+import {
+  createSpeechDetector,
+  groupSpeechWindows,
+  maxChunkSeconds,
+  speechSampleRate,
+} from "./vad";
 
 export const maxSpeechWindows = 480;
 
@@ -102,7 +107,10 @@ export async function prepareAudio(
         "invalid_audio",
         "The prepared audio could not be read.",
       );
-    const windows = await detector.detect(samples, signal);
+    // Isolated words lose language/context and trigger many tiny cloud calls.
+    // Keep nearby speech and its real pauses together, excluding long gaps and
+    // entirely non-speech chunks. Offsets and budget include those retained pauses.
+    const windows = groupSpeechWindows(await detector.detect(samples, signal));
     // Replace the decoded chunk with disjoint windows so scratch usage stays bounded.
     await unlink(output);
     if (chunks.length + windows.length > maxSpeechWindows)

@@ -53,6 +53,23 @@ export interface SpeechWindow {
   end: number;
 }
 
+export function groupSpeechWindows(windows: SpeechWindow[]): SpeechWindow[] {
+  const grouped: SpeechWindow[] = [];
+  for (const window of windows) {
+    const previous = grouped.at(-1);
+    if (
+      previous &&
+      window.start - previous.end <= 10 * speechSampleRate &&
+      window.end - previous.start <= maxChunkSeconds * speechSampleRate
+    ) {
+      previous.end = Math.max(previous.end, window.end);
+    } else {
+      grouped.push({ ...window });
+    }
+  }
+  return grouped;
+}
+
 export async function createSpeechDetector() {
   try {
     // Keep caption-only extraction available when the native addon cannot load.

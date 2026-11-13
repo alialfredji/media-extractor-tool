@@ -1,0 +1,11 @@
+{
+  "id": "1e50ad1c-3eee-49d1-a631-e13d1c87202b",
+  "ok": true,
+  "result": {
+    "result": "{\"duration\":54.149002,\"error\":null,\"height\":1280,\"time\":34.997909,\"width\":720}",
+    "origin": "http://127.0.0.1:4326/api/assets/c66db027-c744-4369-9be5-6b0df0926d5f"
+  },
+  "_meta": {
+    "runtimeId": "a617da5f-7425-4046-a659-5a2d3801a41d"
+  }
+}

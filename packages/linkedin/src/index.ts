@@ -48,16 +48,24 @@ export function identifyLinkedInUrl(value: string) {
   };
 }
 
+function postIdentity(url: string) {
+  const match = url.match(
+    /(?:[_-](activity|ugcPost|share)-|urn:li:(activity|ugcPost|share):)(\d{10,})/,
+  );
+  return match ? `${match[1] ?? match[2]}:${match[3]}` : null;
+}
+
 function sameLinkedInObject(requested: string, returned: string) {
   const original = identifyLinkedInUrl(requested).canonicalUrl;
   const final = identifyLinkedInUrl(returned).canonicalUrl;
   if (original === final) return final;
-  const originalId = original.match(
-    /(?:activity-|urn:li:(?:activity|ugcPost|share):)(\d{10,})/i,
-  )?.[1];
-  const finalId = final.match(
-    /(?:activity-|urn:li:(?:activity|ugcPost|share):)(\d{10,})/i,
-  )?.[1];
+  const originalId = postIdentity(original);
+  const finalId = postIdentity(final);
+  // LinkedIn updates job slugs when the public title changes; the numeric job
+  // ID remains the identity. Never apply this equivalence to other URL families.
+  const jobId = (url: string) =>
+    url.match(/\/jobs\/view\/(?:[A-Za-z0-9_-]+-)?(\d{10,})$/)?.[1];
+  if (jobId(original) && jobId(original) === jobId(final)) return final;
   if (
     originalId &&
     originalId === finalId &&
@@ -66,6 +74,45 @@ function sameLinkedInObject(requested: string, returned: string) {
   )
     return final;
   throw new Error("LinkedIn redirected to a different public object.");
+}
+
+// A public UGC/share URL can expose a different activity ID in JSON-LD. Only
+// the root card's explicit attribution and the page canonical establish that alias.
+function attributedPostUrl(html: string, requested: string) {
+  const identity = postIdentity(requested);
+  if (!identity || identity.startsWith("activity:")) return requested;
+  const cards = [...html.matchAll(/<article\b[^>]*>/gi)]
+    .map((match) =>
+      Object.fromEntries(
+        [...match[0].matchAll(/([\w:-]+)\s*=\s*(["'])([\s\S]*?)\2/g)].map(
+          (attr) => [attr[1].toLowerCase(), decodeHtml(attr[3])],
+        ),
+      ),
+    )
+    .filter((attrs) => {
+      const classes = attrs.class?.split(/\s+/) ?? [];
+      return (
+        classes.includes("main-feed-activity-card") &&
+        !classes.includes("related-posts__crosslink")
+      );
+    });
+  const card = cards.length === 1 ? cards[0] : undefined;
+  if (card?.["data-attributed-urn"] !== `urn:li:${identity}`) return requested;
+  const activity = card["data-activity-urn"];
+  if (!/^urn:li:activity:\d{10,}$/.test(activity ?? "")) return requested;
+  const canonical = html.match(
+    /<link\b[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["']/i,
+  )?.[1];
+  if (!canonical) return requested;
+  try {
+    const normalized = identifyLinkedInUrl(decodeHtml(canonical)).canonicalUrl;
+    return sameLinkedInObject(
+      `https://www.linkedin.com/feed/update/${activity}`,
+      normalized,
+    );
+  } catch {
+    return requested;
+  }
 }
 
 export function validateLinkedInMediaUrl(value: string) {
@@ -203,6 +250,7 @@ export function parseLinkedInPage(
 ): Extraction {
   if (html.length > 3_000_000)
     throw new Error("LinkedIn page exceeds size limit.");
+  canonicalUrl = attributedPostUrl(html, canonicalUrl);
   const metadata: Record<string, string> = {};
   for (const match of html.matchAll(/<meta\b[^>]*>/gi)) {
     const attrs = Object.fromEntries(
@@ -272,15 +320,18 @@ export function parseLinkedInPage(
     )?.[1];
     const title = metadata["og:title"] ?? metadata["twitter:title"] ?? "";
     const description = metadata["og:description"] || metadata.description;
+    const verifiedCanonical = canonical
+      ? sameLinkedInObject(canonicalUrl, decodeHtml(canonical))
+      : null;
     if (
-      !canonical ||
+      !verifiedCanonical ||
       /sign in|log ?in|security verification|authwall/i.test(title) ||
-      sameLinkedInObject(canonicalUrl, canonical) !== canonicalUrl ||
       (!title && !description)
     )
       throw new Error(
         "Public LinkedIn content is unavailable or login required.",
       );
+    canonicalUrl = verifiedCanonical;
     data = {
       "@type": "SocialMediaPosting",
       headline: title || undefined,
@@ -652,7 +703,19 @@ export async function extractLinkedIn(
 ) {
   const { canonicalUrl } = identifyLinkedInUrl(input.url);
   const response = await fetchBounded(canonicalUrl, {
-    validateUrl: (value) => new URL(identifyLinkedInUrl(value).canonicalUrl),
+    validateUrl: (value) => {
+      const url = new URL(value);
+      if (
+        url.protocol === "https:" &&
+        url.hostname === "www.linkedin.com" &&
+        !url.port &&
+        !url.username &&
+        !url.password &&
+        /^\/(?:uas\/login|login|authwall)\/?$/.test(url.pathname)
+      )
+        throw new Error("LinkedIn login required.");
+      return new URL(identifyLinkedInUrl(value).canonicalUrl);
+    },
     signal: options.signal,
     maxBytes: 3_000_000,
   });
