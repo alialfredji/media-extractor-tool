@@ -1,5 +1,13 @@
 # TikTok draft verification — 13 November 2026
 
+## Session fix — latest results
+
+This section supersedes the initial 403/carousel/embed results below, retained for history. Native per-operation anonymous cookies and the /@i/video/<id> hydration route resolve those failures on the collected samples. No TikWM, login, paid provider or copied Cobalt code was introduced; its public implementation informed an independently written approach. The shared bounded transport gains optional per-destination header and response-cookie callbacks, retaining DNS pinning, allowlists, redirect limits, time/byte bounds and cancellation. Only four named anonymous cookies are accepted from www.tiktok.com, bounded below 8 KB; login cookies, foreign-domain cookies and widening host-only cookies are rejected. Cookies are never persisted or exported, and are removed from requests redirected to other CDN domains.
+
+Live results: 7/8 exact real URL variants succeed through HTTP and actual MCP SDK (two underlying posts). Profile remains explicitly unsupported (422). All 8 video files were retrieved through the appropriate transport resource URLs and fully decoded: 2,011,727 bytes, 13.745 seconds, H.264/AAC, 576×1024. All 26 image/cover reads decoded; the three carousel variants each retain the same two ordered images at 960×1280. Previous failed results are retained in [the original manifest](tiktok-links-before-session-fix.json). Source captions/speech, fresh shortlinks, full sound/link/avatar parity, profile metadata and broader quality selection remain open.
+
+Session-fix checks: TypeScript, ESLint, formatting, 130 unit/integration tests, 21 browser tests, notification/egress tests and production build passed. The full check reached secret scanning and failed solely on a newly present ignored local .env with a Groq credential (value never inspected or printed). It is not staged and the app does not load that filename; source-only staged scanning is run independently. The credential file remains untouched pending Ali’s configuration choice. Protected preview refresh and real-client retest follow.
+
 Issue #2; owner Ali Alfredji, implementation Codex. Isolated Orca worktree branch alialfredji/Tiktok based on accepted main 3fbc331a8438a06718b2d913b82f37e1b10c6e58. This is an incomplete integration, not acceptance.
 
 ## Scope decision

@@ -5,7 +5,7 @@ import {
   type Extraction,
   type Asset,
 } from "@extractor/contracts";
-import { safeFetch, validateHost } from "./network";
+import { safeFetch, validateHost, TikTokSession } from "./network";
 import {
   findItem,
   mediaUrl,
@@ -51,7 +51,11 @@ export function identifyTikTokUrl(value: string) {
   };
 }
 
-export async function loadItem(value: string, signal?: AbortSignal) {
+export async function loadItem(
+  value: string,
+  signal?: AbortSignal,
+  session = new TikTokSession(),
+) {
   let identity = identifyTikTokUrl(value);
   if (!identity.objectId && !identity.short)
     throw new Error(
@@ -60,7 +64,11 @@ export async function loadItem(value: string, signal?: AbortSignal) {
   const failures: string[] = [];
   let item: Json | null = null;
   try {
-    const response = await safeFetch(identity.canonicalUrl, { signal });
+    // TikTok exposes photo hydration on this video-detail route as well.
+    const page = identity.objectId
+      ? `https://www.tiktok.com/@i/video/${identity.objectId}`
+      : identity.canonicalUrl;
+    const response = await safeFetch(page, { signal, session });
     if (identity.short) identity = identifyTikTokUrl(response.url);
     if (!identity.objectId)
       throw new Error("Shortlink did not resolve to a post.");
@@ -75,7 +83,7 @@ export async function loadItem(value: string, signal?: AbortSignal) {
     try {
       const r = await safeFetch(
         `https://www.tiktok.com/embed/v2/${identity.objectId}`,
-        { signal },
+        { signal, session },
       );
       item = findItem(r.bytes.toString("utf8"), identity.objectId);
     } catch {
@@ -87,7 +95,7 @@ export async function loadItem(value: string, signal?: AbortSignal) {
     try {
       const response = await safeFetch(
         `https://www.tiktok.com/oembed?url=${encodeURIComponent(identity.canonicalUrl)}`,
-        { signal },
+        { signal, session },
       );
       const metadata = JSON.parse(response.bytes.toString("utf8"));
       const links =
@@ -99,7 +107,7 @@ export async function loadItem(value: string, signal?: AbortSignal) {
           identifyTikTokUrl(value).objectId === identity.objectId,
       );
       if (canonical && canonical !== identity.canonicalUrl) {
-        const r = await safeFetch(canonical, { signal });
+        const r = await safeFetch(canonical, { signal, session });
         item = findItem(r.bytes.toString("utf8"), identity.objectId);
         if (item) identity = identifyTikTokUrl(canonical);
       }
@@ -112,7 +120,7 @@ export async function loadItem(value: string, signal?: AbortSignal) {
     throw new Error(
       "TikTok public post unavailable: restriction, removal or missing public data (cause not distinguished).",
     );
-  return { identity, item, failures };
+  return { identity, item, failures, session };
 }
 
 export function itemAssets(item: Json, objectId: string): Asset[] {

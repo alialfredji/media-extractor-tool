@@ -8,7 +8,7 @@ Paste a link, then inspect the result card. Description, transcript and technica
 
 ## TikTok draft
 
-This branch enables incomplete TikTok post inspection through the same browser, HTTP and MCP workflow. Creator-video/share samples return captions (post text), creator/counts and actual cover images. Live video downloads currently return HTTP 403; the collected carousel and embed samples are unavailable. Source-caption/speech, playable video, full metadata parity and carousel reference delivery remain open acceptance items. Comments/replies are excluded by Ali’s 13 November decision; reported comment counts remain. Profile/collection/live capture is explicitly unsupported in this draft. See the [verification record](docs/verification/tiktok.md) and retained [URL manifest](docs/verification/tiktok-links.json). Do not treat this draft as completed TikTok support.
+This branch enables TikTok post inspection through the same browser, HTTP and MCP workflow. The collected creator-video/share/embed samples now deliver actual H.264/AAC MP4 files; photo and photo-embed variants deliver both images in order. Anonymous page cookies stay within each operation and are sent only to their TikTok domain. No login or external downloader service is used. Source-caption/speech, full metadata parity, fresh shortlinks and broader quality coverage remain open acceptance items. Comments/replies are excluded by Ali’s decision; reported comment counts remain. Profile/collection/live capture is explicitly unsupported in this draft. See the [verification record](docs/verification/tiktok.md) and [URL manifest](docs/verification/tiktok-links.json).
 
 ## Run
 

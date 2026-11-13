@@ -1,6 +1,7 @@
 import { readFile, writeFile, mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { execFileSync } from "node:child_process";
 import sharp from "sharp";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
@@ -33,6 +34,7 @@ const pause = () => new Promise((r) => setTimeout(r, 100));
 try {
   for (const row of manifest.links.filter((r: any) => !r.synthetic)) {
     row.testedAt = new Date().toISOString();
+    row.frontend = "pending current revision inspection";
     const response = await post("/api/extractions", { url: row.url });
     const http = await response.json();
     row.http = { status: response.status, error: response.ok ? null : http };
@@ -127,6 +129,69 @@ try {
                         .structuredContent;
               }
               evidence.download = { state: state.state, error: state.error };
+              if (state.state === "completed" && state.fileAssetId) {
+                const asset =
+                  transport === "mcp"
+                    ? await tool("read_asset", { id: state.fileAssetId })
+                    : null;
+                const url =
+                  transport === "http"
+                    ? origin + "/api/assets/" + state.fileAssetId
+                    : (asset?.structuredContent as { url: string }).url;
+                if (new URL(url).origin !== origin)
+                  throw new Error("Unexpected artifact origin");
+                const response = await fetch(url);
+                if (!response.ok)
+                  throw new Error("Artifact HTTP " + response.status);
+                const bytes = Buffer.from(await response.arrayBuffer());
+                const path = join(directory, "retrieved.mp4");
+                await writeFile(path, bytes);
+                const probe = JSON.parse(
+                  execFileSync(
+                    "ffprobe",
+                    [
+                      "-v",
+                      "error",
+                      "-protocol_whitelist",
+                      "file",
+                      "-show_streams",
+                      "-show_format",
+                      "-of",
+                      "json",
+                      path,
+                    ],
+                    { encoding: "utf8", timeout: 20_000 },
+                  ),
+                );
+                execFileSync(
+                  "ffmpeg",
+                  [
+                    "-v",
+                    "error",
+                    "-protocol_whitelist",
+                    "file",
+                    "-i",
+                    path,
+                    "-f",
+                    "null",
+                    "-",
+                  ],
+                  { timeout: 60_000, stdio: ["ignore", "pipe", "pipe"] },
+                );
+                evidence.download = {
+                  ...evidence.download,
+                  bytes: bytes.length,
+                  duration: probe.format.duration,
+                  streams: probe.streams.map((s: any) => ({
+                    type: s.codec_type,
+                    codec: s.codec_name,
+                    width: s.width,
+                    height: s.height,
+                  })),
+                  decode: "passed",
+                };
+                await rm(path);
+              }
             } else evidence.error = "No download job";
           }
           row.artifacts.push(evidence);

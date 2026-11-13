@@ -72,7 +72,7 @@ async function acquire(options: {
   )
     throw new Error("Selected video ownership mismatch.");
   // Refresh once per operation and match exact stored provider identity.
-  const { item } = await loadItem(options.url, signal);
+  const { item, session } = await loadItem(options.url, signal);
   const selected = itemAssets(item, id).find(
     (a) => a.kind === "video" && a.source?.id === options.asset.source?.id,
   );
@@ -82,6 +82,8 @@ async function acquire(options: {
     signal,
     kind: "media",
     maxBytes: maximum,
+    session,
+    referer: `https://www.tiktok.com/@i/video/${id}`,
   });
   await mkdir(options.outputDir, { recursive: true, mode: 0o700 });
   const root = await realpath(options.outputDir);

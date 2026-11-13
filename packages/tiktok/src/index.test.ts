@@ -79,6 +79,9 @@ describe("TikTok trust boundaries and normalization", () => {
       mime: "text/html",
     });
     const r = await extractTikTok({ url });
+    expect(vi.mocked(fetchBounded).mock.calls[0][0]).toBe(
+      `https://www.tiktok.com/@i/video/${id}`,
+    );
     expect(r.counts).toEqual({
       likes: 0,
       views: 10,

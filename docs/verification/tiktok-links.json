@@ -33,19 +33,31 @@
       "mcp": {
         "error": false
       },
-      "frontend": {
-        "inspectedAt": "2026-11-13T13:07:27.230Z",
-        "result": "result rendered"
-      },
-      "testedAt": "2026-11-13T13:02:49.658Z",
+      "frontend": "pending current revision inspection",
+      "testedAt": "2026-11-13T13:58:26.368Z",
       "artifacts": [
         {
           "transport": "http",
           "kind": "video",
           "sourceId": "7672082875675675926:video:7672082875675675926",
           "download": {
-            "state": "failed",
-            "error": "The provider rejected this download (403). Try again shortly."
+            "state": "completed",
+            "error": null,
+            "bytes": 2011727,
+            "duration": "13.745000",
+            "streams": [
+              {
+                "type": "audio",
+                "codec": "aac"
+              },
+              {
+                "type": "video",
+                "codec": "h264",
+                "width": 576,
+                "height": 1024
+              }
+            ],
+            "decode": "passed"
           }
         },
         {
@@ -62,8 +74,23 @@
           "kind": "video",
           "sourceId": "7672082875675675926:video:7672082875675675926",
           "download": {
-            "state": "failed",
-            "error": "The provider rejected this download (403). Try again shortly."
+            "state": "completed",
+            "error": null,
+            "bytes": 2011727,
+            "duration": "13.745000",
+            "streams": [
+              {
+                "type": "audio",
+                "codec": "aac"
+              },
+              {
+                "type": "video",
+                "codec": "h264",
+                "width": 576,
+                "height": 1024
+              }
+            ],
+            "decode": "passed"
           }
         },
         {
@@ -120,19 +147,31 @@
       "mcp": {
         "error": false
       },
-      "frontend": {
-        "inspectedAt": "2026-11-13T13:07:29.590Z",
-        "result": "result rendered"
-      },
-      "testedAt": "2026-11-13T13:02:53.153Z",
+      "frontend": "pending current revision inspection",
+      "testedAt": "2026-11-13T13:58:31.156Z",
       "artifacts": [
         {
           "transport": "http",
           "kind": "video",
           "sourceId": "7672082875675675926:video:7672082875675675926",
           "download": {
-            "state": "failed",
-            "error": "The provider rejected this download (403). Try again shortly."
+            "state": "completed",
+            "error": null,
+            "bytes": 2011727,
+            "duration": "13.745000",
+            "streams": [
+              {
+                "type": "audio",
+                "codec": "aac"
+              },
+              {
+                "type": "video",
+                "codec": "h264",
+                "width": 576,
+                "height": 1024
+              }
+            ],
+            "decode": "passed"
           }
         },
         {
@@ -149,8 +188,23 @@
           "kind": "video",
           "sourceId": "7672082875675675926:video:7672082875675675926",
           "download": {
-            "state": "failed",
-            "error": "The provider rejected this download (403). Try again shortly."
+            "state": "completed",
+            "error": null,
+            "bytes": 2011727,
+            "duration": "13.745000",
+            "streams": [
+              {
+                "type": "audio",
+                "codec": "aac"
+              },
+              {
+                "type": "video",
+                "codec": "h264",
+                "width": 576,
+                "height": 1024
+              }
+            ],
+            "decode": "passed"
           }
         },
         {
@@ -190,29 +244,91 @@
       "sources": ["save-for-later/docs/links.md"],
       "synthetic": false,
       "http": {
-        "status": 502,
-        "error": {
-          "error": {
-            "code": "tiktok_unavailable",
-            "message": "TikTok public data is unavailable. Restriction, removal and missing public data cannot be distinguished."
-          }
-        }
+        "status": 200,
+        "error": null
       },
       "mcp": {
-        "error": true,
-        "message": [
-          {
-            "type": "text",
-            "text": "tiktok_unavailable: TikTok public data is unavailable. Restriction, removal and missing public data cannot be distinguished."
-          }
-        ]
+        "error": false
       },
-      "frontend": {
-        "inspectedAt": "2026-11-13T13:07:32.158Z",
-        "result": "error rendered"
+      "frontend": "pending current revision inspection",
+      "testedAt": "2026-11-13T13:58:35.820Z",
+      "artifacts": [
+        {
+          "transport": "http",
+          "kind": "image",
+          "sourceId": "7653056330592177430:image:2b68cfb39dba1db2e63abf958a2baabafecb32238023b2bfa5c567a61e55a23f",
+          "bytes": 54803,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        },
+        {
+          "transport": "http",
+          "kind": "image",
+          "sourceId": "7653056330592177430:image:3a55be38ba98eac5d06971412070d384eb1b838078429b9386792bfecf285bb4",
+          "bytes": 60729,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        },
+        {
+          "transport": "http",
+          "kind": "thumbnail",
+          "sourceId": "7653056330592177430:cover",
+          "bytes": 54803,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        },
+        {
+          "transport": "mcp",
+          "kind": "image",
+          "sourceId": "7653056330592177430:image:2b68cfb39dba1db2e63abf958a2baabafecb32238023b2bfa5c567a61e55a23f",
+          "bytes": 54803,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        },
+        {
+          "transport": "mcp",
+          "kind": "image",
+          "sourceId": "7653056330592177430:image:3a55be38ba98eac5d06971412070d384eb1b838078429b9386792bfecf285bb4",
+          "bytes": 60729,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        },
+        {
+          "transport": "mcp",
+          "kind": "thumbnail",
+          "sourceId": "7653056330592177430:cover",
+          "bytes": 54803,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        }
+      ],
+      "metadata": {
+        "objectId": "7653056330592177430",
+        "kind": "post",
+        "title": "Nu har vi fått in den i ytterligare en färg. Förbeställ din PÄRLA nu innan den säljer slut igen. Shoppa nu på www.zaylas",
+        "counts": {
+          "views": 40400,
+          "likes": 270,
+          "comments": 5,
+          "shares": 107,
+          "saves": 233,
+          "approximate": false
+        },
+        "assetKinds": ["image", "image", "thumbnail"],
+        "transcript": "not_applicable",
+        "comments": {
+          "state": "unavailable",
+          "reason": "Comments, replies and pagination are excluded by maintainer decision on 13 November 2026. Comment counts remain provider-reported totals.",
+          "fetched": 0
+        }
       },
-      "testedAt": "2026-11-13T13:02:56.415Z",
-      "artifacts": []
+      "parity": true
     },
     {
       "url": "https://www.tiktok.com/@butterflymoments.se",
@@ -240,11 +356,8 @@
           }
         ]
       },
-      "frontend": {
-        "inspectedAt": "2026-11-13T13:07:35.052Z",
-        "result": "error rendered"
-      },
-      "testedAt": "2026-11-13T13:02:58.363Z",
+      "frontend": "pending current revision inspection",
+      "testedAt": "2026-11-13T13:58:37.557Z",
       "artifacts": []
     },
     {
@@ -257,29 +370,103 @@
       ],
       "synthetic": false,
       "http": {
-        "status": 502,
-        "error": {
-          "error": {
-            "code": "tiktok_unavailable",
-            "message": "TikTok public data is unavailable. Restriction, removal and missing public data cannot be distinguished."
-          }
-        }
+        "status": 200,
+        "error": null
       },
       "mcp": {
-        "error": true,
-        "message": [
-          {
-            "type": "text",
-            "text": "tiktok_unavailable: TikTok public data is unavailable. Restriction, removal and missing public data cannot be distinguished."
+        "error": false
+      },
+      "frontend": "pending current revision inspection",
+      "testedAt": "2026-11-13T13:58:37.573Z",
+      "artifacts": [
+        {
+          "transport": "http",
+          "kind": "video",
+          "sourceId": "7672082875675675926:video:7672082875675675926",
+          "download": {
+            "state": "completed",
+            "error": null,
+            "bytes": 2011727,
+            "duration": "13.745000",
+            "streams": [
+              {
+                "type": "audio",
+                "codec": "aac"
+              },
+              {
+                "type": "video",
+                "codec": "h264",
+                "width": 576,
+                "height": 1024
+              }
+            ],
+            "decode": "passed"
           }
-        ]
+        },
+        {
+          "transport": "http",
+          "kind": "thumbnail",
+          "sourceId": "7672082875675675926:cover",
+          "bytes": 238256,
+          "width": 1080,
+          "height": 1920,
+          "format": "jpeg"
+        },
+        {
+          "transport": "mcp",
+          "kind": "video",
+          "sourceId": "7672082875675675926:video:7672082875675675926",
+          "download": {
+            "state": "completed",
+            "error": null,
+            "bytes": 2011727,
+            "duration": "13.745000",
+            "streams": [
+              {
+                "type": "audio",
+                "codec": "aac"
+              },
+              {
+                "type": "video",
+                "codec": "h264",
+                "width": 576,
+                "height": 1024
+              }
+            ],
+            "decode": "passed"
+          }
+        },
+        {
+          "transport": "mcp",
+          "kind": "thumbnail",
+          "sourceId": "7672082875675675926:cover",
+          "bytes": 238256,
+          "width": 1080,
+          "height": 1920,
+          "format": "jpeg"
+        }
+      ],
+      "metadata": {
+        "objectId": "7672082875675675926",
+        "kind": "video",
+        "title": "Hasslarpsparken i Helsingborg @Hasslarpsparken 🦋 #butterfly #weddingtok #sweden #bröllop #foryou ",
+        "counts": {
+          "views": 47400,
+          "likes": 2301,
+          "comments": 8,
+          "shares": 384,
+          "saves": 511,
+          "approximate": false
+        },
+        "assetKinds": ["video", "thumbnail"],
+        "transcript": "unavailable",
+        "comments": {
+          "state": "unavailable",
+          "reason": "Comments, replies and pagination are excluded by maintainer decision on 13 November 2026. Comment counts remain provider-reported totals.",
+          "fetched": 0
+        }
       },
-      "frontend": {
-        "inspectedAt": "2026-11-13T13:07:38.191Z",
-        "result": "error rendered"
-      },
-      "testedAt": "2026-11-13T13:02:58.387Z",
-      "artifacts": []
+      "parity": true
     },
     {
       "url": "https://www.tiktok.com/embed/v2/7653056330592177430",
@@ -290,29 +477,91 @@
       ],
       "synthetic": false,
       "http": {
-        "status": 502,
-        "error": {
-          "error": {
-            "code": "tiktok_unavailable",
-            "message": "TikTok public data is unavailable. Restriction, removal and missing public data cannot be distinguished."
-          }
-        }
+        "status": 200,
+        "error": null
       },
       "mcp": {
-        "error": true,
-        "message": [
-          {
-            "type": "text",
-            "text": "tiktok_unavailable: TikTok public data is unavailable. Restriction, removal and missing public data cannot be distinguished."
-          }
-        ]
+        "error": false
       },
-      "frontend": {
-        "inspectedAt": "2026-11-13T13:07:41.854Z",
-        "result": "error rendered"
+      "frontend": "pending current revision inspection",
+      "testedAt": "2026-11-13T13:58:42.680Z",
+      "artifacts": [
+        {
+          "transport": "http",
+          "kind": "image",
+          "sourceId": "7653056330592177430:image:2b68cfb39dba1db2e63abf958a2baabafecb32238023b2bfa5c567a61e55a23f",
+          "bytes": 54803,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        },
+        {
+          "transport": "http",
+          "kind": "image",
+          "sourceId": "7653056330592177430:image:3a55be38ba98eac5d06971412070d384eb1b838078429b9386792bfecf285bb4",
+          "bytes": 60729,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        },
+        {
+          "transport": "http",
+          "kind": "thumbnail",
+          "sourceId": "7653056330592177430:cover",
+          "bytes": 54803,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        },
+        {
+          "transport": "mcp",
+          "kind": "image",
+          "sourceId": "7653056330592177430:image:2b68cfb39dba1db2e63abf958a2baabafecb32238023b2bfa5c567a61e55a23f",
+          "bytes": 54803,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        },
+        {
+          "transport": "mcp",
+          "kind": "image",
+          "sourceId": "7653056330592177430:image:3a55be38ba98eac5d06971412070d384eb1b838078429b9386792bfecf285bb4",
+          "bytes": 60729,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        },
+        {
+          "transport": "mcp",
+          "kind": "thumbnail",
+          "sourceId": "7653056330592177430:cover",
+          "bytes": 54803,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        }
+      ],
+      "metadata": {
+        "objectId": "7653056330592177430",
+        "kind": "post",
+        "title": "Nu har vi fått in den i ytterligare en färg. Förbeställ din PÄRLA nu innan den säljer slut igen. Shoppa nu på www.zaylas",
+        "counts": {
+          "views": 40400,
+          "likes": 270,
+          "comments": 5,
+          "shares": 107,
+          "saves": 233,
+          "approximate": false
+        },
+        "assetKinds": ["image", "image", "thumbnail"],
+        "transcript": "not_applicable",
+        "comments": {
+          "state": "unavailable",
+          "reason": "Comments, replies and pagination are excluded by maintainer decision on 13 November 2026. Comment counts remain provider-reported totals.",
+          "fetched": 0
+        }
       },
-      "testedAt": "2026-11-13T13:03:01.292Z",
-      "artifacts": []
+      "parity": true
     },
     {
       "url": "https://www.tiktok.com/share/video/7672082875675675926",
@@ -330,19 +579,31 @@
       "mcp": {
         "error": false
       },
-      "frontend": {
-        "inspectedAt": "2026-11-13T13:07:45.069Z",
-        "result": "result rendered"
-      },
-      "testedAt": "2026-11-13T13:03:02.909Z",
+      "frontend": "pending current revision inspection",
+      "testedAt": "2026-11-13T13:58:44.570Z",
       "artifacts": [
         {
           "transport": "http",
           "kind": "video",
           "sourceId": "7672082875675675926:video:7672082875675675926",
           "download": {
-            "state": "failed",
-            "error": "The provider rejected this download (403). Try again shortly."
+            "state": "completed",
+            "error": null,
+            "bytes": 2011727,
+            "duration": "13.745000",
+            "streams": [
+              {
+                "type": "audio",
+                "codec": "aac"
+              },
+              {
+                "type": "video",
+                "codec": "h264",
+                "width": 576,
+                "height": 1024
+              }
+            ],
+            "decode": "passed"
           }
         },
         {
@@ -359,8 +620,23 @@
           "kind": "video",
           "sourceId": "7672082875675675926:video:7672082875675675926",
           "download": {
-            "state": "failed",
-            "error": "The provider rejected this download (403). Try again shortly."
+            "state": "completed",
+            "error": null,
+            "bytes": 2011727,
+            "duration": "13.745000",
+            "streams": [
+              {
+                "type": "audio",
+                "codec": "aac"
+              },
+              {
+                "type": "video",
+                "codec": "h264",
+                "width": 576,
+                "height": 1024
+              }
+            ],
+            "decode": "passed"
           }
         },
         {
@@ -423,29 +699,91 @@
       ],
       "synthetic": false,
       "http": {
-        "status": 502,
-        "error": {
-          "error": {
-            "code": "tiktok_unavailable",
-            "message": "TikTok public data is unavailable. Restriction, removal and missing public data cannot be distinguished."
-          }
-        }
+        "status": 200,
+        "error": null
       },
       "mcp": {
-        "error": true,
-        "message": [
-          {
-            "type": "text",
-            "text": "tiktok_unavailable: TikTok public data is unavailable. Restriction, removal and missing public data cannot be distinguished."
-          }
-        ]
+        "error": false
       },
-      "frontend": {
-        "inspectedAt": "2026-11-13T13:07:48.497Z",
-        "result": "error rendered"
+      "frontend": "pending current revision inspection",
+      "testedAt": "2026-11-13T13:58:48.685Z",
+      "artifacts": [
+        {
+          "transport": "http",
+          "kind": "image",
+          "sourceId": "7653056330592177430:image:2b68cfb39dba1db2e63abf958a2baabafecb32238023b2bfa5c567a61e55a23f",
+          "bytes": 54803,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        },
+        {
+          "transport": "http",
+          "kind": "image",
+          "sourceId": "7653056330592177430:image:3a55be38ba98eac5d06971412070d384eb1b838078429b9386792bfecf285bb4",
+          "bytes": 60729,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        },
+        {
+          "transport": "http",
+          "kind": "thumbnail",
+          "sourceId": "7653056330592177430:cover",
+          "bytes": 54803,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        },
+        {
+          "transport": "mcp",
+          "kind": "image",
+          "sourceId": "7653056330592177430:image:2b68cfb39dba1db2e63abf958a2baabafecb32238023b2bfa5c567a61e55a23f",
+          "bytes": 54803,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        },
+        {
+          "transport": "mcp",
+          "kind": "image",
+          "sourceId": "7653056330592177430:image:3a55be38ba98eac5d06971412070d384eb1b838078429b9386792bfecf285bb4",
+          "bytes": 60729,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        },
+        {
+          "transport": "mcp",
+          "kind": "thumbnail",
+          "sourceId": "7653056330592177430:cover",
+          "bytes": 54803,
+          "width": 960,
+          "height": 1280,
+          "format": "jpeg"
+        }
+      ],
+      "metadata": {
+        "objectId": "7653056330592177430",
+        "kind": "post",
+        "title": "Nu har vi fått in den i ytterligare en färg. Förbeställ din PÄRLA nu innan den säljer slut igen. Shoppa nu på www.zaylas",
+        "counts": {
+          "views": 40400,
+          "likes": 270,
+          "comments": 5,
+          "shares": 107,
+          "saves": 233,
+          "approximate": false
+        },
+        "assetKinds": ["image", "image", "thumbnail"],
+        "transcript": "not_applicable",
+        "comments": {
+          "state": "unavailable",
+          "reason": "Comments, replies and pagination are excluded by maintainer decision on 13 November 2026. Comment counts remain provider-reported totals.",
+          "fetched": 0
+        }
       },
-      "testedAt": "2026-11-13T13:03:06.298Z",
-      "artifacts": []
+      "parity": true
     }
   ]
 }
