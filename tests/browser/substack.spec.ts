@@ -1,6 +1,7 @@
+import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
 import { fixture } from "../../packages/contracts/src/fixtures";
-for (const width of [375, 1440])
+for (const width of [320, 375, 1440])
   test(`Substack article retains text, selected media and comments at ${width}px`, async ({
     page,
   }) => {
@@ -66,6 +67,30 @@ for (const width of [375, 1440])
         },
       }),
     );
+    const audioBytes = readFileSync("apps/server/src/speech/fixtures/jfk.wav");
+    await page.route("**/api/assets/ready-audio**", (route) =>
+      route.fulfill({ body: audioBytes, contentType: "audio/wav" }),
+    );
+    await page.route("**/api/downloads", (route) =>
+      route.fulfill({
+        json: {
+          id: "audio-job",
+          extractionId: result.id,
+          assetId: "audio",
+          quality: "best",
+          state: "completed",
+          progress: 100,
+          error: null,
+          fileAssetId: "ready-audio",
+          mime: "audio/wav",
+          size: audioBytes.length,
+          width: null,
+          height: null,
+          codecs: "pcm_s16le",
+          createdAt: new Date().toISOString(),
+        },
+      }),
+    );
     await page.goto("/");
     await page
       .getByLabel("Media URL", { exact: true })
@@ -115,6 +140,24 @@ for (const width of [375, 1440])
       .getByRole("button", { name: "Description", exact: true })
       .click();
     await expect(page.getByText(result.body, { exact: true })).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page
+      .getByText("Podcast audio · 60s", { exact: true })
+      .locator("..")
+      .getByRole("button", { name: "Download", exact: true })
+      .click();
+    await expect(page.locator("audio")).toBeVisible();
+    await expect
+      .poll(() =>
+        page
+          .locator("audio")
+          .evaluate((element: HTMLAudioElement) => element.readyState),
+      )
+      .toBeGreaterThan(0);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

@@ -47,6 +47,9 @@ export const transcriptionSchema = z.object({
   language: z.string().nullable(),
   text: z.string().nullable(),
   segments: z.array(segmentSchema),
+  inlineTruncated: z.boolean().optional(),
+  totalSegments: z.number().int().nonnegative().optional(),
+  textLength: z.number().int().nonnegative().optional(),
   completedChunks: z.number().int().nonnegative(),
   totalChunks: z.number().int().nonnegative(),
   reason: z.string().nullable(),
@@ -68,6 +71,9 @@ export const speechSettingsSchema = z
   .object({ concurrency: z.number().int().min(1).max(20) })
   .strict();
 const transcriptSchema = z.object({
+  inlineTruncated: z.boolean().optional(),
+  totalSegments: z.number().int().nonnegative().optional(),
+  textLength: z.number().int().nonnegative().optional(),
   state: z.enum(["available", "unavailable", "failed", "not_applicable"]),
   reason: z.string().nullable(),
   language: z.string().nullable(),
@@ -102,6 +108,10 @@ export const assetSchema = z.object({
 });
 export const extractionSchema = z.object({
   schemaVersion: z.literal("1"),
+  inlineTruncated: z.boolean().optional(),
+  bodyLength: z.number().int().nonnegative().optional(),
+  assetCount: z.number().int().nonnegative().optional(),
+  linkCount: z.number().int().nonnegative().optional(),
   id: z.string(),
   extractedAt: z.string(),
   submittedUrl: z.string(),
@@ -193,8 +203,10 @@ export const extractionSchema = z.object({
 export const extractInputSchema = z.object({
   url: z.string().max(2048),
   debug: z.boolean().default(false),
+  detail: z.enum(["summary", "full"]).default("summary"),
 });
 export const getInputSchema = z.object({
+  detail: z.enum(["summary", "full"]).default("summary"),
   id: z.string(),
   section: z
     .enum([
@@ -203,6 +215,7 @@ export const getInputSchema = z.object({
       "body",
       "links",
       "assets",
+      "media_transcripts",
       "transcript",
       "segments",
       "provider",

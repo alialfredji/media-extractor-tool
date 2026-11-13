@@ -104,7 +104,7 @@ try {
           const r = await fetch(origin + "/api/extractions", {
             method: "POST",
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ url: item.url }),
+            body: JSON.stringify({ url: item.url, detail: "full" }),
           });
           const d = await r.json();
           if (!r.ok) throw new Error(JSON.stringify(d));
@@ -112,7 +112,7 @@ try {
         } else {
           const r = await client.callTool({
             name: "extract_media",
-            arguments: { url: item.url },
+            arguments: { url: item.url, detail: "full" },
           });
           if (r.isError) throw new Error(JSON.stringify(r.content));
           extraction = r.structuredContent as unknown as Extraction;

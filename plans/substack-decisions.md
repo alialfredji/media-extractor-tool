@@ -1,5 +1,7 @@
 # Substack — where your attention is needed
 
+Current implementation and acceptance evidence: [draft PR #33 QA](../docs/verification/substack/README.md). Public-domain verification was solved using public profile metadata. Live speech configuration, native target-client acceptance and listed live-coverage gaps remain open.
+
 **The requirement is settled:** bring over all public extraction capabilities from Save for Later, add Media Extractor’s existing download/transcription workflow, and make it work through the website, HTTP and MCP. New shared features are allowed where needed.
 
 Your main workflow: give an AI a Substack link and ask for text, comments, images, carousel images, video, podcast audio or transcripts. It must receive usable content and retrievable files. An extracted image can become a reference for your consuming AI to analyze or repurpose; generation stays in that AI tool.

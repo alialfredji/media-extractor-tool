@@ -134,6 +134,7 @@ export function createHttpApp(
     const input = getInputSchema.parse({
       id: req.params.id,
       section: req.query.section,
+      detail: req.query.detail,
       start:
         req.query.start === undefined ? undefined : Number(req.query.start),
       limit:
@@ -154,7 +155,15 @@ export function createHttpApp(
     res.status(202).json(await service.transcribe(req.body)),
   );
   app.get("/api/transcriptions/:id", (req, res) =>
-    res.json(service.getTranscription(String(req.params.id))),
+    res.json(
+      service.getTranscription(String(req.params.id), {
+        detail: req.query.detail as "summary" | "full" | undefined,
+        start:
+          req.query.start === undefined ? undefined : Number(req.query.start),
+        limit:
+          req.query.limit === undefined ? undefined : Number(req.query.limit),
+      }),
+    ),
   );
   app.get("/api/transcriptions/:id/export", (req, res) => {
     const file = service.exportTranscription(

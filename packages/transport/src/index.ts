@@ -181,6 +181,21 @@ export async function fetchBounded(
       }
       return {
         bytes: Buffer.concat(chunks),
+        ...(Object.keys(options.headers ?? {}).some(
+          (name) => name.toLowerCase() === "range",
+        )
+          ? {
+              totalSize: (() => {
+                const total = response.headers
+                  .get("content-range")
+                  ?.match(/^bytes\s+\d+-\d+\/(\d+)$/i)?.[1];
+                const number = Number(total);
+                return total && Number.isSafeInteger(number) && number > 0
+                  ? number
+                  : null;
+              })(),
+            }
+          : {}),
         mime:
           response.headers.get("content-type")?.split(";")[0].toLowerCase() ??
           "",

@@ -133,6 +133,108 @@ afterEach(async () => {
 });
 
 describe("shared HTTP and MCP service", () => {
+  it("bounds Substack defaults while retaining full body, paged timing and authenticated export resources", async () => {
+    const value = fixture();
+    value.platform = "substack";
+    value.kind = "article";
+    value.canonicalUrl = "https://example.substack.com/p/long";
+    value.body = "b".repeat(10000);
+    value.description = value.body;
+    value.transcript = {
+      ...value.transcript,
+      text: "caption ".repeat(1250),
+      segments: Array.from({ length: 200 }, (_, i) => ({
+        start: i,
+        duration: 1,
+        text: "Segment " + i,
+      })),
+    };
+    value.assets = [
+      {
+        ...value.assets.find((a) => a.kind === "video")!,
+        id: "media",
+        source: { id: "provider-media", owner: "root" },
+        captions: value.transcript,
+      },
+      ...Array.from({ length: 15 }, (_, i) => ({
+        id: "image-" + i,
+        kind: "image" as const,
+        url: "https://substackcdn.com/image.png",
+        width: null,
+        height: null,
+        alt: null,
+        mime: "image/png",
+        actions: ["preview" as const],
+      })),
+    ];
+    const { request, mcp, service } = await setup({
+      adapters: [
+        {
+          ...youtubeAdapter,
+          id: "substack",
+          identify: () => ({ canonicalUrl: value.canonicalUrl }),
+          extract: async () => structuredClone(value),
+        },
+      ],
+    });
+    const r = await request("/api/extractions", { url: value.canonicalUrl });
+    expect(r.status).toBe(200);
+    const summary = await r.json();
+    expect(summary.body).toHaveLength(4000);
+    expect(summary.bodyLength).toBe(10000);
+    expect(summary.assetCount).toBe(18);
+    expect(summary.assets).toHaveLength(12);
+    expect(summary.inlineTruncated).toBe(true);
+    expect(JSON.stringify(summary).length).toBeLessThan(30000);
+    const client = await mcp();
+    const page = await client.callTool({
+      name: "get_extraction",
+      arguments: { id: summary.id, section: "body", start: 4000, limit: 1000 },
+    });
+    expect(page.structuredContent).toMatchObject({
+      total: 10000,
+      text: "b".repeat(1000),
+    });
+    const job = summary.mediaTranscripts[0];
+    const transcript = await client.callTool({
+      name: "get_transcription",
+      arguments: { id: job.id, start: 50, limit: 5 },
+    });
+    expect(transcript.structuredContent).toMatchObject({
+      totalSegments: 200,
+      inlineTruncated: true,
+    });
+    expect(
+      (transcript.structuredContent as { segments: { start: number }[] })
+        .segments[0].start,
+    ).toBe(50);
+    const exportResult = await client.callTool({
+      name: "get_transcription",
+      arguments: { id: job.id, format: "vtt" },
+    });
+    expect(exportResult.content).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ type: "resource_link" }),
+      ]),
+    );
+    const resource = exportResult.structuredContent as { url: string };
+    const file = await fetch(resource.url);
+    expect((await file.text()).match(/-->/g)).toHaveLength(200);
+    const jsonAsset = summary.assets.find(
+      (a: import("@extractor/contracts").Asset) =>
+        a.source?.id === "export-json",
+    );
+    const pending = await service.download({
+      extractionId: summary.id,
+      assetId: jsonAsset.id,
+    });
+    const download = await finished(service, pending.id);
+    const exported = await (
+      await request("/api/assets/" + download.fileAssetId)
+    ).json();
+    expect(exported.body).toHaveLength(10000);
+    expect(exported.mediaTranscripts[0].segments).toHaveLength(200);
+  });
   it("delivers selected podcast bytes, exact captions and paged comments through HTTP and MCP", async () => {
     const value = fixture();
     value.platform = "substack";

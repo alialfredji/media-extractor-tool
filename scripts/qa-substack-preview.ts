@@ -1,5 +1,6 @@
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { readFileSync, writeFileSync } from "node:fs";
+import { execSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
@@ -19,6 +20,8 @@ const client = new Client({
 });
 const report: Record<string, unknown> = {
   date: new Date().toISOString(),
+  source: execSync("git rev-parse HEAD", { encoding: "utf8" }).trim(),
+  dirty: !!execSync("git status --porcelain", { encoding: "utf8" }).trim(),
   origin,
   client:
     "MCP SDK bridge operated by assistant; target native AI-client installation remains untested",
@@ -81,57 +84,82 @@ try {
   const article = await extract("https://dwarkesh.substack.com/p/robert-caro");
   report.article = {
     objectId: article.objectId,
-    bodyLength: article.body?.length,
-    links: article.links?.length,
+    bodyLength: article.bodyLength ?? article.body?.length,
+    links: article.linkCount ?? article.links?.length,
+    summaryBytes: Buffer.byteLength(JSON.stringify(article)),
+    inlineTruncated: article.inlineTruncated,
   };
   const captions = article.mediaTranscripts?.find(
     (t) => t.method === "captions",
   );
   if (captions) {
-    const transcript = await tool("get_transcription", { id: captions.id });
+    const transcript = await tool("get_transcription", {
+      id: captions.id,
+      format: "vtt",
+    });
+    const exported = transcript.structuredContent as { url: string };
+    const response = await fetch(exported.url, {
+      headers,
+      signal: AbortSignal.timeout(30000),
+    });
+    if (!response.ok) throw new Error("Timed caption resource unavailable");
+    const vtt = await response.text();
     report.captions = {
       state: captions.state,
-      segments: captions.segments.length,
+      segments: captions.totalSegments ?? captions.segments.length,
+      retrievedTimingSegments: (vtt.match(/ --> /g) ?? []).length,
       method: captions.method,
       retrieved: !!transcript.structuredContent,
     };
   } else report.captions = { state: "unavailable" };
+  const acquire = async (
+    extraction: Extraction,
+    kind: "audio" | "video",
+    label: string,
+  ) => {
+    const video = extraction;
+    const media = video.assets.find((a) => a.kind === kind)!;
+    let job = (
+      await tool("download_asset", {
+        extractionId: video.id,
+        assetId: media.id,
+      })
+    ).structuredContent as unknown as Download;
+    for (let n = 0; n < 240 && ["queued", "running"].includes(job.state); n++) {
+      await new Promise((r) => setTimeout(r, 500));
+      job = (await tool("get_download", { id: job.id }))
+        .structuredContent as unknown as Download;
+    }
+    if (!job.fileAssetId) throw new Error("Protected video download failed");
+    const resource = (await tool("read_asset", { id: job.fileAssetId }))
+      .structuredContent as {
+      url: string;
+      expiresAt: string;
+      filename: string;
+      mime: string;
+      size: number;
+    };
+    const file = await fetch(resource.url, {
+      headers,
+      signal: AbortSignal.timeout(30000),
+    });
+    if (!file.ok)
+      throw new Error("Protected media resource could not be retrieved");
+    const content = Buffer.from(await file.arrayBuffer());
+    (report.files as unknown[]).push({
+      kind: label,
+      size: content.length,
+      mime: resource.mime,
+      sha256: createHash("sha256").update(content).digest("hex"),
+      expiresAt: resource.expiresAt,
+      filename: resource.filename,
+    });
+  };
+  await acquire(article, "audio", "public podcast audio");
   const video = await extract(
     "https://substack.com/@mdebaugh/note/c-334702421",
   );
-  const media = video.assets.find((a) => a.kind === "video")!;
-  let job = (
-    await tool("download_asset", { extractionId: video.id, assetId: media.id })
-  ).structuredContent as unknown as Download;
-  for (let n = 0; n < 240 && ["queued", "running"].includes(job.state); n++) {
-    await new Promise((r) => setTimeout(r, 500));
-    job = (await tool("get_download", { id: job.id }))
-      .structuredContent as unknown as Download;
-  }
-  if (!job.fileAssetId) throw new Error("Protected video download failed");
-  const resource = (await tool("read_asset", { id: job.fileAssetId }))
-    .structuredContent as {
-    url: string;
-    expiresAt: string;
-    filename: string;
-    mime: string;
-    size: number;
-  };
-  const file = await fetch(resource.url, {
-    headers,
-    signal: AbortSignal.timeout(30000),
-  });
-  if (!file.ok)
-    throw new Error("Protected media resource could not be retrieved");
-  const content = Buffer.from(await file.arrayBuffer());
-  (report.files as unknown[]).push({
-    kind: "video",
-    size: content.length,
-    mime: resource.mime,
-    sha256: createHash("sha256").update(content).digest("hex"),
-    expiresAt: resource.expiresAt,
-    filename: resource.filename,
-  });
+  await acquire(video, "video", "Note video");
   report.status = "passed";
 } catch (error) {
   report.status = "failed";

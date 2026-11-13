@@ -826,6 +826,7 @@ export async function download(options: {
   outputDir: string;
   signal?: AbortSignal;
   maxBytes?: number;
+  quality?: "best" | "480p" | "720p" | "1080p";
 }): Promise<FileInfo> {
   // Refresh public metadata and resolve only the selected provider asset.
   const identity = identifySubstackUrl(options.url);
@@ -862,12 +863,57 @@ export async function download(options: {
         `https://substack.com/api/v1/audio/upload/${m.id}/src`)
       : `https://substack.com/api/v1/video/upload/${m.id}/src?type=mp4`;
   if (!source) throw new Error("No public selected-media source.");
-  const r = await get(
-    source,
-    options.signal,
-    true,
-    options.maxBytes ?? 128 * 1024 * 1024,
-  );
+  const maximum = options.maxBytes ?? 128 * 1024 * 1024;
+  let selectedUrl = source;
+  if (selected.kind === "video") {
+    if (options.quality && options.quality !== "best")
+      throw new Error(
+        "Requested quality is not available for Substack; use Best.",
+      );
+    const inspect = (value: string) =>
+      fetchBounded(value, {
+        validateUrl: (url) => validateUrl(url, true),
+        headers: { range: "bytes=0-0" },
+        maxBytes: 1024,
+        signal: options.signal,
+      });
+    const metadata = await inspect(source);
+    selectedUrl = metadata.url;
+    if (
+      metadata.totalSize !== null &&
+      metadata.totalSize !== undefined &&
+      metadata.totalSize > maximum
+    ) {
+      const authorized = new URL(metadata.url);
+      if (
+        authorized.hostname !== "stream.mux.com" ||
+        !authorized.pathname.endsWith("/high.mp4")
+      )
+        throw new Error("Media exceeds the configured size limit.");
+      let found = false;
+      for (const rendition of ["medium", "low"]) {
+        const candidate = new URL(authorized);
+        candidate.pathname = candidate.pathname.replace(
+          /high\.mp4$/,
+          rendition + ".mp4",
+        );
+        let info;
+        try {
+          info = await inspect(candidate.href);
+        } catch (error) {
+          if (/HTTP 404/.test(String(error))) continue;
+          throw error;
+        }
+        if (info.totalSize != null && info.totalSize <= maximum) {
+          selectedUrl = info.url;
+          found = true;
+          break;
+        }
+      }
+      if (!found) throw new Error("Media exceeds the configured size limit.");
+    }
+  }
+  const r = await get(selectedUrl, options.signal, true, maximum);
   if (
     !/^(audio|video)\//.test(r.mime) &&
     !["application/octet-stream", "binary/octet-stream"].includes(r.mime)

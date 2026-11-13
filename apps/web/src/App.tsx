@@ -638,7 +638,9 @@ function ContentResult({
         });
       onResult(
         extractionSchema.parse(
-          await api(`/api/extractions/${encodeURIComponent(result.id)}`),
+          await api(
+            `/api/extractions/${encodeURIComponent(result.id)}${result.platform === "substack" ? "?detail=full" : ""}`,
+          ),
         ),
       );
     } catch (error) {
@@ -1161,7 +1163,9 @@ export function App() {
     const timer = setInterval(() => {
       if (polling) return;
       polling = true;
-      void api(`/api/extractions/${encodeURIComponent(id)}`)
+      void api(
+        `/api/extractions/${encodeURIComponent(id)}${result.platform === "substack" ? "?detail=full" : ""}`,
+      )
         .then((value) => {
           const next = extractionSchema.parse(value);
           if (alive) {
@@ -1257,7 +1261,18 @@ export function App() {
     try {
       setResult(
         extractionSchema.parse(
-          await api("/api/extractions", { url: target.trim(), debug }),
+          await api("/api/extractions", {
+            url: target.trim(),
+            debug,
+            ...([
+              "youtube.com",
+              "www.youtube.com",
+              "m.youtube.com",
+              "youtu.be",
+            ].includes(new URL(target.trim()).hostname)
+              ? {}
+              : { detail: "full" }),
+          }),
         ),
       );
     } catch (err) {
@@ -1529,7 +1544,11 @@ function SubstackContent({
             )}
             {job?.fileAssetId &&
               (asset.kind === "audio" ? (
-                <audio controls src={assetUrl(job.fileAssetId)} />
+                <audio
+                  controls
+                  style={{ maxWidth: "100%" }}
+                  src={assetUrl(job.fileAssetId)}
+                />
               ) : (
                 <video
                   controls
@@ -1563,7 +1582,9 @@ function SubstackContent({
                       });
                     onResult(
                       extractionSchema.parse(
-                        await api("/api/extractions/" + result.id),
+                        await api(
+                          "/api/extractions/" + result.id + "?detail=full",
+                        ),
                       ),
                     );
                   } catch (e) {
