@@ -65,9 +65,15 @@ export function publicError(error: unknown): ServiceError {
   const failures: Array<[RegExp, number, string, string]> = [
     [
       /HTTP (?:Error )?403|YouTube denied/i,
-      502,
+      422,
       "media_rejected",
-      "The provider rejected this download (403). Try again shortly.",
+      "The source provider denied public access (403). Try another public link or retry later.",
+    ],
+    [
+      /HTTP (?:Error )?(?:404|410)\b/i,
+      422,
+      "source_unavailable",
+      "The source provider reports that this content is unavailable or removed.",
     ],
     [
       /HTTP (?:Error )?429|rate limited/i,
@@ -76,8 +82,8 @@ export function publicError(error: unknown): ServiceError {
       "The provider is limiting requests. Wait a few minutes, then retry.",
     ],
     [
-      /requires authentication|sign in|confirm you.re not a bot/i,
-      502,
+      /requires authentication|sign in|login required|confirm you.re not a bot/i,
+      422,
       "authentication_required",
       "The provider requires sign-in for this download.",
     ],
@@ -89,9 +95,9 @@ export function publicError(error: unknown): ServiceError {
     ],
     [
       /timed out|timeout/i,
-      504,
+      424,
       "download_timeout",
-      "The download timed out. Try a lower quality.",
+      "The provider request timed out. Try again shortly.",
     ],
     [
       /size limit|byte limit|byte budget|exceeds.*limit|too large|transfer limit/i,
@@ -115,7 +121,9 @@ export function publicError(error: unknown): ServiceError {
   for (const [pattern, status, code, text] of failures)
     if (pattern.test(detail)) return new ServiceError(status, code, text);
   return new ServiceError(
-    502,
+    // Expected provider failures are failed dependencies, not a broken gateway.
+    // Public proxies can replace 502/504 JSON with their own HTML error page.
+    424,
     "provider_failed",
     "The provider could not complete this request. Try again or check whether the source is public.",
   );

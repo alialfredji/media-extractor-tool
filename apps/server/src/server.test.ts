@@ -730,6 +730,7 @@ describe("shared HTTP and MCP service", () => {
       ),
     );
     expect(rejected.code).toBe("media_rejected");
+    expect(rejected.status).toBe(422);
     expect(rejected.message).toContain("403");
     expect(rejected.message).not.toMatch(/token|private|example/);
     expect(
@@ -739,6 +740,37 @@ describe("shared HTTP and MCP service", () => {
       "download_timeout",
     );
   });
+  it.each([
+    ["Provider returned HTTP 403.", 422, "media_rejected"],
+    ["Provider returned HTTP 404.", 422, "source_unavailable"],
+    ["Provider returned HTTP 999.", 424, "provider_failed"],
+    ["Provider request timed out.", 424, "download_timeout"],
+  ])(
+    "preserves structured provider errors through HTTP and MCP: %s",
+    async (message, status, code) => {
+      const { request, mcp } = await setup({
+        dependencies: {
+          extract: async () => {
+            throw new Error(String(message));
+          },
+        },
+      });
+      const response = await request("/api/extractions", { url: source });
+      expect(response.status).toBe(status);
+      expect(response.headers.get("content-type")).toContain(
+        "application/json",
+      );
+      const body = await response.json();
+      expect(body.error.code).toBe(code);
+      const client = await mcp();
+      const result = await client.callTool({
+        name: "extract_media",
+        arguments: { url: source },
+      });
+      expect(result.isError).toBe(true);
+      expect(JSON.stringify(result.content)).toContain(body.error.message);
+    },
+  );
   it("uses a real SDK client for legacy and speech tools, extraction/sections and exact image-byte parity", async () => {
     const { request, mcp } = await setup();
     const http = (await (

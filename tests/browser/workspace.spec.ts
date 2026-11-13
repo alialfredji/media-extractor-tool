@@ -1,6 +1,30 @@
 import { test, expect, type Page } from "@playwright/test";
 import { fixture } from "../../packages/contracts/src/fixtures";
 
+test("explains a gateway HTML response while preserving the previous extraction", async ({
+  page,
+}) => {
+  await setup(page, fixture());
+  await extract(page);
+  await page.route("**/api/extractions", (route) =>
+    route.fulfill({
+      status: 502,
+      contentType: "text/html",
+      body: "<html><title>Bad gateway</title></html>",
+    }),
+  );
+  await page.getByRole("button", { name: "Extract", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText(
+    "The preview server could not be reached",
+  );
+  await expect(
+    page.getByRole("heading", {
+      name: "Fixture: extraction workspace",
+      exact: true,
+    }),
+  ).toBeVisible();
+});
+
 test("shows typed LinkedIn comment coverage and copies the public sample", async ({
   page,
 }) => {

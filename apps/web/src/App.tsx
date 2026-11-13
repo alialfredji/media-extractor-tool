@@ -98,9 +98,9 @@ async function api(path: string, body?: unknown): Promise<unknown> {
           body: JSON.stringify(body),
         },
   );
-  const data: unknown = await response.json();
+  const data: unknown = await response.json().catch(() => null);
   if (!response.ok) {
-    const failure = data as {
+    const failure = (data ?? {}) as {
       error?: string | { message?: string };
       message?: string;
     };
@@ -109,10 +109,19 @@ async function api(path: string, body?: unknown): Promise<unknown> {
         ? failure.error
         : failure.error?.message ||
             failure.message ||
-            "Request failed. Try again.",
+            (response.status === 401
+              ? "Preview access is missing or expired. Reopen the protected preview link."
+              : response.status === 502 || response.status === 504
+                ? "The preview server could not be reached. Retry shortly or reopen the preview."
+                : "Request failed. Try again."),
       response.status,
     );
   }
+  if (data === null)
+    throw new ApiError(
+      "The server returned an invalid response. Try again.",
+      502,
+    );
   return data;
 }
 function message(error: unknown) {
