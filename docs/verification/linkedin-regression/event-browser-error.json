@@ -1,0 +1,81 @@
+{
+  "id": "4fdcec34-2164-4905-b26a-95ceda0dd09c",
+  "ok": true,
+  "result": {
+    "origin": "https://transformation-defendant-passes-wellington.trycloudflare.com/",
+    "refs": {
+      "e1": {
+        "name": "",
+        "role": "generic"
+      },
+      "e2": {
+        "name": "Media Extractor Tool",
+        "role": "heading"
+      },
+      "e3": {
+        "name": "Switch to dark mode",
+        "role": "button"
+      },
+      "e303": {
+        "name": "Extraction result",
+        "role": "region"
+      },
+      "e304": {
+        "name": "Open on LinkedIn",
+        "role": "link"
+      },
+      "e305": {
+        "name": "Cyber Sr. Consultant: Full Stack at Deloitte — Detroit, MI | LinkedIn Jobs",
+        "role": "heading"
+      },
+      "e306": {
+        "name": "Comments (0 captured)",
+        "role": "heading"
+      },
+      "e307": {
+        "name": "Post text",
+        "role": "heading"
+      },
+      "e308": {
+        "name": "Details",
+        "role": "heading"
+      },
+      "e309": {
+        "name": "Comments (0 captured)",
+        "role": "button"
+      },
+      "e310": {
+        "name": "Post text",
+        "role": "button"
+      },
+      "e311": {
+        "name": "Details",
+        "role": "button"
+      },
+      "e4": {
+        "name": "Options",
+        "role": "heading"
+      },
+      "e5": {
+        "name": "Media URL",
+        "role": "textbox"
+      },
+      "e6": {
+        "name": "Extract",
+        "role": "button"
+      },
+      "e7": {
+        "name": "Options",
+        "role": "button"
+      }
+    },
+    "removedRefs": [],
+    "snapshot": "- generic \"Media Extractor ToolMedia URLExtractOptionsExtraction failedThe provider requires sign-in for this d\" [ref=e1] clickable [onclick]\n  - heading \"Media Extractor Tool\" [level=1, ref=e2]\n  - button \"Switch to dark mode\" [ref=e3]\n  - textbox \"Media URL\" [required, ref=e5]: https://www.linkedin.com/events/7501018877322100737/\n  - button \"Extract\" [ref=e6]\n  - heading \"Options\" [level=2, ref=e4]\n    - button \"Options\" [expanded=false, ref=e7]\n  - region \"Extraction result\" [ref=e303]\n    - link \"Open on LinkedIn\" [ref=e304]\n    - heading \"Cyber Sr. Consultant: Full Stack at Deloitte — Detroit, MI | LinkedIn Jobs\" [level=2, ref=e305]\n    - heading \"Comments (0 captured)\" [level=3, ref=e306]\n      - button \"Comments (0 captured)\" [expanded=false, ref=e309]\n    - heading \"Post text\" [level=3, ref=e307]\n      - button \"Post text\" [expanded=false, ref=e310]\n    - heading \"Details\" [level=3, ref=e308]\n      - button \"Details\" [expanded=false, ref=e311]",
+    "browserPageId": "b731fc19-f75a-469f-9f1d-5e29a14ecf3c",
+    "url": "https://transformation-defendant-passes-wellington.trycloudflare.com/",
+    "title": "Media Extractor Tool"
+  },
+  "_meta": {
+    "runtimeId": "a617da5f-7425-4046-a659-5a2d3801a41d"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "at": "2026-11-13T22:30:53.912Z",
+  "origin": "https://transformation-defendant-passes-wellington.trycloudflare.com",
+  "fixture": false,
+  "anonymousDenied": 401,
+  "rows": [
+    {
+      "url": "https://lnkd.in/p/ezsmh5Wg",
+      "platform": "linkedin",
+      "id": "810c3314-6b28-463a-b278-cd080728343c",
+      "http": 200,
+      "sameRecord": true,
+      "assets": 2,
+      "title": "Know your coffee…",
+      "speech": {
+        "state": "complete",
+        "method": "speech",
+        "provider": "groq",
+        "characters": 137,
+        "segments": 4,
+        "httpParity": true,
+        "exports": {
+          "text": {
+            "http": 200,
+            "mcpError": false,
+            "sameText": true,
+            "characters": 137
+          },
+          "srt": {
+            "http": 200,
+            "mcpError": false,
+            "sameText": true,
+            "characters": 269
+          },
+          "vtt": {
+            "http": 200,
+            "mcpError": false,
+            "sameText": true,
+            "characters": 277
+          }
+        }
+      },
+      "download": {
+        "id": "a19843ac-0c82-4a83-be6a-5924a48f9189",
+        "extractionId": "810c3314-6b28-463a-b278-cd080728343c",
+        "assetId": "ef6b6a93-13eb-46cd-bf71-dba767e93ad8",
+        "quality": "best",
+        "state": "completed",
+        "progress": 100,
+        "error": null,
+        "fileAssetId": "34364276-7694-4a05-8ef1-f8a3a3de9f51",
+        "mime": "video/mp4",
+        "size": 7128355,
+        "width": 720,
+        "height": 1280,
+        "codecs": "h264, aac",
+        "createdAt": "2026-11-13T22:30:59.438Z"
+      },
+      "resource": {
+        "http": 200,
+        "bytes": 7128355,
+        "anonymousDenied": 401,
+        "publicOrigin": true
+      }
+    }
+  ]
+}

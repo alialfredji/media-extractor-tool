@@ -1,0 +1,65 @@
+[
+  {
+    "name": "linkedin",
+    "url": "https://lnkd.in/p/ezsmh5Wg",
+    "evidence": {
+      "result": "{\"errors\":[],\"scrollWidth\":1850,\"title\":\"Media Extractor Tool\\nMedia URL\\nExtract\\nOptions\\nExtraction complete.\\nOpen on LinkedIn\\nKnow your coffee…\\nAlvin Foo\\n553162 followers\\n12 Nov 2026\\n0:54\\n2,631\\nlikes\\n104\\ncomments\\n553,162\\nfollowers\\nLinkedIn video\\nBest\\nDownload MP4\\n\\nDownloads the exposed source at its original resolution.\",\"url\":\"https://transformation-defendant-passes-wellington.trycloudflare.com/\",\"width\":1865}",
+      "origin": "https://transformation-defendant-passes-wellington.trycloudflare.com/"
+    },
+    "screenshot": "public-linkedin.png"
+  },
+  {
+    "name": "youtube",
+    "url": "https://www.youtube.com/shorts/GolBkTYpHJo",
+    "evidence": {
+      "result": "{\"errors\":[],\"scrollWidth\":1865,\"title\":\"Media Extractor Tool\\nMedia URL\\nExtract\\nOptions\\nExtraction complete.\\nOpen on YouTube\\nHACK TO FALL ASLEEP SUPER FAST\\nThe Diary Of A CEO\\n9 Sept 2026\\n1:30\\n1,297,020\\nviews\\n49,370\\nlikes\\nPlay video\\n720p\\nDownload MP4\\n\\nUp to the selected resolution.\\n\\nDownload thumbnail\\nDescription\\nVideo 1\",\"url\":\"https://transformation-defendant-passes-wellington.trycloudflare.com/\",\"width\":1865}",
+      "origin": "https://transformation-defendant-passes-wellington.trycloudflare.com/"
+    },
+    "screenshot": "public-youtube.png"
+  },
+  {
+    "name": "instagram",
+    "url": "https://www.instagram.com/p/DcnChHjqVxl/",
+    "evidence": {
+      "result": "{\"errors\":[],\"scrollWidth\":1850,\"title\":\"Media Extractor Tool\\nMedia URL\\nExtract\\nOptions\\nExtraction complete.\\nOpen on Instagram\\nYou can have insane chemistry with someone and still be completely wrong for each other. You can laugh for hours. Talk until 3AM. Want each other badly. Feel that pull every time\\nmustafaalfredji\",\"url\":\"https://transformation-defendant-passes-wellington.trycloudflare.com/\",\"width\":1865}",
+      "origin": "https://transformation-defendant-passes-wellington.trycloudflare.com/"
+    },
+    "screenshot": "public-instagram.png"
+  },
+  {
+    "name": "threads",
+    "url": "https://www.threads.com/share/FHnK37wq5/",
+    "evidence": {
+      "result": "{\"errors\":[],\"scrollWidth\":1865,\"title\":\"Media Extractor Tool\\nMedia URL\\nExtract\\nOptions\\nExtraction complete.\\nOpen on Threads\\nDiscipline is rare that's why sucess is rare.\\nBen Raphael\\n9 Sept 2026\\n3,245\\nlikes\\n36\\ncomments\\n356\\nreposts\\n22\\nquotes\\nImage 1\\n1214 × 246\\nDownload\\nPost text\\nPublic conversation · partial · 11 capture\",\"url\":\"https://transformation-defendant-passes-wellington.trycloudflare.com/\",\"width\":1865}",
+      "origin": "https://transformation-defendant-passes-wellington.trycloudflare.com/"
+    },
+    "screenshot": "public-threads.png"
+  },
+  {
+    "name": "x",
+    "url": "https://x.com/DarkFactorr/status/2097758520313544818?s=20",
+    "evidence": {
+      "result": "{\"errors\":[],\"scrollWidth\":1850,\"title\":\"Media Extractor Tool\\nMedia URL\\nExtract\\nOptions\\nExtraction complete.\\nOpen on X\\nthis is free f*cking gold for anyone still gluing agents together with loops Andrew Ng mapped 4 agentic patterns into one graph instead of four separate tricks Reflection, Tool Use\\nDark Factor\\n9 Sept 20\",\"url\":\"https://transformation-defendant-passes-wellington.trycloudflare.com/\",\"width\":1865}",
+      "origin": "https://transformation-defendant-passes-wellington.trycloudflare.com/"
+    },
+    "screenshot": "public-x.png"
+  },
+  {
+    "name": "substack",
+    "url": "https://substack.com/@hamadakram/note/c-334810553",
+    "evidence": {
+      "result": "{\"errors\":[],\"scrollWidth\":1850,\"title\":\"Media Extractor Tool\\nMedia URL\\nExtract\\nOptions\\nExtraction complete.\\nOpen on Substack\\nSubstack Note\\nHamad Akram\\n11 Sept 2026\\n32\\nlikes\\n10\\ncomments\\n2\\nrestacks\\nImage 1\\n860 × 722\\nDownload\\n\\nAvailable body text export\\n\\nDownload\\n\\nExtraction JSON export\\n\\nDownload\\nPublic comments\\nDescripti\",\"url\":\"https://transformation-defendant-passes-wellington.trycloudflare.com/\",\"width\":1865}",
+      "origin": "https://transformation-defendant-passes-wellington.trycloudflare.com/"
+    },
+    "screenshot": "public-substack.png"
+  },
+  {
+    "name": "tiktok",
+    "url": "https://www.tiktok.com/@butterflymoments.se/video/7672082875675675926",
+    "evidence": {
+      "result": "{\"errors\":[],\"scrollWidth\":1850,\"title\":\"Media Extractor Tool\\nMedia URL\\nExtract\\nOptions\\nExtraction complete.\\nOpen on TikTok\\nHasslarpsparken i Helsingborg @Hasslarpsparken 🦋 #butterfly #weddingtok #sweden #bröllop #foryou\\nButterfly Moments\\n9 Aug 2026\\n0:13\\n47,400\\nviews\\n2,301\\nlikes\\n8\\ncomments\\n384\\nshares\\n510\\nsaves\\n\\nTikTok \",\"url\":\"https://transformation-defendant-passes-wellington.trycloudflare.com/\",\"width\":1865}",
+      "origin": "https://transformation-defendant-passes-wellington.trycloudflare.com/"
+    },
+    "screenshot": "public-tiktok.png"
+  }
+]
