@@ -1,6 +1,7 @@
 import { createServer, request, type IncomingMessage } from "node:http";
 import { pathToFileURL } from "node:url";
 import { readFileSync } from "node:fs";
+import { isMediaLinkRequest } from "../../apps/server/src/media-link";
 import {
   createRemoteJWKSet,
   customFetch,
@@ -160,7 +161,9 @@ export function createGateway(
     res.setHeader("Referrer-Policy", "no-referrer");
     if (
       req.headers.host !== new URL(config.origin).host ||
-      (req.headers.origin && req.headers.origin !== config.origin)
+      (req.headers.origin &&
+        req.headers.origin !== config.origin &&
+        !isMediaLinkRequest(req.method, req.url))
     ) {
       res.writeHead(403).end();
       return;
@@ -190,7 +193,10 @@ export function createGateway(
       return;
     }
     try {
-      await verify(req.headers.authorization);
+      // The extractor validates the per-asset signature and expiry. This does
+      // not grant access to any other route or forward OAuth credentials.
+      if (!isMediaLinkRequest(req.method, req.url))
+        await verify(req.headers.authorization);
     } catch {
       res.setHeader(
         "WWW-Authenticate",

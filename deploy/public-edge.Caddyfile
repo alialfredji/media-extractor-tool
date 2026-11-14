@@ -20,6 +20,11 @@ http://{$EXTRACTOR_DOMAIN}:8080 {
 	handle /mcp {
 		reverse_proxy gateway:4312
 	}
+	# Only signed, expiring asset reads can pass the OAuth gateway without a
+	# session. The extractor validates every signature before serving bytes.
+	handle /api/media/* {
+		reverse_proxy gateway:4312
+	}
 	@bearer header Authorization "Bearer *"
 	handle @bearer {
 		reverse_proxy gateway:4312

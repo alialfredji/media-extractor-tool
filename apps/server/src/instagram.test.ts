@@ -72,7 +72,7 @@ it("Instagram HTTP/MCP parity, sections and actual inline image bytes; safe acce
       arguments: { id: data.assets[0].id },
     });
     expect((image.structuredContent as any).url).toMatch(
-      /^https:\/\/preview\.example\/api\/assets\//,
+      /^https:\/\/preview\.example\/api\/media\//,
     );
     const inline = (image.content as any[]).find(
       (c: any) => c.type === "image",

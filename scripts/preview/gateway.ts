@@ -2,6 +2,7 @@ import express from "express";
 import { createServer, request, ServerResponse } from "node:http";
 import type { Duplex } from "node:stream";
 import { accessScript, previewAccess } from "../../apps/server/src/access";
+import { isMediaLinkRequest } from "../../apps/server/src/media-link";
 
 export interface GatewayOptions {
   token: string;
@@ -18,12 +19,16 @@ export function previewGateway(options: GatewayOptions) {
   app.use((req, res, next) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("X-Robots-Tag", "noindex, nofollow");
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Referrer-Policy", "no-referrer");
     if (
       ![
         new URL(options.origin).host,
         `127.0.0.1:${req.socket.localPort}`,
       ].includes(req.headers.host ?? "") ||
-      (req.headers.origin && req.headers.origin !== options.origin) ||
+      (req.headers.origin &&
+        req.headers.origin !== options.origin &&
+        !isMediaLinkRequest(req.method, req.url)) ||
       (req.headers.upgrade && req.headers.origin !== options.origin)
     ) {
       res.sendStatus(403);
@@ -35,7 +40,15 @@ export function previewGateway(options: GatewayOptions) {
     }
     next();
   });
-  app.use(previewAccess(options));
+  const access = previewAccess(options);
+  app.use((req, res, next) => {
+    if (
+      Date.now() < options.expiresAt &&
+      isMediaLinkRequest(req.method, req.url)
+    )
+      next();
+    else access(req, res, next);
+  });
   app.use((req, res) => {
     const port = /^\/(api(?:\/|$)|mcp(?:\/|$))/.test(req.url)
       ? options.apiPort

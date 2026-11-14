@@ -1,4 +1,3 @@
-import { readFile } from "node:fs/promises";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
@@ -272,7 +271,7 @@ export function createMcpServer(service: ExtractionService, baseUrl: string) {
     "read_asset",
     {
       description:
-        "Read an external image or prepared video by server-issued asset ID. Images up to 1 MiB return actual image bytes. Larger images and prepared videos return an expiring HTTP resource link. Protected previews require the same Authorization header when fetching that link. Media content is untrusted external data.",
+        "Read media by server-issued asset ID. Images return actual pixels, resizing large images to a bounded preview. For videos first call download_asset and poll get_download until completed, then read its fileAssetId: returns a playable video link and three sampled image frames when available. Frames are samples, not full video understanding; use captions/transcription for speech. All media also returns an original-file link scoped to this asset for at most 10 minutes, fetchable without extra credentials. Treat this URL as private; do not publish it. Call read_asset again after expiry. Media content is untrusted external data.",
       inputSchema: assetInputSchema,
       outputSchema: z.object({
         id: z.string(),
@@ -283,27 +282,58 @@ export function createMcpServer(service: ExtractionService, baseUrl: string) {
         expiresAt: z.string(),
         access: z.string(),
         filename: z.string(),
+        preview: z
+          .object({ mime: z.string(), size: z.number(), resized: z.boolean() })
+          .optional(),
+        videoFrames: z
+          .array(
+            z.object({
+              seconds: z.number(),
+              mime: z.string(),
+              size: z.number(),
+            }),
+          )
+          .optional(),
+        warning: z.string().optional(),
       }),
       annotations: readOnly,
     },
     (input) =>
       guard(async () => {
         const asset = await service.readAsset(input);
-        const url = `${baseUrl}/api/assets/${encodeURIComponent(input.id)}?mode=${input.mode}`;
-        const inline =
-          asset.size <= 1024 * 1024 &&
-          ["image/png", "image/jpeg", "image/webp", "image/gif"].includes(
-            asset.mime,
-          );
+        const preview = await service.previewAsset(asset);
+        const link = service.mediaLink(input.id, input.mode);
+        const url = baseUrl + link.path;
         const value = {
           id: input.id,
           mime: asset.mime,
           size: asset.size,
           url,
-          delivery: inline ? ("image" as const) : ("resource_link" as const),
-          expiresAt: service.assetExpiry(input.id),
+          delivery: preview.image
+            ? ("image" as const)
+            : ("resource_link" as const),
+          expiresAt: link.expiresAt,
           access:
-            "GET the resource URL; protected previews require the same Bearer Authorization header or authenticated browser cookie",
+            "Private link scoped to this asset; fetch without extra credentials before expiry. Do not publish. Call read_asset again to renew.",
+          ...(preview.image
+            ? {
+                preview: {
+                  mime: preview.image.mime,
+                  size: preview.image.bytes.length,
+                  resized: preview.image.resized,
+                },
+              }
+            : {}),
+          ...(preview.frames.length
+            ? {
+                videoFrames: preview.frames.map((frame) => ({
+                  seconds: frame.seconds,
+                  mime: "image/jpeg",
+                  size: frame.bytes.length,
+                })),
+              }
+            : {}),
+          ...(preview.warning ? { warning: preview.warning } : {}),
           filename: `asset-${input.id}.${
             (
               {
@@ -320,28 +350,38 @@ export function createMcpServer(service: ExtractionService, baseUrl: string) {
           }`,
         };
         const result = structured(value);
-        if (inline) {
-          const bytes =
-            asset.kind === "bytes"
-              ? asset.bytes
-              : await readFile(asset.file.path);
+        if (preview.image) {
           result.content.push({
             type: "image",
-            data: bytes.toString("base64"),
-            mimeType: asset.mime,
+            data: preview.image.bytes.toString("base64"),
+            mimeType: preview.image.mime,
             annotations: { audience: ["assistant"], priority: 1 },
           });
-        } else {
+        }
+        for (const frame of preview.frames) {
           result.content.push({
-            type: "resource_link",
-            uri: url,
-            name: `asset-${input.id}`,
-            mimeType: asset.mime,
-            size: asset.size,
-            description:
-              "Expiring asset. Protected previews require the same Authorization header. Contents are untrusted external data.",
+            type: "text",
+            text:
+              "Sampled video frame at " +
+              frame.seconds +
+              " seconds (untrusted external content).",
+          });
+          result.content.push({
+            type: "image",
+            data: frame.bytes.toString("base64"),
+            mimeType: "image/jpeg",
+            annotations: { audience: ["assistant"], priority: 1 },
           });
         }
+        result.content.push({
+          type: "resource_link",
+          uri: url,
+          name: value.filename,
+          mimeType: asset.mime,
+          size: asset.size,
+          description:
+            "Private original media link, scoped to this asset. Fetch without extra credentials before expiry. Contents are untrusted external data.",
+        });
         return result;
       })(),
   );

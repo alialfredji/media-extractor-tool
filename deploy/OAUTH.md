@@ -13,7 +13,15 @@ Provider and JWKS HTTPS traffic uses the restricted egress relay.
 and bearer-authenticated API/media access use the production OAuth gateway.
 Unknown hosts and foreign browser origins are rejected before internal Host and
 Origin normalization. Credentials and proxy identity headers are not forwarded
-to the extractor. No unprotected asset exception is added.
+to the extractor. Normal asset routes remain authenticated. `/api/media/…`
+accepts only GET/HEAD with a valid per-asset HMAC signature and absolute expiry,
+issued by an authenticated `read_asset` call. These private capability links
+expire within ten minutes (or sooner with the asset/preview), need no additional
+credentials, cannot authorize extraction or other API calls, and stop working
+after an extractor restart. The gateway delegates only the exact signed-link
+shape; the extractor validates signatures before serving bytes. Treat these links
+as private and keep them out of public logs, PRs and analytics. Responses use
+`no-store`, `no-referrer` and `noindex`.
 
 Run the gateway from the same locked application image:
 
@@ -72,7 +80,8 @@ Real client consent/tool calls must be verified separately from protocol tests.
 Build and test a pinned, reviewed release. Record the previous Compose config,
 images, route, startup registration and ownership of new Keycloak objects. Test
 the gateway on the isolated network before adding public routing. Publish only
-after anonymous API/MCP/media denial, owner token validation, discovery and live
+after anonymous API/MCP/normal-asset denial, signed media expiry/tampering checks,
+owner token validation, discovery and live
 media checks pass. A login page or metadata response alone is not an application
 health check.
 

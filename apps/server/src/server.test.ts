@@ -8,6 +8,9 @@ import {
   truncate,
 } from "node:fs/promises";
 import { readFileSync } from "node:fs";
+import { randomBytes } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import sharp from "sharp";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { request as rawRequest, type Server } from "node:http";
@@ -137,6 +140,197 @@ afterEach(async () => {
 });
 
 describe("shared HTTP and MCP service", () => {
+  it.each([
+    "youtube",
+    "threads",
+    "instagram",
+    "linkedin",
+    "x",
+    "tiktok",
+    "substack",
+  ] as const)(
+    "delivers oversized %s images as pixels and signed originals through protected access",
+    async (platform) => {
+      const bytes = await sharp(randomBytes(1800 * 1800 * 3), {
+        raw: { width: 1800, height: 1800, channels: 3 },
+      })
+        .png()
+        .toBuffer();
+      expect(bytes.length).toBeGreaterThan(1024 * 1024);
+      const value = fixture();
+      value.platform = platform;
+      const { service, url, request } = await setup(
+        {
+          adapters: [
+            {
+              ...youtubeAdapter,
+              id: platform,
+              identify: () => ({ canonicalUrl: source }),
+              extract: async () => value,
+              image: async () => ({
+                bytes,
+                mime: "image/png",
+                width: 1800,
+                height: 1800,
+              }),
+            },
+          ],
+        },
+        { access: { token: "test-private-grant" } },
+      );
+      const extraction = await service.extract({ url: source });
+      const client = new Client({ name: "protected-image-test", version: "1" });
+      try {
+        await client.connect(
+          new StreamableHTTPClientTransport(new URL(url + "/mcp"), {
+            requestInit: {
+              headers: { Authorization: "Bearer test-private-grant" },
+            },
+          }),
+        );
+        const result = await client.callTool({
+          name: "read_asset",
+          arguments: { id: extraction.assets[0].id },
+        });
+        expect(result.isError).toBeFalsy();
+        expect(result.structuredContent).toMatchObject({
+          delivery: "image",
+          preview: { resized: true, mime: "image/jpeg" },
+        });
+        const content = result.content as Array<{
+          type: string;
+          data?: string;
+          uri?: string;
+        }>;
+        const pixels = Buffer.from(
+          content.find((b) => b.type === "image")!.data!,
+          "base64",
+        );
+        expect(pixels.length).toBeLessThanOrEqual(1024 * 1024);
+        expect((await sharp(pixels).metadata()).width).toBe(1568);
+        const link = content.find((b) => b.type === "resource_link")!.uri!;
+        const response = await fetch(link);
+        expect(response.status).toBe(200);
+        expect(response.headers.get("cache-control")).toBe("no-store");
+        expect(response.headers.get("referrer-policy")).toBe("no-referrer");
+        expect(Buffer.from(await response.arrayBuffer()).equals(bytes)).toBe(
+          true,
+        );
+        expect((await fetch(link, { method: "HEAD" })).status).toBe(200);
+        const crossOrigin = await fetch(link, {
+          headers: { Origin: "https://ai-client.example" },
+        });
+        expect(crossOrigin.status).toBe(200);
+        expect(crossOrigin.headers.get("cross-origin-resource-policy")).toBe(
+          "cross-origin",
+        );
+        await crossOrigin.arrayBuffer();
+        expect(
+          (await fetch(link.replace("/api/media/", "/api/%6dedia/"))).status,
+        ).toBe(401);
+        expect(
+          (await fetch(link, { headers: { Range: "bytes=0-9" } })).status,
+        ).toBe(206);
+        expect(
+          (await request("/api/assets/" + extraction.assets[0].id)).status,
+        ).toBe(401);
+        expect((await request("/api/health")).status).toBe(401);
+        for (const changed of [
+          link.replace("mode=preview", "mode=download"),
+          link.replace(/signature=./, "signature=!"),
+          link + "&url=https://evil.test",
+          link.replace(extraction.assets[0].id, extraction.assets[1].id),
+        ])
+          expect((await fetch(changed)).status).toBe(401);
+        expect((await fetch(link, { method: "POST" })).status).toBe(401);
+      } finally {
+        await client.close();
+      }
+    },
+  );
+  it.each([
+    "youtube",
+    "threads",
+    "instagram",
+    "linkedin",
+    "x",
+    "tiktok",
+    "substack",
+  ] as const)(
+    "returns decoded %s video samples and anonymously fetchable original bytes",
+    async (platform) => {
+      const value = fixture();
+      value.platform = platform;
+      const { service, mcp } = await setup({
+        adapters: [
+          {
+            ...youtubeAdapter,
+            id: platform,
+            identify: () => ({ canonicalUrl: source }),
+            extract: async () => value,
+            video: async ({ outputDir }) => {
+              const path = resolve(outputDir, "real.mp4");
+              execFileSync("ffmpeg", [
+                "-nostdin",
+                "-v",
+                "error",
+                "-f",
+                "lavfi",
+                "-i",
+                "testsrc2=size=128x96:rate=10",
+                "-t",
+                "1",
+                "-c:v",
+                "libx264",
+                path,
+              ]);
+              return {
+                path,
+                mime: "video/mp4",
+                size: readFileSync(path).length,
+                width: 128,
+                height: 96,
+                codecs: "h264",
+              };
+            },
+          },
+        ],
+      });
+      const extraction = await service.extract({ url: source });
+      const job = await finished(
+        service,
+        (
+          await service.download({
+            extractionId: extraction.id,
+            assetId: extraction.assets[1].id,
+          })
+        ).id,
+      );
+      const result = await (
+        await mcp()
+      ).callTool({ name: "read_asset", arguments: { id: job.fileAssetId } });
+      expect(result.isError).toBeFalsy();
+      expect(result.structuredContent).toMatchObject({
+        videoFrames: [{ seconds: 0.1 }, { seconds: 0.5 }, { seconds: 0.9 }],
+      });
+      const content = result.content as Array<{
+        type: string;
+        data?: string;
+        uri?: string;
+      }>;
+      const frames = content.filter((b) => b.type === "image");
+      expect(frames).toHaveLength(3);
+      for (const frame of frames)
+        expect(
+          (await sharp(Buffer.from(frame.data!, "base64")).metadata()).format,
+        ).toBe("jpeg");
+      expect(
+        (
+          await fetch(content.find((b) => b.type === "resource_link")!.uri!)
+        ).headers.get("content-type"),
+      ).toBe("video/mp4");
+    },
+  );
   it("bounds Substack defaults while retaining full body, paged timing and authenticated export resources", async () => {
     const value = fixture();
     value.platform = "substack";
