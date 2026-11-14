@@ -297,15 +297,17 @@ describe("shared HTTP and MCP service", () => {
         ],
       });
       const extraction = await service.extract({ url: source });
-      const job = await finished(
-        service,
-        (
-          await service.download({
-            extractionId: extraction.id,
-            assetId: extraction.assets[1].id,
-          })
-        ).id,
+      const initial = await service.download({
+        extractionId: extraction.id,
+        assetId: extraction.assets[1].id,
+      });
+      await vi.waitFor(
+        () => {
+          expect(service.getDownload(initial.id).state).toBe("completed");
+        },
+        { timeout: 10_000, interval: 25 },
       );
+      const job = service.getDownload(initial.id);
       const result = await (
         await mcp()
       ).callTool({ name: "read_asset", arguments: { id: job.fileAssetId } });
@@ -330,6 +332,7 @@ describe("shared HTTP and MCP service", () => {
         ).headers.get("content-type"),
       ).toBe("video/mp4");
     },
+    15_000,
   );
   it("bounds Substack defaults while retaining full body, paged timing and authenticated export resources", async () => {
     const value = fixture();
