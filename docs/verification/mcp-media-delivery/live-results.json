@@ -1,0 +1,513 @@
+{
+  "at": "2026-11-14T00:31:47.872Z",
+  "rows": [
+    {
+      "name": "single",
+      "url": "https://www.threads.com/share/FHnK37wq5/",
+      "at": "2026-11-14T00:31:37.312Z",
+      "assets": [
+        {
+          "kind": "image",
+          "assetId": "dcd87717-c69b-4bce-95d9-4fd67d1cf4e7",
+          "sourceId": "DdENilsDJJq:0",
+          "size": 80082,
+          "mime": "image/jpeg",
+          "delivery": "image",
+          "preview": {
+            "mime": "image/jpeg",
+            "size": 80082,
+            "resized": false
+          },
+          "inlineFiles": [
+            {
+              "file": "single-0-0.jpg",
+              "size": 80082,
+              "width": 1214,
+              "height": 246
+            }
+          ],
+          "anonymousFetch": {
+            "status": 200,
+            "bytes": 80082,
+            "sha256": "28ba7188e12731e884d4e7b3f5805bcf9579b26aae922bf89b77839291b835ee"
+          },
+          "originalFile": "single-0.original",
+          "range": {
+            "status": 206,
+            "bytes": 32
+          }
+        }
+      ],
+      "extractionId": "18679509-fa5f-4005-9191-c4d0722d6caa",
+      "title": "Discipline is rare that's why sucess is rare.",
+      "mediaCounts": {
+        "image": 1,
+        "video": 0
+      }
+    },
+    {
+      "name": "carousel",
+      "url": "https://www.threads.com/@zuck/post/Ddt7cL5EfUG",
+      "at": "2026-11-14T00:31:39.137Z",
+      "assets": [
+        {
+          "kind": "image",
+          "assetId": "fd88e4bd-3bef-41c6-8e00-9a9042f88b79",
+          "sourceId": "Ddt7cL5EfUG:0",
+          "size": 198442,
+          "mime": "image/webp",
+          "delivery": "image",
+          "preview": {
+            "mime": "image/webp",
+            "size": 198442,
+            "resized": false
+          },
+          "inlineFiles": [
+            {
+              "file": "carousel-0-0.jpg",
+              "size": 198442,
+              "width": 2160,
+              "height": 2700
+            }
+          ],
+          "anonymousFetch": {
+            "status": 200,
+            "bytes": 198442,
+            "sha256": "97809709c4a3e8a3565c8b926fe68ada70fc11c98594a95981ba361aa5a917b5"
+          },
+          "originalFile": "carousel-0.original",
+          "range": {
+            "status": 206,
+            "bytes": 32
+          }
+        },
+        {
+          "kind": "image",
+          "assetId": "4413f9ce-e74c-4899-8fae-2d3c52b1710d",
+          "sourceId": "Ddt7cL5EfUG:1",
+          "size": 139364,
+          "mime": "image/webp",
+          "delivery": "image",
+          "preview": {
+            "mime": "image/webp",
+            "size": 139364,
+            "resized": false
+          },
+          "inlineFiles": [
+            {
+              "file": "carousel-1-0.jpg",
+              "size": 139364,
+              "width": 1638,
+              "height": 2048
+            }
+          ],
+          "anonymousFetch": {
+            "status": 200,
+            "bytes": 139364,
+            "sha256": "3594335802444b18e6e59c83759fd00a4bf6babc81c2cadda5621d7fc08c30f2"
+          },
+          "originalFile": "carousel-1.original",
+          "range": {
+            "status": 206,
+            "bytes": 32
+          }
+        },
+        {
+          "kind": "image",
+          "assetId": "66e3552f-1e15-40da-bc77-24576aec0628",
+          "sourceId": "Ddt7cL5EfUG:2",
+          "size": 212302,
+          "mime": "image/webp",
+          "delivery": "image",
+          "preview": {
+            "mime": "image/webp",
+            "size": 212302,
+            "resized": false
+          },
+          "inlineFiles": [
+            {
+              "file": "carousel-2-0.jpg",
+              "size": 212302,
+              "width": 2160,
+              "height": 2700
+            }
+          ],
+          "anonymousFetch": {
+            "status": 200,
+            "bytes": 212302,
+            "sha256": "7f58fd695acaddbdf19f71ee4d2852140ba77d7daf90d6f60fe7bf7b6de0c9f8"
+          },
+          "originalFile": "carousel-2.original",
+          "range": {
+            "status": 206,
+            "bytes": 32
+          }
+        },
+        {
+          "kind": "image",
+          "assetId": "cf0169aa-ecc1-4c8a-b190-a0efafbb63e3",
+          "sourceId": "Ddt7cL5EfUG:3",
+          "size": 171380,
+          "mime": "image/webp",
+          "delivery": "image",
+          "preview": {
+            "mime": "image/webp",
+            "size": 171380,
+            "resized": false
+          },
+          "inlineFiles": [
+            {
+              "file": "carousel-3-0.jpg",
+              "size": 171380,
+              "width": 2160,
+              "height": 2700
+            }
+          ],
+          "anonymousFetch": {
+            "status": 200,
+            "bytes": 171380,
+            "sha256": "cc8ebc461b07d4029fb6f6d7517a86f6e3cdd6cc2c2ef195b48510aad9ffbed3"
+          },
+          "originalFile": "carousel-3.original",
+          "range": {
+            "status": 206,
+            "bytes": 32
+          }
+        },
+        {
+          "kind": "image",
+          "assetId": "bcf4d7c0-49b0-4bf6-a858-b9f486ce5fd2",
+          "sourceId": "Ddt7cL5EfUG:4",
+          "size": 319458,
+          "mime": "image/webp",
+          "delivery": "image",
+          "preview": {
+            "mime": "image/webp",
+            "size": 319458,
+            "resized": false
+          },
+          "inlineFiles": [
+            {
+              "file": "carousel-4-0.jpg",
+              "size": 319458,
+              "width": 1576,
+              "height": 1969
+            }
+          ],
+          "anonymousFetch": {
+            "status": 200,
+            "bytes": 319458,
+            "sha256": "aa3e5e40bc8ca8767fc8eca2ea97c0a3f0e06b52dd39aa480ca5b6697843ad8e"
+          },
+          "originalFile": "carousel-4.original",
+          "range": {
+            "status": 206,
+            "bytes": 32
+          }
+        },
+        {
+          "kind": "video",
+          "assetId": "81a9474d-cfb4-4756-a525-726353098338",
+          "sourceId": "Ddt7cL5EfUG:5",
+          "fileAssetId": "57975925-30f4-4e40-89c9-797ef72f2add",
+          "size": 1235819,
+          "mime": "video/mp4",
+          "delivery": "resource_link",
+          "videoFrames": [
+            {
+              "seconds": 0.539,
+              "mime": "image/jpeg",
+              "size": 48788
+            },
+            {
+              "seconds": 2.693,
+              "mime": "image/jpeg",
+              "size": 51833
+            },
+            {
+              "seconds": 4.847,
+              "mime": "image/jpeg",
+              "size": 53940
+            }
+          ],
+          "inlineFiles": [
+            {
+              "file": "carousel-5-0.jpg",
+              "size": 48788,
+              "width": 614,
+              "height": 768
+            },
+            {
+              "file": "carousel-5-1.jpg",
+              "size": 51833,
+              "width": 614,
+              "height": 768
+            },
+            {
+              "file": "carousel-5-2.jpg",
+              "size": 53940,
+              "width": 614,
+              "height": 768
+            }
+          ],
+          "anonymousFetch": {
+            "status": 200,
+            "bytes": 1235819,
+            "sha256": "ce154ed8c385cfe8f7ce45d1bc75e29be9dfb8977c1ac8462c530336e50fa8f2"
+          },
+          "originalFile": "carousel-5.mp4",
+          "range": {
+            "status": 206,
+            "bytes": 32
+          },
+          "probe": {
+            "programs": [],
+            "streams": [
+              {
+                "codec_name": "h264",
+                "codec_type": "video",
+                "width": 720,
+                "height": 900
+              },
+              {
+                "codec_name": "aac",
+                "codec_type": "audio"
+              }
+            ],
+            "format": {
+              "duration": "5.385624",
+              "size": "1235819"
+            }
+          }
+        },
+        {
+          "kind": "image",
+          "assetId": "70153984-0264-4d06-81a5-83c69fca1bf1",
+          "sourceId": "Ddt7cL5EfUG:6",
+          "size": 182540,
+          "mime": "image/webp",
+          "delivery": "image",
+          "preview": {
+            "mime": "image/webp",
+            "size": 182540,
+            "resized": false
+          },
+          "inlineFiles": [
+            {
+              "file": "carousel-6-0.jpg",
+              "size": 182540,
+              "width": 2160,
+              "height": 2700
+            }
+          ],
+          "anonymousFetch": {
+            "status": 200,
+            "bytes": 182540,
+            "sha256": "018ce57f9a0c7b4e6e7fc48db0a3892f2fcae9141feaf5e06805eccbb888c0db"
+          },
+          "originalFile": "carousel-6.original",
+          "range": {
+            "status": 206,
+            "bytes": 32
+          }
+        },
+        {
+          "kind": "image",
+          "assetId": "3a835f8c-5367-4120-ad5a-2017fabd5da3",
+          "sourceId": "Ddt7cL5EfUG:7",
+          "size": 191934,
+          "mime": "image/webp",
+          "delivery": "image",
+          "preview": {
+            "mime": "image/webp",
+            "size": 191934,
+            "resized": false
+          },
+          "inlineFiles": [
+            {
+              "file": "carousel-7-0.jpg",
+              "size": 191934,
+              "width": 2160,
+              "height": 2700
+            }
+          ],
+          "anonymousFetch": {
+            "status": 200,
+            "bytes": 191934,
+            "sha256": "e7e4f823ed7fdb00eb1149bae0e6a6ddab59325a8500fbf465a2186f9d6f2874"
+          },
+          "originalFile": "carousel-7.original",
+          "range": {
+            "status": 206,
+            "bytes": 32
+          }
+        },
+        {
+          "kind": "video",
+          "assetId": "efc28d48-5cf8-4229-a514-81b55df41519",
+          "sourceId": "Ddt7cL5EfUG:8",
+          "fileAssetId": "9bcb1451-f746-42a8-9a32-57700ed9154d",
+          "size": 1384325,
+          "mime": "video/mp4",
+          "delivery": "resource_link",
+          "videoFrames": [
+            {
+              "seconds": 1.344,
+              "mime": "image/jpeg",
+              "size": 25730
+            },
+            {
+              "seconds": 6.721,
+              "mime": "image/jpeg",
+              "size": 25428
+            },
+            {
+              "seconds": 12.099,
+              "mime": "image/jpeg",
+              "size": 25477
+            }
+          ],
+          "inlineFiles": [
+            {
+              "file": "carousel-8-0.jpg",
+              "size": 25730,
+              "width": 614,
+              "height": 768
+            },
+            {
+              "file": "carousel-8-1.jpg",
+              "size": 25428,
+              "width": 614,
+              "height": 768
+            },
+            {
+              "file": "carousel-8-2.jpg",
+              "size": 25477,
+              "width": 614,
+              "height": 768
+            }
+          ],
+          "anonymousFetch": {
+            "status": 200,
+            "bytes": 1384325,
+            "sha256": "340a59607e91c2ef8b28bffb835de75a2fb1e2e7846f849ad00cf956eca05aa6"
+          },
+          "originalFile": "carousel-8.mp4",
+          "range": {
+            "status": 206,
+            "bytes": 32
+          },
+          "probe": {
+            "programs": [],
+            "streams": [
+              {
+                "codec_name": "h264",
+                "codec_type": "video",
+                "width": 720,
+                "height": 900
+              },
+              {
+                "codec_name": "aac",
+                "codec_type": "audio"
+              }
+            ],
+            "format": {
+              "duration": "13.442948",
+              "size": "1384325"
+            }
+          }
+        }
+      ],
+      "extractionId": "151c46ee-d0cb-47d8-a18c-64348edbc433",
+      "title": "Agrippa said it's time to get back to work 😎",
+      "mediaCounts": {
+        "image": 7,
+        "video": 2
+      }
+    },
+    {
+      "name": "video",
+      "url": "https://www.threads.com/@jpbuilds.dev/post/DdDd_qmDChI",
+      "at": "2026-11-14T00:31:45.349Z",
+      "assets": [
+        {
+          "kind": "video",
+          "assetId": "27433b0c-bf85-45e0-8f31-af3d135a3e7a",
+          "sourceId": "DdDd_qmDChI:0",
+          "fileAssetId": "bcc82255-15a8-49e7-a26b-599a50a49c7f",
+          "size": 3073673,
+          "mime": "video/mp4",
+          "delivery": "resource_link",
+          "videoFrames": [
+            {
+              "seconds": 3.05,
+              "mime": "image/jpeg",
+              "size": 20893
+            },
+            {
+              "seconds": 15.25,
+              "mime": "image/jpeg",
+              "size": 27924
+            },
+            {
+              "seconds": 27.45,
+              "mime": "image/jpeg",
+              "size": 17014
+            }
+          ],
+          "inlineFiles": [
+            {
+              "file": "video-0-0.jpg",
+              "size": 20893,
+              "width": 768,
+              "height": 397
+            },
+            {
+              "file": "video-0-1.jpg",
+              "size": 27924,
+              "width": 768,
+              "height": 397
+            },
+            {
+              "file": "video-0-2.jpg",
+              "size": 17014,
+              "width": 768,
+              "height": 397
+            }
+          ],
+          "anonymousFetch": {
+            "status": 200,
+            "bytes": 3073673,
+            "sha256": "2811f0038ae447d4b87a9d2524092b88722c74f264d541f191faabbc098541f4"
+          },
+          "originalFile": "video-0.mp4",
+          "range": {
+            "status": 206,
+            "bytes": 32
+          },
+          "probe": {
+            "programs": [],
+            "streams": [
+              {
+                "codec_name": "h264",
+                "codec_type": "video",
+                "width": 1280,
+                "height": 662
+              }
+            ],
+            "format": {
+              "duration": "30.500000",
+              "size": "3073673"
+            }
+          }
+        }
+      ],
+      "extractionId": "fbf8799c-8106-4e96-ade7-52a2351dadc7",
+      "title": "Ladies and Gentleman: GPT 6 Astra will now change the medical educational sector.\n\nOne shot btw.",
+      "mediaCounts": {
+        "image": 0,
+        "video": 1
+      }
+    }
+  ]
+}
