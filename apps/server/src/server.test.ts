@@ -271,6 +271,10 @@ describe("shared HTTP and MCP service", () => {
             id: platform,
             identify: () => ({ canonicalUrl: source }),
             extract: async () => value,
+            // This fixture downloader needs FFmpeg, not the production yt-dlp binary.
+            check: async () => ({
+              ffmpeg: { available: true, version: "fixture" },
+            }),
             video: async ({ outputDir }) => {
               const path = resolve(outputDir, "real.mp4");
               execFileSync("ffmpeg", [

@@ -135,3 +135,11 @@ poll `get_download`, then `read_asset(fileAssetId)`. Expect image blocks, sample
 video frames and a working original-file URL. Fetch that URL without credentials;
 then alter its mode/signature or wait for expiry and expect rejection. An unsigned
 `/api/assets/…` request must remain denied on a protected deployment.
+
+## Merge follow-up
+
+The PR CI environment has FFmpeg but no yt-dlp. Its seven injected video
+fixture adapters accidentally retained the real YouTube dependency checker,
+causing fixture jobs to fail before FFmpeg ran. They now declare only their
+fixture downloader dependency. This changes tests only; real production
+dependency checks are preserved.
