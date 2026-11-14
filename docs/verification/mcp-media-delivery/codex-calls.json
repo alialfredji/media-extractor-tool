@@ -1,0 +1,75 @@
+{
+  "cli": "codex-cli 0.167.2",
+  "source": {
+    "head": "0f03ffe8038400e851219bc775f26e15f6e74038",
+    "dirty": true,
+    "codeDiffSha256": "b193fc2d67ec6c99ed117b0a13d2584963c0a9f8184a4b94af9bfe82333f54d2",
+    "at": "2026-11-14T00:31:27.373Z"
+  },
+  "mode": "Ephemeral read-only run; only extract_media/read_asset/download_asset/get_download allowed and authorized for this run. Authentication via environment variable; no persistent settings changed.",
+  "calls": [
+    {
+      "tool": "extract_media",
+      "status": "completed",
+      "error": null,
+      "inlineImages": 0,
+      "resultKeys": ["content", "structured_content"]
+    },
+    {
+      "tool": "extract_media",
+      "status": "completed",
+      "error": null,
+      "inlineImages": 0,
+      "resultKeys": ["content", "structured_content"]
+    },
+    {
+      "tool": "extract_media",
+      "status": "completed",
+      "error": null,
+      "inlineImages": 0,
+      "resultKeys": ["content", "structured_content"]
+    },
+    {
+      "tool": "read_asset",
+      "status": "completed",
+      "error": null,
+      "inlineImages": 1,
+      "resultKeys": ["content", "structured_content"]
+    },
+    {
+      "tool": "read_asset",
+      "status": "completed",
+      "error": null,
+      "inlineImages": 1,
+      "resultKeys": ["content", "structured_content"]
+    },
+    {
+      "tool": "read_asset",
+      "status": "completed",
+      "error": null,
+      "inlineImages": 1,
+      "resultKeys": ["content", "structured_content"]
+    },
+    {
+      "tool": "download_asset",
+      "status": "completed",
+      "error": null,
+      "inlineImages": 0,
+      "resultKeys": ["content", "structured_content"]
+    },
+    {
+      "tool": "get_download",
+      "status": "completed",
+      "error": null,
+      "inlineImages": 0,
+      "resultKeys": ["content", "structured_content"]
+    },
+    {
+      "tool": "read_asset",
+      "status": "completed",
+      "error": null,
+      "inlineImages": 3,
+      "resultKeys": ["content", "structured_content"]
+    }
+  ]
+}

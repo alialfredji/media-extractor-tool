@@ -37,6 +37,8 @@ import {
 import { SpeechJobs, type SpeechOptions } from "./speech/jobs";
 import { groqProvider, SpeechError } from "./speech/provider";
 import { exportTranscript } from "./speech/export";
+import { MediaLinks } from "./media-link";
+import { imagePreview, videoPreview } from "./media-preview";
 
 export class ServiceError extends Error {
   constructor(
@@ -204,6 +206,7 @@ export type AssetData =
 
 /** One shared, ephemeral service for HTTP and MCP. IDs, never paths, cross the boundary. */
 export class ExtractionService {
+  private readonly mediaLinks = new MediaLinks();
   readonly ready: Promise<void>;
   readonly retentionMs: number;
   private readonly speech: SpeechJobs;
@@ -925,6 +928,47 @@ export class ExtractionService {
     return new Date(
       this.results.get(asset.extractionId)!.touched + this.retentionMs,
     ).toISOString();
+  }
+  mediaLink(id: string, mode: "preview" | "download") {
+    return this.mediaLinks.issue(id, mode, this.assetExpiry(id), this.now());
+  }
+  verifyMediaLink(method: string, url: string) {
+    if (!this.mediaLinks.verify(method, url, this.now()))
+      throw new ServiceError(
+        401,
+        "invalid_media_link",
+        "This media link is invalid or expired. Call read_asset again.",
+      );
+  }
+  async previewAsset(asset: AssetData) {
+    if (this.mediaControllers.size >= 4)
+      throw new ServiceError(
+        429,
+        "busy",
+        "Four media reads are already running. Try again shortly.",
+      );
+    const controller = new AbortController();
+    this.mediaControllers.add(controller);
+    const timeout = setTimeout(() => controller.abort(), 20_000);
+    try {
+      if (asset.mime.startsWith("image/"))
+        return { image: await imagePreview(asset), frames: [] };
+      if (asset.mime.startsWith("video/")) {
+        try {
+          return { frames: await videoPreview(asset, controller.signal) };
+        } catch {
+          return {
+            frames: [],
+            warning:
+              "Video frame previews unavailable. Use the media link for the actual video; no visual inspection was performed.",
+          };
+        }
+      }
+      return { frames: [] };
+    } finally {
+      clearTimeout(timeout);
+      this.mediaControllers.delete(controller);
+    }
   }
   async readAsset(input: z.input<typeof assetInputSchema>): Promise<AssetData> {
     const { id } = assetInputSchema.parse(input);

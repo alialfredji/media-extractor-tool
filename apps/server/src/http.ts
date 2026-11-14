@@ -11,6 +11,7 @@ import { createMcpServer } from "./mcp";
 import { ExtractionService, ServiceError, publicError } from "./service";
 import { accessScript, previewAccess } from "./access";
 import { validateResourceOrigin } from "./runtime";
+import { isMediaLinkRequest } from "./media-link";
 
 function hostAllowed(req: Request, publicOrigin?: string) {
   try {
@@ -97,6 +98,7 @@ export function createHttpApp(
           `http://${req.headers.host?.startsWith("localhost:") ? "127.0.0.1" : "localhost"}:${req.socket.localPort}`);
     if (
       origin &&
+      !isMediaLinkRequest(req.method, req.originalUrl) &&
       !sameOrigin &&
       !(
         !options.publicOrigin &&
@@ -131,8 +133,23 @@ export function createHttpApp(
     }
     next();
   });
-  if (options.access)
-    app.use(previewAccess({ ...options.access, origin: options.publicOrigin }));
+  const access = options.access
+    ? previewAccess({ ...options.access, origin: options.publicOrigin })
+    : undefined;
+  app.use((req, res, next) => {
+    if (req.path.startsWith("/api/media/")) {
+      if (
+        options.access?.expiresAt !== undefined &&
+        Date.now() >= options.access.expiresAt
+      ) {
+        res.sendStatus(410);
+        return;
+      }
+      service.verifyMediaLink(req.method, req.originalUrl);
+      next();
+    } else if (access) access(req, res, next);
+    else next();
+  });
   app.use(
     express.json({
       limit: "8kb",
@@ -223,7 +240,25 @@ export function createHttpApp(
       }),
     ),
   );
-  app.get("/api/assets/:id", async (req, res) => {
+  // Validate again at the decoded route boundary so encoded path spellings can
+  // never reach the shared handler as an unsigned media request.
+  app.get("/api/media/:id", (req, _res, next) => {
+    service.verifyMediaLink(req.method, req.originalUrl);
+    next();
+  });
+  app.get(["/api/assets/:id", "/api/media/:id"], async (req, res) => {
+    if (isMediaLinkRequest(req.method, req.originalUrl)) {
+      res.setHeader("Referrer-Policy", "no-referrer");
+      res.setHeader("X-Robots-Tag", "noindex, nofollow");
+      res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+      // Gateways normalize Origin before proxying. Capability reads use no
+      // cookies, so a wildcard lets clients fetch these bytes across origins.
+      res.setHeader("Access-Control-Allow-Origin", "*");
+      res.setHeader(
+        "Access-Control-Expose-Headers",
+        "Content-Length, Content-Range, Accept-Ranges",
+      );
+    }
     const asset = await service.readAsset({
       id: String(req.params.id),
       mode: req.query.mode as "preview" | "download" | undefined,

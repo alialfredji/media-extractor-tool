@@ -1,0 +1,64 @@
+{
+  "image": "sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d",
+  "validation": "passed",
+  "scope": "Actual public-edge Caddy config with fixture gateway; real signature checks are tested separately against the extractor and OAuth/preview gateways.",
+  "concurrency": 4,
+  "results": [
+    {
+      "path": "/api/media/<asset>?<signed-query>",
+      "origin": "https://ai-client.example",
+      "host": "media.example.test",
+      "status": 200,
+      "expected": 200,
+      "delegated": true
+    },
+    {
+      "path": "/mcp",
+      "origin": "https://ai-client.example",
+      "host": "media.example.test",
+      "status": 403,
+      "expected": 403,
+      "delegated": false
+    },
+    {
+      "path": "/api/assets/example",
+      "origin": "https://ai-client.example",
+      "host": "media.example.test",
+      "status": 403,
+      "expected": 403,
+      "delegated": false
+    },
+    {
+      "path": "/",
+      "origin": "https://ai-client.example",
+      "host": "media.example.test",
+      "status": 403,
+      "expected": 403,
+      "delegated": false
+    },
+    {
+      "path": "/api/assets/example",
+      "origin": null,
+      "host": "media.example.test",
+      "status": 401,
+      "expected": 401,
+      "delegated": false
+    },
+    {
+      "path": "/mcp",
+      "origin": "https://media.example.test",
+      "host": "media.example.test",
+      "status": 200,
+      "expected": 200,
+      "delegated": true
+    },
+    {
+      "path": "/api/media/<asset>?<signed-query>",
+      "origin": null,
+      "host": "untrusted.example",
+      "status": 403,
+      "expected": 403,
+      "delegated": false
+    }
+  ]
+}

@@ -1,0 +1,259 @@
+Checked revision: 11b286f36a42f61ef7e0be7157d34c8a627a1f29
+Exit code: 0
+Finished: 2026-11-14T00:46:01.317Z
+
+npm notice run media-extractor-tool@0.1.0 npx
+npm notice run 'npm' run check
+npm warn Unknown env config "global-ignore-file". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> media-extractor-tool@0.1.0 check
+> npm run typecheck && npm run lint && npm run format:check && npm test && npm run test:preview-notify && npm run test:egress && npm run test:deploy && npm run build && npm run test:browser && npm run secrets
+
+npm warn Unknown env config "global-ignore-file". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> media-extractor-tool@0.1.0 typecheck
+> tsc --noEmit
+
+npm warn Unknown env config "global-ignore-file". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> media-extractor-tool@0.1.0 lint
+> eslint .
+
+npm warn Unknown env config "global-ignore-file". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> media-extractor-tool@0.1.0 format:check
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+npm warn Unknown env config "global-ignore-file". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> media-extractor-tool@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.5 /Users/admin/orca/workspaces/media-extractor-tool/mcp-media-delivery
+
+ ✓ packages/instagram/src/media.test.ts (3 tests) 1231ms
+   ✓ acquires exact selected video bytes, local playback probe, no-audio and duration boundaries 756ms
+   ✓ retains speech source bytes without encoding video and cleans rejected sources 471ms
+ ✓ tests/vite-proxy.test.ts (2 tests) 2249ms
+   ✓ routes direct preview Vite API and MCP requests to its allocated server despite an inherited alias 1020ms
+   ✓ keeps the explicit API origin for standalone Vite development 1225ms
+ ✓ packages/threads/src/acquisition.test.ts (10 tests) 1864ms
+   ✓ Threads selected source acquisition boundary (7)
+     ✓ acquires only the selected MP4 audio and reports video without audio 434ms
+   ✓ retrieves and decodes selected mp3 audio 359ms
+   ✓ retrieves and decodes selected ogg audio 305ms
+ ✓ tests/preview-state.test.ts (3 tests) 553ms
+   ✓ keeps delivery unavailable, failed, malformed and successful receipts distinct and redacted 375ms
+ ✓ apps/server/src/speech/speech.test.ts (21 tests) 1935ms
+   ✓ routes two captionless videos to their stored source for speech through HTTP and actual MCP 646ms
+ ✓ tests/preview-notification.test.ts (3 tests) 681ms
+   ✓ retains only exact approved receipt targets and passes synthetic content on stdin 646ms
+ ✓ packages/linkedin/src/linkedin.integration.test.ts (7 tests) 435ms
+   ✓ LinkedIn bounded extraction integration fixtures (7)
+     ✓ rejects ftyp-prefixed playlist bytes and accepts real local MP4 source bytes 376ms
+ ✓ apps/server/src/threads.integration.test.ts (4 tests) 2230ms
+   ✓ routes each selected Threads video through shared speech and reports a silent source over MCP 902ms
+   ✓ keeps Threads source ownership through HTTP and actual local MCP image delivery 819ms
+   ✓ delivers selected audio through real HTTP and MCP with a usable filename 496ms
+ ✓ tests/preview.test.ts (5 tests) 385ms
+ ✓ packages/linkedin/src/linkedin.test.ts (14 tests) 217ms
+ ✓ apps/server/src/speech/provider.test.ts (7 tests) 462ms
+ ✓ apps/server/src/speech/vad.test.ts (2 tests) 1329ms
+   ✓ skips instrumental audio and locates speech over it on the source timeline 1320ms
+ ✓ tests/production-gateway.test.ts (13 tests) 360ms
+ ✓ apps/server/src/instagram.test.ts (1 test) 515ms
+   ✓ Instagram HTTP/MCP parity, sections and actual inline image bytes; safe access errors 511ms
+ ✓ apps/server/src/access.test.ts (1 test) 379ms
+   ✓ exchanges a bounded same-origin link for an opaque rebuild-stable cookie 376ms
+ ✓ packages/youtube/src/transport.test.ts (4 tests) 318ms
+ ✓ packages/substack/src/custom.test.ts (8 tests) 86ms
+ ✓ apps/server/src/runtime.test.ts (8 tests) 160ms
+ ✓ packages/x/src/acquisition.test.ts (8 tests) 150ms
+ ✓ packages/youtube/src/acquisition.test.ts (11 tests) 203ms
+ ✓ packages/youtube/src/youtube.test.ts (22 tests) 129ms
+ ✓ packages/threads/src/parity.test.ts (19 tests) 163ms
+ ✓ packages/threads/src/structured.test.ts (6 tests) 210ms
+ ✓ packages/tiktok/src/index.test.ts (8 tests) 189ms
+ ✓ packages/x/src/x.test.ts (20 tests) 161ms
+ ✓ packages/instagram/src/instagram.test.ts (21 tests) 104ms
+ ✓ packages/substack/src/substack.test.ts (21 tests) 130ms
+ ✓ packages/substack/src/download.test.ts (3 tests) 91ms
+ ✓ packages/threads/src/threads.test.ts (9 tests) 89ms
+ ✓ tests/secrets.test.ts (1 test) 9636ms
+   ✓ permits local runtime credentials, rejects example/source secrets and still rejects force-staged runtime credentials 9633ms
+ ✓ packages/youtube/src/network.test.ts (6 tests) 53ms
+ ✓ packages/tiktok/src/network.test.ts (2 tests) 26ms
+ ✓ packages/contracts/src/index.test.ts (5 tests) 39ms
+ ✓ packages/instagram/src/query.test.ts (5 tests) 77ms
+ ✓ apps/server/src/media-link.test.ts (1 test) 13ms
+ ✓ tests/media-gateways.test.ts (2 tests) 234ms
+ ✓ apps/server/src/platforms.substack.test.ts (3 tests) 34ms
+ ✓ apps/server/src/platforms.threads.test.ts (1 test) 6ms
+ ✓ apps/server/src/server.test.ts (58 tests) 16760ms
+   ✓ shared HTTP and MCP service (58)
+     ✓ delivers oversized youtube images as pixels and signed originals through protected access 1214ms
+     ✓ delivers oversized threads images as pixels and signed originals through protected access 787ms
+     ✓ delivers oversized instagram images as pixels and signed originals through protected access 922ms
+     ✓ delivers oversized linkedin images as pixels and signed originals through protected access 1111ms
+     ✓ delivers oversized x images as pixels and signed originals through protected access 855ms
+     ✓ delivers oversized tiktok images as pixels and signed originals through protected access 907ms
+     ✓ delivers oversized substack images as pixels and signed originals through protected access 1128ms
+     ✓ returns decoded youtube video samples and anonymously fetchable original bytes 1966ms
+     ✓ returns decoded threads video samples and anonymously fetchable original bytes 1196ms
+     ✓ returns decoded instagram video samples and anonymously fetchable original bytes 751ms
+     ✓ returns decoded linkedin video samples and anonymously fetchable original bytes 783ms
+     ✓ returns decoded x video samples and anonymously fetchable original bytes 714ms
+     ✓ returns decoded tiktok video samples and anonymously fetchable original bytes 705ms
+     ✓ returns decoded substack video samples and anonymously fetchable original bytes 797ms
+     ✓ keeps the legacy MCP alias YouTube-only before provider dispatch 1084ms
+
+ Test Files  39 passed (39)
+      Tests  348 passed (348)
+   Start at  01:44:33
+   Duration  18.46s (tests 63%, import 35%, transform 1%, worker 1%)
+
+    Isolate  39 workers spawned · ~303ms startup each (spawn + environment, per file)
+             at least ~1.38s faster with isolate: false — reuses workers across files instead of one per file
+
+npm warn Unknown env config "global-ignore-file". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> media-extractor-tool@0.1.0 test:preview-notify
+> python3 -m unittest discover -s scripts/preview -p 'test_*.py'
+
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.013s
+
+OK
+npm warn Unknown env config "global-ignore-file". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> media-extractor-tool@0.1.0 test:egress
+> python3 -m unittest discover -s deploy -p 'test_egress.py'
+
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.002s
+
+OK
+npm warn Unknown env config "global-ignore-file". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> media-extractor-tool@0.1.0 test:deploy
+> python3 -m unittest discover -s scripts/production -p 'test_*.py'
+
+Previous application image/configuration restored.
+.Previous application image/configuration restored.
+....
+----------------------------------------------------------------------
+Ran 5 tests in 0.010s
+
+OK
+npm warn Unknown env config "global-ignore-file". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> media-extractor-tool@0.1.0 build
+> npm run build -w @extractor/web
+
+npm warn Unknown env config "global-ignore-file". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> @extractor/web@0.1.0 build
+> vite build
+
+vite v8.3.5 building client environment for production...
+transforming...
+✓ 2378 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                   1.02 kB │ gzip:   0.50 kB
+dist/assets/geist-mono-symbols2-wght-normal-CO5SzqOn.woff2        5.81 kB
+dist/assets/geist-mono-cyrillic-ext-wght-normal-X_5orZeX.woff2    6.17 kB
+dist/assets/geist-cyrillic-ext-wght-normal-DjL33-gN.woff2         7.42 kB
+dist/assets/geist-mono-vietnamese-wght-normal-DadHysG0.woff2      7.69 kB
+dist/assets/geist-vietnamese-wght-normal-6IgcOCM7.woff2           8.00 kB
+dist/assets/geist-mono-cyrillic-wght-normal-DiZS0aHC.woff2       12.94 kB
+dist/assets/geist-mono-latin-ext-wght-normal-Bwz-egvJ.woff2      14.69 kB
+dist/assets/geist-cyrillic-wght-normal-BEAKL7Jp.woff2            15.08 kB
+dist/assets/geist-latin-ext-wght-normal-DC-KSUi6.woff2           16.51 kB
+dist/assets/geist-mono-latin-wght-normal-XN7g48iV.woff2          23.12 kB
+dist/assets/geist-latin-wght-normal-BgDaEnEv.woff2               29.40 kB
+dist/assets/index-CFliX8EK.css                                   75.54 kB │ gzip:  13.94 kB
+dist/assets/index-D7Lz3w2v.js                                   569.21 kB │ gzip: 179.44 kB
+
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 564ms
+npm warn Unknown env config "global-ignore-file". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> media-extractor-tool@0.1.0 test:browser
+> playwright test
+
+[WebServer] npm warn Unknown env config "global-ignore-file". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+Running 43 tests using 4 workers
+
+(node:46359) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:46358) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:46361) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:46360) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/browser/threads.spec.ts:4:1 › Threads post uses its native source and preview without a YouTube player (4.4s)
+  ✓   3 tests/browser/instagram.spec.ts:24:5 › Instagram mixed carousel 375 light (4.9s)
+  ✓   2 tests/browser/substack.spec.ts:5:3 › Substack article retains text, selected media and comments at 320px (5.4s)
+  ✓   4 tests/browser/access.spec.ts:15:1 › private link gates fresh browsers and survives refresh, navigation and download (5.6s)
+  ✓   5 tests/browser/threads.spec.ts:159:1 › Threads v2 share URL exposes partial context and exact nested ownership (2.8s)
+  ✓   6 tests/browser/instagram.spec.ts:24:5 › Instagram mixed carousel 375 dark (3.4s)
+  ✓   7 tests/browser/substack.spec.ts:5:3 › Substack article retains text, selected media and comments at 375px (3.2s)
+(node:46426) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   8 tests/browser/threads.spec.ts:221:1 › reply media, metadata and audio actions belong to the expanded reply (2.5s)
+  ✓   9 tests/browser/instagram.spec.ts:24:5 › Instagram mixed carousel 1440 light (3.7s)
+  ✓  10 tests/browser/substack.spec.ts:5:3 › Substack article retains text, selected media and comments at 1440px (3.6s)
+  ✓  11 tests/browser/x.spec.ts:4:3 › X ordered gallery, owned quote and explicit reply limits at 375 (2.7s)
+  ✓  12 tests/browser/workspace.spec.ts:4:1 › explains a gateway HTML response while preserving the previous extraction (2.9s)
+  ✓  13 tests/browser/instagram.spec.ts:24:5 › Instagram mixed carousel 1440 dark (2.7s)
+  ✓  14 tests/browser/x.spec.ts:4:3 › X ordered gallery, owned quote and explicit reply limits at 1440 (2.3s)
+  ✓  15 tests/browser/workspace.spec.ts:28:1 › shows typed LinkedIn comment coverage and copies the public sample (1.8s)
+  ✓  16 tests/browser/instagram.spec.ts:83:1 › a twenty-image carousel requests only the selected original and honors img_index (2.1s)
+  ✓  17 tests/browser/workspace.spec.ts:73:1 › selects the exact second LinkedIn video and its captions (2.2s)
+  ✓  18 tests/browser/workspace.spec.ts:111:1 › reveals LinkedIn document images one page at a time (1.3s)
+  ✓  19 tests/browser/workspace.spec.ts:134:1 › keeps a post image separate from ordered LinkedIn document pages (1.5s)
+  ✓  20 tests/browser/workspace.spec.ts:179:1 › offers LinkedIn source quality without a false resolution cap (1.4s)
+  ✓  21 tests/browser/workspace.spec.ts:261:1 › inspects TikTok metadata without opening the YouTube player (1.2s)
+  ✓  22 tests/browser/workspace.spec.ts:289:1 › keeps the TikTok cover out of the ordered photo gallery (1.3s)
+  ✓  23 tests/browser/workspace.spec.ts:318:3 › automatic speech updates without an extra click at 375px (2.5s)
+  ✓  24 tests/browser/workspace.spec.ts:318:3 › automatic speech updates without an extra click at 1440px (2.6s)
+  ✓  25 tests/browser/workspace.spec.ts:407:1 › shows no audio without disabling metadata/downloads and lets the user choose concurrency (1.3s)
+  ✓  26 tests/browser/workspace.spec.ts:479:1 › shows the served revision at phone and desktop widths (1.6s)
+  ✓  27 tests/browser/workspace.spec.ts:519:1 › uses a monochrome theme, respects the system and remembers the selected mode (2.2s)
+  ✓  28 tests/browser/workspace.spec.ts:543:1 › places the source above a long title and offers the exact thumbnail next to MP4 (1.3s)
+  ✓  29 tests/browser/workspace.spec.ts:599:1 › sends only the app origin as the embedded player referrer (1.8s)
+  ✓  30 tests/browser/workspace.spec.ts:629:1 › copies full text, expands timestamps, inspects every field and exports JSON (1.8s)
+  ✓  31 tests/browser/workspace.spec.ts:689:1 › rejects unsupported URLs before a network extraction (1.0s)
+  ✓  32 tests/browser/workspace.spec.ts:708:1 › keeps successful metadata when the next extraction fails (1.2s)
+  ✓  33 tests/browser/workspace.spec.ts:726:3 › handles an HTML extraction response (200) and recovers on retry (1.2s)
+  ✓  34 tests/browser/workspace.spec.ts:726:3 › handles an HTML extraction response (502) and recovers on retry (1.2s)
+  ✓  35 tests/browser/workspace.spec.ts:756:1 › previews a carousel image and cancels only the selected image download (1.4s)
+  ✓  36 tests/browser/workspace.spec.ts:805:1 › preserves text after download failure and displays partial-caption reasons (1.2s)
+  ✓  37 tests/browser/workspace.spec.ts:841:3 › fits 320px with long data and keyboard-accessible image preview (1.3s)
+  ✓  38 tests/browser/workspace.spec.ts:841:3 › fits 375px with long data and keyboard-accessible image preview (1.3s)
+  ✓  39 tests/browser/workspace.spec.ts:841:3 › fits 414px with long data and keyboard-accessible image preview (1.3s)
+  ✓  40 tests/browser/workspace.spec.ts:841:3 › fits 768px with long data and keyboard-accessible image preview (1.3s)
+  ✓  41 tests/browser/workspace.spec.ts:841:3 › fits 1440px with long data and keyboard-accessible image preview (1.3s)
+  ✓  42 tests/browser/workspace.spec.ts:874:1 › selects video quality and initiates the completed download automatically once (2.4s)
+  ✓  43 tests/browser/workspace.spec.ts:939:1 › stops expired download polling and unlocks quality after an ordinary retry (3.4s)
+
+  43 passed (1.0m)
+npm warn Unknown env config "global-ignore-file". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> media-extractor-tool@0.1.0 secrets
+> node scripts/secrets.mjs
+
+1:46AM INF scanned ~14521255 bytes (14.52 MB) in 766ms
+1:46AM INF no leaks found

@@ -8,29 +8,40 @@
 }
 
 http://{$EXTRACTOR_DOMAIN}:8080 {
-	@crossOrigin {
-		header Origin *
-		not header Origin https://{$EXTRACTOR_DOMAIN}
-	}
-	respond @crossOrigin 403
-
-	handle /.well-known/oauth-protected-resource* {
-		reverse_proxy gateway:4312
-	}
-	handle /mcp {
-		reverse_proxy gateway:4312
-	}
-	@bearer header Authorization "Bearer *"
-	handle @bearer {
-		reverse_proxy gateway:4312
-	}
-	handle {
-		basic_auth {
-			admin {$EXTRACTOR_PASSWORD_HASH}
+	# Preserve this order: origin rejection must precede every proxy handler.
+	route {
+		@crossOrigin {
+			header Origin *
+			not header Origin https://{$EXTRACTOR_DOMAIN}
+			# Signed media is portable across client origins. The gateway restricts
+			# the exact request shape and the extractor verifies the signature.
+			not path /api/media/*
 		}
-		reverse_proxy gateway:8080 {
-			header_up Host 127.0.0.1:4310
-			header_up Origin http://127.0.0.1:4310
+		respond @crossOrigin 403
+
+		handle /.well-known/oauth-protected-resource* {
+			reverse_proxy gateway:4312
+		}
+		handle /mcp {
+			reverse_proxy gateway:4312
+		}
+		# Only signed, expiring asset reads can pass the OAuth gateway without a
+		# session. The extractor validates every signature before serving bytes.
+		handle /api/media/* {
+			reverse_proxy gateway:4312
+		}
+		@bearer header Authorization "Bearer *"
+		handle @bearer {
+			reverse_proxy gateway:4312
+		}
+		handle {
+			basic_auth {
+				admin {$EXTRACTOR_PASSWORD_HASH}
+			}
+			reverse_proxy gateway:8080 {
+				header_up Host 127.0.0.1:4310
+				header_up Origin http://127.0.0.1:4310
+			}
 		}
 	}
 }
