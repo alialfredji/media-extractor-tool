@@ -16,17 +16,19 @@
     "dev": "concurrently -k -n server,web \"npm run dev -w @extractor/server\" \"npm run dev -w @extractor/web\"",
     "build": "npm run build -w @extractor/web",
     "start": "npm run start -w @extractor/server",
+    "deploy:mac13": "python3 scripts/production/deploy_mac13.py",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:browser": "playwright test",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run test:preview-notify && npm run test:egress && npm run build && npm run test:browser && npm run secrets",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run test:preview-notify && npm run test:egress && npm run test:deploy && npm run build && npm run test:browser && npm run secrets",
     "secrets": "node scripts/secrets.mjs",
     "preview": "tsx scripts/preview/cli.ts",
     "test:preview-notify": "python3 -m unittest discover -s scripts/preview -p 'test_*.py'",
-    "test:egress": "python3 -m unittest discover -s deploy -p 'test_egress.py'"
+    "test:egress": "python3 -m unittest discover -s deploy -p 'test_egress.py'",
+    "test:deploy": "python3 -m unittest discover -s scripts/production -p 'test_*.py'"
   },
   "dependencies": {
     "@fontsource-variable/geist": "5.3.0",

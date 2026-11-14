@@ -1,0 +1,14 @@
+ARG TOOLCHAIN_IMAGE=media-extractor-toolchain:operator-lock-required
+FROM ${TOOLCHAIN_IMAGE}
+# The operator locks an already-installed image by content ID. Keep its exact
+# Node/npm, FFmpeg and yt-dlp; discard every file from the previous application.
+USER root
+RUN rm -rf /app && mkdir /app && chown node:node /app
+WORKDIR /app
+COPY --chown=node:node . .
+USER node
+RUN npm ci --include=dev && npm run build
+ARG REVISION
+LABEL org.opencontainers.image.revision=$REVISION
+ENV NODE_ENV=production
+CMD ["node", "--import", "tsx", "apps/server/src/index.ts"]
