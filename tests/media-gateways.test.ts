@@ -75,7 +75,11 @@ it.each(["production", "preview"])(
         : previewGateway(options).server;
     const port = await listen(server);
     const call = (path: string, method = "GET") =>
-      new Promise<{ status: number; bytes: Buffer }>((resolve, reject) => {
+      new Promise<{
+        status: number;
+        bytes: Buffer;
+        allowOrigin?: string | string[];
+      }>((resolve, reject) => {
         const req = request(
           {
             host: "127.0.0.1",
@@ -93,6 +97,7 @@ it.each(["production", "preview"])(
             res.on("end", () =>
               resolve({
                 status: res.statusCode!,
+                allowOrigin: res.headers["access-control-allow-origin"],
                 bytes: Buffer.concat(chunks),
               }),
             );
@@ -107,6 +112,7 @@ it.each(["production", "preview"])(
     const link = service.mediaLink(extraction.assets[0].id, "preview").path;
     const result = await call(link);
     expect(result.status).toBe(200);
+    expect(result.allowOrigin).toBe("*");
     expect(result.bytes).toEqual(bytes);
     for (const path of [
       "/mcp",

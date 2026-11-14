@@ -100,6 +100,11 @@ export function previewGateway(options: GatewayOptions) {
             ].includes(name)
           )
             res.setHeader(name, value);
+        if (
+          isMediaLinkRequest(req.method, req.url) &&
+          response.headers["access-control-allow-origin"] === "*"
+        )
+          res.setHeader("Access-Control-Allow-Origin", "*");
         if (response.headers["content-type"]?.includes("text/html")) {
           // Reopened links must clear fragments before Vite or app modules run,
           // including direct/encoded index.html requests with an existing cookie.

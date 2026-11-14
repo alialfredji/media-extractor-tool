@@ -251,6 +251,13 @@ export function createHttpApp(
       res.setHeader("Referrer-Policy", "no-referrer");
       res.setHeader("X-Robots-Tag", "noindex, nofollow");
       res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+      // Gateways normalize Origin before proxying. Capability reads use no
+      // cookies, so a wildcard lets clients fetch these bytes across origins.
+      res.setHeader("Access-Control-Allow-Origin", "*");
+      res.setHeader(
+        "Access-Control-Expose-Headers",
+        "Content-Length, Content-Range, Accept-Ranges",
+      );
     }
     const asset = await service.readAsset({
       id: String(req.params.id),

@@ -221,6 +221,9 @@ describe("shared HTTP and MCP service", () => {
           headers: { Origin: "https://ai-client.example" },
         });
         expect(crossOrigin.status).toBe(200);
+        expect(crossOrigin.headers.get("access-control-allow-origin")).toBe(
+          "*",
+        );
         expect(crossOrigin.headers.get("cross-origin-resource-policy")).toBe(
           "cross-origin",
         );
