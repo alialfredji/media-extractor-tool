@@ -1,0 +1,59 @@
+{
+  "url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+  "platform": "youtube",
+  "quality": "480p",
+  "declared": {
+    "width": null,
+    "height": null
+  },
+  "download": {
+    "size": 38882163,
+    "width": 854,
+    "height": 480
+  },
+  "readAsset": {
+    "delivery": "chunks",
+    "size": 38882163,
+    "sha256": "e18d68c5189fb8503300f94f442594e8aad79edb074c7c42d5621d5007f7e18f",
+    "media": {
+      "durationSeconds": 634.624,
+      "width": 854,
+      "height": 480,
+      "hasAudio": true
+    },
+    "resultChars": 114382
+  },
+  "chunks": [
+    {
+      "index": 0,
+      "size": 8388608,
+      "shaOk": true
+    },
+    {
+      "index": 1,
+      "size": 8388608,
+      "shaOk": true
+    },
+    {
+      "index": 2,
+      "size": 8388608,
+      "shaOk": true
+    },
+    {
+      "index": 3,
+      "size": 8388608,
+      "shaOk": true
+    },
+    {
+      "index": 4,
+      "size": 5327731,
+      "shaOk": true
+    }
+  ],
+  "received": {
+    "bytes": 38882163,
+    "sha256": "e18d68c5189fb8503300f94f442594e8aad79edb074c7c42d5621d5007f7e18f",
+    "matches": true,
+    "savedTo": "(local temp file, not committed)"
+  }
+}

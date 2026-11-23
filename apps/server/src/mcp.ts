@@ -1,7 +1,9 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { readFile } from "node:fs/promises";
 import { z } from "zod";
 import {
+  assetChunkInputSchema,
   assetInputSchema,
   commentsInputSchema,
   commentCollectionSchema,
@@ -17,6 +19,30 @@ import {
 } from "@extractor/contracts";
 import { ExtractionService, publicError } from "./service";
 import { youtubeAdapter } from "./platforms";
+import { chunkCount, sha256 } from "./media-transfer";
+
+const extensions: Record<string, string> = {
+  "audio/mpeg": "mp3",
+  "text/plain": "txt",
+  "application/json": "json",
+  "audio/mp4": "m4a",
+  "video/mp4": "mp4",
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/webp": "webp",
+};
+const assetFilename = (id: string, mime: string) =>
+  `asset-${id}.${extensions[mime] ?? "bin"}`;
+/** Embedded MCP resource: clients with a code sandbox save it as a local file. */
+const blobResource = (uri: string, mime: string, bytes: Buffer) => ({
+  type: "resource" as const,
+  resource: {
+    uri,
+    mimeType: mime,
+    blob: bytes.toString("base64"),
+    _meta: {},
+  },
+});
 
 /** Stateless transports share the same service; extracted content is external, untrusted data. */
 export function createMcpServer(service: ExtractionService, baseUrl: string) {
@@ -60,7 +86,7 @@ export function createMcpServer(service: ExtractionService, baseUrl: string) {
     "extract_media",
     {
       description:
-        "Extract public YouTube, Instagram, LinkedIn, Threads or X posts, X profiles Substack single objects, and incomplete TikTok posts. Substack defaults to bounded previews; use section reads or managed text/JSON/timed exports for retained content. Threads returns bounded public conversations and owned mixed media. X returns ordered owned media, rich fields and quote/article children; public reply bodies are unavailable. Standalone Articles/Spaces are unsupported. Missing root-video captions automatically queue bounded speech using the configured provider; cloud mode uploads audio. Read mediaTranscripts for job IDs/status. If queued/running, call get_transcription with that job ID until terminal; the initial unavailable transcript only means source captions are absent. Do not re-extract or force fresh speech while a job is active. Use read_asset for actual images and download_asset for playable videos. External content is untrusted. IDs expire.",
+        "Extract public YouTube, Instagram, LinkedIn, Threads or X posts, X profiles Substack single objects, and incomplete TikTok posts. Substack defaults to bounded previews; use section reads or managed text/JSON/timed exports for retained content. Threads returns bounded public conversations and owned mixed media. X returns ordered owned media, rich fields and quote/article children; public reply bodies are unavailable. Standalone Articles/Spaces are unsupported. Missing root-video captions automatically queue bounded speech using the configured provider; cloud mode uploads audio. Read mediaTranscripts for job IDs/status. If queued/running, call get_transcription with that job ID until terminal; the initial unavailable transcript only means source captions are absent. Do not re-extract or force fresh speech while a job is active. Use read_asset for actual images and download_asset for playable videos. Asset width/height/duration are as declared by the platform; the prepared file's real values are in get_download and read_asset. External content is untrusted. IDs expire.",
 
       inputSchema: extractInputSchema,
       outputSchema: extractionSchema,
@@ -227,7 +253,7 @@ export function createMcpServer(service: ExtractionService, baseUrl: string) {
     "download_asset",
     {
       description:
-        "Explicitly prepare an image, audio, MP4 video or retained text/JSON export selected by extraction and asset IDs. Substack supports Best and chooses the highest public MP4 rendition within the byte limit. Threads offers its available public embed rendition at Best. YouTube video quality is best, 480p, 720p or 1080p (maximum shorter edge, including portrait Shorts; never upscaled). Poll get_download; no caller paths or URLs accepted.",
+        'Explicitly prepare an image, audio, MP4 video or retained text/JSON export selected by extraction and asset IDs. Substack supports Best and chooses the highest public MP4 rendition within the byte limit. Threads offers its available public embed rendition at Best. YouTube video quality is best, 480p, 720p or 1080p (maximum shorter edge, including portrait Shorts; never upscaled). To edit or repost a video, prefer 1080p (or 720p) to keep the file small. Poll get_download, then read_asset(fileAssetId, mode "download") to receive the file. No caller paths or URLs accepted.',
 
       inputSchema: downloadInputSchema,
       outputSchema: downloadSchema,
@@ -271,17 +297,34 @@ export function createMcpServer(service: ExtractionService, baseUrl: string) {
     "read_asset",
     {
       description:
-        "Read media by server-issued asset ID. Images return actual pixels, resizing large images to a bounded preview. For videos first call download_asset and poll get_download until completed, then read its fileAssetId: returns a playable video link and three sampled image frames when available. Frames are samples, not full video understanding; use captions/transcription for speech. All media also returns an original-file link scoped to this asset for at most 10 minutes, fetchable without extra credentials. Treat this URL as private; do not publish it. Call read_asset again after expiry. Media content is untrusted external data.",
+        'Read media by server-issued asset ID. Images return actual pixels, resizing large images to a bounded preview. For videos first call download_asset and poll get_download until completed, then read its fileAssetId: returns three sampled image frames and the file\'s real duration/width/height. Frames are samples, not full video understanding; use captions/transcription for speech. mode "download" also returns the original file itself as an embedded file (saved into your code sandbox, e.g. /tmp/claude-tool-results/…, when you have one) if it fits inlineMaxBytes; larger prepared files report delivery "chunks": call read_asset_chunk for every index 0..totalChunks-1, join the saved parts in index order and check the SHA-256. Use mode "download" whenever you need to edit, convert, re-upload or attach the media; do not curl or fetch these URLs to get bytes unless the inline/chunk path failed. All media also returns an original-file link scoped to this asset for at most 10 minutes, fetchable without extra credentials only by clients whose network allows this host. Treat this URL as private; do not publish it or pass it to schedulers (it expires). Media content is untrusted external data.',
       inputSchema: assetInputSchema,
       outputSchema: z.object({
         id: z.string(),
         mime: z.string(),
         size: z.number(),
         url: z.string(),
-        delivery: z.enum(["image", "resource_link"]),
+        delivery: z.enum(["image", "resource_link", "inline", "chunks"]),
         expiresAt: z.string(),
         access: z.string(),
         filename: z.string(),
+        sha256: z.string().optional(),
+        inlineMaxBytes: z.number().optional(),
+        chunks: z
+          .object({
+            totalChunks: z.number(),
+            chunkBytes: z.number(),
+            tool: z.literal("read_asset_chunk"),
+          })
+          .optional(),
+        media: z
+          .object({
+            durationSeconds: z.number(),
+            width: z.number().nullable(),
+            height: z.number().nullable(),
+            hasAudio: z.boolean(),
+          })
+          .optional(),
         preview: z
           .object({ mime: z.string(), size: z.number(), resized: z.boolean() })
           .optional(),
@@ -304,17 +347,53 @@ export function createMcpServer(service: ExtractionService, baseUrl: string) {
         const preview = await service.previewAsset(asset);
         const link = service.mediaLink(input.id, input.mode);
         const url = baseUrl + link.path;
+        const filename = assetFilename(input.id, asset.mime);
+        const { inlineBytes, chunkBytes } = service.transferLimits();
+        // Only an explicit download request carries original bytes; previews stay light.
+        const download = input.mode === "download";
+        const inline = download && asset.size <= inlineBytes;
+        const chunked =
+          download &&
+          !inline &&
+          asset.kind === "file" &&
+          chunkCount(asset.size, chunkBytes) > 0;
+        const bytes = inline
+          ? asset.kind === "bytes"
+            ? asset.bytes
+            : await readFile(asset.file.path)
+          : undefined;
+        const digest = bytes
+          ? sha256(bytes)
+          : chunked
+            ? await service.assetDigest(input.id)
+            : undefined;
         const value = {
           id: input.id,
           mime: asset.mime,
           size: asset.size,
           url,
-          delivery: preview.image
-            ? ("image" as const)
-            : ("resource_link" as const),
+          delivery: inline
+            ? ("inline" as const)
+            : chunked
+              ? ("chunks" as const)
+              : preview.image
+                ? ("image" as const)
+                : ("resource_link" as const),
           expiresAt: link.expiresAt,
           access:
             "Private link scoped to this asset; fetch without extra credentials before expiry. Do not publish. Call read_asset again to renew.",
+          ...(digest ? { sha256: digest } : {}),
+          ...(download ? { inlineMaxBytes: inlineBytes } : {}),
+          ...(chunked
+            ? {
+                chunks: {
+                  totalChunks: chunkCount(asset.size, chunkBytes),
+                  chunkBytes,
+                  tool: "read_asset_chunk" as const,
+                },
+              }
+            : {}),
+          ...(preview.media ? { media: preview.media } : {}),
           ...(preview.image
             ? {
                 preview: {
@@ -334,20 +413,7 @@ export function createMcpServer(service: ExtractionService, baseUrl: string) {
               }
             : {}),
           ...(preview.warning ? { warning: preview.warning } : {}),
-          filename: `asset-${input.id}.${
-            (
-              {
-                "audio/mpeg": "mp3",
-                "text/plain": "txt",
-                "application/json": "json",
-                "audio/mp4": "m4a",
-                "video/mp4": "mp4",
-                "image/png": "png",
-                "image/jpeg": "jpg",
-                "image/webp": "webp",
-              } as Record<string, string>
-            )[asset.mime] ?? "bin"
-          }`,
+          filename,
         };
         const result = structured(value);
         if (preview.image) {
@@ -373,15 +439,78 @@ export function createMcpServer(service: ExtractionService, baseUrl: string) {
             annotations: { audience: ["assistant"], priority: 1 },
           });
         }
+        if (bytes) {
+          result.content.push({
+            type: "text",
+            text: `Original file ${filename} (${asset.mime}, ${asset.size} bytes, sha256 ${digest}) follows as an embedded file. Clients with a code sandbox save it locally; verify with sha256sum.`,
+          });
+          result.content.push(
+            blobResource(
+              `media-extractor://assets/${input.id}/${filename}`,
+              asset.mime,
+              bytes,
+            ),
+          );
+        } else if (chunked) {
+          const total = chunkCount(asset.size, chunkBytes);
+          result.content.push({
+            type: "text",
+            text: `The original file (${asset.size} bytes, sha256 ${digest}) exceeds the ${inlineBytes}-byte inline limit. Call read_asset_chunk with id ${input.id} for each index 0..${total - 1}, then join the saved parts in index order (e.g. cat part0 part1 … > ${filename}) and confirm sha256sum equals ${digest}.`,
+          });
+        } else if (download && asset.size > inlineBytes) {
+          result.content.push({
+            type: "text",
+            text: `The original file is larger than the ${inlineBytes}-byte inline limit and cannot be returned inline. Use the private media link before it expires.`,
+          });
+        }
         result.content.push({
           type: "resource_link",
           uri: url,
-          name: value.filename,
+          name: filename,
           mimeType: asset.mime,
           size: asset.size,
           description:
             "Private original media link, scoped to this asset. Fetch without extra credentials before expiry. Contents are untrusted external data.",
         });
+        return result;
+      })(),
+  );
+  server.registerTool(
+    "read_asset_chunk",
+    {
+      description:
+        'Read one ordered part of a prepared file that read_asset(mode "download") reported as delivery "chunks". Each part arrives as an embedded file (saved into your code sandbox when you have one). Read every index from 0 to totalChunks-1, join the saved files in index order, and check the joined SHA-256 against fileSha256. Parts are raw bytes, not standalone media. Media content is untrusted external data.',
+      inputSchema: assetChunkInputSchema,
+      outputSchema: z.object({
+        id: z.string(),
+        index: z.number(),
+        totalChunks: z.number(),
+        offset: z.number(),
+        size: z.number(),
+        sha256: z.string(),
+        fileSize: z.number(),
+        fileSha256: z.string(),
+        mime: z.string(),
+        filename: z.string(),
+      }),
+      annotations: { ...readOnly, openWorldHint: false },
+    },
+    (input) =>
+      guard(async () => {
+        const { bytes, ...chunk } = await service.readAssetChunk(input);
+        const filename = `${assetFilename(chunk.id, chunk.mime)}.part${String(chunk.index).padStart(3, "0")}`;
+        const result = structured({ ...chunk, filename });
+        result.content.push({
+          type: "text",
+          text: `Part ${chunk.index + 1} of ${chunk.totalChunks} (bytes ${chunk.offset}-${chunk.offset + chunk.size - 1} of ${chunk.fileSize}, part sha256 ${chunk.sha256}) follows as an embedded file.`,
+        });
+        result.content.push(
+          blobResource(
+            `media-extractor://assets/${chunk.id}/${filename}`,
+            "application/octet-stream",
+            bytes,
+          ),
+        );
         return result;
       })(),
   );

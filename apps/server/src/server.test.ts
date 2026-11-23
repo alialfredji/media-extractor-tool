@@ -8,7 +8,7 @@ import {
   truncate,
 } from "node:fs/promises";
 import { readFileSync } from "node:fs";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import sharp from "sharp";
 import { tmpdir } from "node:os";
@@ -321,6 +321,7 @@ describe("shared HTTP and MCP service", () => {
       expect(result.isError).toBeFalsy();
       expect(result.structuredContent).toMatchObject({
         videoFrames: [{ seconds: 0.1 }, { seconds: 0.5 }, { seconds: 0.9 }],
+        media: { durationSeconds: 1, width: 128, height: 96, hasAudio: false },
       });
       const content = result.content as Array<{
         type: string;
@@ -1465,6 +1466,7 @@ describe("shared HTTP and MCP service", () => {
       "get_speech_settings",
       "get_transcription",
       "read_asset",
+      "read_asset_chunk",
       "set_speech_concurrency",
       "transcribe_media",
     ]);
@@ -1514,6 +1516,166 @@ describe("shared HTTP and MCP service", () => {
       size: imageBytes.length,
       delivery: "image",
     });
+  });
+  it("returns original files inline in download mode and keeps previews free of file bytes", async () => {
+    const { service, mcp } = await setup();
+    const extraction = await service.extract({ url: source });
+    const client = await mcp();
+    const started = await client.callTool({
+      name: "download_asset",
+      arguments: {
+        extractionId: extraction.id,
+        assetId: extraction.assets[1].id,
+      },
+    });
+    const job = await finished(
+      service,
+      (started.structuredContent as Download).id,
+    );
+    type Block = {
+      type: string;
+      resource?: { uri: string; mimeType: string; blob?: string };
+    };
+    const preview = await client.callTool({
+      name: "read_asset",
+      arguments: { id: job.fileAssetId },
+    });
+    expect(
+      (preview.content as Block[]).some((block) => block.type === "resource"),
+    ).toBe(false);
+    expect(preview.structuredContent).toMatchObject({
+      delivery: "resource_link",
+    });
+    const download = await client.callTool({
+      name: "read_asset",
+      arguments: { id: job.fileAssetId, mode: "download" },
+    });
+    const digest = createHash("sha256").update("0123456789").digest("hex");
+    expect(download.isError).toBeFalsy();
+    expect(download.structuredContent).toMatchObject({
+      delivery: "inline",
+      size: 10,
+      sha256: digest,
+      inlineMaxBytes: 8 * 1024 * 1024,
+      filename: `asset-${job.fileAssetId}.mp4`,
+    });
+    const embedded = (download.content as Block[]).find(
+      (block) => block.type === "resource",
+    );
+    expect(embedded?.resource?.mimeType).toBe("video/mp4");
+    expect(embedded?.resource?.uri).toBe(
+      `media-extractor://assets/${job.fileAssetId}/asset-${job.fileAssetId}.mp4`,
+    );
+    expect(Buffer.from(embedded!.resource!.blob!, "base64").toString()).toBe(
+      "0123456789",
+    );
+    // The private link remains for humans and fallbacks.
+    expect(
+      (download.content as Block[]).some(
+        (block) => block.type === "resource_link",
+      ),
+    ).toBe(true);
+    const image = await client.callTool({
+      name: "read_asset",
+      arguments: { id: extraction.assets[0].id, mode: "download" },
+    });
+    const original = (image.content as Block[]).find(
+      (block) => block.type === "resource",
+    );
+    expect(Buffer.from(original!.resource!.blob!, "base64")).toEqual(
+      imageBytes,
+    );
+    expect(image.structuredContent).toMatchObject({
+      delivery: "inline",
+      mime: "image/png",
+    });
+  });
+  it("splits files above the inline limit into verified ordered chunks", async () => {
+    const { service, mcp } = await setup({ maxInlineBytes: 4, chunkBytes: 4 });
+    const extraction = await service.extract({ url: source });
+    const client = await mcp();
+    const started = await client.callTool({
+      name: "download_asset",
+      arguments: {
+        extractionId: extraction.id,
+        assetId: extraction.assets[1].id,
+      },
+    });
+    const job = await finished(
+      service,
+      (started.structuredContent as Download).id,
+    );
+    const digest = createHash("sha256").update("0123456789").digest("hex");
+    const read = await client.callTool({
+      name: "read_asset",
+      arguments: { id: job.fileAssetId, mode: "download" },
+    });
+    expect(read.structuredContent).toMatchObject({
+      delivery: "chunks",
+      sha256: digest,
+      chunks: { totalChunks: 3, chunkBytes: 4, tool: "read_asset_chunk" },
+    });
+    expect(
+      (read.content as Array<{ type: string }>).some(
+        (block) => block.type === "resource",
+      ),
+    ).toBe(false);
+    const parts: Buffer[] = [];
+    for (const index of [0, 1, 2]) {
+      const chunk = await client.callTool({
+        name: "read_asset_chunk",
+        arguments: { id: job.fileAssetId, index },
+      });
+      expect(chunk.isError).toBeFalsy();
+      const blob = (
+        chunk.content as Array<{ type: string; resource?: { blob?: string } }>
+      ).find((block) => block.type === "resource")!.resource!.blob!;
+      const bytes = Buffer.from(blob, "base64");
+      expect(chunk.structuredContent).toMatchObject({
+        index,
+        totalChunks: 3,
+        offset: index * 4,
+        size: bytes.length,
+        sha256: createHash("sha256").update(bytes).digest("hex"),
+        fileSize: 10,
+        fileSha256: digest,
+        mime: "video/mp4",
+      });
+      parts.push(bytes);
+    }
+    expect(Buffer.concat(parts).toString()).toBe("0123456789");
+    const beyond = await client.callTool({
+      name: "read_asset_chunk",
+      arguments: { id: job.fileAssetId, index: 3 },
+    });
+    expect(beyond.isError).toBe(true);
+    expect(JSON.stringify(beyond.content)).toContain("between 0 and 2");
+    const unprepared = await client.callTool({
+      name: "read_asset_chunk",
+      arguments: { id: extraction.assets[0].id, index: 0 },
+    });
+    expect(unprepared.isError).toBe(true);
+    expect(JSON.stringify(unprepared.content)).toContain("download_asset");
+  });
+  it("validates MCP byte-transfer limits from the environment", () => {
+    const root = tmpdir();
+    expect(
+      runtimeConfig(
+        {
+          EXTRACTOR_MCP_INLINE_BYTES: "0",
+          EXTRACTOR_MCP_CHUNK_BYTES: "1048576",
+        },
+        root,
+      ),
+    ).toMatchObject({ maxInlineBytes: 0, chunkBytes: 1048576 });
+    expect(runtimeConfig({}, root)).toMatchObject({
+      maxInlineBytes: undefined,
+      chunkBytes: undefined,
+    });
+    for (const value of ["-1", "1.5", "nope", String(12 * 1024 * 1024)])
+      expect(() =>
+        runtimeConfig({ EXTRACTOR_MCP_CHUNK_BYTES: value }, root),
+      ).toThrow("EXTRACTOR_MCP_CHUNK_BYTES");
   });
   it("prepares downloads once and exposes job state, local video resource links and byte ranges through both adapters", async () => {
     const { service, request, mcp, url } = await setup();

@@ -10,6 +10,7 @@ import {
 import { resolve, sep } from "node:path";
 import { z } from "zod";
 import {
+  assetChunkInputSchema,
   assetInputSchema,
   commentsInputSchema,
   commentCollectionSchema,
@@ -38,6 +39,14 @@ import { SpeechJobs, type SpeechOptions } from "./speech/jobs";
 import { groqProvider, SpeechError } from "./speech/provider";
 import { exportTranscript } from "./speech/export";
 import { MediaLinks } from "./media-link";
+import {
+  chunkCount,
+  defaultChunkBytes,
+  defaultInlineBytes,
+  readRange,
+  sha256,
+  sha256File,
+} from "./media-transfer";
 import { imagePreview, videoPreview } from "./media-preview";
 
 export class ServiceError extends Error {
@@ -183,6 +192,10 @@ export interface ServiceOptions {
   maxArtifactBytes?: number;
   maxDownloadBytes?: number;
   maxImageBytes?: number;
+  /** Largest file returned inline to MCP clients; 0 disables inline bytes. */
+  maxInlineBytes?: number;
+  /** Size of each read_asset_chunk part; 0 disables chunked delivery. */
+  chunkBytes?: number;
   extractionTimeoutMs?: number;
   downloadTimeoutMs?: number;
   now?: () => number;
@@ -193,6 +206,7 @@ interface StoredAsset {
   extractionId: string;
   file?: FileInfo;
   directory?: string;
+  sha256?: string;
 }
 interface Job {
   value: Download;
@@ -940,7 +954,12 @@ export class ExtractionService {
         "This media link is invalid or expired. Call read_asset again.",
       );
   }
-  async previewAsset(asset: AssetData) {
+  async previewAsset(asset: AssetData): Promise<{
+    image?: Awaited<ReturnType<typeof imagePreview>>;
+    frames: Array<{ seconds: number; bytes: Buffer }>;
+    media?: Awaited<ReturnType<typeof videoPreview>>["media"];
+    warning?: string;
+  }> {
     if (this.mediaControllers.size >= 4)
       throw new ServiceError(
         429,
@@ -955,7 +974,7 @@ export class ExtractionService {
         return { image: await imagePreview(asset), frames: [] };
       if (asset.mime.startsWith("video/")) {
         try {
-          return { frames: await videoPreview(asset, controller.signal) };
+          return await videoPreview(asset, controller.signal);
         } catch {
           return {
             frames: [],
@@ -969,6 +988,68 @@ export class ExtractionService {
       clearTimeout(timeout);
       this.mediaControllers.delete(controller);
     }
+  }
+  /** MCP byte-transfer limits (inline file and per-chunk), never above the measured client cap. */
+  transferLimits() {
+    return {
+      inlineBytes: this.options.maxInlineBytes ?? defaultInlineBytes,
+      chunkBytes: this.options.chunkBytes ?? defaultChunkBytes,
+    };
+  }
+  /** SHA-256 of a prepared file, computed once per retained asset. */
+  async assetDigest(id: string) {
+    const stored = this.asset(id);
+    if (!stored.file)
+      throw new ServiceError(
+        409,
+        "download_required",
+        "Prepare the media with download_asset before reading its file.",
+      );
+    stored.sha256 ??= await sha256File(stored.file.path);
+    return stored.sha256;
+  }
+  /** One ordered part of a prepared file; callers join parts 0..totalChunks-1. */
+  async readAssetChunk(input: z.input<typeof assetChunkInputSchema>) {
+    const { id, index } = assetChunkInputSchema.parse(input);
+    const stored = this.asset(id);
+    if (!stored.file)
+      throw new ServiceError(
+        409,
+        "download_required",
+        "Prepare the media with download_asset before reading its file.",
+      );
+    const { chunkBytes } = this.transferLimits();
+    const totalChunks = chunkCount(stored.file.size, chunkBytes);
+    if (!totalChunks)
+      throw new ServiceError(
+        400,
+        "chunks_disabled",
+        "Chunked delivery is disabled on this server. Use the media link.",
+      );
+    if (index >= totalChunks)
+      throw new ServiceError(
+        400,
+        "invalid_chunk",
+        `Chunk index must be between 0 and ${totalChunks - 1}.`,
+      );
+    const offset = index * chunkBytes;
+    const bytes = await readRange(
+      stored.file.path,
+      offset,
+      Math.min(chunkBytes, stored.file.size - offset),
+    );
+    return {
+      id,
+      index,
+      totalChunks,
+      offset,
+      size: bytes.length,
+      sha256: sha256(bytes),
+      fileSize: stored.file.size,
+      fileSha256: await this.assetDigest(id),
+      mime: stored.file.mime,
+      bytes,
+    };
   }
   async readAsset(input: z.input<typeof assetInputSchema>): Promise<AssetData> {
     const { id } = assetInputSchema.parse(input);

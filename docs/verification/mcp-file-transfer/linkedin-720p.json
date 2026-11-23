@@ -1,0 +1,34 @@
+{
+  "url": "https://lnkd.in/p/ejvFn7PD",
+  "platform": "linkedin",
+  "quality": "720p",
+  "declared": {
+    "width": 720,
+    "height": 898,
+    "duration": 20
+  },
+  "download": {
+    "size": 1143489,
+    "width": 640,
+    "height": 798
+  },
+  "readAsset": {
+    "delivery": "inline",
+    "size": 1143489,
+    "sha256": "03d7cc1b4e2c3b91d71059e0f7c0424eb686934ea406e3709c1ed66382fda475",
+    "media": {
+      "durationSeconds": 20.202,
+      "width": 640,
+      "height": 798,
+      "hasAudio": true
+    },
+    "resultChars": 1664482
+  },
+  "chunks": [],
+  "received": {
+    "bytes": 1143489,
+    "sha256": "03d7cc1b4e2c3b91d71059e0f7c0424eb686934ea406e3709c1ed66382fda475",
+    "matches": true,
+    "savedTo": "(local temp file, not committed)"
+  }
+}

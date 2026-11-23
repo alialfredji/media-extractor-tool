@@ -14,6 +14,8 @@ const service = new ExtractionService({
   dataDir: runtime.dataDir,
   maxArtifactBytes: runtime.maxArtifactBytes,
   maxDownloadBytes: runtime.maxDownloadBytes,
+  maxInlineBytes: runtime.maxInlineBytes,
+  chunkBytes: runtime.chunkBytes,
   speech: speechConfig(process.env),
 });
 await service.ready;
