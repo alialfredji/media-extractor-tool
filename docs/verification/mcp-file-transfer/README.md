@@ -69,3 +69,24 @@ does not depend on that setting; the link remains the fallback.
   link key, while Buffer keeps the source URL until it sends the post.
 - Server-side editing (plan P2) and OCR are not implemented; the sandbox has
   ffmpeg once it holds the file.
+
+## Production end-to-end in claude.ai — 23 November 2026
+
+Deployed `e51d90f` to mac13 with `npm run deploy:mac13`. The deploy's own gates
+passed: local health, web build, MCP initialize, unauthenticated denial and public
+OAuth discovery. Then, after "Refresh tools list" on the connectors, each step ran
+in a fresh claude.ai chat (desktop web, same account and connectors as mobile) with
+no manual upload and no curl to alfredji.com:
+
+| Goal                                                        | Result                                                                                                                                                                                                     |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lnkd.in/p/ejvFn7PD`: change "Marketing Team" to "Dev Team" | Claude used `read_asset(mode "download")`, edited with ffmpeg and returned `dev_team.mp4`: 20 s, 640x798, audio kept, "Dev Team:" in the caption's Poppins Bold. The caption box keeps its original width. |
+| Same chat: Buffer for tomorrow 12:00 (saved as **draft**)   | Codex Imagegen `publish_media` upload, hash checked; Buffer draft asset is `imagegen.alfredji.com/p/…mp4`. Downloaded independently: 200, 640x798, 20.2 s, audio, frame shows "Dev Team:".                 |
+| Video over 20 MB through chunks                             | YouTube `aqz-KE-bpKQ` 480p: 38,882,180 bytes in 5 parts, every part hash and the joined SHA-256 equal, no URL fetch.                                                                                       |
+| Attached selfie → B&W with Codex                            | Sandbox uploaded the 316,213-byte attachment itself (`create_upload_link` + curl); no link shown; Codex used `refs: {up: 1}`; face kept.                                                                   |
+| LinkedIn image post → Codex restyle                         | One `generate_image` call with the extracted asset (`refs: {mex: 1}`); text and line breaks preserved.                                                                                                     |
+| Generated image to Buffer by URL                            | `publish_media(source="img_…")`, no re-upload; Buffer draft asset is the `/p/…png` link.                                                                                                                   |
+
+Buffer test posts were saved as drafts only; nothing was scheduled or published.
+Mobile was not driven directly; connectors, the sandbox and its allowlist are
+account-level, so the same tools apply there.
