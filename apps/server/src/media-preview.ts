@@ -30,8 +30,9 @@ export async function imagePreview(asset: AssetData) {
   throw new Error("Image preview exceeds its limit.");
 }
 
+/** Real properties of the prepared file plus three sampled frames. */
 export async function videoPreview(asset: AssetData, signal: AbortSignal) {
-  if (asset.kind !== "file") return [];
+  if (asset.kind !== "file") return { frames: [] };
   const options = { signal, timeout: 15_000, maxBuffer: maxInlineBytes };
   const { stdout } = await exec(
     "ffprobe",
@@ -41,16 +42,29 @@ export async function videoPreview(asset: AssetData, signal: AbortSignal) {
       "-protocol_whitelist",
       "file",
       "-show_entries",
-      "format=duration",
+      "format=duration:stream=codec_type,width,height",
       "-of",
       "json",
       asset.file.path,
     ],
     options,
   );
-  const duration = Number(JSON.parse(stdout).format?.duration);
+  const probe = JSON.parse(stdout) as {
+    format?: { duration?: string };
+    streams?: Array<{ codec_type?: string; width?: number; height?: number }>;
+  };
+  const duration = Number(probe.format?.duration);
   if (!Number.isFinite(duration) || duration <= 0)
     throw new Error("Video duration unavailable.");
+  const video = probe.streams?.find((stream) => stream.codec_type === "video");
+  const media = {
+    durationSeconds: Math.round(duration * 1000) / 1000,
+    width: Number.isInteger(video?.width) ? video!.width! : null,
+    height: Number.isInteger(video?.height) ? video!.height! : null,
+    hasAudio: Boolean(
+      probe.streams?.some((stream) => stream.codec_type === "audio"),
+    ),
+  };
   const frames = [];
   for (const fraction of [0.1, 0.5, 0.9]) {
     const seconds = Math.round(duration * fraction * 1000) / 1000;
@@ -85,5 +99,5 @@ export async function videoPreview(asset: AssetData, signal: AbortSignal) {
     if (!bytes.length) throw new Error("Video frame unavailable.");
     frames.push({ seconds, bytes });
   }
-  return frames;
+  return { frames, media };
 }

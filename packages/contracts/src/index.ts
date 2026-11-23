@@ -478,6 +478,10 @@ export const assetInputSchema = z.object({
   id: z.string(),
   mode: z.enum(["preview", "download"]).default("preview"),
 });
+export const assetChunkInputSchema = z.object({
+  id: z.string(),
+  index: z.number().int().min(0).max(10_000),
+});
 export const idInputSchema = z.object({ id: z.string() });
 export const fileInfoSchema = z.object({
   path: z.string(),

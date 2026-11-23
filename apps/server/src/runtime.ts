@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 import { previewMetadataSchema } from "@extractor/contracts";
+import { transferLimit } from "./media-transfer";
 export function validateResourceOrigin(value: string) {
   const invalid = () =>
     new Error("PREVIEW_PUBLIC_HOST must define a valid HTTPS resource origin.");
@@ -95,6 +96,14 @@ export function runtimeConfig(env: NodeJS.ProcessEnv, root: string) {
     throw new Error(
       "EXTRACTOR_MAX_DOWNLOAD_BYTES must be between 1 byte and 512 MiB, with twice that space within EXTRACTOR_MAX_ARTIFACT_BYTES.",
     );
+  const maxInlineBytes = transferLimit(
+    env.EXTRACTOR_MCP_INLINE_BYTES,
+    "EXTRACTOR_MCP_INLINE_BYTES",
+  );
+  const chunkBytes = transferLimit(
+    env.EXTRACTOR_MCP_CHUNK_BYTES,
+    "EXTRACTOR_MCP_CHUNK_BYTES",
+  );
   let publicOrigin: string | undefined;
   if (env.EXTRACTOR_PUBLIC_ORIGIN) {
     const url = new URL(env.EXTRACTOR_PUBLIC_ORIGIN);
@@ -172,6 +181,8 @@ export function runtimeConfig(env: NodeJS.ProcessEnv, root: string) {
     dataDir,
     maxArtifactBytes,
     maxDownloadBytes,
+    maxInlineBytes,
+    chunkBytes,
     publicOrigin,
     resourceOrigin,
     access: token ? { token, expiresAt } : undefined,
