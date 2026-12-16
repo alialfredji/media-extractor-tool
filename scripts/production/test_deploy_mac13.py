@@ -86,7 +86,7 @@ class DeploymentTests(unittest.TestCase):
         with patch.object(deploy.ssl, 'create_default_context', return_value=trust) as context, patch.object(
             deploy.urllib.request, 'build_opener', return_value=opener
         ) as build:
-            deploy.http('https://extractor.alfredji.com/mcp', [401])
+            deploy.http('https://extractor.zayl.dev/mcp', [401])
             context.assert_called_once_with(cafile='/etc/ssl/cert.pem')
             self.assertTrue(trust.check_hostname)
             self.assertEqual(trust.verify_mode, deploy.ssl.CERT_REQUIRED)
@@ -95,7 +95,7 @@ class DeploymentTests(unittest.TestCase):
             self.assertTrue(any(isinstance(handler, deploy.NoRedirect) for handler in build.call_args.args))
             response.code = 200
             with self.assertRaisesRegex(RuntimeError, 'HTTP verification failed'):
-                deploy.http('https://extractor.alfredji.com/mcp', [401])
+                deploy.http('https://extractor.zayl.dev/mcp', [401])
 
 
 if __name__ == '__main__':

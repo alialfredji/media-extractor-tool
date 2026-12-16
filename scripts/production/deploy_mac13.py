@@ -126,7 +126,7 @@ def verify(root, docker, compose, revision):
                'Accept': 'application/json, text/event-stream'}, payload)
     if b'protocolVersion' not in mcp:
         raise RuntimeError('MCP initialization failed.')
-    origin = 'https://extractor.alfredji.com'
+    origin = 'https://extractor.zayl.dev'
     http(origin + '/mcp', [401])
     # Browser API calls without a bearer/session are sent to the existing login.
     for path in ['/api/health', '/api/assets/not-real']:
@@ -275,7 +275,7 @@ def deploy(args, root, log):
             value['deployedSha'] = revision
             value['deployedImage'] = image
         write_json(path, value)
-    print(f'Deployed {revision} to https://extractor.alfredji.com', flush=True)
+    print(f'Deployed {revision} to https://extractor.zayl.dev', flush=True)
     print(f'Receipt: {record / "receipt.json"}', flush=True)
     print(f'Rollback: python3 {Path(__file__).resolve()} --rollback {deployment_id}', flush=True)
 
