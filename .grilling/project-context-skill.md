@@ -10,7 +10,7 @@ Ali wants a reusable agent skill that helps any person, team, project, or organi
 
 Ali requested learning from Codex session `01a1c095-f47c-70b1-8af4-d050d048ffa7`, invoked `convos` and `grill-me`, and authorized an eventual skill deliverable. The immediate step is alignment through questions, followed by skill design and implementation within the resulting scope. Do not treat the source project's conventions as universal defaults or copy its private details into a portable skill.
 
-This record is `/Users/alialfredji/dev/projects/media-extractor-tool/.grilling/project-context-skill.md`. It is a separate topic from `.grilling/grill-me-design.md`, which concerns the personal decision-support skill itself.
+This record is `~/dev/media-extractor-tool/.grilling/project-context-skill.md`. It is a separate topic from `.grilling/grill-me-design.md`, which concerns the personal decision-support skill itself.
 
 ## Evidence and source coverage
 
@@ -22,7 +22,7 @@ The source session was titled “Identify project stack” and lasted approximat
 
 1. Inspect manifests to establish the actual stack, then map directories, ownership, request flow, and build/run behavior. Code and commands supplied concrete evidence rather than relying on product plans.
 2. Read existing root guidance, contribution instructions, design guidance, review and platform contracts, historical plans, environment/configuration files, package documentation, and current working-tree state. Identify scattered context, repetition, and missing guidance for particular areas.
-3. Ask a first round of four questions about product purpose, agent failure modes, supported working environments, and task workflow. Ali described media extraction for external AI tools, consistent UI and maintainable integrations, local/mac13/cloud portability, and a quick-fix exception to branch/worktree overhead.
+3. Ask a first round of four questions about product purpose, agent failure modes, supported working environments, and task workflow. Ali described media extraction for external AI tools, consistent UI and maintainable integrations, local/server/cloud portability, and a quick-fix exception to branch/worktree overhead.
 4. Ask a second round of three questions about extraction versus AI authoring, scope of incidental refactoring, and visible evidence for small UI changes. Ali selected extraction only, reporting autonomous changes/decisions and plan departures before shipping, and something visible for every UI change.
 5. Explain the proposed documentation structure and implement a short root guide, focused nested guides, architecture and environment references, and aligned contribution/design/review/PR guidance. The source session moved from clarified answers directly into the announced file plan and writing; it did not have a separate formal plan-approval round.
 6. Add nested guides for web, server, packages, and contracts where their responsibilities differ. Give contracts a narrower guide because changes affect every layer. Retain YouTube's existing detailed README rather than create duplicate instructions.

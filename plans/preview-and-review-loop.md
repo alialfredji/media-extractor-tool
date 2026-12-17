@@ -1,12 +1,12 @@
 > Historical preview workflow: controller/enrollment instructions in this plan are superseded by [simple worktree previews](simple-worktree-previews.md). Other product scope remains historical planning, not implemented behavior.
 
-# Prove protected mac13 previews and the Hermes PR feedback loop
+# Prove protected server previews and the Hermes PR feedback loop
 
 Historical planning reference. Current delivery and PR-body requirements are in [the operator runbook](../docs/preview-review-loop.md). Production remains a separately approved milestone.
 
-Prepared 9 November 2026. Shared prerequisite for platform product review and parallel workers. The repository foundation already exists at alialfredji/media-extractor-tool; repeat current YouTube verification rather than recreating it. No mac13 checkout, preview, notifier or controller is established by this plan.
+Prepared 9 November 2026. Shared prerequisite for platform product review and parallel workers. The repository foundation already exists at alialfredji/media-extractor-tool; repeat current YouTube verification rather than recreating it. No server checkout, preview, notifier or controller is established by this plan.
 
-Start from current main in an isolated branch/worktree `shared/preview-review-loop`. Record owner, base SHA, exact owned deployment/preview/controller files and shared changes. You are not alone: do not revert others. Read README, AGENTS, CONTRIBUTING and docs/platform-development.md. Use mac13-personal-server at execution time. Verify actual server paths and the real Hermes delivery mechanism; placeholders below are proposals.
+Start from current main in an isolated branch/worktree `shared/preview-review-loop`. Record owner, base SHA, exact owned deployment/preview/controller files and shared changes. You are not alone: do not revert others. Read README, AGENTS, CONTRIBUTING and docs/platform-development.md. Use personal-server at execution time. Verify actual server paths and the real Hermes delivery mechanism; placeholders below are proposals.
 
 ## Execution and completion gate
 
@@ -20,11 +20,11 @@ Start from current main in an isolated branch/worktree `shared/preview-review-lo
 
 ## Full source workflow and acceptance contract
 
-## Hosting choice: mac13 first
+## Hosting choice: own server first
 
-Use the existing mac13 personal-server platform for both frontend and backend. It already has the appropriate routing pattern: Cloudflare HTTPS → existing Tunnel → Caddy → application instance. Use a separately named route for each preview; a new Cloudflare tunnel per platform is unnecessary. CloudFront is AWS's service; the intended links here are Cloudflare-backed preview URLs.
+Use the existing personal-server platform for both frontend and backend. It already has the appropriate routing pattern: Cloudflare HTTPS → existing Tunnel → Caddy → application instance. Use a separately named route for each preview; a new Cloudflare tunnel per platform is unnecessary. CloudFront is AWS's service; the intended links here are Cloudflare-backed preview URLs.
 
-The app uses Node, yt-dlp, FFmpeg, local temporary media and background jobs. Keeping the complete app on mac13 avoids splitting the UI and backend across origins. Cloudflare Pages/Workers previews are an alternative hosting feature, but moving this app there is not required for the review loop. Evaluate that only if it solves a measured problem; do not add a runtime migration to platform integration.
+The app uses Node, yt-dlp, FFmpeg, local temporary media and background jobs. Keeping the complete app on the server avoids splitting the UI and backend across origins. Cloudflare Pages/Workers previews are an alternative hosting feature, but moving this app there is not required for the review loop. Evaluate that only if it solves a measured problem; do not add a runtime migration to platform integration.
 
 Proposed names, not provisioned URLs:
 
@@ -36,15 +36,15 @@ First-level hostnames fit the existing wildcard routing convention. Keep each pr
 
 Each preview needs its own process/container, worktree, runtime storage and resource limits. Branch isolation alone does not isolate jobs, files or ports. Current server startup hardcodes loopback port 4310 and local artifact storage; make these configurable as a small shared infrastructure change before running concurrent previews. For containers, explicitly support the internal listener and validated public origin. Keep access protected and ensure MCP clients can authenticate too; the current local API is unauthenticated.
 
-Use the installed `mac13-personal-server` skill for implementation and server verification. The platform root is `/Users/admin/dev/personal-server`; choose and record the application's actual checkout and worktree paths there. Do not change unrelated server routes.
+Use the installed `personal-server` skill for implementation and server verification. The platform root is `<server-root>`; choose and record the application's actual checkout and worktree paths there. Do not change unrelated server routes.
 
 ## Execution order
 
-- [ ] **1. Establish the baseline and GitHub repository.** Check repository state, preserve existing work, run the project's checks, and test real YouTube video/Short/Community cases. Configure the intended private GitHub remote, verify mac13 access to that exact repository, and record a known-good commit. Keep publication visibility explicit.
-- [ ] **2. Prove one mac13 preview.** Run the unchanged baseline behind a protected named route. Verify browser extraction, transcript, image/video retrieval and actual agent MCP use from the target client. Record startup, update, expiry and rollback procedures. No platform fan-out yet.
+- [ ] **1. Establish the baseline and GitHub repository.** Check repository state, preserve existing work, run the project's checks, and test real YouTube video/Short/Community cases. Configure the intended private GitHub remote, verify server access to that exact repository, and record a known-good commit. Keep publication visibility explicit.
+- [ ] **2. Prove one server preview.** Run the unchanged baseline behind a protected named route. Verify browser extraction, transcript, image/video retrieval and actual agent MCP use from the target client. Record startup, update, expiry and rollback procedures. No platform fan-out yet.
 - [ ] **3. Prepare the minimum shared extension.** Freeze the adapter boundary and any contract changes needed for the first added platform. Keep existing YouTube tools working; introduce generic URL dispatch without duplicating extraction logic. Serialize shared schema, dispatch, dependencies and preview-infrastructure changes through one coordinator.
 - [ ] **4. Complete one platform PR through the whole review loop.** Instagram is a candidate, not a selected commitment. Use the roadmap's source audit; implement only that platform's slice. Test text/image, video and carousel when applicable, plus inaccessible content and partial failures. Prove the UI and MCP retrieve equivalent results and actual bytes.
-- [ ] **5. Wire Hermes and PR feedback.** Verify the real Hermes delivery channel and repository access. Initially use one small mac13 controller that checks labelled PRs, deploys successful revisions, and sends a review-ready event through the existing Hermes mechanism. A short scheduled poll is an acceptable first implementation; no dashboard or webhook service is required. Prove one notification and one PR-comment-to-agent revision cycle before calling it automatic.
+- [ ] **5. Wire Hermes and PR feedback.** Verify the real Hermes delivery channel and repository access. Initially use one small server controller that checks labelled PRs, deploys successful revisions, and sends a review-ready event through the existing Hermes mechanism. A short scheduled poll is an acceptable first implementation; no dashboard or webhook service is required. Prove one notification and one PR-comment-to-agent revision cycle before calling it automatic.
 - [ ] **6. Reuse the loop for additional platforms.** Start with at most two platform workers to bound server load and shared-file conflicts. Each gets an isolated branch/worktree and PR preview. Rebase onto accepted shared changes; merge reviewed platforms individually and rerun YouTube regression checks after each merge.
 - [ ] **7. Promote and clean up.** After maintainer approval, merge a passing PR, update the stable build, verify it, and retire that preview and its temporary files. Closed PRs and abandoned previews need expiry/cleanup too. Keep a known-good stable revision for rollback.
 
@@ -72,7 +72,7 @@ The maintainer leaves feedback in PR comments or reviews. The controller hands n
 
 ## First milestone to execute
 
-**One platform PR, one protected mac13 preview, one Hermes notification, and one successful feedback/revision cycle, while existing YouTube extraction still works.** Prove this before trying to automate seven platform integrations at once.
+**One platform PR, one protected server preview, one Hermes notification, and one successful feedback/revision cycle, while existing YouTube extraction still works.** Prove this before trying to automate seven platform integrations at once.
 
 Related existing Hermes context: [[hermes-automation-priorities]]. This adds a development-review workflow; it does not change existing planning routines or establish a running reminder.
 

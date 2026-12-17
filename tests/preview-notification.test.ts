@@ -12,11 +12,11 @@ it("retains only exact approved receipt targets and passes synthetic content on 
   process.env.PREVIEW_NOTIFY_CONFIG = config;
   try {
     for (const target of [
-      "slack:C0CGY0A8DV3",
-      "slack:D0CB18KLQJ2",
-      "slack:C0CGY0A8DV4",
-      "slack:D0CB18KLQJ3",
-      "slack:C0CGY0A8DV3\n",
+      "slack:C0123456789",
+      "slack:D0123456789",
+      "slack:C0123456780",
+      "slack:D0123456780",
+      "slack:C0123456789\n",
     ]) {
       // Local synthetic transport only: no Hermes, network or real grants.
       const code = `let body = ''; process.stdin.on('data', chunk => body += chunk); process.stdin.on('end', () => console.log(JSON.stringify({success: body === 'https://preview.example/#access=synthetic_marker', target: ${JSON.stringify(target)}})));`;
@@ -26,7 +26,7 @@ it("retains only exact approved receipt targets and passes synthetic content on 
       );
       expect(receipt.success).toBe(true);
       expect(receipt.target).toBe(
-        ["slack:C0CGY0A8DV3", "slack:D0CB18KLQJ2"].includes(target)
+        ["slack:C0123456789", "slack:D0123456789"].includes(target)
           ? target
           : undefined,
       );

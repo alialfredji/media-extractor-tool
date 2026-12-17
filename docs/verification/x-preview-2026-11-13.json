@@ -1,6 +1,6 @@
 {
   "at": "2026-11-13T13:06:59.781Z",
-  "origin": "https://resist-pee-rocks-theaters.trycloudflare.com",
+  "origin": "https://example-preview.trycloudflare.com",
   "expiresAt": "2026-11-14T13:06:01.485Z",
   "source": {
     "branch": "alialfredji/X",
@@ -10,7 +10,7 @@
   "delivery": {
     "success": true,
     "stage": "sent",
-    "target": "slack:C0CGY0A8DV3",
+    "target": "slack:C0123456789",
     "message_id": "1794575184.686119"
   },
   "checks": [

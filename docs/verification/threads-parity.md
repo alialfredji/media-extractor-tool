@@ -46,7 +46,7 @@ Native Save for Later note persistence, share receipts, sync and mobile UI are o
 
 The final full npm run check passed: **174 tests in 22 files, 23 browser tests, 8 notification checks, 4 egress checks**, typecheck, lint, formatting, build and secret scan. Node 24.20.0 / npm 11.20.0. Dedicated browser port: 59470. Source HEAD and clean preview refresh are recorded in the PR handoff. The final design review used the global and project DESIGN.md references; redundant provider-ID captions were removed from reply media while IDs remain available in JSON. Earlier checks caught and corrected a cancellation-test race, an incorrect copy-button test label, and a real audio service branch that still routed audio through the image decoder. The new transport regression checks actual audio bytes and a usable `.wav` download filename.
 
-The same protected mutable dev preview is retained. Refresh delivery uses `slack:C0CGY0A8DV3`; no grants are published in this record or the PR. Initial revision refresh receipt: `1794578085.390799`. Final clean source/receipt/expiry are recorded in the PR handoff. Screenshots and live records were captured from the working revision before commit; refresh clears ephemeral extraction IDs.
+The same protected mutable dev preview is retained. Refresh delivery uses `slack:C0123456789`; no grants are published in this record or the PR. Initial revision refresh receipt: `1794578085.390799`. Final clean source/receipt/expiry are recorded in the PR handoff. Screenshots and live records were captured from the working revision before commit; refresh clears ephemeral extraction IDs.
 
 ## Remaining live acceptance limits
 

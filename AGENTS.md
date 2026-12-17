@@ -10,8 +10,8 @@ Only YouTube is implemented. Preserve paste → inspect → copy/download and le
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) for workflow and completion rules. Other references are task-specific:
 
-- Capabilities/setup: [README.md](README.md). Code locations/request flow: [architecture](docs/architecture.md). Local/mac13/cloud setup and previews: [environment](docs/environment.md).
-- Implementation and delivery: [media-extractor-review skill](.agents/skills/media-extractor-review/SKILL.md) for on-request previews, verification and same-PR revisions on the development Mac and mac13.
+- Capabilities/setup: [README.md](README.md). Code locations/request flow: [architecture](docs/architecture.md). Local/server/cloud setup and previews: [environment](docs/environment.md).
+- Implementation and delivery: [media-extractor-review skill](.agents/skills/media-extractor-review/SKILL.md) for on-request previews, verification and same-PR revisions on the development Mac and the server.
 - UI: [DESIGN.md](DESIGN.md). Platform integration: [platform contract](docs/platform-development.md). Review: [review guide](docs/review.md).
 - Follow nested instructions within the edited area: [web](apps/web/AGENTS.md), [server](apps/server/AGENTS.md), [packages](packages/AGENTS.md), [contracts](packages/contracts/AGENTS.md). Do not read unrelated area guides.
 - Code/checks establish current behavior. Use the assigned task's plan; older implementation plans and `plans/reference/` are historical context.

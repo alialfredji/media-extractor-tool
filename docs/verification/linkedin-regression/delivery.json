@@ -2,13 +2,13 @@
   "status": "ready",
   "mode": "dev",
   "source": {
-    "path": "/Users/admin/orca/workspaces/media-extractor-tool/linkedin-doesn-t-work",
+    "path": "~/orca/workspaces/media-extractor-tool/linkedin-doesn-t-work",
     "branch": "alialfredji/linkedin-doesn-t-work",
     "head": "d481c94bda2c080bdafa27b8056eb41fad830ec4",
     "dirty": true
   },
   "mutable": true,
-  "origin": "https://transformation-defendant-passes-wellington.trycloudflare.com",
+  "origin": "https://example-preview.trycloudflare.com",
   "expiresAt": "2026-11-14T01:15:40.671Z",
   "ports": {
     "api": 50132,
@@ -18,7 +18,7 @@
   "delivery": {
     "success": true,
     "stage": "sent",
-    "target": "slack:C0CGY0A8DV3",
+    "target": "slack:C0123456789",
     "message_id": "1794608162.985989"
   },
   "processes": [

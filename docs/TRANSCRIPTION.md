@@ -52,7 +52,7 @@ Speech detection verification:
 - The full [YouTube focus mix](https://www.youtube.com/watch?v=LVbUNRwpXzw) went through live acquisition and local detection. The service returned `no_speech` with zero provider calls and no text, SRT, or VTT export.
 - A local speech-over-music mix produced one window. With a stub transcription provider, a cue 0.5 seconds into that window exported at 6.090 seconds on the original timeline in both SRT and VTT. This check used no Groq requests.
 
-These fixture outcomes do not establish current Groq entitlement or live YouTube acquisition. Live evidence requires a configured key and public captioned/captionless examples. Local-provider selection is intentionally pending the actual mac13 service-account proof. Compare whisper.cpp and Apple SpeechAnalyzer on mac13 hardware/macOS before installing or claiming either adapter.
+These fixture outcomes do not establish current Groq entitlement or live YouTube acquisition. Live evidence requires a configured key and public captioned/captionless examples. Local-provider selection is intentionally pending the actual server service-account proof. Compare whisper.cpp and Apple SpeechAnalyzer on the server hardware/macOS before installing or claiming either adapter.
 
 Observed locally on 9 November 2026, separately from fixtures:
 

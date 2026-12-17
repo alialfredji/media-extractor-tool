@@ -3,7 +3,7 @@
 Status: implemented; maintainer accepted the preview and authorized retirement on 12 November. Requested three-hour default delivered; legacy retirement verified. PR remains unmerged.
 Owner: Codex implementing agent, issue #24. Maintainer: Ali.
 Base: `e4374fdb9cf1f81bafe146ad4d924372fb895d7f` (current origin/main).
-Branch: `feat/simple-worktree-previews`. Checkout: `/Users/alialfredji/dev/projects/media-extractor-tool-simple-previews`.
+Branch: `feat/simple-worktree-previews`. Checkout: `~/dev/media-extractor-tool-simple-previews`.
 Original planning checkout and other worktrees are preserved.
 Implementation is in draft PR #25. See [dated verification](../docs/verification/simple-worktree-previews.md). Sections 1–6 are implemented. Section 7 includes the requested three-hour revision and private delivery. Section 8 is complete; see dated verification and recovery path. Refreshed-notification acknowledgment is not assumed.
 Prepared 11 November 2026. This plan replaces the preview-controller direction
@@ -67,20 +67,20 @@ and no mutation of unrelated branches or services.
 | `docs/preview-review-loop.md`, `docs/feedback-loop-implementation.md`, old preview plans                                               | Replace active runbook; mark historical evidence/plans superseded rather than silently presenting them as current.                                        |
 | `.github/pull_request_template.md`, `.github/workflows/check.yml`                                                                      | Preserve useful test/review guidance; remove retired-controller dependencies only.                                                                        |
 
-mac13 evidence already inspected read-only:
+The server evidence already inspected read-only:
 
-- `/Users/admin/.hermes/cache/scratch/pr23-local-preview.py`: working prototype.
+- `~/.hermes/cache/scratch/pr23-local-preview.py`: working prototype.
   It uses build/start, fixed ports 4310/4311, a one-hour Quick Tunnel, protected
   fragment access and process supervision. Generalize; do not copy its fixed
   paths, PR metadata, credentials or one-off tool environment.
-- `/Users/admin/.hermes/cache/scratch/pr23-local-preview/`: runtime evidence.
+- `~/.hermes/cache/scratch/pr23-local-preview/`: runtime evidence.
   Inspect safe status/browser/delivery metadata only. Never print `access.json`,
   `open-preview.txt`, cookies or token-bearing logs.
 - Hermes session `20261111_145352_38e333c0` in
-  `/Users/admin/.hermes/state.db`: historical browser verification and private
+  `~/.hermes/state.db`: historical browser verification and private
   delivery. Read via a read-only SQLite connection; select relevant messages and
   redact URLs/credentials before output. Historical results are not new proof.
-- `/Users/admin/dev/personal-server/apps/media-extractor/`: old controller
+- `<server-root>/apps/media-extractor/`: old controller
   installations, repo, worktrees and state. Inspect exact ownership before cleanup.
 - `~/Library/LaunchAgents/com.alfredji.media-extractor-preview-review.plist`:
   old scheduler. Observed loaded without a running PID; recheck before retirement.
@@ -167,7 +167,7 @@ and retires that runtime without affecting another preview.
       Move reusable private-notify logic out of the retiring deploy directory.
 - [ ] Discover the installed Hermes invocation and existing approved private
       destination. Keep credentials in Hermes's own configuration. On a Mac
-      without Hermes, use an explicitly configured SSH delivery adapter to mac13
+      without Hermes, use an explicitly configured SSH delivery adapter to the server
       with message on stdin, or report delivery unavailable. Do not expose tokens
       through shell interpolation. Test the actual selected route.
 - [ ] Support initial and updated messages: worktree/branch, private link, exact
@@ -221,12 +221,12 @@ outcomes, source identity, environment and limitations. Never store private link
 | Provider smoke | One public YouTube extraction plus real image and playable video download. Separate provider outage from tunnel failure. Do not run paid speech implicitly.             |
 | Delivery       | Initial and revised Hermes messages; missing transport; failed/uncertain send; delivery-only retry.                                                                     |
 | Concurrency    | At least two real worktree previews in parallel; distinct access/data; refreshing/stopping one leaves the other usable. No eight-preview scheduling milestone.          |
-| Both machines  | mac13 full flow; development Mac startup/access and configured notification route, or explicit unverified limitation.                                                   |
+| Both machines  | Server full flow; development Mac startup/access and configured notification route, or explicit unverified limitation.                                                  |
 | Project        | `npm run check`, formatting, secret scan and visual evidence for affected browser flows.                                                                                |
 
 - [ ] Create one draft PR against main, link implementation issue and this plan.
       Include concise change/limits/review instructions and evidence link.
-- [ ] Start the PR worktree on mac13 with the new command. Verify the public
+- [ ] Start the PR worktree on the server with the new command. Verify the public
       authenticated browser and relevant app flow, then deliver its private link
       through Hermes. Put only plain URL and non-secret metadata in the PR.
 - [ ] Ask Ali to open the link and request a small genuine revision in the same
@@ -236,9 +236,9 @@ outcomes, source identity, environment and limitations. Never store private link
       notification as end-to-end acceptance. If waiting for Ali, keep that gate
       explicitly pending and hand over the working PR/preview immediately.
 
-## 8. Retire legacy mac13 resources after replacement acceptance
+## 8. Retire legacy server resources after replacement acceptance
 
-Read the mac13 server skill and relevant reference files before mutations.
+Read the server skill and relevant reference files before mutations.
 Capture a private inventory of exact resource names, labels, ownership and paths.
 Back up dedicated configuration/state with original permissions. Preserve a short
 rollback procedure; no global pruning, shared service shutdown or worktree deletion.
@@ -252,7 +252,7 @@ rollback procedure; no global pruning, shared service shutdown or worktree delet
       credentials. Validate/reload Caddy through platform tooling and verify
       unrelated route health. Do not change shared Cloudflare ingress or DNS.
 - [x] Archive old `controller`, `controller-*` installations and obsolete
-      controller state below `/Users/admin/dev/personal-server/apps/media-extractor`.
+      controller state below `<server-root>/apps/media-extractor`.
       Remove active references before removing installations. Keep `repo` and
       `worktrees`; do not infer that all children of this directory are disposable.
 - [x] Clean only confirmed obsolete scratch preview runtime/processes. Preserve

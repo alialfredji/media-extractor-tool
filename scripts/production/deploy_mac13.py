@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deploy merged main to the existing mac13 installation, with rollback."""
+"""Deploy merged main to the existing server installation, with rollback."""
 
 import argparse
 import base64
@@ -290,7 +290,7 @@ def main():
         parser.error('Invalid deployment ID')
     root = args.root.resolve()
     if not (root / 'config/deploy-toolchain.json').is_file():
-        parser.error('Existing mac13 installation and config/deploy-toolchain.json required; see deploy/README.md.')
+        parser.error('Existing server installation and config/deploy-toolchain.json required; see deploy/README.md.')
     os.umask(0o077)
     with (root / '.deploy.lock').open('w') as lock:
         try:

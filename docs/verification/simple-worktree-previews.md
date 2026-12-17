@@ -2,13 +2,13 @@
 
 Date: 11 November 2026. Issue #24. Owner: implementing Codex agent.
 Base: `e4374fdb9cf1f81bafe146ad4d924372fb895d7f`; branch `feat/simple-worktree-previews`.
-Implementation checkout: `/Users/alialfredji/dev/projects/media-extractor-tool-simple-previews`.
+Implementation checkout: `~/dev/media-extractor-tool-simple-previews`.
 
 ## Environment and decisions
 
 - NVM Node 24.19.0/npm 11.17.0 on the development Mac. Homebrew Node 24 has a
   missing simdjson library; left unchanged. Node 26.13 also runs but selects npm 12.
-- mac13 has managed Node 26.12.1 and cloudflared in `/usr/local/bin`;
+- The server has managed Node 26.12.1 and cloudflared in `/usr/local/bin`;
   explicit PATH is needed. Existing Hermes runtime and private DM adapter found.
 - Detached supervisors run trusted worktree code on the host; remote-container
   requirements in `runtime.ts` remain unchanged. Separate per-preview budget dirs
@@ -39,15 +39,15 @@ No leaks found. Fixtures do not establish live provider reliability.
 | Partial startup          | Removing cloudflared from test PATH produced `failed_starting_tunnel` and zero retained owned processes. No existing port owners were killed.                                                                                                                    |
 | Build                    | Independent worktree `up --mode build --ttl 3m` served authenticated health and reported build mode, with API/UI using the built server port.                                                                                                                    |
 | State/transport fixtures | Private file/directory permissions, allocation lock contention and timeout, invalid CLI/TTL combinations, occupied-port avoidance, unavailable/failed/malformed/successful/timeout transport outcomes. Timeout stays uncertain and is not automatically retried. |
-| Hermes                   | mac13 initial send succeeded to the approved private Slack DM, receipt `1794437088.551669`. Development Mac SSH adapter also succeeded, receipt `1794437205.632109`. These prove transport send, not recipient acceptance.                                       |
-| mac13 browser            | Public authenticated browser and refresh, desktop/390px layout, extraction and downloads verified. [Desktop](simple-preview-desktop.png), [phone](simple-preview-phone.png). Screenshots contain no credentials.                                                 |
+| Hermes                   | Server initial send succeeded to the approved private Slack DM, receipt `1794437088.551669`. Development Mac SSH adapter also succeeded, receipt `1794437205.632109`. These prove transport send, not recipient acceptance.                                      |
+| Server browser           | Public authenticated browser and refresh, desktop/390px layout, extraction and downloads verified. [Desktop](simple-preview-desktop.png), [phone](simple-preview-phone.png). Screenshots contain no credentials.                                                 |
 | MCP                      | Real SDK client connected through the protected public gateway and listed all 12 tools, including legacy `extract_youtube`. This is scripted protocol evidence, not native-client proof.                                                                         |
 
 Live public sample: `https://www.youtube.com/watch?v=jNQXAC9IVRw` (Me at the zoo).
 Extraction returned 200. Real thumbnail download returned 20,969 bytes, JPEG,
 480×360 decoded by Sharp. Real video download returned 745,940 bytes, MP4,
 320×240 H.264/AAC, 19.063 seconds. `ffprobe` inspected streams and `ffmpeg -v error
--i data/verification/mac13-live.mp4 -f null -` decoded the full file successfully.
+-i data/verification/server-live.mp4 -f null -` decoded the full file successfully.
 No paid speech was enabled. Local downloaded files remain in ignored
 `data/verification/`; screenshots above are checked in as visual evidence.
 
@@ -61,7 +61,7 @@ retired the entire test runtime with `failed_child_exit` and zero owned processe
 A deliberately stale saved PID pointing to a live unrelated test sleep process
 was left untouched by stop. Saved PIDs are never used for signalling.
 
-Final mac13 code `84b8025`: `https://cups-repeat-ties-jim.trycloudflare.com`, expiry
+Final server code `84b8025`: `https://example-preview.trycloudflare.com`, expiry
 13 November 2026 at **23:53:31 Europe/Stockholm** (`2026-11-13T22:53:31.181Z`).
 Restart was required for supervisor changes, so the URL changed as documented.
 Updated private Hermes send succeeded, receipt `1794437643.567989`, same approved
@@ -103,7 +103,7 @@ tests, types/lint/format/build/secret scan). CLI probes returned 3 hours by defa
 24 hours for `up --ttl 24h`, and 12 hours for `extend --ttl 12h`. Maximum TTL remains
 seven days. Existing running previews keep their established deadline.
 
-The mac13 preview refreshed successfully on the same URL and expiry; Hermes sent
+The server preview refreshed successfully on the same URL and expiry; Hermes sent
 the requested-revision link to the approved private DM, receipt
 `1794438831.150979`. Maintainer acceptance authorizes retirement, not merging.
 
@@ -124,12 +124,12 @@ Retired resources, individually inventoried and backed up:
   then stopped; its gateway had already exited. Expired access files are outside
   active locations in the protected archive.
 
-Private recovery directory on mac13:
-`/Users/admin/dev/personal-server/backups/media-extractor-retirement-20261112-001252`.
+Private recovery directory on the server:
+`<server-root>/backups/media-extractor-retirement-20261112-001252`.
 Original permissions retained, archive root 0700. Inventory, configuration/state
 snapshots, move manifest and `verification.json` are inside. Do not publish this
 archive: it contains retired credentials. Recovery command (only if rollback is
-wanted): `python3 /Users/admin/dev/personal-server/backups/media-extractor-retirement-20261112-001252/rollback.py --restore`.
+wanted): `python3 <server-root>/backups/media-extractor-retirement-20261112-001252/rollback.py --restore`.
 Restores only saved resources without fetching source or renewing expired grants;
 `--scheduler` additionally reloads the saved scheduler after explicit operator review.
 The rollback script was syntax-checked, not executed against the working replacement.
@@ -137,7 +137,7 @@ The rollback script was syntax-checked, not executed against the working replace
 Independent post-retirement checks: no legacy containers, plist or loaded scheduler;
 old route returns 404; Caddy validation passes; replacement public health returns
 200 with authentication and 401 without it. All 13 unrelated containers preserve
-IDs, start times and running state. Internal Caddy requests for mac13, preview and
+IDs, start times and running state. Internal Caddy requests for the server, preview and
 Substack Discovery return 200. Public requests to those unrelated domains retained
 their pre-existing 403 policy. Shared Cloudflare/DNS were untouched; Hermes delivery
 worked. Scratch PIDs are absent. No worktree was deleted and no global pruning ran.

@@ -59,11 +59,11 @@ production build and pinned Gitleaks (no leaks). Deployment count includes the
 two approved-DM regressions below. Fixture success is not activation approval.
 The current follow-up did not send a live message.
 
-The installed-runtime help probe is host-aware: when mac13's Hermes installation
+The installed-runtime help probe is host-aware: when the server's Hermes installation
 is absent (as on the Linux GitHub runner), only that live probe is skipped.
 Mocked command-builder and security regressions still run everywhere. Parent
 verified both the absent-runtime skip without launcher invocation and the real
-mac13 probe passing with no skip. The first pushed CI run exposed this environment
+server probe passing with no skip. The first pushed CI run exposed this environment
 mismatch before deployment; it was not treated as an application/provider failure.
 
 ## Approved private DM follow-up — 10 November 2026
@@ -82,14 +82,14 @@ No live send or notification was made in this follow-up.
 Verified Node 26.7.0/npm 11.19.0 at the path below; Node 24's installed npm is 12.
 Use /usr/bin/python3 for controller/public checks (parent verified system TLS
 trust; Homebrew urllib fails CA verification). All new test temporary files use
-/Users/admin/.hermes/cache/scratch. Existing Chromium, Gitleaks 8.30.1 and skill
+~/.hermes/cache/scratch. Existing Chromium, Gitleaks 8.30.1 and skill
 validator assets below are reused read-only; no global tools were changed.
 
-Run from /Users/admin/dev/projects/media-extractor-review-loop:
+Run from ~/dev/media-extractor-review-loop:
 
 ```sh
-export PATH="/Users/admin/.hermes/tools/node-26.7.0-darwin-x64/bin:/usr/bin:/bin:/private/tmp/extractor-gitleaks:$PATH"
-export TMPDIR=/Users/admin/.hermes/cache/scratch
+export PATH="$HOME/.hermes/tools/node-26.7.0-darwin-x64/bin:/usr/bin:/bin:/private/tmp/extractor-gitleaks:$PATH"
+export TMPDIR=$HOME/.hermes/cache/scratch
 export TMP="$TMPDIR" TEMP="$TMPDIR"
 export npm_config_cache="$TMPDIR/npm-cache"
 export PYTHONDONTWRITEBYTECODE=1
@@ -99,7 +99,7 @@ npm --version
 npm test -- apps/server/src/access.test.ts apps/server/src/runtime.test.ts
 npm run test:browser -- tests/browser/access.spec.ts
 npm run check
-/private/tmp/extractor-skill-validator/bin/python -B /Users/admin/.codex/skills/.system/skill-creator/scripts/quick_validate.py .agents/skills/media-extractor-review
+/private/tmp/extractor-skill-validator/bin/python -B ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py .agents/skills/media-extractor-review
 git diff --check
 git status --short --branch
 ```

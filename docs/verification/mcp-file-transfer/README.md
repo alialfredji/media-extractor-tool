@@ -72,7 +72,7 @@ does not depend on that setting; the link remains the fallback.
 
 ## Production end-to-end in claude.ai — 23 November 2026
 
-Deployed `e51d90f` to mac13 with `npm run deploy:mac13`. The deploy's own gates
+Deployed `e51d90f` to the server with `npm run deploy:mac13`. The deploy's own gates
 passed: local health, web build, MCP initialize, unauthenticated denial and public
 OAuth discovery. Then, after "Refresh tools list" on the connectors, each step ran
 in a fresh claude.ai chat (desktop web, same account and connectors as mobile) with

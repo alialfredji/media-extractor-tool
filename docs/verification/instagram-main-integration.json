@@ -2,7 +2,7 @@
   "at": "2026-11-13T15:12:32.911Z",
   "sourceParent": "48436cd2a530f6d9b9ce5d8c950a2c89b7559872",
   "integratedMain": "4f2ec937dae6af1097d3169bfab109568d42e10f",
-  "command": "PATH=/Users/admin/.local/bin:$PATH PLAYWRIGHT_PORT=56220 npm run check",
+  "command": "PATH=$HOME/.local/bin:$PATH PLAYWRIGHT_PORT=56220 npm run check",
   "outcome": "pass",
   "unitIntegrationTests": 209,
   "browserTests": 37,

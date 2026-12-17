@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { readFile } from "node:fs/promises";
 export async function notify(message: string) {
-  // An explicit argv array supports a local Hermes runtime or SSH to mac13.
+  // An explicit argv array supports a local Hermes runtime or SSH to the server.
   // No shell interpolation and the capability only travels on stdin.
   let argv: string[];
   try {
@@ -58,7 +58,10 @@ export async function notify(message: string) {
           success,
           stage: success ? "sent" : "failed",
           ...(success &&
-          ["slack:C0CGY0A8DV3", "slack:D0CB18KLQJ2"].includes(result.target)
+          [
+            process.env.PREVIEW_SLACK_CHANNEL ?? "slack:C0123456789",
+            process.env.PREVIEW_SLACK_DM ?? "slack:D0123456789",
+          ].includes(result.target)
             ? { target: result.target }
             : {}),
           ...(success && /^\d{10,16}\.\d{1,10}$/.test(result.message_id)

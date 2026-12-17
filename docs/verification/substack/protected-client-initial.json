@@ -1,6 +1,6 @@
 {
   "date": "2026-11-13T13:11:56.006Z",
-  "origin": "https://institutes-michel-smile-alpha.trycloudflare.com",
+  "origin": "https://example-preview.trycloudflare.com",
   "client": "MCP SDK bridge operated by assistant; target native AI-client installation remains untested",
   "anonymous": {
     "/": 200,

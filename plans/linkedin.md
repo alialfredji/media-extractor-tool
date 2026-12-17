@@ -19,7 +19,7 @@ no implementation, deployment, worker or GitHub issue update is performed here.
 
 Current code and accepted decisions govern implementation. The audit is source
 parity evidence, not a runtime dependency or a current provider guarantee.
-The old [mac13 handoff](../docs/linkedin-handoff.md) contains historical operating
+The old [server handoff](../docs/linkedin-handoff.md) contains historical operating
 instructions; use the current delivery skill and [preview runbook](../docs/previews.md).
 
 ## Required outcome

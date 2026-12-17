@@ -758,7 +758,7 @@
       "mime": "video/mp4",
       "size": 3453940,
       "delivery": "resource_link",
-      "resourceOrigin": "https://joan-shade-flying-valium.trycloudflare.com",
+      "resourceOrigin": "https://example-preview.trycloudflare.com",
       "contentTypes": ["text", "resource_link"]
     },
     {
@@ -766,7 +766,7 @@
       "mime": "image/jpeg",
       "size": 231202,
       "delivery": "image",
-      "resourceOrigin": "https://joan-shade-flying-valium.trycloudflare.com",
+      "resourceOrigin": "https://example-preview.trycloudflare.com",
       "contentTypes": ["text", "image"]
     },
     {
@@ -774,7 +774,7 @@
       "mime": "video/mp4",
       "size": 6016858,
       "delivery": "resource_link",
-      "resourceOrigin": "https://joan-shade-flying-valium.trycloudflare.com",
+      "resourceOrigin": "https://example-preview.trycloudflare.com",
       "contentTypes": ["text", "resource_link"]
     },
     {
@@ -782,7 +782,7 @@
       "mime": "image/jpeg",
       "size": 1894219,
       "delivery": "resource_link",
-      "resourceOrigin": "https://joan-shade-flying-valium.trycloudflare.com",
+      "resourceOrigin": "https://example-preview.trycloudflare.com",
       "contentTypes": ["text", "resource_link"]
     },
     {
@@ -790,7 +790,7 @@
       "mime": "video/mp4",
       "size": 3302193,
       "delivery": "resource_link",
-      "resourceOrigin": "https://joan-shade-flying-valium.trycloudflare.com",
+      "resourceOrigin": "https://example-preview.trycloudflare.com",
       "contentTypes": ["text", "resource_link"]
     },
     {
@@ -798,7 +798,7 @@
       "mime": "image/jpeg",
       "size": 277936,
       "delivery": "image",
-      "resourceOrigin": "https://joan-shade-flying-valium.trycloudflare.com",
+      "resourceOrigin": "https://example-preview.trycloudflare.com",
       "contentTypes": ["text", "image"]
     },
     {
@@ -806,7 +806,7 @@
       "mime": "video/mp4",
       "size": 655435,
       "delivery": "resource_link",
-      "resourceOrigin": "https://joan-shade-flying-valium.trycloudflare.com",
+      "resourceOrigin": "https://example-preview.trycloudflare.com",
       "contentTypes": ["text", "resource_link"]
     }
   ],

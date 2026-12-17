@@ -29,7 +29,7 @@ Deterministic tests: `packages/instagram/src/instagram.test.ts`, `media.test.ts`
 
 ## Review
 
-The protected development preview is privately delivered through the repository review skill to `slack:C0CGY0A8DV3`. It is a mutable worktree, not an immutable deployment. Serving/protection and notification receipts are checked independently. A prior saved config routed an initial notification to the legacy DM; that preview was stopped and its grant revoked, and a worktree-specific current helper config now pins the approved channel.
+The protected development preview is privately delivered through the repository review skill to `slack:C0123456789`. It is a mutable worktree, not an immutable deployment. Serving/protection and notification receipts are checked independently. A prior saved config routed an initial notification to the legacy DM; that preview was stopped and its grant revoked, and a worktree-specific current helper config now pins the approved channel.
 
 1. Paste <https://www.instagram.com/zuck/> or <https://www.instagram.com/_u/zuck/>. Expect the same profile identity and available biography/metadata, Instagram source link and JSON export, with no invented downloads.
 2. Paste <https://www.instagram.com/reel/DdCYVC5Bjca/> or <https://www.instagram.com/p/Dc8Fq8OElf3/>. Current expectation is a clear anonymous-access error, retaining an earlier successful result.
