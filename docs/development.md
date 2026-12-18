@@ -18,7 +18,7 @@ Captions are preferred. When they are missing, speech starts automatically in th
 
 ## Development
 
-Start with [AGENTS.md](../AGENTS.md) for agent instructions, [the architecture map](architecture.md) for the file hierarchy and request flow, [environment guidance](environment.md) for local/mac13/cloud operation, and [CONTRIBUTING.md](../CONTRIBUTING.md) for task and review workflow. Area-specific instructions live in nested `AGENTS.md` files.
+Start with [AGENTS.md](../AGENTS.md) for agent instructions, [the architecture map](architecture.md) for the file hierarchy and request flow, [environment guidance](environment.md) for local/server/cloud operation, and [CONTRIBUTING.md](../CONTRIBUTING.md) for task and review workflow. Area-specific instructions live in nested `AGENTS.md` files.
 
 `npm run check` runs strict TypeScript, ESLint, formatting, fixture/integration tests, the production build, browser tests, and pinned secret scanning. `npm run format` formats source. `npm run secrets -- --staged` prints and scans the exact staged files. To enable the local hook in a Git checkout, run `git config core.hooksPath .githooks`. The CI workflow repeats checks; it does not prove current live YouTube reliability.
 
@@ -31,7 +31,7 @@ in development mode behind an authenticated Cloudflare Quick Tunnel, with its ow
 ports and data and a 3-hour default expiry. Use `--mode build` explicitly for a
 production build. Repository notification helpers pin Hermes delivery of the
 protected fragment access link and review request to the exact approved channel
-`slack:C0CGY0A8DV3`; this grants no permission for other channels. The old exact DM
+set in `PREVIEW_SLACK_CHANNEL`; this grants no permission for other channels. The old exact DM
 is retained only for backwards-compatible explicit calls. Ordinary output and PRs
 contain only the plain URL. HTTP, MCP, assets and HMR
 share the gateway protection. Never tunnel the API or Vite directly.

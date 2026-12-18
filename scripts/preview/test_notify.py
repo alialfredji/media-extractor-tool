@@ -27,7 +27,7 @@ class PrivateNotifyTests(unittest.TestCase):
         tool = SimpleNamespace(_mirror_sent_message=mirror)
         def send(args):
             calls.append(args)
-            tool._mirror_sent_message("slack", "C0CGY0A8DV3", args["message"], None)
+            tool._mirror_sent_message("slack", "C0123456789", args["message"], None)
             print(body)
             logging.error(body)
             return {"success": True, "message_id": "1730000000.123456"}
@@ -36,16 +36,16 @@ class PrivateNotifyTests(unittest.TestCase):
         with patch.dict(sys.modules, {"tools": SimpleNamespace(send_message_tool=tool),
                                       "hermes_cli": SimpleNamespace(),
                                       "hermes_cli.send_cmd": SimpleNamespace(_load_hermes_env=lambda: calls.append("load"))}), contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
-            receipt = adapter.send_private("slack:C0CGY0A8DV3", body)
-        self.assertEqual(calls, ["load", {"action": "send", "target": "slack:C0CGY0A8DV3", "message": body}])
+            receipt = adapter.send_private("slack:C0123456789", body)
+        self.assertEqual(calls, ["load", {"action": "send", "target": "slack:C0123456789", "message": body}])
         self.assertEqual(mirrors, ["Open preview: https://preview.example/#access=[redacted]"])
         self.assertEqual(output.getvalue(), "")
-        self.assertEqual(receipt, {"success": True, "target": "slack:C0CGY0A8DV3", "message_id": "1730000000.123456"})
+        self.assertEqual(receipt, {"success": True, "target": "slack:C0123456789", "message_id": "1730000000.123456"})
         self.assertIs(tool._mirror_sent_message, mirror)
 
     def test_approved_override_cannot_authorize_other_targets_before_runtime_or_stdin(self):
         adapter = self.adapter()
-        targets = ["slack:C0CGY0A8DV4", "slack:C0CGY0A8DV3:thread", "slack:C0CGY0A8DV3\n", "slack:D0CB18KLQJ3"]
+        targets = ["slack:C0123456780", "slack:C0123456789:thread", "slack:C0123456789\n", "slack:D0123456780"]
         for target in targets:
             with self.subTest(target=target), patch.object(sys, "argv", ["notify.py", "--target", target, "--approved-target", target]), patch.object(sys, "stdin") as stdin, patch.dict(sys.modules, {"hermes_cli.send_cmd": SimpleNamespace(_load_hermes_env=lambda: self.fail("runtime loaded"))}), contextlib.redirect_stdout(io.StringIO()):
                 self.assertFalse(adapter.private_target(target, target))
@@ -57,9 +57,9 @@ class PrivateNotifyTests(unittest.TestCase):
         adapter = self.adapter()
         body = "https://preview.example/#access=synthetic_stdin_marker"
         output = io.StringIO()
-        with patch.object(sys, "argv", ["notify.py", "--target", "slack:C0CGY0A8DV3"]), patch.object(sys, "stdin", io.StringIO(body)), patch.object(adapter, "send_private", return_value={"success": True}) as send, contextlib.redirect_stdout(output):
+        with patch.object(sys, "argv", ["notify.py", "--target", "slack:C0123456789"]), patch.object(sys, "stdin", io.StringIO(body)), patch.object(adapter, "send_private", return_value={"success": True}) as send, contextlib.redirect_stdout(output):
             self.assertEqual(adapter.main(), 0)
-        self.assertEqual(send.call_args.args, ("slack:C0CGY0A8DV3", body))
+        self.assertEqual(send.call_args.args, ("slack:C0123456789", body))
         self.assertNotIn(body, output.getvalue())
 
     def test_configure_send_preserves_runtime_bridge_and_pins_channel(self):
@@ -74,7 +74,7 @@ class PrivateNotifyTests(unittest.TestCase):
         self.assertEqual(owner, "/synthetic/python")
         self.assertEqual(argv[:4], [owner, "-I", "-B", "-c"])
         self.assertIn("runtime_command", argv[4])
-        self.assertEqual(argv[-3:], [str(Path(module.__file__).with_name("notify.py")), "--target", "slack:C0CGY0A8DV3"])
+        self.assertEqual(argv[-3:], [str(Path(module.__file__).with_name("notify.py")), "--target", "slack:C0123456789"])
         self.assertFalse(any("#access=" in arg for arg in argv))
 
     def test_production_path_uses_native_hermes_environment_loader_before_send(self):
@@ -85,7 +85,7 @@ class PrivateNotifyTests(unittest.TestCase):
             return json.dumps({"success": True})
         tool = SimpleNamespace(_mirror_sent_message=lambda *args: True, send_message_tool=send)
         with patch.dict(sys.modules, {"tools": SimpleNamespace(send_message_tool=tool), "hermes_cli": SimpleNamespace(), "hermes_cli.send_cmd": SimpleNamespace(_load_hermes_env=lambda: calls.append("native_environment"))}):
-            receipt = adapter.send_private("slack:D0CB18KLQJ2", "synthetic")
+            receipt = adapter.send_private("slack:D0123456789", "synthetic")
         self.assertTrue(receipt["success"])
         self.assertEqual(calls, ["native_environment", "send"])
 
@@ -97,7 +97,7 @@ class PrivateNotifyTests(unittest.TestCase):
         loader = SimpleNamespace(_load_hermes_env=lambda: calls.append("native_environment"))
         with patch.dict(sys.modules, {"tools": SimpleNamespace(send_message_tool=tool),
                                       "hermes_cli": SimpleNamespace(), "hermes_cli.send_cmd": loader}):
-            receipt = adapter.send_private("slack:D0CB18KLQJ3", "synthetic")
+            receipt = adapter.send_private("slack:D0123456780", "synthetic")
         self.assertFalse(receipt["success"])
         self.assertEqual(calls, [])
 
@@ -116,19 +116,19 @@ class PrivateNotifyTests(unittest.TestCase):
         tool._mirror_sent_message = mirror
         def send(args):
             outbound.append(args["message"])
-            tool._mirror_sent_message("slack", "D0CB18KLQJ2", args["message"], None)
+            tool._mirror_sent_message("slack", "D0123456789", args["message"], None)
             logging.error(args["message"])
             print(args["message"])
             return json.dumps({"success": True, "message_id": "1730000000.123456", "body": body})
         tool.send_message_tool = send
         output = io.StringIO()
         with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
-            receipt = adapter.send_private("slack:D0CB18KLQJ2", body, tool=tool)
+            receipt = adapter.send_private("slack:D0123456789", body, tool=tool)
         persisted = [row[0] for row in database.execute("select body from transcript")]
         self.assertTrue(outbound == [body])
         self.assertTrue(len(persisted) == 1 and token not in persisted[0])
         self.assertTrue(token not in json.dumps(receipt) + output.getvalue())
-        self.assertEqual(receipt, {"success": True, "target": "slack:D0CB18KLQJ2", "message_id": "1730000000.123456"})
+        self.assertEqual(receipt, {"success": True, "target": "slack:D0123456789", "message_id": "1730000000.123456"})
         self.assertIs(tool._mirror_sent_message, mirror)
 
     def test_invalid_target_and_send_failure_never_expose_untrusted_result(self):
@@ -140,13 +140,13 @@ class PrivateNotifyTests(unittest.TestCase):
             receipt = adapter.send_private(target, "confidential", tool=tool)
             self.assertFalse(receipt["success"])
         self.assertEqual(calls, [])
-        receipt = adapter.send_private("slack:D0CB18KLQJ2", "confidential", tool=tool)
+        receipt = adapter.send_private("slack:D0123456789", "confidential", tool=tool)
         self.assertFalse(receipt["success"])
         self.assertFalse("confidential" in json.dumps(receipt))
         def fail(args):
             raise RuntimeError(args["message"])
         tool.send_message_tool = fail
-        self.assertFalse(adapter.send_private("slack:D0CB18KLQJ2", "confidential", tool=tool)["success"])
+        self.assertFalse(adapter.send_private("slack:D0123456789", "confidential", tool=tool)["success"])
 
 
 if __name__ == "__main__":

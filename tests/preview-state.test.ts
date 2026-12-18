@@ -41,14 +41,14 @@ it("keeps delivery unavailable, failed, malformed and successful receipts distin
       [
         JSON.stringify({
           success: true,
-          target: "slack:D0CB18KLQJ2",
+          target: "slack:D0123456789",
           message_id: "1730000000.123456",
           secret: "synthetic",
         }),
         {
           success: true,
           stage: "sent",
-          target: "slack:D0CB18KLQJ2",
+          target: "slack:D0123456789",
           message_id: "1730000000.123456",
         },
       ],

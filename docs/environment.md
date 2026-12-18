@@ -1,6 +1,6 @@
 # Operating environment
 
-Develop locally, on mac13 or in a cloud workspace as the task directs. Verify available paths, tools, credentials and connections; do not assume the maintainer's machine setup exists elsewhere.
+Develop locally, on the server or in a cloud workspace as the task directs. Verify available paths, tools, credentials and connections; do not assume the maintainer's machine setup exists elsewhere.
 
 ## Session setup
 
@@ -26,12 +26,12 @@ Standalone defaults are API 4310 and Vite 5173, both loopback-only. The
 [preview command](previews.md) allocates independent loopback ports and private
 state per canonical worktree. Only its authenticated gateway is tunneled.
 
-On mac13 use a supported Node/npm PATH and an explicitly configured Hermes
+On the server use a supported Node/npm PATH and an explicitly configured Hermes
 adapter. Do not change shared Cloudflare ingress, DNS or Caddy for Quick Tunnels.
 
 ## Handoff
 
-Production updates on mac13 use `npm run deploy:mac13`; see the
+Production updates on the server use `npm run deploy:mac13`; see the
 [deployment runbook](../deploy/README.md) for the toolchain lock, gates and rollback.
 
 Follow CONTRIBUTING's evidence rules. Record revision, check environment, fixture/live content, local/remote preview, limitations and expiry where applicable. A localhost URL alone is not remotely accessible.

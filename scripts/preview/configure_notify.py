@@ -31,8 +31,9 @@ def main():
                       "cmd=runtime_command(root,args=sys.argv[1:],"
                       "code=\"script=sys.argv.pop(1); runpy.run_path(script, run_name='__main__')\"); "
                       "os.execvpe(cmd[0],cmd,os.environ)")
-            # Fixed user-approved preview/review channel; no configurable destination.
-            os.execv(owner, [owner, "-I", "-B", "-c", bridge, str(root), str(Path(__file__).with_name("notify.py")), "--target", "slack:C0CGY0A8DV3"])
+            # Operator-approved preview/review channel from the environment; notify.py checks it again.
+            channel = os.environ.get("PREVIEW_SLACK_CHANNEL", "slack:C0123456789")
+            os.execv(owner, [owner, "-I", "-B", "-c", bridge, str(root), str(Path(__file__).with_name("notify.py")), "--target", channel])
         except Exception:
             print(json.dumps({"success": False, "stage": "hermes_runtime"}))
             return 1

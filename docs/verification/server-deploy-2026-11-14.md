@@ -1,8 +1,8 @@
-# mac13 deployment — 14 November 2026
+# Server deployment — 14 November 2026
 
 Issue: [#47](https://github.com/alialfredji/media-extractor-tool/issues/47).
 Production source: `4d8f91ea0fcb0db57cf75058ff4d05b752f7ecb4`, containing
-merged PRs #45 and #46. Activated and verified on mac13 at 00:49 CET
+merged PRs #45 and #46. Activated and verified on the server at 00:49 CET
 (Europe/Stockholm), 14 November 2026. Public URL:
 <https://extractor.alfredji.com>.
 
@@ -30,7 +30,7 @@ agent. Browser API login redirects are expected; unauthenticated MCP must return
 
 The successful receipt is retained privately under:
 
-`/Users/admin/dev/personal-server/media-extractor/deployments/20261113T234942Z-4d8f91ea0fcb/receipt.json`
+`<server-root>/media-extractor/deployments/20261113T234942Z-4d8f91ea0fcb/receipt.json`
 
 It records exact source/image IDs, toolchain, check log, deployer/Dockerfile
 checksums, previous image and verification. `latest-deploy.json`, installation

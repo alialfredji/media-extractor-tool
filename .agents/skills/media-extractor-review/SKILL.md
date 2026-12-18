@@ -17,7 +17,7 @@ visual evidence; acquisition changes need actual media proof.
 When a preview is requested, follow [the runbook](../../../docs/previews.md):
 `npm run preview -- up` starts dev mode for 3 hours. Build mode is explicit.
 The command verifies protected public access and sends the protected link through
-configured Hermes to `slack:C0CGY0A8DV3`. Ali authorized only this exact channel for
+configured Hermes to the channel in `PREVIEW_SLACK_CHANNEL`. Ali authorized only this exact channel for
 protected preview links and human-review requests; this does not authorize other
 channels. Repository helpers enforce this policy: `configure_notify.py` pins the
 channel and `notify.py` checks exact targets before loading Hermes. The previous

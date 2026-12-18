@@ -5,7 +5,7 @@ Paste this into the agent session in your new Media Extractor worktree:
 ```text
 Implement the X/Twitter integration end to end. This is an implementation task,
 not another planning pass. Follow the bootstrap and execution instructions in:
-/Users/admin/dev/projects/media-extractor-tool/plans/x-handoff.md
+~/dev/media-extractor-tool/plans/x-handoff.md
 
 Deliver a tested PR and a working protected preview for me to review. Start the
 preview near handoff with a 24-hour lifetime. Continue through QA and delivery;
@@ -16,7 +16,7 @@ Do not merge. Escalate only concrete access/cost/coverage blockers.
 ## Bootstrap for the implementing agent
 
 1. Read repository AGENTS.md and CONTRIBUTING.md. Inspect the current worktree, branch, base and dirty state. Work from current accepted main in an isolated X branch/worktree; if the user already created the intended worktree, use it. Follow the Orca skill when managing an Orca worktree. Do not implement in the shared planning checkout or overwrite concurrent work.
-2. The latest planning packet is currently local and uncommitted in **/Users/admin/dev/projects/media-extractor-tool**. A new worktree may contain an older plans/x.md and lack the other files. Compare and copy exactly these files into the corresponding paths in the implementation worktree, preserving any newer changes and reporting conflicts:
+2. The latest planning packet is currently local and uncommitted in **~/dev/media-extractor-tool**. A new worktree may contain an older plans/x.md and lack the other files. Compare and copy exactly these files into the corresponding paths in the implementation worktree, preserving any newer changes and reporting conflicts:
    - plans/x.md
    - plans/x-decisions.md
    - docs/x-integration-map.md
@@ -43,7 +43,7 @@ Do not merge. Escalate only concrete access/cost/coverage blockers.
 
 1. Commit only owned changes, push the branch and open one PR linked to issue #5. Keep the same PR/worktree through feedback. Link the QA record and include 3–5 sample links and concise manual review steps.
 2. A protected worktree preview is explicitly requested by this handoff. Follow [the delivery skill](../.agents/skills/media-extractor-review/SKILL.md) and [preview runbook](../docs/previews.md). Near handoff run **npm run preview -- up --ttl 24h** from the implementation worktree; reuse a healthy preview and extend it when needed. Respect current capacity limits; never stop someone else's preview to free a slot.
-3. Verify serving, anonymous denial, authenticated UI/API/MCP/artifact access and notification delivery independently. Use only the exact approved Hermes destination in the runbook, currently slack:C0CGY0A8DV3. Never publish protected grants in a PR or logs. Missing setup/capacity/delivery is a blocker to report, not permission to weaken protection.
+3. Verify serving, anonymous denial, authenticated UI/API/MCP/artifact access and notification delivery independently. Use only the exact approved Hermes destination in the runbook, currently slack:C0123456789. Never publish protected grants in a PR or logs. Missing setup/capacity/delivery is a blocker to report, not permission to weaken protection.
 4. Report the real expiry in Europe/Stockholm local time, PR, revision/dirty state, mode and known limits. A 24-hour TTL is a bounded lifetime, not a guarantee through host sleep/network loss. Refresh the same preview after requested revisions and rerun affected checks.
 5. Give Ali a short handoff: **passed / failed / decision needed**, with the private preview delivered through the approved route, PR link, QA record and five prompts from the plan to try in the AI client. Distinguish reviewable partial work from completed acceptance.
 6. Await maintainer review and merge approval. Do not merge, promote production, invent reviewer feedback or stop the review preview immediately after handing it over.

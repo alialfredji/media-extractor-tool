@@ -8,7 +8,7 @@ Earlier live evidence is in [verification](issue-18-verification.md); it is not 
 ## 1. Prepare a local browser test
 
 On the development Mac, the prepared worktree is
-`/Users/admin/dev/projects/media-extractor-tool-issue-18`. On another machine, make
+`~/dev/media-extractor-tool-issue-18`. On another machine, make
 a fresh checkout instead (requires GitHub CLI access):
 
 ```sh
@@ -17,7 +17,7 @@ cd media-extractor-pr23
 gh pr checkout 23
 ```
 
-Do not reset or switch someone else's checkout. Running on mac13 is a separate
+Do not reset or switch someone else's checkout. Running on the server is a separate
 runtime/deployment operation, not part of these instructions.
 Prerequisites: Node 24 or 26, npm 11, current yt-dlp with matching JavaScript solver
 dependencies, FFmpeg and ffprobe ([setup](../README.md)). In your PR checkout,

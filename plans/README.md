@@ -13,7 +13,7 @@ Prepared 9 November 2026. `plans/` is tracked in this repository. GitHub issues 
 | Integrate Reddit extraction adapter                                 | [#6](https://github.com/alialfredji/media-extractor-tool/issues/6)   | [reddit.md](reddit.md)                                   |
 | Integrate Substack extraction adapter                               | [#7](https://github.com/alialfredji/media-extractor-tool/issues/7)   | [substack.md](substack.md)                               |
 | Implement shared backend transcription and local speech feasibility | [#9](https://github.com/alialfredji/media-extractor-tool/issues/9)   | [shared-speech.md](shared-speech.md)                     |
-| Prove protected mac13 previews and Hermes PR feedback loop          | [#10](https://github.com/alialfredji/media-extractor-tool/issues/10) | [preview-and-review-loop.md](preview-and-review-loop.md) |
+| Prove protected server previews and Hermes PR feedback loop         | [#10](https://github.com/alialfredji/media-extractor-tool/issues/10) | [preview-and-review-loop.md](preview-and-review-loop.md) |
 
 PR #16 (shared speech) and PR #13 (protected preview implementation) are merged. Issue #18 reconciles integration; issue #20 owns local speech feasibility. The seven platform issues are unordered. Metadata/parser work may proceed independently; only acceptance cases requiring integration or live protected speech remain gated. Keep the current two-preview cap; #19 owns any capacity extension. Each worker records owner and current base SHA and preserves others’ work. the maintainer reviews before merge.
 

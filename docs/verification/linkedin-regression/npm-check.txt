@@ -11,7 +11,7 @@ All matched files use Prettier code style!
 npm notice run media-extractor-tool@0.1.0 test
 npm notice run vitest run
 
- RUN  v5.0.5 /Users/admin/orca/workspaces/media-extractor-tool/linkedin-doesn-t-work
+ RUN  v5.0.5 ~/orca/workspaces/media-extractor-tool/linkedin-doesn-t-work
 
  ✓ packages/instagram/src/media.test.ts (2 tests) 911ms
    ✓ acquires exact selected video bytes, local playback probe, no-audio and duration boundaries 908ms

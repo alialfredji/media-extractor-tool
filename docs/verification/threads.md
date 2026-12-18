@@ -28,7 +28,7 @@ Full npm run check passed on 13 November: 151 tests in 21 files, 22 browser test
 
 ## Protected preview
 
-Mutable dev worktree preview, initially dirty at merge HEAD `a7c03f6cf2b3cb521a7aa4381af410f63d0bac2b`. Public readiness, anonymous denial and authenticated artifact delivery passed. Expiry: **14 November 2026 at 13:58 CET (Europe/Stockholm)**. Hermes receipt `1794574749.121849` confirms delivery to `slack:C0CGY0A8DV3`. The private grant is not stored here. Final refresh source/receipt is recorded in the handoff.
+Mutable dev worktree preview, initially dirty at merge HEAD `a7c03f6cf2b3cb521a7aa4381af410f63d0bac2b`. Public readiness, anonymous denial and authenticated artifact delivery passed. Expiry: **14 November 2026 at 13:58 CET (Europe/Stockholm)**. Hermes receipt `1794574749.121849` confirms delivery to `slack:C0123456789`. The private grant is not stored here. Final refresh source/receipt is recorded in the handoff.
 
 An initial reused notification configuration unexpectedly routed to the legacy DM. That preview was stopped and its grant revoked; a fresh current pinned-channel configuration replaced it. An intervening startup failed public verification and stopped before the successful instance. Delivery does not prove human access or acceptance.
 

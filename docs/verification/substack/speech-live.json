@@ -1,7 +1,7 @@
 {
   "date": "2026-11-13T17:23:39.199Z",
   "revision": "8bff1c381d3ea8711ee3395b851c6508a48899e7",
-  "origin": "https://institutes-michel-smile-alpha.trycloudflare.com",
+  "origin": "https://example-preview.trycloudflare.com",
   "authorization": "User authorized copying Instagram .env.local and using its existing Groq key for QA; credentials remain ignored and are never recorded.",
   "records": [
     {

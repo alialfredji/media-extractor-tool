@@ -34,7 +34,7 @@ Body text is capped at 100,000 characters, images/attachments at 50, links at 10
 
 Author self-review escalated URL/DNS/redirect, selected-source, process/file, cancellation and compatibility boundaries; no independent reviewer was used. QA fixes include YouTube-only validation, audio treated as images, binary podcast MIME rejection, guessed S3 paths, custom-domain proof and shared test-server collisions. Substack uses Best: the highest public MP4 rendition within the existing byte cap, preserving provider authorization. The UI does not offer unsupported quality choices. Budgets and capacities were not raised.
 
-The existing notifier first targeted the legacy DM. That preview was stopped and its grant revoked; a worktree-specific config now pins delivery to slack:C0CGY0A8DV3. Final serving and receipt evidence are recorded separately. The preview is mutable dev mode. Human access/acceptance has not been assumed. The maintainer authorized merge on 13 November 2026. Remaining acceptance gaps stay documented; they have not been relabeled as passed.
+The existing notifier first targeted the legacy DM. That preview was stopped and its grant revoked; a worktree-specific config now pins delivery to slack:C0123456789. Final serving and receipt evidence are recorded separately. The preview is mutable dev mode. Human access/acceptance has not been assumed. The maintainer authorized merge on 13 November 2026. Remaining acceptance gaps stay documented; they have not been relabeled as passed.
 
 ## Three client prompts
 

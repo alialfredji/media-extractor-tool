@@ -32,7 +32,7 @@ npm warn Unknown env config "global-ignore-file". This will stop working in the 
 > vitest run
 
 
- RUN  v5.0.5 /Users/admin/orca/workspaces/media-extractor-tool/mcp-media-delivery
+ RUN  v5.0.5 ~/orca/workspaces/media-extractor-tool/mcp-media-delivery
 
  ✓ packages/instagram/src/media.test.ts (3 tests) 1231ms
    ✓ acquires exact selected video bytes, local playback probe, no-audio and duration boundaries 756ms

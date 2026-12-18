@@ -76,7 +76,7 @@ The app binds to loopback and has no accounts or durable history. Default servic
 
 ## Source provenance
 
-Read-only reference: `/Users/alialfredji/dev/projects/save-for-later`.
+Read-only reference: `~/dev/save-for-later`.
 
 - `mobile/lib/capture/youtube/index.mjs`: public page/player JSON, InnerTube fallback, oEmbed, Community post/image parsing, caption selection and chapters.
 - `mobile/lib/youtube.test.mjs`: representative parser expectations.

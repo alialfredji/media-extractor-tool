@@ -11,7 +11,7 @@ All matched files use Prettier code style!
 npm notice run media-extractor-tool@0.1.0 test
 npm notice run vitest run
 
- RUN  v5.0.5 /Users/admin/orca/workspaces/media-extractor-tool/Linkedin
+ RUN  v5.0.5 ~/orca/workspaces/media-extractor-tool/Linkedin
 
  ✓ tests/preview-state.test.ts (3 tests) 570ms
    ✓ keeps delivery unavailable, failed, malformed and successful receipts distinct and redacted 392ms

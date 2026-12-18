@@ -10,11 +10,13 @@ import contextlib
 import io
 import json
 import logging
+import os
 import re
 import sys
 
-APPROVED_PRIVATE_DM = "slack:D0CB18KLQJ2"
-APPROVED_PREVIEW_CHANNEL = "slack:C0CGY0A8DV3"
+# The operator sets the real Slack targets on the server. The defaults are placeholders.
+APPROVED_PRIVATE_DM = os.environ.get("PREVIEW_SLACK_DM", "slack:D0123456789")
+APPROVED_PREVIEW_CHANNEL = os.environ.get("PREVIEW_SLACK_CHANNEL", "slack:C0123456789")
 APPROVED_TARGETS = (APPROVED_PREVIEW_CHANNEL, APPROVED_PRIVATE_DM)
 
 

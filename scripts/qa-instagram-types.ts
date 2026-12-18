@@ -64,7 +64,7 @@ const hash = (bytes: Buffer | string) =>
 const probe = (path: string) =>
   JSON.parse(
     execFileSync(
-      "/Users/admin/.local/bin/ffprobe",
+      process.env.FFPROBE_PATH ?? "ffprobe",
       ["-v", "error", "-show_format", "-show_streams", "-of", "json", path],
       { encoding: "utf8" },
     ),
@@ -237,7 +237,7 @@ try {
               width: s.width,
               height: s.height,
             }));
-            execFileSync("/Users/admin/.local/bin/ffmpeg", [
+            execFileSync(process.env.FFMPEG_PATH ?? "ffmpeg", [
               "-nostdin",
               "-v",
               "error",

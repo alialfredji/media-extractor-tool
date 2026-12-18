@@ -41,10 +41,10 @@ does not implement a Slack client or invoke an LLM.
 
 The destination policy lives in repository code:
 [configure_notify.py](../scripts/preview/configure_notify.py) pins new delivery to
-`slack:C0CGY0A8DV3`, and [notify.py](../scripts/preview/notify.py) validates exact
+the channel in `PREVIEW_SLACK_CHANNEL` (placeholder default `slack:C0123456789`), and [notify.py](../scripts/preview/notify.py) validates exact
 targets before loading the Hermes environment. Ali explicitly authorized only
 this channel for protected preview access links and human-review requests. This
-does not authorize any other channel. The old exact DM, `slack:D0CB18KLQJ2`, remains
+does not authorize any other channel. The old exact DM, set in `PREVIEW_SLACK_DM`, remains
 accepted only for backwards-compatible explicit calls. `--approved-target` can
 narrow this policy; it cannot authorize another destination. This policy is
 enforced by the helpers, not just by a personal or repository skill.
@@ -53,7 +53,7 @@ Use `python3 scripts/preview/configure_notify.py --hermes-root /absolute/hermes/
 --output /absolute/private/notify.json` on the Hermes machine. It resolves the
 installed runtime through `hermes --print-runtime-command`; it does not install or
 modify Hermes. On another Mac, explicitly configure the SSH route with
-`--ssh mac13 --remote-config /absolute/private/notify.json`. Read the script help for details.
+`--ssh my-server --remote-config /absolute/private/notify.json`. Read the script help for details.
 The message is passed only through stdin; credentials stay in Hermes configuration.
 Raw tool output/errors are suppressed and access fragments are redacted before
 transcript mirroring. Never copy a protected link into PRs, logs or other channels.

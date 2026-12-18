@@ -8,7 +8,7 @@ Paste the prompt below into the agent session in your new Media Extractor worktr
 Implement the Instagram integration end to end in this Media Extractor Tool worktree. Deliver a reviewable PR, protected preview and concise QA handoff today. Continue through implementation and verification; do not stop after another plan. Do not merge.
 
 Bootstrap the instructions first:
-- The latest planning documents may still be uncommitted in /Users/admin/dev/projects/media-extractor-tool. A new worktree will not automatically contain them.
+- The latest planning documents may still be uncommitted in ~/dev/media-extractor-tool. A new worktree will not automatically contain them.
 - Read that checkout's plans/instagram-handoff.md. Copy only the following five planning files into this worktree if missing or older, checking for local edits before replacing anything:
   plans/instagram-handoff.md
   plans/instagram.md

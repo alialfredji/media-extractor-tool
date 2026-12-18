@@ -1,7 +1,7 @@
 {
   "date": "2026-11-13T17:27:06.510Z",
   "revision": "ed2033d890321b21d9f209f2c462ffa67ec51a81",
-  "origin": "https://institutes-michel-smile-alpha.trycloudflare.com",
+  "origin": "https://example-preview.trycloudflare.com",
   "statuses": {
     "/api/health": {
       "anonymous": 401,
